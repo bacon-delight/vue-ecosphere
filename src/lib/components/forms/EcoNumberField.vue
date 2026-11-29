@@ -1,0 +1,165 @@
+<script setup lang="ts">
+/**
+ * NumberField — a figure you can edit (`input--num`, tabular figures), with optional steppers
+ * and a unit inside the box. A text input with `inputmode="numeric"`, never `type="number"`.
+ * Use the steppers only where a person nudges the value; they disable at the end of the range.
+ * Say the range in the hint so the limit is known before the field refuses it.
+ */
+import { computed, ref, watch } from "vue";
+import EcoField from "./EcoField.vue";
+import { useEcoId } from "../../composables/useEcoId";
+import { useFieldAttrs } from "./useFieldAttrs";
+
+defineOptions({ name: "EcoNumberField", inheritAttrs: false });
+
+const props = withDefaults(
+	defineProps<{
+		label?: string;
+		required?: boolean;
+		hint?: string;
+		error?: string;
+		invalid?: boolean;
+		first?: boolean;
+		disabled?: boolean;
+		id?: string;
+		placeholder?: string;
+		min?: number;
+		max?: number;
+		step?: number;
+		/** Show the up/down `stepper__b` buttons. */
+		stepper?: boolean;
+		/** Unit inside the box (`input__unit`), e.g. "sec". */
+		unit?: string;
+		increaseLabel?: string;
+		decreaseLabel?: string;
+	}>(),
+	{ step: 1, stepper: false, increaseLabel: "Increase", decreaseLabel: "Decrease" },
+);
+
+const model = defineModel<number | null>({ default: null });
+
+const autoId = useEcoId("nf");
+const inputId = computed(() => props.id ?? autoId);
+const describedId = `${autoId}-d`;
+const isInvalid = computed(() => props.invalid || !!props.error);
+const { rootAttrs, controlAttrs } = useFieldAttrs();
+
+const text = ref(model.value == null ? "" : String(model.value));
+watch(model, (v) => {
+	if (parse(text.value) !== v) text.value = v == null ? "" : String(v);
+});
+
+function parse(s: string): number | null {
+	const t = s.trim().replace(/,/g, "");
+	if (t === "" || !/^-?\d*\.?\d+$/.test(t)) return null;
+	return Number(t);
+}
+
+const decimals = computed(() => (String(props.step).split(".")[1] ?? "").length);
+function round(n: number) {
+	return Number(n.toFixed(decimals.value));
+}
+
+function onInput(e: Event) {
+	text.value = (e.target as HTMLInputElement).value;
+	const n = parse(text.value);
+	if (n != null || text.value.trim() === "") model.value = n;
+}
+
+function nudge(dir: 1 | -1) {
+	if (props.disabled) return;
+	const base = model.value ?? props.min ?? 0;
+	let next = round(base + dir * props.step);
+	if (props.min != null) next = Math.max(props.min, next);
+	if (props.max != null) next = Math.min(props.max, next);
+	model.value = next;
+	text.value = String(next);
+}
+
+function onKey(e: KeyboardEvent) {
+	if (e.key === "ArrowUp") {
+		e.preventDefault();
+		nudge(1);
+	} else if (e.key === "ArrowDown") {
+		e.preventDefault();
+		nudge(-1);
+	}
+}
+
+const atMax = computed(() => props.max != null && model.value != null && model.value >= props.max);
+const atMin = computed(() => props.min != null && model.value != null && model.value <= props.min);
+const wrapped = computed(() => props.stepper || !!props.unit);
+</script>
+
+<template>
+	<EcoField
+		v-bind="rootAttrs"
+		:label="label"
+		:required="required"
+		:hint="hint"
+		:error="error"
+		:first="first"
+		:for="inputId"
+		:described-id="describedId"
+	>
+		<template v-if="$slots.label" #label><slot name="label" /></template>
+		<span v-if="wrapped" class="stepper">
+			<input
+				v-bind="controlAttrs"
+				:id="inputId"
+				class="input input--num"
+				type="text"
+				inputmode="numeric"
+				autocomplete="off"
+				:value="text"
+				:placeholder="placeholder"
+				:disabled="disabled"
+				:style="unit ? { paddingRight: stepper ? '86px' : '56px' } : undefined"
+				:aria-invalid="isInvalid ? 'true' : undefined"
+				:aria-describedby="error || hint ? describedId : undefined"
+				@input="onInput"
+				@keydown="onKey"
+			/>
+			<span v-if="unit" class="input__unit" :style="stepper ? undefined : { right: '14px' }">{{ unit }}</span>
+			<template v-if="stepper">
+				<button
+					class="stepper__b stepper__b--up"
+					type="button"
+					:aria-label="increaseLabel"
+					:aria-controls="inputId"
+					:disabled="disabled || atMax"
+					@click="nudge(1)"
+				>
+					<i class="ri-arrow-up-s-line" aria-hidden="true"></i>
+				</button>
+				<button
+					class="stepper__b stepper__b--dn"
+					type="button"
+					:aria-label="decreaseLabel"
+					:aria-controls="inputId"
+					:disabled="disabled || atMin"
+					@click="nudge(-1)"
+				>
+					<i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+				</button>
+			</template>
+		</span>
+		<input
+			v-else
+			v-bind="controlAttrs"
+			:id="inputId"
+			class="input input--num"
+			type="text"
+			inputmode="numeric"
+			autocomplete="off"
+			:value="text"
+			:placeholder="placeholder"
+			:disabled="disabled"
+			:style="unit ? { paddingRight: stepper ? '86px' : '56px' } : undefined"
+			:aria-invalid="isInvalid ? 'true' : undefined"
+			:aria-describedby="error || hint ? describedId : undefined"
+			@input="onInput"
+			@keydown="onKey"
+		/>
+	</EcoField>
+</template>

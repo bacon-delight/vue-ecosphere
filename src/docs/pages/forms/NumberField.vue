@@ -1,0 +1,75 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { EcoNumberField } from "vue-ecosphere";
+import DocPage from "../../components/DocPage.vue";
+import DemoBlock from "../../components/DemoBlock.vue";
+import PropsTable from "../../components/PropsTable.vue";
+
+const qty = ref<number | null>(12);
+const seats = ref<number | null>(8);
+const timeout = ref<number | null>(30);
+const retries = ref<number | null>(14);
+
+const plain = `<EcoNumberField v-model="qty" label="Quantity" hint="Whole units only." first />`;
+const stepper = `<EcoNumberField v-model="seats" label="Seats" stepper :min="1" first />`;
+const unit = `<EcoNumberField v-model="timeout" label="Timeout" stepper unit="sec"
+  :min="5" :max="300" :step="5" hint="Between 5 and 300 seconds." first />`;
+const range = `<EcoNumberField v-model="retries" label="Retries" stepper :min="0"
+  :error="(retries ?? 0) > 10 ? 'Ten retries is the most this plan allows.' : undefined" first />`;
+
+const rows = [
+	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty." },
+	{ name: "stepper", type: "boolean", default: "false", description: "Up/down buttons, only where a person nudges the value. ArrowUp/ArrowDown step too." },
+	{ name: "min / max", type: "number", description: "Bounds for stepping; a stepper disables at the end of its range." },
+	{ name: "step", type: "number", default: "1", description: "Stepper increment." },
+	{ name: "unit", type: "string", description: "Unit inside the box (input__unit), never in the label." },
+	{ name: "label / required / hint / error / invalid / first", type: "—", description: "Field props. Say the range in the hint." },
+	{ name: "increaseLabel / decreaseLabel", type: "string", default: '"Increase" / "Decrease"', description: "Stepper button names." },
+];
+</script>
+
+<template>
+	<DocPage
+		group="Forms"
+		title="Number field"
+		summary="An editable figure in tabular figures, with optional steppers and a unit inside the box."
+		:components="['EcoNumberField']"
+	>
+		<DemoBlock title="Number" description="A text input with inputmode=numeric, never type=number." :code="plain" column>
+			<div style="max-width: 240px"><EcoNumberField v-model="qty" label="Quantity" hint="Whole units only." first /></div>
+			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(qty) }}</code></p>
+		</DemoBlock>
+		<DemoBlock title="Stepper" :code="stepper" column>
+			<div style="max-width: 240px"><EcoNumberField v-model="seats" label="Seats" stepper :min="1" first /></div>
+			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(seats) }}</code></p>
+		</DemoBlock>
+		<DemoBlock title="With a unit" description="Step down to 5 and the down button disables." :code="unit" column>
+			<div style="max-width: 240px">
+				<EcoNumberField
+					v-model="timeout"
+					label="Timeout"
+					stepper
+					unit="sec"
+					:min="5"
+					:max="300"
+					:step="5"
+					hint="Between 5 and 300 seconds."
+					first
+				/>
+			</div>
+		</DemoBlock>
+		<DemoBlock title="Out of range" description="Step below 11 to clear the error." :code="range" column>
+			<div style="max-width: 240px">
+				<EcoNumberField
+					v-model="retries"
+					label="Retries"
+					stepper
+					:min="0"
+					:error="(retries ?? 0) > 10 ? 'Ten retries is the most this plan allows.' : undefined"
+					first
+				/>
+			</div>
+		</DemoBlock>
+		<PropsTable :rows="rows" />
+	</DocPage>
+</template>

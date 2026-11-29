@@ -1,0 +1,168 @@
+<!-- @dsCard group="Layout" height=600 page width=1440 -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AppShell · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}body{padding:0;background:var(--app-canvas);height:100vh}</style>
+</head><body>
+<div data-cell="App shell"><aside class="sidebar" id="sidebar" aria-label="Main">
+  <div class="sidebar__brand">
+    <span class="brand"><span class="brand__t" aria-hidden="true">E</span>
+      <span class="brand__w">Ecosphere <em>Campus</em></span></span>
+  </div>
+  <nav class="sidebar__nav" aria-label="Primary">
+    <p class="eyebrow navsec">Overview</p>
+    <a class="nav-item" href="#" data-label="Dashboard">
+      <i class="ri-layout-grid-line" aria-hidden="true"></i>
+      <span class="nav-item__label">Dashboard</span></a>
+    <a class="nav-item" href="#" data-label="Search">
+      <i class="ri-search-line" aria-hidden="true"></i>
+      <span class="nav-item__label">Search</span></a>
+    <a class="nav-item" href="#" data-label="Saved items">
+      <i class="ri-contacts-book-line" aria-hidden="true"></i>
+      <span class="nav-item__label">Saved items</span></a>
+    <p class="eyebrow navsec">Work</p>
+    <a class="nav-item" href="#" data-label="Activity">
+      <i class="ri-table-line" aria-hidden="true"></i>
+      <span class="nav-item__label">Activity</span></a>
+    <a class="nav-item is-active" href="#" data-label="Requests" aria-current="page">
+      <i class="ri-mail-line" aria-hidden="true"></i>
+      <span class="nav-item__label">Requests</span>
+      <span class="nav-item__n" id="navUnread" hidden=""></span></a>
+  </nav>
+  <div class="sidebar__spacer"></div>
+  <div class="sidebar__foot">
+    <button class="railbtn" id="rail" type="button" data-tip="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true">
+      <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+    </button>
+  </div>
+</aside>
+<div class="scrim" id="navScrim" hidden=""></div>
+<div class="main">
+  <header class="topbar">
+    <button class="iconbtn topbar__burger" id="burger" type="button" aria-label="Open navigation" aria-expanded="false">
+      <i class="ri-menu-line" aria-hidden="true"></i>
+    </button>
+    <p class="topbar__where">Requests</p>
+
+    <div class="topbar__pop">
+      <button class="iconbtn" id="notifBtn" type="button" data-tip="Notifications" aria-label="Notifications" aria-haspopup="menu" aria-expanded="false" aria-controls="notifMenu">
+        <i class="ri-notification-3-line" aria-hidden="true"></i>
+        <span class="iconbtn__dot" aria-hidden="true"></span>
+      </button>
+      <div class="menu menu--right" id="notifMenu" role="menu" aria-labelledby="notifBtn">
+        <p class="menu__head">Notifications</p>
+        <button class="menu__opt" role="menuitem" type="button"><span class="lbl">Kiara Casmer replied</span></button>
+        <button class="menu__opt" role="menuitem" type="button"><span class="lbl">3 reminders due today</span></button>
+      </div>
+    </div>
+
+    <div class="topbar__pop">
+      <button class="avatar avatar--sm" id="acctBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu" aria-label="Account, Alex Jordan">AJ</button>
+      <div class="menu menu--right" id="acctMenu" role="menu" aria-labelledby="acctBtn">
+        <p class="menu__head">alex.jordan@example.com</p>
+        <button class="menu__opt" role="menuitem" type="button"><span class="lbl">Profile</span></button>
+        <button class="menu__opt" role="menuitem" type="button"><span class="lbl">Settings</span></button>
+        <div class="menu__sep" role="separator"></div>
+        <button class="menu__opt" role="menuitem" type="button"><span class="lbl">Sign out</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="work" id="work">
+    <div class="work__top" id="workTop">
+      <div class="hdr">
+        <div class="tabs tabs--page" id="tabs" role="tablist" aria-label="Views"><button class="tab is-active" role="tab" type="button" data-tab="open" aria-selected="true">Open</button><button class="tab" role="tab" type="button" data-tab="scheduled" aria-selected="false">Scheduled</button><button class="tab" role="tab" type="button" data-tab="closed" aria-selected="false">Closed</button></div>
+        <div class="hdr__end">
+          <div class="finder" id="search">
+            <i class="ri-search-line" aria-hidden="true"></i>
+            <input class="finder__in" id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search requests" aria-label="Search requests">
+            <button class="finder__x" id="qx" type="button" data-tip="Clear search" aria-label="Clear search">
+              <i class="ri-close-line" aria-hidden="true"></i></button>
+            <span class="finder__sep" aria-hidden="true"></span>
+            <span class="filb" id="filb">
+              <button class="iconbtn iconbtn--sm" id="filBtn" type="button" data-tip="Filter" aria-label="Filter requests" aria-haspopup="menu" aria-expanded="false">
+                <i class="ri-filter-3-line" aria-hidden="true"></i>
+              </button>
+            </span>
+          </div>
+          <button class="btn btn--primary" id="newBtn" type="button">
+            <i class="ri-add-line" aria-hidden="true"></i>New request</button>
+        </div>
+      </div>
+
+      <div id="notice"></div>
+    </div>
+
+    <div class="split" id="split">
+      <div class="listpane" id="listpane"><div id="list"><div class="listrows"><div class="mrow"><div class="listrow" role="button" tabindex="0" data-row="t0" aria-label="Kiara Casmer: Rotate credentials for the analytics warehouse">
+      <button class="iconbtn iconbtn--sm iconbtn--star listrow__lead is-on" type="button" data-star="t0" data-tip-l="" data-tip="Starred" aria-pressed="true" aria-label="Unstar Kiara Casmer"><i class="ri-star-fill" aria-hidden="true"></i></button>
+      <span class="avatar avatar--sm" aria-hidden="true">KC</span>
+      <span class="listrow__b">
+        <span class="listrow__t">Kiara Casmer</span>
+        <span class="listrow__dot" aria-hidden="true"></span><span class="sr">Unread</span>
+        <span class="listrow__s">Rotate credentials for the analytics warehouse</span>
+        <span class="listrow__dash" aria-hidden="true">—</span>
+        <span class="listrow__p">Alex — happy to talk. Thursday after 4 works on my end, or most mornings before 9.</span>
+      </span>
+      <span class="badge badge--success"><span class="badge__dot" aria-hidden="true"></span>Replied</span>
+      <span class="listrow__meta">2:20 PM</span>
+      <button class="iconbtn iconbtn--sm listrow__more" type="button" data-more="t0" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for Rotate credentials for the analytics warehouse"><i class="ri-more-2-fill" aria-hidden="true"></i></button>
+    </div></div><div class="mrow"><div class="listrow" role="button" tabindex="0" data-row="t1" aria-label="Felipe Alfaro: Move the ingest queue to the new cluster">
+      <button class="iconbtn iconbtn--sm iconbtn--star listrow__lead" type="button" data-star="t1" data-tip-l="" data-tip="Star" aria-pressed="false" aria-label="Star Felipe Alfaro"><i class="ri-star-line" aria-hidden="true"></i></button>
+      <span class="avatar avatar--sm" aria-hidden="true">FA</span>
+      <span class="listrow__b">
+        <span class="listrow__t">Felipe Alfaro</span>
+        <span class="listrow__dot" aria-hidden="true"></span><span class="sr">Unread</span>
+        <span class="listrow__s">Move the ingest queue to the new cluster</span>
+        <span class="listrow__dash" aria-hidden="true">—</span>
+        <span class="listrow__p">Short answer is that infrastructure was the reason I moved, not the brand. Happy to go through it properly. What does your week look like after the 20th?</span>
+      </span>
+      <span class="badge badge--success"><span class="badge__dot" aria-hidden="true"></span>Replied</span>
+      <span class="listrow__meta">11:20 AM</span>
+      <button class="iconbtn iconbtn--sm listrow__more" type="button" data-more="t1" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for Move the ingest queue to the new cluster"><i class="ri-more-2-fill" aria-hidden="true"></i></button>
+    </div></div><div class="mrow"><div class="listrow is-read" role="button" tabindex="0" data-row="t6" aria-label="Brenner Thornton: Raise the rate limit on the public API">
+      <button class="iconbtn iconbtn--sm iconbtn--star listrow__lead" type="button" data-star="t6" data-tip-l="" data-tip="Star" aria-pressed="false" aria-label="Star Brenner Thornton"><i class="ri-star-line" aria-hidden="true"></i></button>
+      <span class="avatar avatar--sm" aria-hidden="true">BT</span>
+      <span class="listrow__b">
+        <span class="listrow__t">Brenner Thornton</span>
+        
+        <span class="listrow__s">Raise the rate limit on the public API</span>
+        <span class="listrow__dash" aria-hidden="true">—</span>
+        <span class="listrow__p">You: The warehouse credentials are 14 months old and auto-renewal was never switched on for that host.</span>
+      </span>
+      <span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Awaiting review</span>
+      <span class="listrow__meta">12 Aug</span>
+      <button class="iconbtn iconbtn--sm listrow__more" type="button" data-more="t6" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for Raise the rate limit on the public API"><i class="ri-more-2-fill" aria-hidden="true"></i></button>
+    </div></div><div class="mrow"><div class="listrow is-read" role="button" tabindex="0" data-row="t9" aria-label="Derek Lippert: Add a read replica in eu-west-1">
+      <button class="iconbtn iconbtn--sm iconbtn--star listrow__lead" type="button" data-star="t9" data-tip-l="" data-tip="Star" aria-pressed="false" aria-label="Star Derek Lippert"><i class="ri-star-line" aria-hidden="true"></i></button>
+      <span class="avatar avatar--sm" aria-hidden="true">DL</span>
+      <span class="listrow__b">
+        <span class="listrow__t">Derek Lippert</span>
+        
+        <span class="listrow__s">Add a read replica in eu-west-1</span>
+        <span class="listrow__dash" aria-hidden="true">—</span>
+        <span class="listrow__p">You: Following up on the note below in case it got buried — happy to work around whatever is easiest on your end, including early mornings.</span>
+      </span>
+      <span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Awaiting review</span>
+      <span class="listrow__meta">12 Aug</span>
+      <button class="iconbtn iconbtn--sm listrow__more" type="button" data-more="t9" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for Add a read replica in eu-west-1"><i class="ri-more-2-fill" aria-hidden="true"></i></button>
+    </div></div><div class="mrow"></div><div class="mrow"></div><div class="mrow"></div><div class="mrow"></div><div class="mrow"></div><div class="mrow"></div><div class="mrow"></div><div class="mrow"></div><div class="mrow"></div><div class="mrow"></div></div></div></div>
+      <section class="detail" id="detail" aria-label="Conversation">
+        <div class="detail__in" id="detailIn"><div class="nosel">Choose a conversation to read it here.</div></div>
+      </section>
+      <aside class="profpane" id="profpane" aria-label="Record details">
+        <div class="profpane__scroll"><div class="profpane__in" id="profpaneIn"></div></div>
+      </aside>
+    </div>
+  </div>
+</div></div>
+</body></html>

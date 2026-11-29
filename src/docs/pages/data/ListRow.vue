@@ -1,0 +1,103 @@
+<script setup lang="ts">
+import { reactive, ref } from "vue";
+import { EcoListRow, EcoListRows } from "vue-ecosphere";
+import type { StatusTone } from "vue-ecosphere";
+import DocPage from "../../components/DocPage.vue";
+import DemoBlock from "../../components/DemoBlock.vue";
+import PropsTable from "../../components/PropsTable.vue";
+
+const rows = reactive([
+	{ id: 1, initials: "DR", title: "Deploy request", subtitle: "Release 4.12 to production", preview: "Two checks are still running. Approval unlocks once they pass.", status: "warning" as StatusTone, statusLabel: "Pending", dot: true, meta: "2:20 PM", starred: true, read: false },
+	{ id: 2, initials: "SC", title: "Schema change", subtitle: "Add index on orders.created_at", preview: "Reviewed and merged. Migration will run in the next window.", status: "success" as StatusTone, statusLabel: "Merged", dot: true, meta: "11:20 AM", starred: false, read: false },
+	{ id: 3, initials: "AL", title: "Access log", subtitle: "Unrecognised sign-in from a new device", preview: "Location and device do not match this account’s recent history.", status: "danger" as StatusTone, statusLabel: "Needs review", dot: true, meta: "9 Aug", starred: false, read: true },
+	{ id: 4, initials: "BK", title: "Backup", subtitle: "Weekly snapshot completed", preview: "Retained for 30 days. Nothing to do.", status: "neutral" as StatusTone, statusLabel: "Archived", dot: false, meta: "7 Aug", starred: true, read: true },
+]);
+const opened = ref("");
+function open(r: (typeof rows)[number]) {
+	r.read = true;
+	opened.value = r.title;
+}
+
+const code = `<EcoListRows>
+  <EcoListRow
+    v-for="r in rows"
+    :key="r.id"
+    v-model:starred="r.starred"
+    :initials="r.initials"
+    :title="r.title"
+    :subtitle="r.subtitle"
+    :preview="r.preview"
+    :status="r.status"
+    :status-label="r.statusLabel"
+    :status-dot="r.dot"
+    :meta="r.meta"
+    :read="r.read"
+    @open="open(r)"
+    @more="showMenu(r, $event)"
+  />
+</EcoListRows>`;
+
+const slotCode = `<EcoListRow title="Access log" subtitle="Unrecognised sign-in from a new device" initials="AL" read meta="9 Aug">
+  <template #badge><span class="badge badge--danger"><span class="badge__dot" aria-hidden="true"></span>Needs review</span></template>
+</EcoListRow>`;
+
+const props = [
+	{ name: "title / subtitle / preview", type: "string", description: "The body in fixed order. Only the preview truncates. Slots of the same names override." },
+	{ name: "initials", type: "string", description: "Avatar initials. The #avatar slot overrides it." },
+	{ name: "read", type: "boolean", default: "false", description: "Settled row (is-read). Unread rows show the dot and an sr “Unread”." },
+	{ name: "v-model:starred", type: "boolean", default: "false", description: "The leading star toggle (aria-pressed)." },
+	{ name: "starrable", type: "boolean", default: "true", description: "Show the star toggle." },
+	{ name: "status / statusLabel", type: "StatusTone / string", description: "Status badge; or use the #badge slot." },
+	{ name: "statusDot", type: "boolean", default: "true", description: "Show the badge dot." },
+	{ name: "meta", type: "string", description: "Time or date at the end." },
+	{ name: "selected", type: "boolean", default: "false", description: "Selected row (is-sel)." },
+	{ name: "moreButton / moreExpanded", type: "boolean", default: "true / false", description: "Overflow button and its aria-expanded while its menu is open." },
+	{ name: "@open", type: "(event) => void", description: "Row clicked, or Enter / Space while the row has focus." },
+	{ name: "@more", type: "(event: MouseEvent) => void", description: "Overflow button clicked. Open a Menu from it." },
+];
+</script>
+
+<template>
+	<DocPage
+		group="Data display"
+		title="List row"
+		summary="The workhorse row: star, avatar, title, subtitle and preview, a status badge, meta and an overflow button."
+		:components="['EcoListRow', 'EcoListRows']"
+	>
+		<DemoBlock
+			title="Rows"
+			description="Unread by default; opening a row settles it to read. The row is a button: click it or press Enter. Star and overflow act on their own."
+			:code="code"
+			column
+		>
+			<EcoListRows>
+				<EcoListRow
+					v-for="r in rows"
+					:key="r.id"
+					v-model:starred="r.starred"
+					:initials="r.initials"
+					:title="r.title"
+					:subtitle="r.subtitle"
+					:preview="r.preview"
+					:status="r.status"
+					:status-label="r.statusLabel"
+					:status-dot="r.dot"
+					:meta="r.meta"
+					:read="r.read"
+					@open="open(r)"
+				/>
+			</EcoListRows>
+			<p class="caption" aria-live="polite">{{ opened ? `Opened ${opened}` : "Open a row to mark it read." }}</p>
+		</DemoBlock>
+
+		<DemoBlock title="Badge slot" description="Pass any badge markup through the #badge slot." :code="slotCode" column>
+			<EcoListRows>
+				<EcoListRow title="Access log" subtitle="Unrecognised sign-in from a new device" initials="AL" read meta="9 Aug">
+					<template #badge><span class="badge badge--danger"><span class="badge__dot" aria-hidden="true"></span>Needs review</span></template>
+				</EcoListRow>
+			</EcoListRows>
+		</DemoBlock>
+
+		<PropsTable :rows="props" />
+	</DocPage>
+</template>

@@ -1,0 +1,41 @@
+<!-- @dsCard group="Data" height=360 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TaskRow · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Rows</h4><div data-cell="Rows"><div class="taskrows"><article class="taskrow">
+  <span class="avatar" aria-hidden="true">01</span>
+  <div class="taskrow__b">
+    <div class="taskrow__top"><span class="taskrow__t">Certificate renewal</span><span class="taskrow__s">api.internal expires in 6 days</span></div>
+    <p class="taskrow__p">Auto-renewal is off for this domain, so it needs a manual rotation before the expiry date.</p>
+    <p class="taskrow__meta">Due <b>Jul 24</b></p>
+  </div>
+  <div class="taskrow__act">
+    <button class="btn btn--primary btn--sm" type="button">Renew now</button>
+    <button class="iconbtn iconbtn--out" type="button" title="Snooze" aria-label="Snooze Certificate renewal"><i class="ri-time-line" aria-hidden="true"></i></button>
+    <button class="iconbtn iconbtn--out" type="button" title="Dismiss" aria-label="Dismiss Certificate renewal"><i class="ri-close-line" aria-hidden="true"></i></button>
+  </div>
+</article>
+<article class="taskrow">
+  <span class="avatar" aria-hidden="true">02</span>
+  <div class="taskrow__b">
+    <div class="taskrow__top"><span class="taskrow__t">Unassigned reports</span><span class="taskrow__s">14 items with no owner</span></div>
+    <p class="taskrow__p">Items sitting unassigned for more than a week stop appearing in weekly summaries.</p>
+    <p class="taskrow__meta">Due <b>Jul 22</b></p>
+  </div>
+  <div class="taskrow__act">
+    <button class="btn btn--primary btn--sm" type="button">Assign</button>
+    <button class="iconbtn iconbtn--out" type="button" title="Snooze" aria-label="Snooze Unassigned reports"><i class="ri-time-line" aria-hidden="true"></i></button>
+    <button class="iconbtn iconbtn--out" type="button" title="Dismiss" aria-label="Dismiss Unassigned reports"><i class="ri-close-line" aria-hidden="true"></i></button>
+  </div>
+</article></div></div></div></div>
+</body></html>

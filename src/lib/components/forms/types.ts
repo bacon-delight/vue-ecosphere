@@ -1,0 +1,47 @@
+import type { EcoOption } from "../../types";
+
+/** Props every field-style component shares: they render the `field` wrapper. */
+export interface EcoFieldProps {
+	/** Field label (`field__l`). */
+	label?: string;
+	/** Adds the `req` mark after the label. */
+	required?: boolean;
+	/** One line of help (`field__hint`): the format or the range. */
+	hint?: string;
+	/** Error text (`field__err`). Replaces the hint while set — never both. */
+	error?: string;
+	/** Invalid without a message (sets `aria-invalid`). */
+	invalid?: boolean;
+	/** First field in its container: drops the top margin (`field--first`). */
+	first?: boolean;
+	disabled?: boolean;
+	/** Id for the control; generated when omitted. */
+	id?: string;
+}
+
+/** Option for EcoSegmented: `mark` colours the selected option in a register (`on--p` `on--a` `on--l`). */
+export interface EcoSegmentedOption<V = string | number> extends EcoOption<V> {
+	mark?: "p" | "a" | "l";
+}
+
+/** One dial code in EcoPhoneField's menu. */
+export interface EcoDialCode {
+	/** "+91" */
+	code: string;
+	/** "India" */
+	label?: string;
+}
+
+/** Upload state of one file in EcoFileUpload's queue. */
+export type EcoFileState =
+	"waiting" | "uploading" | "saved" | "failed" | "invalid";
+
+export interface EcoFileStatus {
+	state: EcoFileState;
+	/** 0–100 while uploading; leave out when the transport reports no progress. */
+	progress?: number;
+	/** What went wrong, in the reader's terms (shown in `uplist__err`). */
+	error?: string;
+	/** Badge text override, e.g. "Already saved". */
+	label?: string;
+}

@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { EcoButton } from "vue-ecosphere";
+import DocPage from "../../components/DocPage.vue";
+import DemoBlock from "../../components/DemoBlock.vue";
+import PropsTable from "../../components/PropsTable.vue";
+
+const variants = `<EcoButton variant="primary" icon="add-line">New request</EcoButton>
+<EcoButton>Browse all records</EcoButton>
+<EcoButton variant="tertiary">Cancel</EcoButton>
+<EcoButton variant="danger" icon="delete-bin-line">Delete request</EcoButton>`;
+
+const sizes = `<EcoButton variant="primary" size="sm">View activity</EcoButton>
+<EcoButton variant="danger" size="sm">Revoke access</EcoButton>`;
+
+const disabled = `<EcoButton variant="primary" icon="add-line" disabled>New request</EcoButton>`;
+
+const onfill = `<div class="hero__cta">
+  <EcoButton variant="onfill" icon-end="arrow-right-line">Message them</EcoButton>
+  <EcoButton variant="ghostfill">Browse all records</EcoButton>
+</div>`;
+
+const rows = [
+	{ name: "variant", type: '"primary" | "secondary" | "tertiary" | "danger" | "onfill" | "ghostfill"', default: '"secondary"', description: "Visual weight. One primary (or danger) per region." },
+	{ name: "size", type: '"md" | "sm"', default: '"md"', description: "Small buttons sit inside rows and cards." },
+	{ name: "icon", type: "string", description: "Leading RemixIcon name without the ri- prefix." },
+	{ name: "iconEnd", type: "string", description: "Trailing icon, nudged on hover (use an arrow)." },
+	{ name: "label", type: "string", description: "Text when you don't use the default slot." },
+	{ name: "wide", type: "boolean", default: "false", description: "Stretch to the container width." },
+	{ name: "href", type: "string", description: "Render as an anchor." },
+	{ name: "type", type: '"button" | "submit" | "reset"', default: '"button"', description: "Native button type." },
+	{ name: "disabled", type: "boolean", default: "false", description: "Pair with text that explains why." },
+];
+</script>
+
+<template>
+	<DocPage
+		group="Actions"
+		title="Button"
+		summary="The one primary per region, with secondary, tertiary, danger and on-fill variants."
+		:components="['EcoButton']"
+	>
+		<DemoBlock
+			title="Variants"
+			description="One filled button per region. A danger button is the destructive primary and counts as that one: its label names the consequence, never “OK”."
+			:code="variants"
+		>
+			<EcoButton variant="primary" icon="add-line">New request</EcoButton>
+			<EcoButton>Browse all records</EcoButton>
+			<EcoButton variant="tertiary">Cancel</EcoButton>
+			<EcoButton variant="danger" icon="delete-bin-line">Delete request</EcoButton>
+		</DemoBlock>
+
+		<DemoBlock title="Small" description="For actions inside rows, cards and toolbars." :code="sizes">
+			<EcoButton variant="primary" size="sm">View activity</EcoButton>
+			<EcoButton variant="danger" size="sm">Revoke access</EcoButton>
+		</DemoBlock>
+
+		<DemoBlock title="Disabled" description="Always pair a disabled control with text that says why." :code="disabled">
+			<EcoButton variant="primary" icon="add-line" disabled>New request</EcoButton>
+		</DemoBlock>
+
+		<DemoBlock title="On fill" description="Only on the hero wash: a white button and a glass ghost." :code="onfill">
+			<div style="background: var(--accent-press); padding: 20px; border-radius: var(--r-lg)">
+				<div class="hero__cta">
+					<EcoButton variant="onfill" icon-end="arrow-right-line">Message them</EcoButton>
+					<EcoButton variant="ghostfill">Browse all records</EcoButton>
+				</div>
+			</div>
+		</DemoBlock>
+
+		<PropsTable :rows="rows" />
+	</DocPage>
+</template>

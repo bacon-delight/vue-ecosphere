@@ -1,0 +1,84 @@
+<!-- @dsCard group="Data" height=1600 width=1000 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TreeTable · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid ds-col">
+
+<div class="ds-cell"><h4>Nested rows: two levels open, Show more on a level</h4><div data-cell="Nested rows" style="width:920px;max-width:100%">
+<section class="dtable" aria-label="Organisation units">
+  <div class="dtable__top"><span class="dtable__t">Organisation units</span><span class="dtable__n">3 regions</span></div>
+  <div class="dtable__scroll" style="max-height:none">
+    <table class="table table--nowrap ttable">
+      <caption class="sr">Organisation units. A row with a toggle lists its child units directly below it.</caption>
+      <thead><tr><th scope="col">Unit</th><th scope="col">Kind</th><th scope="col">Parent</th><th class="col-num" scope="col">Children</th><th class="col-num" scope="col">Vehicles</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="true" aria-label="Collapse children for North region"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">North region</a></span></th><td>Region</td><td><a class="link" href="#">Northwind UK</a></td><td class="col-num">5</td><td class="col-num">1,240</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr style="--ttable-depth:1"><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="true" aria-label="Collapse children for Leeds branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">Leeds branch</a></span></th><td>Branch</td><td><a class="link" href="#">North region</a></td><td class="col-num">3</td><td class="col-num">258</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr style="--ttable-depth:2"><th scope="row"><span class="ttable__name"><span class="ttable__pad" aria-hidden="true"></span><a class="link" href="#">Leeds Central depot</a></span></th><td>Depot</td><td><a class="link" href="#">Leeds branch</a></td><td class="col-num">0</td><td class="col-num">96</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr style="--ttable-depth:2"><th scope="row"><span class="ttable__name"><span class="ttable__pad" aria-hidden="true"></span><a class="link" href="#">Kirkstall depot</a></span></th><td>Depot</td><td><a class="link" href="#">Leeds branch</a></td><td class="col-num">0</td><td class="col-num">74</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr style="--ttable-depth:2"><th scope="row"><span class="ttable__name"><span class="ttable__pad" aria-hidden="true"></span><a class="link" href="#">Morley depot</a></span></th><td>Depot</td><td><a class="link" href="#">Leeds branch</a></td><td class="col-num">0</td><td class="col-num">88</td><td><span class="badge badge--neutral"><span class="badge__dot" aria-hidden="true"></span>Closed</span></td></tr>
+        <tr style="--ttable-depth:1"><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="false" aria-label="Expand children for York branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">York branch</a></span></th><td>Branch</td><td><a class="link" href="#">North region</a></td><td class="col-num">4</td><td class="col-num">268</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr style="--ttable-depth:1"><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="false" aria-label="Expand children for Hull branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">Hull branch</a></span></th><td>Branch</td><td><a class="link" href="#">North region</a></td><td class="col-num">2</td><td class="col-num">141</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr class="ttable__state" style="--ttable-depth:1"><td colspan="6"><div class="ttable__more"><p class="ttable__msg">Showing 3 of 5 branches in North region</p><button class="btn btn--secondary btn--sm" type="button">Show 2 more</button></div></td></tr>
+        <tr><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="false" aria-label="Expand children for South region"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">South region</a></span></th><td>Region</td><td><a class="link" href="#">Northwind UK</a></td><td class="col-num">60</td><td class="col-num">1,512</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr><th scope="row"><span class="ttable__name"><span class="ttable__pad" aria-hidden="true"></span><a class="link" href="#">East region</a></span></th><td>Region</td><td><a class="link" href="#">Northwind UK</a></td><td class="col-num">0</td><td class="col-num">0</td><td><span class="badge badge--neutral"><span class="badge__dot" aria-hidden="true"></span>Closed</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="dtable__foot"><div class="pager pager--bar"><p class="pager__c">1–3 of 3 regions</p><nav class="pager__n" aria-label="Organisation units pages"><button class="pg" type="button" disabled aria-label="Previous page"><i class="ri-arrow-left-s-line" aria-hidden="true"></i></button><button class="pg on" type="button" aria-current="page">1</button><button class="pg" type="button" disabled aria-label="Next page"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button></nav></div></div>
+</section>
+</div></div>
+
+<div class="ds-cell"><h4>A level loading, a level that failed, an empty level and a repeated unit</h4><div data-cell="Level states" style="width:920px;max-width:100%">
+<section class="dtable" aria-label="West region units">
+  <div class="dtable__top"><span class="dtable__t">West region units</span></div>
+  <div class="dtable__scroll" style="max-height:none">
+    <table class="table table--nowrap ttable">
+      <caption class="sr">West region units. A row with a toggle lists its child units directly below it.</caption>
+      <thead><tr><th scope="col">Unit</th><th scope="col">Kind</th><th scope="col">Parent</th><th class="col-num" scope="col">Children</th><th class="col-num" scope="col">Vehicles</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="true" aria-label="Collapse children for West region"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">West region</a></span></th><td>Region</td><td><a class="link" href="#">Northwind UK</a></td><td class="col-num">4</td><td class="col-num">980</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr style="--ttable-depth:1"><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="true" aria-label="Collapse children for Bristol branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">Bristol branch</a></span></th><td>Branch</td><td><a class="link" href="#">West region</a></td><td class="col-num">5</td><td class="col-num">402</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr class="ttable__state" style="--ttable-depth:2"><td colspan="6"><span class="sr" role="status">Loading children of Bristol branch</span><span class="skel" style="width:46%" aria-hidden="true"></span></td></tr>
+        <tr class="ttable__state" style="--ttable-depth:2" aria-hidden="true"><td colspan="6"><span class="skel" style="width:32%"></span></td></tr>
+        <tr style="--ttable-depth:1"><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="true" aria-label="Collapse children for Cardiff branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">Cardiff branch</a></span></th><td>Branch</td><td><a class="link" href="#">West region</a></td><td class="col-num">3</td><td class="col-num">215</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr class="ttable__state" style="--ttable-depth:2"><td colspan="6"><div class="notice" role="alert"><i class="notice__i ri-error-warning-line" aria-hidden="true"></i><p class="notice__b"><b>Children did not load.</b> The server did not answer in time. The rest of the table is unaffected.</p><span class="notice__a"><button class="btn btn--secondary btn--sm" type="button">Retry</button></span></div></td></tr>
+        <tr style="--ttable-depth:1"><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="true" aria-label="Collapse children for Exeter branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">Exeter branch</a></span></th><td>Branch</td><td><a class="link" href="#">West region</a></td><td class="col-num">1</td><td class="col-num">63</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr class="ttable__state" style="--ttable-depth:2"><td colspan="6"><p class="ttable__msg">No child units to show under Exeter branch.</p></td></tr>
+        <tr style="--ttable-depth:1"><th scope="row"><span class="ttable__name"><span class="ttable__pad" aria-hidden="true"><i class="ri-loop-left-line"></i></span><span class="ttable__b"><a class="link" href="#">Northwind UK</a><span class="table__s">Repeats higher up, so it is not expanded again.</span></span></span></th><td>Organisation</td><td><a class="link" href="#">West region</a></td><td class="col-num">3</td><td class="col-num">3,732</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</div></div>
+
+<div class="ds-cell"><h4>A level paged instead of appended</h4><div data-cell="Paged level" style="width:920px;max-width:100%">
+<section class="dtable" aria-label="South region units">
+  <div class="dtable__scroll" style="max-height:none">
+    <table class="table table--nowrap ttable">
+      <caption class="sr">South region units. A row with a toggle lists its child units directly below it.</caption>
+      <thead><tr><th scope="col">Unit</th><th scope="col">Kind</th><th scope="col">Parent</th><th class="col-num" scope="col">Children</th><th class="col-num" scope="col">Vehicles</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="true" aria-label="Collapse children for South region"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">South region</a></span></th><td>Region</td><td><a class="link" href="#">Northwind UK</a></td><td class="col-num">60</td><td class="col-num">1,512</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr style="--ttable-depth:1"><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="false" aria-label="Expand children for Bath branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">Bath branch</a></span></th><td>Branch</td><td><a class="link" href="#">South region</a></td><td class="col-num">2</td><td class="col-num">44</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr style="--ttable-depth:1"><th scope="row"><span class="ttable__name"><button class="iconbtn iconbtn--sm ttable__tog" type="button" aria-expanded="false" aria-label="Expand children for Bournemouth branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><a class="link" href="#">Bournemouth branch</a></span></th><td>Branch</td><td><a class="link" href="#">South region</a></td><td class="col-num">3</td><td class="col-num">57</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Open</span></td></tr>
+        <tr class="ttable__state" style="--ttable-depth:1"><td colspan="6"><div class="ttable__more"><p class="ttable__msg">26–50 of 60 branches in South region</p><nav class="pager pager--compact" aria-label="Branches of South region"><div class="pager__n"><button class="pg" type="button" aria-label="Previous page"><i class="ri-arrow-left-s-line" aria-hidden="true"></i></button><span class="pager__c">Page 2 of 3</span><button class="pg" type="button" aria-label="Next page"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button></div></nav></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</div></div>
+
+</div>
+</body></html>

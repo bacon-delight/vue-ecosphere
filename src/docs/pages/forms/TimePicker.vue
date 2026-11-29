@@ -1,0 +1,52 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { EcoTimePicker } from "vue-ecosphere";
+import DocPage from "../../components/DocPage.vue";
+import DemoBlock from "../../components/DemoBlock.vue";
+import PropsTable from "../../components/PropsTable.vue";
+
+const sendAt = ref("09:30");
+const reminder = ref("");
+
+const field = `<EcoTimePicker v-model="sendAt" label="Send at" hint="Your timezone, GMT+5:30."
+  start="08:00" end="14:00" :step="30" first />`;
+const empty = `<EcoTimePicker v-model="reminder" label="Reminder" placeholder="HH:MM AM" first />`;
+
+const rows = [
+	{ name: "v-model", type: "string", default: '""', description: "24-hour HH:mm. The field shows 09:30 AM and stays typeable." },
+	{ name: "v-model:open", type: "boolean", default: "false", description: "Whether the list is open." },
+	{ name: "step", type: "number", default: "30", description: "Minutes between options." },
+	{ name: "start / end", type: "string", default: '"08:00" / "18:00"', description: "First and last option, HH:mm. Offer the times people actually pick." },
+	{ name: "hour12", type: "boolean", default: "true", description: "09:30 AM rather than 09:30." },
+	{ name: "label / required / hint / error / invalid / first / disabled / placeholder / id", type: "—", description: "Field props. Say the timezone in the hint." },
+	{ name: "Keyboard", type: "—", description: "ArrowDown opens; arrows, Home and End move, Enter picks, Escape closes." },
+];
+</script>
+
+<template>
+	<DocPage
+		group="Forms"
+		title="Time picker"
+		summary="A time field and the list of times that opens from it."
+		:components="['EcoTimePicker']"
+	>
+		<DemoBlock
+			title="Time field"
+			description="Times are banded Morning and Afternoon. Type any time the list does not hold."
+			:code="field"
+			column
+		>
+			<div style="max-width: 240px; min-height: 330px">
+				<EcoTimePicker v-model="sendAt" label="Send at" hint="Your timezone, GMT+5:30." start="08:00" end="14:00" :step="30" first />
+				<p class="caption" style="margin-top: 12px">Value: <code class="doc-code-inline">{{ JSON.stringify(sendAt) }}</code></p>
+			</div>
+		</DemoBlock>
+		<DemoBlock title="Empty" :code="empty" column>
+			<div style="max-width: 240px; min-height: 330px">
+				<EcoTimePicker v-model="reminder" label="Reminder" placeholder="HH:MM AM" first />
+				<p class="caption" style="margin-top: 12px">Value: <code class="doc-code-inline">{{ JSON.stringify(reminder) }}</code></p>
+			</div>
+		</DemoBlock>
+		<PropsTable :rows="rows" />
+	</DocPage>
+</template>

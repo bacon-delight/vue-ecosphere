@@ -1,0 +1,99 @@
+<script setup lang="ts">
+/**
+ * Dialog — the centred modal: a title with one line of what it is for, a scrolling body,
+ * and a footer whose last button commits. Name the consequence on the commit button
+ * ("Add destination", "Delete destination"), never "OK". A destructive dialog puts
+ * `btn--danger` in that position and its subtitle says what is lost.
+ */
+import { computed, ref, useSlots } from "vue";
+import EcoButton from "../actions/EcoButton.vue";
+import { useEcoId } from "../../composables/useEcoId";
+import { useModalOverlay } from "./overlay";
+
+defineOptions({ name: "EcoDialog" });
+
+const props = withDefaults(
+	defineProps<{
+		title: string;
+		/** One line of what the dialog is for (`dlg__s`). For a destructive dialog: what is lost. */
+		subtitle?: string;
+		/** The commit button becomes `btn--danger`. */
+		danger?: boolean;
+		/** 720px panel for a two-column form (`dlg--wide`). */
+		wide?: boolean;
+		/** Commit button label. Omit to render no default footer buttons. */
+		confirmLabel?: string;
+		cancelLabel?: string;
+		confirmDisabled?: boolean;
+		/** Left-hand footer note (`dlg__n`), e.g. "* Required". Without it the footer uses `dlg__f--end`. */
+		note?: string;
+		/** Close on a scrim click (default true). */
+		dismissible?: boolean;
+		closeLabel?: string;
+	}>(),
+	{ danger: false, wide: false, cancelLabel: "Cancel", confirmDisabled: false, dismissible: true, closeLabel: "Close" },
+);
+
+const open = defineModel<boolean>("open", { default: false });
+const emit = defineEmits<{ confirm: []; cancel: []; close: [] }>();
+const slots = useSlots();
+
+const panel = ref<HTMLElement | null>(null);
+const titleId = useEcoId("dlg-t");
+
+function close() {
+	open.value = false;
+	emit("close");
+}
+function cancel() {
+	emit("cancel");
+	close();
+}
+
+const { rendered, shown } = useModalOverlay(open, panel, { onEscape: close, skipInitial: ".dlg__x" });
+
+const hasNote = computed(() => !!props.note || !!slots.note);
+const hasFooter = computed(() => !!slots.footer || !!props.confirmLabel);
+</script>
+
+<template>
+	<Teleport to="body">
+		<template v-if="rendered">
+			<div class="dlgscrim" :class="{ 'is-open': shown }" @click="dismissible && close()"></div>
+			<div
+				ref="panel"
+				class="dlg"
+				:class="{ 'is-open': shown, 'dlg--wide': wide }"
+				role="dialog"
+				aria-modal="true"
+				:aria-labelledby="titleId"
+				tabindex="-1"
+			>
+				<div class="dlg__h">
+					<h2 :id="titleId" class="dlg__t"><slot name="title">{{ title }}</slot></h2>
+					<p v-if="subtitle || $slots.subtitle" class="dlg__s"><slot name="subtitle">{{ subtitle }}</slot></p>
+					<button class="iconbtn iconbtn--sm dlg__x" type="button" :aria-label="closeLabel" @click="close">
+						<i class="ri-close-line" aria-hidden="true"></i>
+					</button>
+				</div>
+				<div v-if="$slots.default" class="dlg__body">
+					<slot />
+				</div>
+				<div v-if="hasFooter" class="dlg__f" :class="{ 'dlg__f--end': !hasNote && !$slots.footer }">
+					<p v-if="hasNote" class="dlg__n"><slot name="note">{{ note }}</slot></p>
+					<slot name="footer" :close="close" :cancel="cancel">
+						<EcoButton variant="tertiary" size="sm" @click="cancel">{{ cancelLabel }}</EcoButton>
+						<EcoButton
+							:variant="danger ? 'danger' : 'primary'"
+							size="sm"
+							:disabled="confirmDisabled"
+							@click="emit('confirm')"
+						>
+							{{ confirmLabel }}
+						</EcoButton>
+					</slot>
+				</div>
+			</div>
+		</template>
+	</Teleport>
+</template>

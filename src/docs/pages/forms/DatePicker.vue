@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { EcoDatePicker, EcoFieldGrid } from "vue-ecosphere";
+import DocPage from "../../components/DocPage.vue";
+import DemoBlock from "../../components/DemoBlock.vue";
+import PropsTable from "../../components/PropsTable.vue";
+
+const start = ref("2026-08-08");
+const due = ref("");
+const from = ref("2026-08-01");
+const to = ref("2026-08-31");
+
+const field = `<EcoDatePicker v-model="start" label="Start date" hint="DD/MM/YYYY" first />`;
+const empty = `<EcoDatePicker v-model="due" label="Due date" placeholder="DD/MM/YYYY" first />`;
+const range = `<EcoFieldGrid first>
+  <EcoDatePicker v-model="from" label="From" :max="to" />
+  <EcoDatePicker v-model="to" label="To" :min="from" />
+</EcoFieldGrid>`;
+
+const rows = [
+	{ name: "v-model", type: "string", default: '""', description: "ISO date, YYYY-MM-DD. The field shows DD/MM/YYYY and stays typeable." },
+	{ name: "v-model:open", type: "boolean", default: "false", description: "Whether the calendar is open." },
+	{ name: "min / max", type: "string (ISO)", description: "Days outside the range are disabled." },
+	{ name: "locale", type: "string", default: '"en-GB"', description: "Month name, weekday letters and day labels." },
+	{ name: "today", type: "string (ISO)", description: "Override today (is-today), e.g. for a fixed demo." },
+	{ name: "todayLabel / applyLabel", type: "string", default: '"Today" / "Apply"', description: "Footer actions. Apply commits the chosen day." },
+	{ name: "label / required / hint / error / invalid / first / disabled / placeholder / id", type: "—", description: "Field props. Put the format in the hint, not the placeholder." },
+	{ name: "Keyboard", type: "—", description: "ArrowDown opens; arrows move by day/week, Home/End the week, PageUp/PageDown the month (Shift: year), Enter picks, Escape closes." },
+];
+</script>
+
+<template>
+	<DocPage
+		group="Forms"
+		title="Date picker"
+		summary="A date field and the month grid that opens from it."
+		:components="['EcoDatePicker']"
+	>
+		<DemoBlock
+			title="Date field"
+			description="Click the field or press ArrowDown to open the calendar; pick a day and Apply. Typing a date works too."
+			:code="field"
+			column
+		>
+			<div style="max-width: 264px; min-height: 440px">
+				<EcoDatePicker v-model="start" label="Start date" hint="DD/MM/YYYY" first />
+				<p class="caption" style="margin-top: 12px">Value: <code class="doc-code-inline">{{ JSON.stringify(start) }}</code></p>
+			</div>
+		</DemoBlock>
+		<DemoBlock title="Empty" :code="empty" column>
+			<div style="max-width: 264px; min-height: 440px">
+				<EcoDatePicker v-model="due" label="Due date" placeholder="DD/MM/YYYY" first />
+				<p class="caption" style="margin-top: 12px">Value: <code class="doc-code-inline">{{ JSON.stringify(due) }}</code></p>
+			</div>
+		</DemoBlock>
+		<DemoBlock title="Range" description="Each end bounds the other with min and max." :code="range" column>
+			<div style="min-height: 440px">
+				<EcoFieldGrid first>
+					<EcoDatePicker v-model="from" label="From" :max="to" first />
+					<EcoDatePicker v-model="to" label="To" :min="from" first />
+				</EcoFieldGrid>
+				<p class="caption" style="margin-top: 12px">Value: <code class="doc-code-inline">{{ from }} → {{ to }}</code></p>
+			</div>
+		</DemoBlock>
+		<PropsTable :rows="rows" />
+	</DocPage>
+</template>

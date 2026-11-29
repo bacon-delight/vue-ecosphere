@@ -1,0 +1,188 @@
+<!-- @dsCard group="Navigation" height=2170 width=1000 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TreeView · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid">
+
+<div class="ds-cell" style="grid-column:1/-1"><h4>Ancestor path, current node and loaded branches</h4><div data-cell="Ancestor path, current node and loaded branches" style="max-width:640px">
+<section class="card" aria-labelledby="tvTitle">
+  <div class="card__head"><h3 class="card-title" id="tvTitle">Hierarchy</h3></div>
+  <div class="card__body">
+<ul class="tree" aria-label="Hierarchy of North region">
+  <li class="tree__node">
+    <div class="tree__item">
+      <span class="tree__mark" aria-hidden="true"><i class="ri-building-4-line"></i></span>
+      <div class="tree__body"><div class="tree__name"><a class="link" href="#">Northwind Group</a></div><p class="tree__meta">1000 · Organisation</p></div>
+    </div>
+    <ul class="tree__branch">
+      <li class="tree__node">
+        <div class="tree__item">
+          <span class="tree__mark" aria-hidden="true"><i class="ri-building-4-line"></i></span>
+          <div class="tree__body"><div class="tree__name"><a class="link" href="#">Northwind UK</a><span class="badge badge--neutral"><span class="badge__dot" aria-hidden="true"></span>Parent</span></div><p class="tree__meta">1010 · Organisation</p></div>
+        </div>
+        <ul class="tree__branch">
+          <li class="tree__node">
+            <div class="tree__item is-current">
+              <button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="true" aria-controls="tvNorth" aria-label="Collapse children for North region"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+              <div class="tree__body"><div class="tree__name"><span class="tree__label" aria-current="page">North region</span><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Current</span></div><p class="tree__meta">1100 · Region · 5 branches</p></div>
+            </div>
+            <ul class="tree__branch" id="tvNorth">
+              <li class="tree__node">
+                <div class="tree__item">
+                  <button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="true" aria-controls="tvLeeds" aria-label="Collapse children for Leeds branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+                  <div class="tree__body"><div class="tree__name"><a class="link" href="#">Leeds branch</a></div><p class="tree__meta">1120 · Branch · 3 depots</p></div>
+                </div>
+                <ul class="tree__branch" id="tvLeeds">
+                  <li class="tree__node"><div class="tree__item"><span class="tree__mark" aria-hidden="true"><i class="ri-building-4-line"></i></span><div class="tree__body"><div class="tree__name"><a class="link" href="#">Leeds Central depot</a></div><p class="tree__meta">1121 · Depot · No children</p></div></div></li>
+                  <li class="tree__node"><div class="tree__item"><span class="tree__mark" aria-hidden="true"><i class="ri-building-4-line"></i></span><div class="tree__body"><div class="tree__name"><a class="link" href="#">Kirkstall depot</a></div><p class="tree__meta">1122 · Depot · No children</p></div></div></li>
+                  <li class="tree__node"><div class="tree__item"><span class="tree__mark" aria-hidden="true"><i class="ri-building-4-line"></i></span><div class="tree__body"><div class="tree__name"><a class="link" href="#">Morley depot</a></div><p class="tree__meta">1123 · Depot · No children</p></div></div></li>
+                </ul>
+              </li>
+              <li class="tree__node">
+                <div class="tree__item">
+                  <button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="false" aria-controls="tvYork" aria-label="Expand children for York branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+                  <div class="tree__body"><div class="tree__name"><a class="link" href="#">York branch</a></div><p class="tree__meta">1130 · Branch · 4 depots</p></div>
+                </div>
+                <ul class="tree__branch" id="tvYork" hidden></ul>
+              </li>
+              <li class="tree__node">
+                <div class="tree__item">
+                  <button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="false" aria-controls="tvHull" aria-label="Expand children for Hull branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+                  <div class="tree__body"><div class="tree__name"><a class="link" href="#">Hull branch</a></div><p class="tree__meta">1140 · Branch · 2 depots</p></div>
+                </div>
+                <ul class="tree__branch" id="tvHull" hidden></ul>
+              </li>
+              <li class="tree__state"><p class="tree__msg">Showing 3 of 5 branches</p><button class="btn btn--secondary btn--sm" type="button">Show 2 more</button></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+  </div>
+</section>
+</div></div>
+
+<div class="ds-cell"><h4>Branch loading</h4><div data-cell="Branch loading">
+<div class="card" style="padding:8px"><ul class="tree" aria-label="Hierarchy of York branch">
+  <li class="tree__node">
+    <div class="tree__item">
+      <button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="true" aria-controls="tvYorkL" aria-label="Collapse children for York branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+      <div class="tree__body"><div class="tree__name"><a class="link" href="#">York branch</a></div><p class="tree__meta">1130 · Branch · 4 depots</p></div>
+    </div>
+    <ul class="tree__branch" id="tvYorkL" aria-busy="true">
+      <li class="tree__state"><span class="sr" role="status">Loading children of York branch</span><span class="tree__skel" aria-hidden="true"><span class="skel"></span><span class="skel" style="width:54%"></span><span class="skel" style="width:32%"></span></span></li>
+      <li class="tree__state" aria-hidden="true"><span class="tree__skel"><span class="skel"></span><span class="skel" style="width:42%"></span><span class="skel" style="width:28%"></span></span></li>
+      <li class="tree__state" aria-hidden="true"><span class="tree__skel"><span class="skel"></span><span class="skel" style="width:60%"></span><span class="skel" style="width:30%"></span></span></li>
+    </ul>
+  </li>
+</ul></div>
+</div></div>
+
+<div class="ds-cell"><h4>Branch did not load</h4><div data-cell="Branch did not load">
+<div class="card" style="padding:8px"><ul class="tree" aria-label="Hierarchy of Hull branch">
+  <li class="tree__node">
+    <div class="tree__item">
+      <button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="true" aria-controls="tvHullE" aria-label="Collapse children for Hull branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+      <div class="tree__body"><div class="tree__name"><a class="link" href="#">Hull branch</a></div><p class="tree__meta">1140 · Branch · 2 depots</p></div>
+    </div>
+    <ul class="tree__branch" id="tvHullE">
+      <li class="tree__state"><div class="notice" role="alert"><i class="notice__i ri-error-warning-line" aria-hidden="true"></i><p class="notice__b"><b>Children did not load.</b> The server did not answer in time.</p><span class="notice__a"><button class="btn btn--secondary btn--sm" type="button">Retry</button></span></div></li>
+    </ul>
+  </li>
+</ul></div>
+</div></div>
+
+<div class="ds-cell"><h4>Branch with nothing to show</h4><div data-cell="Branch with nothing to show">
+<div class="card" style="padding:8px"><ul class="tree" aria-label="Hierarchy of Durham branch">
+  <li class="tree__node">
+    <div class="tree__item">
+      <button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="true" aria-controls="tvDurham" aria-label="Collapse children for Durham branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+      <div class="tree__body"><div class="tree__name"><a class="link" href="#">Durham branch</a></div><p class="tree__meta">1150 · Branch · 1 depot</p></div>
+    </div>
+    <ul class="tree__branch" id="tvDurham">
+      <li class="tree__state"><p class="tree__msg">No child units to show. The depot may have moved since this page loaded.</p></li>
+    </ul>
+  </li>
+</ul></div>
+</div></div>
+
+<div class="ds-cell"><h4>Paged branch</h4><div data-cell="Paged branch">
+<div class="card" style="padding:8px"><ul class="tree" aria-label="Hierarchy of South region">
+  <li class="tree__node">
+    <div class="tree__item">
+      <button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="true" aria-controls="tvSouth" aria-label="Collapse children for South region"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+      <div class="tree__body"><div class="tree__name"><a class="link" href="#">South region</a></div><p class="tree__meta">1200 · Region · 60 branches</p></div>
+    </div>
+    <ul class="tree__branch" id="tvSouth">
+      <li class="tree__node"><div class="tree__item"><button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="false" aria-controls="tvBath" aria-label="Expand children for Bath branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><div class="tree__body"><div class="tree__name"><a class="link" href="#">Bath branch</a></div><p class="tree__meta">1226 · Branch · 2 depots</p></div></div><ul class="tree__branch" id="tvBath" hidden></ul></li>
+      <li class="tree__node"><div class="tree__item"><button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="false" aria-controls="tvBristol" aria-label="Expand children for Bristol branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><div class="tree__body"><div class="tree__name"><a class="link" href="#">Bristol branch</a></div><p class="tree__meta">1227 · Branch · 5 depots</p></div></div><ul class="tree__branch" id="tvBristol" hidden></ul></li>
+      <li class="tree__state"><p class="tree__msg">26–50 of 60 branches</p><nav class="pager pager--compact" aria-label="Branches of South region"><div class="pager__n"><button class="pg" type="button" aria-label="Previous page"><i class="ri-arrow-left-s-line" aria-hidden="true"></i></button><span class="pager__c">Page 2 of 3</span><button class="pg" type="button" aria-label="Next page"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button></div></nav></li>
+    </ul>
+  </li>
+</ul></div>
+</div></div>
+
+<div class="ds-cell"><h4>Depth limit and a repeated unit</h4><div data-cell="Depth limit and a repeated unit">
+<div class="card" style="padding:8px"><ul class="tree" aria-label="Hierarchy of Leeds branch">
+  <li class="tree__node">
+    <div class="tree__item">
+      <button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="true" aria-controls="tvLeedsLim" aria-label="Collapse children for Leeds branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+      <div class="tree__body"><div class="tree__name"><a class="link" href="#">Leeds branch</a></div><p class="tree__meta">1120 · Branch · 2 children</p></div>
+    </div>
+    <ul class="tree__branch" id="tvLeedsLim">
+      <li class="tree__node"><div class="tree__item"><span class="tree__mark" aria-hidden="true"><i class="ri-building-4-line"></i></span><div class="tree__body"><div class="tree__name"><a class="link" href="#">Morley depot</a></div><p class="tree__meta">1123 · Depot · 6 children</p><p class="tree__note"><i class="ri-information-line" aria-hidden="true"></i>Open this unit to explore deeper levels.</p></div></div></li>
+      <li class="tree__node"><div class="tree__item"><span class="tree__mark" aria-hidden="true"><i class="ri-loop-left-line"></i></span><div class="tree__body"><div class="tree__name"><a class="link" href="#">Northwind UK</a></div><p class="tree__meta">1010 · Organisation · 3 children</p><p class="tree__note"><i class="ri-information-line" aria-hidden="true"></i>This unit repeats in the hierarchy, so it is not expanded again.</p></div></div></li>
+    </ul>
+  </li>
+</ul></div>
+</div></div>
+
+<div class="ds-cell"><h4>Narrow container: tree--tight</h4><div data-cell="Narrow container: tree--tight" style="max-width:320px">
+<div class="card" style="padding:8px"><ul class="tree tree--tight" aria-label="Hierarchy of North region">
+  <li class="tree__node">
+    <div class="tree__item"><span class="tree__mark" aria-hidden="true"><i class="ri-building-4-line"></i></span><div class="tree__body"><div class="tree__name"><a class="link" href="#">Northwind UK</a><span class="badge badge--neutral"><span class="badge__dot" aria-hidden="true"></span>Parent</span></div><p class="tree__meta">1010 · Organisation</p></div></div>
+    <ul class="tree__branch">
+      <li class="tree__node">
+        <div class="tree__item is-current"><button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="true" aria-controls="tvNorthT" aria-label="Collapse children for North region"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><div class="tree__body"><div class="tree__name"><span class="tree__label" aria-current="page">North region</span><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Current</span></div><p class="tree__meta">1100 · Region · 5 branches</p></div></div>
+        <ul class="tree__branch" id="tvNorthT">
+          <li class="tree__node"><div class="tree__item"><button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="false" aria-controls="tvLeedsT" aria-label="Expand children for Leeds branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><div class="tree__body"><div class="tree__name"><a class="link" href="#">Leeds branch</a></div><p class="tree__meta">1120 · Branch · 3 depots</p></div></div><ul class="tree__branch" id="tvLeedsT" hidden></ul></li>
+          <li class="tree__node"><div class="tree__item"><button class="iconbtn iconbtn--sm tree__tog" type="button" aria-expanded="false" aria-controls="tvYorkT" aria-label="Expand children for York branch"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button><div class="tree__body"><div class="tree__name"><a class="link" href="#">York branch</a></div><p class="tree__meta">1130 · Branch · 4 depots</p></div></div><ul class="tree__branch" id="tvYorkT" hidden></ul></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul></div>
+</div></div>
+
+<div class="ds-cell"><h4>Selection widget: role="tree"</h4><div data-cell="Selection widget: role=tree">
+<div class="card" style="padding:12px 8px"><p class="caption" id="tvPickL" style="margin:0 0 4px 8px">Move 12 vehicles to</p>
+<ul class="tree" role="tree" aria-labelledby="tvPickL">
+  <li class="tree__node" role="treeitem" aria-expanded="true" aria-level="1" aria-setsize="2" aria-posinset="1" aria-labelledby="tvPick1" tabindex="-1">
+    <div class="tree__item"><span class="tree__mark" aria-hidden="true"><i class="ri-arrow-right-s-line"></i></span><div class="tree__body"><div class="tree__name"><span class="tree__label" id="tvPick1">Leeds branch</span></div><p class="tree__meta">3 depots</p></div></div>
+    <ul class="tree__branch" role="group">
+      <li class="tree__node" role="treeitem" aria-level="2" aria-setsize="3" aria-posinset="1" aria-selected="false" tabindex="-1"><div class="tree__item"><span class="tree__mark" aria-hidden="true"><i class="ri-building-4-line"></i></span><div class="tree__body"><div class="tree__name"><span class="tree__label">Leeds Central depot</span></div></div></div></li>
+      <li class="tree__node" role="treeitem" aria-level="2" aria-setsize="3" aria-posinset="2" aria-selected="true" tabindex="0"><div class="tree__item"><span class="tree__mark" aria-hidden="true"><i class="ri-building-4-line"></i></span><div class="tree__body"><div class="tree__name"><span class="tree__label">Kirkstall depot</span></div></div></div></li>
+      <li class="tree__node" role="treeitem" aria-level="2" aria-setsize="3" aria-posinset="3" aria-selected="false" tabindex="-1"><div class="tree__item"><span class="tree__mark" aria-hidden="true"><i class="ri-building-4-line"></i></span><div class="tree__body"><div class="tree__name"><span class="tree__label">Morley depot</span></div></div></div></li>
+    </ul>
+  </li>
+  <li class="tree__node" role="treeitem" aria-expanded="false" aria-level="1" aria-setsize="2" aria-posinset="2" aria-labelledby="tvPick2" tabindex="-1">
+    <div class="tree__item"><span class="tree__mark" aria-hidden="true"><i class="ri-arrow-right-s-line"></i></span><div class="tree__body"><div class="tree__name"><span class="tree__label" id="tvPick2">York branch</span></div><p class="tree__meta">4 depots</p></div></div>
+  </li>
+</ul></div>
+</div></div>
+
+</div>
+</body></html>

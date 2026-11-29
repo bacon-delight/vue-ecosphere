@@ -1,0 +1,78 @@
+<!-- @dsCard group="Feedback" height=470 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Menu · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}[data-cell] .menu,[data-cell] .notif{position:static;opacity:1;visibility:visible;transform:none;pointer-events:auto}</style>
+</head><body>
+<div class="ds-grid"><div class="ds-cell"><h4>Account menu</h4><div data-cell="Account menu" style="position:relative;min-height:330px"><div class="menu menu--right is-open" id="acctMenu" role="menu" aria-labelledby="acctBtn">
+        <div class="menu__who">
+          <span class="avatar avatar--sm" aria-hidden="true">AJ</span>
+          <span class="menu__who-b">
+            <span class="menu__who-top"><span class="menu__who-n">Alex Jordan</span><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Admin</span></span>
+            <span class="menu__who-h">alex.jordan@example.com</span>
+          </span>
+        </div>
+        <button class="menu__opt" role="menuitem" type="button"><i class="ri-user-3-line" aria-hidden="true"></i><span class="lbl">Profile</span></button>
+        <button class="menu__opt" role="menuitem" type="button"><i class="ri-settings-3-line" aria-hidden="true"></i><span class="lbl">Settings</span></button>
+        <button class="menu__opt" role="menuitem" type="button"><i class="ri-team-line" aria-hidden="true"></i><span class="lbl">Members</span></button>
+        <button class="menu__opt" role="menuitem" type="button"><i class="ri-keyboard-line" aria-hidden="true"></i><span class="lbl">Keyboard shortcuts</span></button>
+        <div class="menu__sep" role="separator"></div>
+        <button class="menu__opt" role="menuitem" type="button"><i class="ri-logout-box-r-line" aria-hidden="true"></i><span class="lbl">Sign out</span></button>
+        <div class="menu__foot menu__foot--split">
+          <span class="menu__who-h">Northwind workspace</span>
+          <button class="link link--ul" type="button">Switch</button>
+        </div>
+      </div></div></div>
+<div class="ds-cell"><h4>Filter menu</h4><div data-cell="Filter menu" style="position:relative;min-height:261px"><div class="is-open menu menu--wide" role="menu" aria-label="Filter requests">
+
+      <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button" data-fil="status" data-v="starred">
+        <span class="check" aria-hidden="true"><i class="ri-check-line" aria-hidden="true"></i></span>
+        <span class="lbl">Starred</span></button>
+      <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button" data-fil="status" data-v="awaiting">
+        <span class="check" aria-hidden="true"><i class="ri-check-line" aria-hidden="true"></i></span>
+        <span class="lbl">Awaiting review</span></button>
+      <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button" data-fil="status" data-v="replied">
+        <span class="check" aria-hidden="true"><i class="ri-check-line" aria-hidden="true"></i></span>
+        <span class="lbl">Replied</span></button>
+      <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button" data-fil="status" data-v="call">
+        <span class="check" aria-hidden="true"><i class="ri-check-line" aria-hidden="true"></i></span>
+        <span class="lbl">Scheduled</span></button>
+      <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button" data-fil="status" data-v="callheld">
+        <span class="check" aria-hidden="true"><i class="ri-check-line" aria-hidden="true"></i></span>
+        <span class="lbl">Call Held</span></button>
+      <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button" data-fil="status" data-v="none">
+        <span class="check" aria-hidden="true"><i class="ri-check-line" aria-hidden="true"></i></span>
+        <span class="lbl">Inactive</span></button>
+
+    </div></div></div>
+<div class="ds-cell"><h4>Range menu</h4><div data-cell="Range menu" style="position:relative;min-height:153px"><div class="menu rangemenu is-open" id="rangeMenuA" role="menu" aria-labelledby="rangeBtnA"><button class="menu__opt on" role="menuitem" type="button" data-setrange="A" data-range="week">Week<i class="tick ri-check-line" aria-hidden="true"></i></button><button class="menu__opt" role="menuitem" type="button" data-setrange="A" data-range="month">Month<i class="tick ri-check-line" aria-hidden="true"></i></button><button class="menu__opt" role="menuitem" type="button" data-setrange="A" data-range="all">All time<i class="tick ri-check-line" aria-hidden="true"></i></button></div></div></div>
+<div class="ds-cell"><h4>Long checklist, fixed footer</h4><div data-cell="Long checklist, fixed footer" style="position:relative;min-height:380px"><div class="menu menu--scroll is-open" role="menu" aria-label="Columns and density" style="max-height:368px">
+  <p class="menu__head">Columns</p>
+  <div class="menu__scroll">
+    <button class="menu__opt on" role="menuitemcheckbox" aria-checked="true" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Request</span></button>
+    <button class="menu__opt on" role="menuitemcheckbox" aria-checked="true" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Owner</span></button>
+    <button class="menu__opt on" role="menuitemcheckbox" aria-checked="true" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Status</span></button>
+    <button class="menu__opt on" role="menuitemcheckbox" aria-checked="true" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Age</span></button>
+    <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Seats</span></button>
+    <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Destination</span></button>
+    <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Region</span></button>
+    <button class="menu__opt on" role="menuitemcheckbox" aria-checked="true" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Updated</span></button>
+    <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Created by</span></button>
+    <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Reference</span></button>
+    <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Cost centre</span></button>
+    <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Approver</span></button>
+  </div>
+  <div class="menu__foot">
+    <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Compact rows</span></button>
+  </div>
+</div></div></div></div>
+</body></html>

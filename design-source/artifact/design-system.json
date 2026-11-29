@@ -1,0 +1,163 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Uploads": {
+      "files": {
+        "Screenshot~202026-09-15~20at~2012.09.48~20AM.png": {
+          "blob": "a862c843b8988b1ffd7912beb3a06e4c",
+          "name": "Screenshot 2026-09-15 at 12.09.48 AM.png",
+          "sha256": "47a88b66b19a5a7dab9abbdcb7aac59569e3b4674b9363e207e1f68441e59b60",
+          "size": 154595,
+          "type": "image/png"
+        },
+        "Screenshot~202026-09-15~20at~2012.10.21~20AM.png": {
+          "blob": "e1ca93cef4dcc63f62bf377291572c1a",
+          "name": "Screenshot 2026-09-15 at 12.10.21 AM.png",
+          "sha256": "1d072bee71471f1168dc83a8c14d1867c5290aaa5a4fe3b6c5bc3811116dc592",
+          "size": 23737,
+          "type": "image/png"
+        },
+        "Screenshot~202026-09-15~20at~2012.10.53~20AM.png": {
+          "blob": "ef4642a490e45fc9f4a962795f72a563",
+          "name": "Screenshot 2026-09-15 at 12.10.53 AM.png",
+          "sha256": "3ee44f8da42cdfb168cc6a57154031c08fa206f1509c0f8c424f304f3af30ac9",
+          "size": 16952,
+          "type": "image/png"
+        },
+        "Screenshot~202026-09-16~20at~2011.14.24~20AM.png": {
+          "blob": "a5122ed230d87606c409d71d9da925cc",
+          "name": "Screenshot 2026-09-16 at 11.14.24 AM.png",
+          "sha256": "53cefebd329781476a115eeac5afece6d32834f0f0a82d10bee8d711e227cc30",
+          "size": 784554,
+          "type": "image/png"
+        },
+        "Screenshot~202026-09-16~20at~2011.14.39~20AM.png": {
+          "blob": "455f46e61e0635b5d71264fa828e9bad",
+          "name": "Screenshot 2026-09-16 at 11.14.39 AM.png",
+          "sha256": "20d18f2f6d0437f16662b3e5feb7dbe9ec69e602008aeb95c810ec74a9ebbd50",
+          "size": 122738,
+          "type": "image/png"
+        },
+        "Screenshot~202026-09-16~20at~2011.14.58~20AM.png": {
+          "blob": "284fe665cce8d07a59ff5089970bfd59",
+          "name": "Screenshot 2026-09-16 at 11.14.58 AM.png",
+          "sha256": "4b9fcaae094337eeb51092e8529e4e01e6e78cef24550d49878d8790c7cc6f4c",
+          "size": 151014,
+          "type": "image/png"
+        },
+        "draw-114ea98e-4a83-4766-9909-6c0baa89c571.png": {
+          "blob": "09046eca537b186cd24b0b0c25be87b2",
+          "name": "draw-114ea98e-4a83-4766-9909-6c0baa89c571.png",
+          "sha256": "09f729be5b9ac2585043e8b5469c80438a4dfb56e0dca40c280e4121cce67600",
+          "size": 57482,
+          "type": "image/png"
+        },
+        "draw-3768ff1c-7018-46d1-ad99-69c49523c76c.png": {
+          "blob": "5a5b35182082351982126fa0e7106c84",
+          "name": "draw-3768ff1c-7018-46d1-ad99-69c49523c76c.png",
+          "sha256": "dc09e9e277ad868577e78d14fa41b0eac0e02d2982a8ec47a4c17132f4b73c2a",
+          "size": 44953,
+          "type": "image/png"
+        },
+        "draw-f1932bd4-cabe-4fcb-bce4-e77b1920e144.png": {
+          "blob": "c5f8d0ac70b8f631b2c960e6138460a4",
+          "name": "draw-f1932bd4-cabe-4fcb-bce4-e77b1920e144.png",
+          "sha256": "34c40539965cc0f3662bab604c5a78734bc71c0f764f6600320120d8ae2bfcc1",
+          "size": 42500,
+          "type": "image/png"
+        }
+      },
+      "name": "Uploads",
+      "order": []
+    },
+    "notes": {
+      "files": {},
+      "name": "notes",
+      "order": []
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-09-18T06:16:45.189Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": [
+      "project/BUILD.md",
+      "project/docs/components/Actions/Button/Button.md",
+      "project/docs/components/Actions/IconButton/IconButton.md",
+      "project/docs/components/Actions/Link/Link.md",
+      "project/docs/components/Data/Avatar/Avatar.md",
+      "project/docs/components/Data/Badge/Badge.md",
+      "project/docs/components/Data/EmptyState/EmptyState.md",
+      "project/docs/components/Data/ListRow/ListRow.md",
+      "project/docs/components/Data/RowGroup/RowGroup.md",
+      "project/docs/components/Data/Score/Score.md",
+      "project/docs/components/Data/Skeleton/Skeleton.md",
+      "project/docs/components/Data/Stat/Stat.md",
+      "project/docs/components/Data/Tags/Tags.md",
+      "project/docs/components/Data/TaskRow/TaskRow.md",
+      "project/docs/components/Data/Thread/Thread.md",
+      "project/docs/components/Data/Timeline/Timeline.md",
+      "project/docs/components/Feedback/ComposeModal/ComposeModal.md",
+      "project/docs/components/Feedback/Dialog/Dialog.md",
+      "project/docs/components/Feedback/Drawer/Drawer.md",
+      "project/docs/components/Feedback/Menu/Menu.md",
+      "project/docs/components/Feedback/Notice/Notice.md",
+      "project/docs/components/Feedback/Notifications/Notifications.md",
+      "project/docs/components/Feedback/Toast/Toast.md",
+      "project/docs/components/Forms/Composer/Composer.md",
+      "project/docs/components/Forms/SearchField/SearchField.md",
+      "project/docs/components/Forms/TextField/TextField.md",
+      "project/docs/components/Layout/AppShell/AppShell.md",
+      "project/docs/components/Layout/Card/Card.md",
+      "project/docs/components/Layout/Hero/Hero.md",
+      "project/docs/components/Navigation/FilterChips/FilterChips.md",
+      "project/docs/components/Navigation/Pager/Pager.md",
+      "project/docs/components/Navigation/Tabs/Tabs.md",
+      "project/docs/components/Typography/Type/Type.md"
+    ]
+  },
+  "groups": [
+    "Uploads",
+    "notes"
+  ],
+  "layout": "files",
+  "libraries": [
+    {
+      "file": "components/lib/react.production.min.js",
+      "global": "React",
+      "name": "react",
+      "version": "18.3.1"
+    },
+    {
+      "file": "components/lib/react-dom.production.min.js",
+      "global": "ReactDOM",
+      "name": "react-dom",
+      "version": "18.3.1"
+    }
+  ],
+  "namespace": "Ecosphere_58d150",
+  "sections": {},
+  "source": {
+    "app": "claude-design",
+    "exportedAt": "2026-09-18T06:16:45.189Z",
+    "projectId": "b908864b-ff47-4794-9892-b35bd37b2bd5",
+    "url": "https://claude.ai/design/p/b908864b-ff47-4794-9892-b35bd37b2bd5",
+    "v": 1,
+    "upgradedAt": "2026-09-18T06:36:23Z"
+  },
+  "title": "Ecosphere Design System",
+  "lastChange": {
+    "by": "Dipanjan",
+    "at": "2026-11-29T14:59:17Z",
+    "via": "Claude Code",
+    "note": "Spacing audit from the vue-ecosphere 1.0 build: 16 rule fixes in components/bundle.css — balanced empty-state help line; fgrid--first; checkbox labels hug their text; CycleSelect tick at the right edge; straight task-row dividers; one-line notice keeps Retry on the text line; thread status bar rules restored from the annotated source; step and cite glyphs sized to their boxes; 16px plot-to-legend gap and flush stat heads in charts; zero line and in-plot labels no longer steal chart hover; meter bar keeps 40% in a leader row. Type preview: do/don't labels wrap with room."
+  },
+  "upgraded": {
+    "v": 1,
+    "at": "2026-09-18T06:36:23Z",
+    "from": "claude-design"
+  }
+}

@@ -1,0 +1,34 @@
+<!-- @dsCard group="Actions" page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Button · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid"><div class="ds-cell"><h4>Primary</h4><div data-cell="Primary" style=""><button class="btn btn--primary" id="newBtn" type="button">
+            <i class="ri-add-line" aria-hidden="true"></i>New request</button></div></div>
+<div class="ds-cell"><h4>Primary small</h4><div data-cell="Primary small" style=""><button class="btn btn--primary btn--sm" type="button" data-act="activity" data-id="felipe-alfaro">View activity</button></div></div>
+<div class="ds-cell"><h4>Secondary</h4><div data-cell="Secondary" style=""><button class="btn btn--secondary" type="button">Browse all records</button></div></div>
+<div class="ds-cell"><h4>Danger</h4><div data-cell="Danger" style=""><button class="btn btn--danger" type="button"><i class="ri-delete-bin-line" aria-hidden="true"></i>Delete request</button></div></div>
+<div class="ds-cell"><h4>Danger small</h4><div data-cell="Danger small" style=""><button class="btn btn--danger btn--sm" type="button">Revoke access</button></div></div>
+<div class="ds-cell"><h4>Tertiary</h4><div data-cell="Tertiary" style=""><button class="btn btn--tertiary" type="button">Cancel</button></div></div>
+<div class="ds-cell"><h4>Disabled</h4><div data-cell="Disabled" style=""><button class="btn btn--primary" type="button" disabled><i class="ri-add-line" aria-hidden="true"></i>New request</button></div></div>
+<div class="ds-cell"><h4>On fill (hero)</h4><div data-cell="On fill (hero)" style=""><div style="background:var(--accent-press);padding:20px;border-radius:var(--r-lg);display:inline-block"><div class="hero__cta">
+          <button class="btn btn--onfill" type="button" id="openPicks">Message them <i class="arr ri-arrow-right-line" aria-hidden="true"></i></button>
+          <button class="btn btn--ghostfill" type="button">Browse all records</button>
+        </div></div></div></div>
+<div class="ds-cell"><h4>Split button</h4><div data-cell="Split button" style=""><div class="split-btn">
+        <button class="btn btn--primary btn--sm" id="cSend" type="button">
+          <i class="ri-send-plane-line" aria-hidden="true"></i><span id="cSendLbl">Send</span></button>
+        <button class="split-btn__c" id="cSchedBtn" type="button" data-tip-l="" data-tip="Schedule send" aria-label="Schedule send" aria-haspopup="menu" aria-expanded="false">
+          <i class="ri-arrow-down-s-line" aria-hidden="true"></i></button>
+      </div></div></div></div>
+</body></html>

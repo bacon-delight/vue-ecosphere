@@ -1,0 +1,46 @@
+<!-- @dsCard group="Data" height=1105 width=900 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>KeyValue · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>On its own</h4><div data-cell="On its own" style="max-width:360px"><dl class="kv"><dt>Seats</dt><dd class="num">1,012</dd><dt>Students</dt><dd class="num">916</dd><dt>Spare</dt><dd class="num">96</dd><dt>Largest section</dt><dd>Grade 9-B · 44</dd></dl></div></div><div class="ds-cell"><h4>Inside a card</h4><div data-cell="Inside a card" style="max-width:520px"><div class="card"><div class="card__body"><p class="eyebrow">Admission record</p><dl class="kv" style="margin-top:14px"><dt>Applicant</dt><dd>Aarav Nilesh Shah</dd><dt>Applying to</dt><dd>Grade 6</dd><dt>Cycle</dt><dd class="num">2027–28</dd><dt>Guardian</dt><dd>Nilesh Shah · +91 98200 11234</dd><dt>Previous school</dt><dd>St Xavier’s High School, Andheri — a name long enough to wrap onto a second line inside its own column</dd></dl></div></div></div></div>
+<div class="ds-cell"><h4>Facts grid, with section headings</h4><div data-cell="Facts grid, with section headings"><div class="card"><div class="card__body">
+  <h3 class="kv__h">Product</h3>
+  <dl class="kv kv--grid">
+    <div><dt>Name</dt><dd>Ceramic pour-over kettle, 1.2 litre, matte stone glaze</dd></div>
+    <div><dt>SKU</dt><dd class="num">SKU-CK12-STONE-0042-EU-RETAIL-2026-B</dd></div>
+    <div><dt>Category</dt><dd>Kitchen · Brewing</dd></div>
+    <div><dt>Supplier</dt><dd class="kv__empty"><span aria-hidden="true">—</span><span class="sr">Not recorded</span></dd></div>
+    <div><dt>Fragile</dt><dd>Yes</dd></div>
+    <div><dt>Discontinued</dt><dd>No</dd></div>
+  </dl>
+  <h3 class="kv__h">Stock and pricing</h3>
+  <dl class="kv kv--grid">
+    <div><dt>Unit price</dt><dd class="num">24.90</dd></div>
+    <div><dt>Units in stock</dt><dd class="num">1,284</dd></div>
+    <div><dt>Reorder point</dt><dd class="num">300</dd></div>
+    <div><dt>Warehouse</dt><dd>North distribution centre, aisle 14, bay C</dd></div>
+    <div><dt>Last stocktake</dt><dd>12 Nov 2026</dd></div>
+    <div><dt>Next delivery</dt><dd class="kv__empty"><span aria-hidden="true">—</span><span class="sr">Not recorded</span></dd></div>
+  </dl>
+</div></div></div></div>
+<div class="ds-cell"><h4>Facts grid in a narrow column: one fact per row</h4><div data-cell="Facts grid in a narrow column: one fact per row" style="max-width:260px">
+  <dl class="kv kv--grid">
+    <div><dt>Order</dt><dd class="num">ORD-2026-000184-7731-AX</dd></div>
+    <div><dt>Gift wrapped</dt><dd>No</dd></div>
+    <div><dt>Delivery note</dt><dd class="kv__empty"><span aria-hidden="true">—</span><span class="sr">Not recorded</span></dd></div>
+    <div><dt>Tracking link</dt><dd>https://tracking.example.com/parcels/7731AX0184/status</dd></div>
+  </dl>
+</div></div>
+</div>
+</body></html>

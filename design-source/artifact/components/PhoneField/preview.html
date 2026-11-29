@@ -1,0 +1,20 @@
+<!-- @dsCard group="Forms" height=320 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>PhoneField · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid"><div class="ds-cell"><h4>Phone</h4><div data-cell="Phone"><div class="field field--first"><label class="field__l">Mobile</label><span class="phonefield"><button class="phonefield__cc" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Dial code, currently +91">+91<i class="ri-arrow-down-s-line" aria-hidden="true"></i></button><span class="phonefield__sep" aria-hidden="true"></span><input class="phonefield__in" type="tel" inputmode="tel" autocomplete="tel" value="98765 43210" aria-label="Phone number"></span><p class="field__hint">We only use it for delivery alerts.</p></div></div></div>
+<div class="ds-cell"><h4>Empty</h4><div data-cell="Empty"><div class="field field--first"><label class="field__l">Work phone</label><span class="phonefield"><button class="phonefield__cc" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Dial code, currently +1">+1<i class="ri-arrow-down-s-line" aria-hidden="true"></i></button><span class="phonefield__sep" aria-hidden="true"></span><input class="phonefield__in" type="tel" inputmode="tel" autocomplete="tel" value="" placeholder="(555) 000-0000" aria-label="Phone number"></span></div></div></div>
+<div class="ds-cell"><h4>Not a number</h4><div data-cell="Not a number"><div class="field field--first"><label class="field__l">Mobile</label><span class="phonefield" aria-invalid="true"><button class="phonefield__cc" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Dial code, currently +44">+44<i class="ri-arrow-down-s-line" aria-hidden="true"></i></button><span class="phonefield__sep" aria-hidden="true"></span><input class="phonefield__in" type="tel" inputmode="tel" autocomplete="tel" value="7700 90" aria-label="Phone number"></span><p class="field__err"><i class="ri-error-warning-line" aria-hidden="true"></i>A UK mobile has ten digits after the dial code.</p></div></div></div>
+<div class="ds-cell"><h4>Disabled</h4><div data-cell="Disabled"><div class="field field--first"><label class="field__l">Mobile</label><span class="phonefield"><button class="phonefield__cc" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Dial code, currently +91" disabled="">+91<i class="ri-arrow-down-s-line" aria-hidden="true"></i></button><span class="phonefield__sep" aria-hidden="true"></span><input class="phonefield__in" type="tel" inputmode="tel" autocomplete="tel" value="98765 43210" disabled="" aria-label="Phone number"></span><p class="field__hint">Verified numbers are changed from account settings.</p></div></div></div></div>
+</body></html>

@@ -1,0 +1,20 @@
+<!-- @dsCard group="Forms" height=340 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>EmailField · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid"><div class="ds-cell"><h4>Email</h4><div data-cell="Email"><div class="field field--first"><label class="field__l" for="eW">Email<i class="req" aria-hidden="true">*</i></label><span class="ifield"><i class="ifield__ico ri-mail-line" aria-hidden="true"></i><input class="input" id="eW" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com"></span></div></div></div>
+<div class="ds-cell"><h4>Filled</h4><div data-cell="Filled"><div class="field field--first"><label class="field__l" for="eF">Email</label><span class="ifield"><i class="ifield__ico ri-mail-line" aria-hidden="true"></i><input class="input" id="eF" type="email" value="kiara.casmer@northwind.example" autocomplete="email"></span><p class="field__hint">The address every notification goes to.</p></div></div></div>
+<div class="ds-cell"><h4>Bounced</h4><div data-cell="Bounced"><div class="field field--first"><label class="field__l" for="eB">Email</label><span class="ifield"><i class="ifield__ico ri-mail-line" aria-hidden="true"></i><input class="input" id="eB" type="email" value="h.cole@example" aria-invalid="true"></span><p class="field__err"><i class="ri-error-warning-line" aria-hidden="true"></i>That address is missing a domain, like .com.</p></div></div></div>
+<div class="ds-cell"><h4>Read-only</h4><div data-cell="Read-only"><div class="field field--first"><label class="field__l" for="eR">Sign-in email</label><span class="ifield"><i class="ifield__ico ri-mail-line" aria-hidden="true"></i><input class="input" id="eR" type="email" value="kiara.casmer@northwind.example" disabled=""></span><p class="field__hint">Ask an owner to change the sign-in address.</p></div></div></div></div>
+</body></html>

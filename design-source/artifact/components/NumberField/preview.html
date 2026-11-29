@@ -1,0 +1,20 @@
+<!-- @dsCard group="Forms" height=300 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>NumberField · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid"><div class="ds-cell"><h4>Number</h4><div data-cell="Number"><div class="field field--first"><label class="field__l" for="nQty">Quantity</label><input class="input input--num" id="nQty" type="text" inputmode="numeric" value="12" autocomplete="off"><p class="field__hint">Whole units only.</p></div></div></div>
+<div class="ds-cell"><h4>Stepper</h4><div data-cell="Stepper"><div class="field field--first"><label class="field__l" for="nSeat">Seats</label><span class="stepper"><input class="input input--num" id="nSeat" type="text" inputmode="numeric" value="8" autocomplete="off"><button class="stepper__b stepper__b--up" type="button" aria-label="Increase"><i class="ri-arrow-up-s-line" aria-hidden="true"></i></button><button class="stepper__b stepper__b--dn" type="button" aria-label="Decrease"><i class="ri-arrow-down-s-line" aria-hidden="true"></i></button></span></div></div></div>
+<div class="ds-cell"><h4>With a unit</h4><div data-cell="With a unit"><div class="field field--first"><label class="field__l" for="nTo">Timeout</label><span class="stepper"><input class="input input--num" id="nTo" type="text" inputmode="numeric" value="30" autocomplete="off" style="padding-right:86px"><span class="input__unit">sec</span><button class="stepper__b stepper__b--up" type="button" aria-label="Increase"><i class="ri-arrow-up-s-line" aria-hidden="true"></i></button><button class="stepper__b stepper__b--dn" type="button" aria-label="Decrease" disabled=""><i class="ri-arrow-down-s-line" aria-hidden="true"></i></button></span><p class="field__hint">Between 5 and 300 seconds.</p></div></div></div>
+<div class="ds-cell"><h4>Out of range</h4><div data-cell="Out of range"><div class="field field--first"><label class="field__l" for="nRt">Retries</label><input class="input input--num" id="nRt" type="text" inputmode="numeric" value="14" aria-invalid="true" autocomplete="off"><p class="field__err"><i class="ri-error-warning-line" aria-hidden="true"></i>Ten retries is the most this plan allows.</p></div></div></div></div>
+</body></html>

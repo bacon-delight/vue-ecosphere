@@ -1,0 +1,20 @@
+<!-- @dsCard group="Forms" height=460 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TimePicker · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}
+[data-cell] .menu{position:static;opacity:1;visibility:visible;transform:none;pointer-events:auto}</style>
+</head><body>
+<div class="ds-grid"><div class="ds-cell"><h4>Time field</h4><div data-cell="Time field"><div class="field field--first"><label class="field__l" for="tAt">Send at</label><span class="ifield"><i class="ifield__ico ri-time-line" aria-hidden="true"></i><input class="input" id="tAt" type="text" value="09:30 AM" autocomplete="off"></span><p class="field__hint">Your timezone, GMT+5:30.</p></div></div></div>
+<div class="ds-cell"><h4>Empty</h4><div data-cell="Empty"><div class="field field--first"><label class="field__l" for="tRm">Reminder</label><span class="ifield"><i class="ifield__ico ri-time-line" aria-hidden="true"></i><input class="input" id="tRm" type="text" placeholder="HH:MM AM" autocomplete="off"></span></div></div></div>
+<div class="ds-cell"><h4>Times</h4><div data-cell="Times" style="width:180px;position:relative;min-height:300px"><div class="menu menu--narrow is-open" role="dialog" aria-label="Choose a time"><div class="timelist" role="listbox" aria-label="Times"><p class="timelist__sec">Morning</p><button class="timeopt" type="button" role="option">08:00 AM</button><button class="timeopt" type="button" role="option">08:30 AM</button><button class="timeopt" type="button" role="option">09:00 AM</button><button class="timeopt on" type="button" role="option" aria-selected="true">09:30 AM<i class="ri-check-line" aria-hidden="true"></i></button><button class="timeopt" type="button" role="option">10:00 AM</button><button class="timeopt" type="button" role="option">10:30 AM</button><button class="timeopt" type="button" role="option">11:00 AM</button><button class="timeopt" type="button" role="option">11:30 AM</button><p class="timelist__sec">Afternoon</p><button class="timeopt" type="button" role="option">12:00 PM</button><button class="timeopt" type="button" role="option">12:30 PM</button><button class="timeopt" type="button" role="option">01:00 PM</button><button class="timeopt" type="button" role="option">01:30 PM</button><button class="timeopt" type="button" role="option">02:00 PM</button></div></div></div></div></div>
+</body></html>

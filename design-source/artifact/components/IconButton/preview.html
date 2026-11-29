@@ -1,0 +1,29 @@
+<!-- @dsCard group="Actions" page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>IconButton · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid"><div class="ds-cell"><h4>Default with dot</h4><div data-cell="Default with dot" style=""><button class="iconbtn" id="notifBtn" type="button" data-tip="Notifications" aria-label="Notifications" aria-haspopup="menu" aria-expanded="false" aria-controls="notifMenu">
+        <i class="ri-notification-3-line" aria-hidden="true"></i>
+        <span class="iconbtn__dot" aria-hidden="true"></span>
+      </button></div></div>
+<div class="ds-cell"><h4>Small</h4><div data-cell="Small" style=""><button class="iconbtn iconbtn--sm" id="filBtn" type="button" data-tip="Filter" aria-label="Filter requests" aria-haspopup="menu" aria-expanded="false">
+                <i class="ri-filter-3-line" aria-hidden="true"></i>
+              </button></div></div>
+<div class="ds-cell"><h4>Outlined</h4><div data-cell="Outlined" style=""><button class="iconbtn iconbtn--out" type="button" data-tip="Save record" aria-label="Save record"><i class="ri-bookmark-line" aria-hidden="true"></i></button></div></div>
+<div class="ds-cell"><h4>Star on / off</h4><div data-cell="Star on / off" style=""><div style="display:inline-flex;gap:8px"><button class="iconbtn iconbtn--sm iconbtn--star is-on" type="button" data-tip="Starred" aria-pressed="true" aria-label="Remove star"><i class="ri-star-fill" aria-hidden="true"></i></button>
+<button class="iconbtn iconbtn--sm iconbtn--star" type="button" data-tip="Star" aria-pressed="false" aria-label="Add star"><i class="ri-star-line" aria-hidden="true"></i></button></div></div></div>
+<div class="ds-cell"><h4>Rail toggle</h4><div data-cell="Rail toggle" style=""><button class="railbtn" type="button" data-tip="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true">
+      <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+    </button></div></div></div>
+</body></html>

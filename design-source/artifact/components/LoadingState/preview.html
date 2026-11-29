@@ -1,0 +1,114 @@
+<!-- @dsCard group="Feedback" height=2100 width=1000 page subtitle="Skeleton, then an error with Retry, an empty result or the content" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>LoadingState · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}
+/* Card harness only: .drawer is position:fixed, so it is switched to absolute
+   inside its own containing block. ds-sec stands in for the screen's own
+   drawer sections. Not design-system CSS. */
+.stage{position:relative;height:560px;border-radius:8px;overflow:hidden;background:var(--app-canvas)}
+.stage .drawer,.stage .dlgscrim{position:absolute}
+.ds-sec{padding:14px 10px}
+.ds-sec+.ds-sec{border-top:1px solid var(--border)}
+.ds-sec>h3{margin:0 0 10px}
+.ds-sec ul{margin:0;padding:0;list-style:none}</style>
+</head><body>
+<div class="ds-grid">
+<div class="ds-cell"><h4>Loading</h4><div data-cell="Loading" aria-busy="true">
+  <div class="loading" role="status" aria-label="Loading invoices">
+    <span class="skel" style="width:35%;height:24px" aria-hidden="true"></span>
+    <div class="skelrow" aria-hidden="true"><span class="skel skel--circle skelrow__av"></span><span class="skelrow__b"><span class="skel" style="width:38%;height:9px"></span><span class="skel" style="width:62%;height:9px"></span></span><span class="skel skelrow__d"></span></div>
+    <div class="skelrow" aria-hidden="true"><span class="skel skel--circle skelrow__av"></span><span class="skelrow__b"><span class="skel" style="width:44%;height:9px"></span><span class="skel" style="width:56%;height:9px"></span></span><span class="skel skelrow__d"></span></div>
+    <div class="skelrow" aria-hidden="true"><span class="skel skel--circle skelrow__av"></span><span class="skelrow__b"><span class="skel" style="width:32%;height:9px"></span><span class="skel" style="width:68%;height:9px"></span></span><span class="skel skelrow__d"></span></div>
+    <span class="sr">Loading invoices…</span>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Could not load, with Retry</h4><div data-cell="Could not load, with Retry">
+  <div class="notice" role="status"><i class="notice__i ri-error-warning-line" aria-hidden="true"></i><p class="notice__b"><b>Invoices could not load.</b> The billing service did not answer in time.</p><span class="notice__a"><button class="btn btn--secondary btn--sm" type="button">Retry</button></span></div>
+</div></div>
+
+<div class="ds-cell"><h4>Loaded</h4><div data-cell="Loaded">
+  <div class="tablewrap"><table class="table table--compact">
+    <thead><tr><th scope="col">Invoice</th><th scope="col">Supplier</th><th scope="col" class="col-num">Amount</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">INV-10482</th><td>S-2041 · Packaging</td><td class="col-num">1,240.00</td></tr>
+      <tr><th scope="row">INV-10481</th><td>S-1187 · Print</td><td class="col-num">386.50</td></tr>
+      <tr><th scope="row">INV-10479</th><td>S-2041 · Packaging</td><td class="col-num">2,912.75</td></tr>
+    </tbody>
+  </table></div>
+</div></div>
+
+<div class="ds-cell"><h4>Empty result</h4><div data-cell="Empty result">
+  <div class="empty"><div class="empty__ico" aria-hidden="true"><i class="ri-file-list-3-line"></i></div><h3 class="empty__t">No invoices yet</h3><p class="empty__h">Invoices appear here once a supplier sends one or you upload it.</p></div>
+</div></div>
+
+<div class="ds-cell"><h4>Inside a card, loading</h4><div data-cell="Inside a card, loading">
+  <section class="card" aria-labelledby="cc1T"><div class="card__head"><h3 class="card-title" id="cc1T">Charges on this invoice</h3></div>
+    <div class="card__body" aria-busy="true">
+      <div class="loading loading--inline" role="status">
+        <p class="body-sm">Loading charges for this invoice…</p>
+        <span class="skel" style="height:32px" aria-hidden="true"></span>
+        <span class="skel" style="height:32px" aria-hidden="true"></span>
+        <span class="skel" style="height:32px" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+</div></div>
+
+<div class="ds-cell"><h4>Inside a card, failed</h4><div data-cell="Inside a card, failed">
+  <section class="card" aria-labelledby="cc2T"><div class="card__head"><h3 class="card-title" id="cc2T">Charges on this invoice</h3></div>
+    <div class="card__body">
+      <div class="notice" role="status"><i class="notice__i ri-error-warning-line" aria-hidden="true"></i><p class="notice__b"><b>Charges could not be loaded.</b> Check your connection, then retry.</p><span class="notice__a"><button class="btn btn--secondary btn--sm" type="button">Retry</button></span></div>
+    </div>
+  </section>
+</div></div>
+
+<div class="ds-cell"><h4>Inside a card, nothing to show</h4><div data-cell="Inside a card, nothing to show">
+  <section class="card" aria-labelledby="cc3T"><div class="card__head"><h3 class="card-title" id="cc3T">Credits on this invoice</h3></div>
+    <div class="card__body"><p class="body-sm">No credits on this invoice.</p></div>
+  </section>
+</div></div>
+
+<div class="ds-cell"><h4>One line, in a form</h4><div data-cell="One line, in a form"><form class="card"><div class="card__body">
+  <div class="field field--first"><label class="field__l" for="lf1">Supplier</label><input class="input" id="lf1" value="S-2041 · Packaging and print"></div>
+  <div class="field"><span class="field__l">Cost centre</span>
+    <p class="loading loading--line" role="status"><span class="skel" aria-hidden="true"></span><span class="body-sm">Loading cost centres…</span></p>
+  </div>
+  <div class="field"><span class="field__l">Approver</span>
+    <p class="field__err" role="alert"><i class="ri-error-warning-line" aria-hidden="true"></i>Approvers did not load.<button class="link link--ul" type="button">Retry</button></p>
+  </div>
+</div></form></div></div>
+</div>
+
+<div class="ds-grid ds-col" style="padding-top:0">
+<div class="ds-cell"><h4>Inside drawer sections</h4><div data-cell="Inside drawer sections"><div class="stage">
+<div class="dlgscrim is-open"></div>
+<aside class="drawer is-open" role="dialog" aria-modal="true" aria-labelledby="drT">
+  <div class="drawer__head"><h2 class="drawer__t" id="drT">Supplier S-2041</h2><span style="flex:1"></span><button class="iconbtn" type="button" aria-label="Close"><i class="ri-close-line" aria-hidden="true"></i></button></div>
+  <div class="drawer__body">
+    <section class="ds-sec" aria-labelledby="ds1"><h3 class="card-title" id="ds1">Contract</h3>
+      <dl class="kv"><dt>Agreement</dt><dd>Supplier agreement 2026</dd><dt>Term</dt><dd>1 Jan 2026 – 31 Dec 2027</dd><dt>Payment</dt><dd>30 days from invoice</dd></dl>
+    </section>
+    <section class="ds-sec" aria-labelledby="ds2"><h3 class="card-title" id="ds2">Sub-accounts</h3>
+      <ul aria-busy="true"><li class="loading loading--inline" role="status">
+        <p class="body-sm">Loading sub-accounts…</p>
+        <div class="skelrow" aria-hidden="true"><span class="skel skel--circle skelrow__av"></span><span class="skelrow__b"><span class="skel" style="width:38%;height:9px"></span><span class="skel" style="width:62%;height:9px"></span></span><span class="skel skelrow__d"></span></div>
+      </li></ul>
+    </section>
+    <section class="ds-sec" aria-labelledby="ds3"><h3 class="card-title" id="ds3">Price lists</h3>
+      <div class="notice" role="status"><i class="notice__i ri-error-warning-line" aria-hidden="true"></i><p class="notice__b"><b>Price lists did not load.</b> The catalogue service is unavailable.</p><span class="notice__a"><button class="btn btn--tertiary btn--sm" type="button">Retry</button></span></div>
+    </section>
+  </div>
+</aside></div></div></div>
+</div>
+</body></html>

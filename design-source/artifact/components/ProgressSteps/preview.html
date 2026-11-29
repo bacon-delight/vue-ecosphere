@@ -1,0 +1,198 @@
+<!-- @dsCard group="Feedback" height=1755 width=1000 page subtitle="The steps of a long-running job, and a numbered row for a multi-step form" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ProgressSteps · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid">
+<div class="ds-cell"><h4>Running: the current step, with live counts</h4><div data-cell="Running: the current step, with live counts">
+  <div class="steps">
+    <ol class="steps__list" aria-label="Catalogue import progress">
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Upload the file</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Read the pages</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item" aria-current="step"><span class="steps__mk" aria-hidden="true"><i class="ri-loader-4-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Extract prices</p><span class="badge badge--accent">In progress</span></div>
+          <p class="steps__d">Find each product's price, unit and pack size, with the wording it came from.</p>
+          <div class="steps__live" aria-live="polite">
+            <p class="steps__n">312 of 480 rows read</p>
+            <span class="bar" aria-hidden="true"><span style="width:65%"></span></span>
+            <p class="steps__x">120 restored from saved progress</p>
+            <p class="steps__x">Working on: pages 19–24</p>
+          </div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Review changes</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Publish the price list</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+    </ol>
+    <p class="steps__foot">Counts describe the current step. Earlier steps are inferred from the recorded stage, and no finish time is estimated.</p>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Stopped at a step</h4><div data-cell="Stopped at a step">
+  <div class="steps">
+    <ol class="steps__list" aria-label="Catalogue import progress">
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Upload the file</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Read the pages</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item steps__item--stopped" aria-current="step"><span class="steps__mk" aria-hidden="true"><i class="ri-close-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Extract prices</p><span class="badge badge--danger">Stopped here</span></div>
+          <p class="steps__d">Find each product's price, unit and pack size, with the wording it came from.</p>
+          <div class="steps__live" aria-live="polite">
+            <p class="steps__n">312 of 480 rows read</p>
+            <span class="bar bar--bad" aria-hidden="true"><span style="width:65%"></span></span>
+            <p class="steps__x">Page 21 could not be read. The rows read so far are saved.</p>
+          </div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Review changes</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Publish the price list</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+    </ol>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Waiting to retry</h4><div data-cell="Waiting to retry">
+  <div class="steps">
+    <p class="steps__note"><i class="ri-restart-line" aria-hidden="true"></i><span>Waiting to retry from the last recorded step. Saved progress is restored when the retry starts.</span></p>
+    <ol class="steps__list" aria-label="Catalogue import progress">
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Upload the file</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Read the pages</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item steps__item--retry" aria-current="step"><span class="steps__mk" aria-hidden="true"><i class="ri-restart-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Extract prices</p><span class="badge badge--warning">Waiting to retry</span></div>
+          <p class="steps__d">Find each product's price, unit and pack size, with the wording it came from.</p>
+          <div class="steps__live" aria-live="polite">
+            <p class="steps__n">312 of 480 rows read</p>
+            <span class="bar bar--warn" aria-hidden="true"><span style="width:65%"></span></span>
+          </div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Review changes</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Publish the price list</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+    </ol>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Last reported: no recent update</h4><div data-cell="Last reported: no recent update">
+  <div class="steps">
+    <ol class="steps__list" aria-label="Catalogue import progress">
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Upload the file</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Read the pages</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item steps__item--stale" aria-current="step"><span class="steps__mk" aria-hidden="true"><i class="ri-time-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Extract prices</p><span class="badge badge--neutral">Last reported</span></div>
+          <p class="steps__d">Find each product's price, unit and pack size, with the wording it came from.</p>
+          <div class="steps__live" aria-live="polite">
+            <p class="steps__n">312 of 480 rows read</p>
+            <span class="bar" aria-hidden="true"><span style="width:65%"></span></span>
+            <p class="steps__x">No update for 3 minutes. These are the last recorded counts.</p>
+          </div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Review changes</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Publish the price list</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+    </ol>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Queued: not started yet</h4><div data-cell="Queued: not started yet">
+  <div class="steps">
+    <p class="steps__note"><i class="ri-hourglass-line" aria-hidden="true"></i><span>Waiting for a worker to start. Nothing has been read yet.</span></p>
+    <ol class="steps__list" aria-label="Catalogue import progress">
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Upload the file</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Read the pages</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Extract prices</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Review changes</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true"></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Publish the price list</p><span class="badge badge--neutral">Upcoming</span></div></div></li>
+    </ol>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Unknown: steps not recorded</h4><div data-cell="Unknown: steps not recorded">
+  <div class="steps">
+    <p class="steps__note"><i class="ri-information-line" aria-hidden="true"></i><span>Step progress was not recorded for this run. Last reported task: <b>Matching product codes</b>.</span></p>
+    <ol class="steps__list" aria-label="Catalogue import progress">
+      <li class="steps__item steps__item--unknown"><span class="steps__mk" aria-hidden="true"><i class="ri-question-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Upload the file</p><span class="badge badge--quiet">Not recorded</span></div></div></li>
+      <li class="steps__item steps__item--unknown"><span class="steps__mk" aria-hidden="true"><i class="ri-question-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Read the pages</p><span class="badge badge--quiet">Not recorded</span></div></div></li>
+      <li class="steps__item steps__item--unknown"><span class="steps__mk" aria-hidden="true"><i class="ri-question-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Extract prices</p><span class="badge badge--quiet">Not recorded</span></div></div></li>
+      <li class="steps__item steps__item--unknown"><span class="steps__mk" aria-hidden="true"><i class="ri-question-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Review changes</p><span class="badge badge--quiet">Not recorded</span></div></div></li>
+      <li class="steps__item steps__item--unknown"><span class="steps__mk" aria-hidden="true"><i class="ri-question-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Publish the price list</p><span class="badge badge--quiet">Not recorded</span></div></div></li>
+    </ol>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Finished</h4><div data-cell="Finished">
+  <div class="steps">
+    <ol class="steps__list" aria-label="Catalogue import progress">
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Upload the file</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Read the pages</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Extract prices</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Review changes</p><span class="badge badge--neutral">Complete</span></div></div></li>
+      <li class="steps__item steps__item--done"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span>
+        <div class="steps__b"><div class="steps__top"><p class="steps__t">Publish the price list</p><span class="badge badge--neutral">Complete</span></div></div></li>
+    </ol>
+    <p class="steps__foot">Finished on 18 Nov at 09:40. 480 prices published.</p>
+  </div>
+</div></div>
+
+<div class="ds-cell" style="grid-column:1/-1"><h4>Horizontal: a five-step form at step 3</h4><div data-cell="Horizontal: a five-step form at step 3">
+  <nav class="steps steps--h" aria-label="New price list">
+    <ol class="steps__list">
+      <li class="steps__item steps__item--done"><a class="steps__lnk" href="#supplier"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span><span class="steps__t">Choose a supplier</span><span class="sr"> (complete)</span></a></li>
+      <li class="steps__item steps__item--done"><a class="steps__lnk" href="#upload"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span><span class="steps__t">Upload the catalogue</span><span class="sr"> (complete)</span></a></li>
+      <li class="steps__item" aria-current="step"><span class="steps__mk" aria-hidden="true">3</span><span class="steps__t">Map the columns</span></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true">4</span><span class="steps__t">Check prices</span></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true">5</span><span class="steps__t">Publish</span></li>
+    </ol>
+  </nav>
+</div></div>
+
+<div class="ds-cell" style="grid-column:1/-1"><h4>Horizontal: the first step, and the last</h4><div data-cell="Horizontal: the first step, and the last" style="display:grid;gap:24px">
+  <nav class="steps steps--h" aria-label="New price list">
+    <ol class="steps__list">
+      <li class="steps__item" aria-current="step"><span class="steps__mk" aria-hidden="true">1</span><span class="steps__t">Choose a supplier</span></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true">2</span><span class="steps__t">Upload the catalogue</span></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true">3</span><span class="steps__t">Map the columns</span></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true">4</span><span class="steps__t">Check prices</span></li>
+      <li class="steps__item"><span class="steps__mk" aria-hidden="true">5</span><span class="steps__t">Publish</span></li>
+    </ol>
+  </nav>
+  <nav class="steps steps--h" aria-label="New price list, last step">
+    <ol class="steps__list">
+      <li class="steps__item steps__item--done"><a class="steps__lnk" href="#supplier"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span><span class="steps__t">Choose a supplier</span><span class="sr"> (complete)</span></a></li>
+      <li class="steps__item steps__item--done"><a class="steps__lnk" href="#upload"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span><span class="steps__t">Upload the catalogue</span><span class="sr"> (complete)</span></a></li>
+      <li class="steps__item steps__item--done"><a class="steps__lnk" href="#columns"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span><span class="steps__t">Map the columns</span><span class="sr"> (complete)</span></a></li>
+      <li class="steps__item steps__item--done"><a class="steps__lnk" href="#prices"><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span><span class="steps__t">Check prices</span><span class="sr"> (complete)</span></a></li>
+      <li class="steps__item" aria-current="step"><span class="steps__mk" aria-hidden="true">5</span><span class="steps__t">Publish</span></li>
+    </ol>
+  </nav>
+</div></div>
+</div>
+</body></html>

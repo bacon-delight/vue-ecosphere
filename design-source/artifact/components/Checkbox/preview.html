@@ -1,0 +1,56 @@
+<!-- @dsCard group="Forms" height=470 width=1000 page subtitle="A labelled on/off choice and a group" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Checkbox · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid">
+<div class="ds-cell"><h4>States</h4><div data-cell="States">
+  <div class="checkgroup__list">
+    <label class="checkbox"><input class="cbox" type="checkbox"><span class="checkbox__b">Unchecked</span></label>
+    <label class="checkbox"><input class="cbox" type="checkbox" checked><span class="checkbox__b">Checked</span></label>
+    <label class="checkbox"><input class="cbox" type="checkbox" id="cbInd"><span class="checkbox__b">Indeterminate: some rows chosen</span></label>
+    <label class="checkbox"><input class="cbox" type="checkbox" disabled><span class="checkbox__b">Disabled</span></label>
+    <label class="checkbox"><input class="cbox" type="checkbox" checked disabled><span class="checkbox__b">Checked and disabled</span></label>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>With a hint</h4><div data-cell="With a hint">
+  <div class="checkgroup__list">
+    <label class="checkbox"><input class="cbox" type="checkbox" checked aria-describedby="h1"><span class="checkbox__b"><span>Email me when a request is assigned</span><span class="checkbox__h" id="h1">Sent once per request, never as a digest.</span></span></label>
+    <label class="checkbox"><input class="cbox" type="checkbox" disabled aria-describedby="h2"><span class="checkbox__b"><span>Send a weekly summary to the team</span><span class="checkbox__h" id="h2">Only workspace admins can turn this on.</span></span></label>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Group</h4><div data-cell="Group">
+  <fieldset class="checkgroup"><legend class="field__l">Columns to export</legend>
+    <div class="checkgroup__list">
+      <label class="checkbox"><input class="cbox" type="checkbox" checked><span class="checkbox__b">Request</span></label>
+      <label class="checkbox"><input class="cbox" type="checkbox" checked><span class="checkbox__b">Owner</span></label>
+      <label class="checkbox"><input class="cbox" type="checkbox"><span class="checkbox__b">Status history</span></label>
+    </div>
+  </fieldset>
+</div></div>
+
+<div class="ds-cell"><h4>Group in a row, invalid</h4><div data-cell="Group in a row, invalid">
+  <fieldset class="checkgroup checkgroup--row" aria-describedby="chE"><legend class="field__l">Notify by<i class="req" aria-hidden="true">*</i></legend>
+    <div class="checkgroup__list">
+      <label class="checkbox"><input class="cbox" type="checkbox" aria-invalid="true"><span class="checkbox__b">Email</span></label>
+      <label class="checkbox"><input class="cbox" type="checkbox" aria-invalid="true"><span class="checkbox__b">SMS</span></label>
+      <label class="checkbox"><input class="cbox" type="checkbox" aria-invalid="true"><span class="checkbox__b">In the app</span></label>
+    </div>
+    <p class="field__err" id="chE"><i class="ri-error-warning-line" aria-hidden="true"></i>Choose at least one way to be notified.</p>
+  </fieldset>
+</div></div>
+</div>
+<script>document.getElementById('cbInd').indeterminate = true;</script>
+</body></html>

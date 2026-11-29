@@ -1,0 +1,115 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { EcoThread, type ThreadItem } from "vue-ecosphere";
+import DocPage from "../../components/DocPage.vue";
+import DemoBlock from "../../components/DemoBlock.vue";
+import PropsTable from "../../components/PropsTable.vue";
+
+const messages = ref<ThreadItem[]>([
+	{ day: "Today" },
+	{ text: "Hey — did you get a chance to look at the warehouse credentials?", time: "9:41 AM" },
+	{ text: "Yes. They're 14 months old and auto-renewal was never switched on for that host.", mine: true, initials: "AJ", time: "9:44 AM" },
+	{ text: "Can we rotate them in the next maintenance window? Nothing downstream should notice, but I'd rather not do it unwatched.", mine: true, initials: "AJ", time: "9:44 AM" },
+	{ text: "Thursday after 4 works on my end, or most mornings before 9.", time: "10:02 AM" },
+	{ text: "One thing — the warehouse still reads through the old connection pool. We should drain that first.", time: "10:03 AM" },
+	{ text: "Thursday it is. I'll drain the pool first so nothing downstream notices.", mine: true, initials: "AJ", time: "10:10 AM" },
+]);
+
+function send(text: string) {
+	messages.value.push({ text, mine: true, initials: "AJ", time: "Now" });
+}
+
+const short: ThreadItem[] = [
+	{ text: "Hey — did you get a chance to look at the warehouse credentials?", time: "9:41 AM" },
+	{ text: "Yes. They're 14 months old and auto-renewal was never switched on.", mine: true, initials: "AJ", time: "9:44 AM" },
+	{ text: "Can we rotate them in the next maintenance window?", mine: true, initials: "AJ", time: "9:44 AM" },
+];
+
+const code = `<EcoThread
+  name="Kiara Casmer"
+  hint="Senior Product Designer · Northwind"
+  my-initials="AJ"
+  :messages="messages"
+  height="640px"
+  @send="(text) => messages.push({ text, mine: true, time: 'Now' })"
+/>
+
+// messages
+[
+  { day: "Today" },
+  { text: "Hey — did you get a chance to look at the warehouse credentials?", time: "9:41 AM" },
+  { text: "Yes. They're 14 months old and auto-renewal was never switched on for that host.", mine: true, time: "9:44 AM" },
+  …
+]`;
+
+const status = `<EcoThread
+  name="Kiara Casmer"
+  hint="Senior Product Designer · Northwind"
+  status="Replied"
+  status-tone="success"
+  last="Last reply 2:20 PM"
+  stacked
+  tint
+  :messages="messages"
+/>`;
+
+const rows = [
+	{ name: "name / hint", type: "string", description: "The other party and their role · organisation, in the header." },
+	{ name: "initials / myInitials", type: "string", default: "from name / \"Me\"", description: "Avatar initials for their and your bubbles; a message's own initials win." },
+	{ name: "messages", type: "(ThreadMessage | { day })[]", default: "[]", description: "Oldest first. Consecutive messages from one side group into a burst: only the last shows the meta line and avatar." },
+	{ name: "status / statusTone / last", type: "string / StatusTone / string", description: "The status bar under the header (th__bar): a badge and muted last-activity text. #status slot overrides the badge." },
+	{ name: "stacked", type: "boolean", default: "false", description: "One column with name labels, for narrow panes (chat--stacked)." },
+	{ name: "tint", type: "boolean", default: "false", description: "Your bubbles in the accent tint with dark ink (chat--tint)." },
+	{ name: "noAvatars / stamps", type: "boolean", default: "false", description: "Hide bubble avatars; a timestamp on every message." },
+	{ name: "v-model:draft", type: "string", default: '""', description: "The message box. Send is enabled only when it has text; Enter sends, Shift+Enter adds a line." },
+	{ name: "placeholder", type: "string", default: '"Message <first name>"', description: "Composer placeholder and accessible name." },
+	{ name: "actions", type: "boolean", default: "true", description: "Record details and close buttons in the header. #actions slot replaces them." },
+	{ name: "height", type: "string", description: "Height of the pane. Omit to size to the parent." },
+	{ name: "@send / @attach / @details / @close", type: "event", description: "Send carries the trimmed text and clears the draft." },
+	{ name: "default / #composer", type: "slot", description: "Replace the message list or the message box." },
+];
+</script>
+
+<template>
+	<DocPage
+		group="Layout"
+		title="Thread"
+		summary="A chat-style conversation: the other party on the left in the sunken surface, you on the right in the accent."
+		:components="['EcoThread']"
+	>
+		<DemoBlock
+			title="Conversation"
+			description="The side does the work, so nobody has to read a label to know who spoke. Type a message and press Enter."
+			:code="code"
+			canvas
+		>
+			<div style="max-width: 696px; width: 100%">
+				<EcoThread name="Kiara Casmer" hint="Senior Product Designer · Northwind" my-initials="AJ" :messages="messages" height="640px" @send="send" />
+			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Status bar, stacked and tinted"
+			description="Stacked puts every message in one column with a name label; tint makes your bubbles quieter beside long replies."
+			:code="status"
+			canvas
+		>
+			<div style="max-width: 520px; width: 100%">
+				<EcoThread
+					name="Kiara Casmer"
+					hint="Senior Product Designer · Northwind"
+					status="Replied"
+					status-tone="success"
+					last="Last reply 2:20 PM"
+					stacked
+					tint
+					my-initials="AJ"
+					:messages="short"
+					height="440px"
+				/>
+			</div>
+		</DemoBlock>
+
+		<PropsTable :rows="rows" />
+	</DocPage>
+</template>

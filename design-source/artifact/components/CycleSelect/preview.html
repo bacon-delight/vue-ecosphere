@@ -1,0 +1,17 @@
+<!-- @dsCard group="Navigation" height=450 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CycleSelect · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Closed</h4><div data-cell="Closed"><div class="cycsel"><button class="cycbtn" type="button" aria-expanded="false"><span class="cycbtn__k">Cycle</span><span>2027–28</span><svg class="cycbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div></div><div class="ds-cell"><h4>Open</h4><div data-cell="Open" style="height:190px"><div class="cycsel"><button class="cycbtn" type="button" aria-expanded="true"><span class="cycbtn__k">Cycle</span><span>2027–28</span><svg class="cycbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="menu cycmenu" data-open style="position:absolute;top:46px;left:0"><button class="menu__opt" type="button"><span class="menu__n">2027–28</span><i class="ri-check-line" aria-hidden="true"></i></button><button class="menu__opt" type="button"><span class="menu__n">2026–27</span></button><button class="menu__opt" type="button"><span class="menu__n">2025–26</span></button></div></div></div></div><div class="ds-cell"><h4>Other scopes</h4><div data-cell="Other scopes" style="display:flex;gap:12px"><div class="cycsel"><button class="cycbtn" type="button" aria-expanded="false"><span class="cycbtn__k">Term</span><span>Term 2</span><svg class="cycbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><div class="cycsel"><button class="cycbtn" type="button" aria-expanded="false"><span class="cycbtn__k">Year</span><span>2026–27</span><svg class="cycbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div></div></div>
+</body></html>

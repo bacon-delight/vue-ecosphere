@@ -1,0 +1,385 @@
+import { describe, it, expect, afterEach } from "vitest";
+import { mount, type VueWrapper } from "@vue/test-utils";
+import { nextTick } from "vue";
+import {
+	EcoTextField,
+	EcoCheckboxGroup,
+	EcoCheckbox,
+	EcoOtpField,
+	EcoSelect,
+	EcoDatePicker,
+	EcoTextarea,
+	EcoSearchField,
+	EcoNumberField,
+} from "../src/lib/components/forms";
+
+const mounted: VueWrapper[] = [];
+function track<T extends VueWrapper>(w: T): T {
+	mounted.push(w);
+	return w;
+}
+/** Mount with a working v-model: updates are fed back as props. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function withModel(
+	component: any,
+	props: Record<string, unknown>,
+	opts: Record<string, unknown> = {},
+): VueWrapper<any> {
+	// eslint-disable-next-line prefer-const, @typescript-eslint/no-explicit-any
+	let w: VueWrapper<any>;
+	w = track(
+		mount(component, {
+			...opts,
+			props: {
+				...props,
+				"onUpdate:modelValue": (v: unknown) =>
+					w.setProps({ modelValue: v }),
+			},
+		}),
+	);
+	return w;
+}
+
+afterEach(() => {
+	while (mounted.length) mounted.pop()!.unmount();
+	document.body.innerHTML = "";
+});
+
+describe("EcoTextField", () => {
+	it("binds v-model both ways and wires label/for", async () => {
+		const w = track(
+			mount(EcoTextField, {
+				props: {
+					label: "Name",
+					modelValue: "Kiara",
+					"onUpdate:modelValue": (v: string) =>
+						w.setProps({ modelValue: v }),
+				},
+			}),
+		);
+		const input = w.get("input.input");
+		expect((input.element as HTMLInputElement).value).toBe("Kiara");
+		expect(w.get("label.field__l").attributes("for")).toBe(
+			input.attributes("id"),
+		);
+		await input.setValue("Kiara Casmer");
+		expect(w.emitted("update:modelValue")?.at(-1)).toEqual([
+			"Kiara Casmer",
+		]);
+		await w.setProps({ modelValue: "Priya Nair" });
+		expect((input.element as HTMLInputElement).value).toBe("Priya Nair");
+	});
+
+	it("shows the hint, and the error replaces it", async () => {
+		const w = track(
+			mount(EcoTextField, {
+				props: { label: "Email", hint: "Work address only." },
+			}),
+		);
+		expect(w.find(".field__hint").text()).toBe("Work address only.");
+		expect(w.find(".field__err").exists()).toBe(false);
+		await w.setProps({
+			error: "That address is missing a domain, like .com.",
+		});
+		expect(w.find(".field__hint").exists()).toBe(false);
+		const err = w.get(".field__err");
+		expect(err.text()).toContain("missing a domain");
+		const input = w.get("input");
+		expect(input.attributes("aria-invalid")).toBe("true");
+		expect(input.attributes("aria-describedby")).toBe(err.attributes("id"));
+	});
+
+	it("renders the required mark and an icon box", () => {
+		const w = track(
+			mount(EcoTextField, {
+				props: { label: "Email", required: true, icon: "mail-line" },
+			}),
+		);
+		expect(w.find("i.req").exists()).toBe(true);
+		expect(w.find(".ifield .ifield__ico.ri-mail-line").exists()).toBe(true);
+	});
+});
+
+describe("EcoTextarea", () => {
+	it("counts characters and turns is-over past the limit", async () => {
+		const w = track(
+			mount(EcoTextarea, {
+				props: { label: "Reason", maxlength: 5, modelValue: "abc" },
+			}),
+		);
+		expect(w.get(".charcount").text()).toBe("3/5");
+		await w.setProps({ modelValue: "abcdefg" });
+		expect(w.get(".charcount").classes()).toContain("is-over");
+	});
+});
+
+describe("EcoCheckbox / EcoCheckboxGroup", () => {
+	it("sets indeterminate as a property", async () => {
+		const w = track(
+			mount(EcoCheckbox, {
+				props: { label: "All rows", indeterminate: true },
+			}),
+		);
+		await nextTick();
+		expect((w.get("input").element as HTMLInputElement).indeterminate).toBe(
+			true,
+		);
+	});
+
+	it("keeps an array model", async () => {
+		const options = [
+			{ label: "Request", value: "request" },
+			{ label: "Owner", value: "owner" },
+			{ label: "Status history", value: "history" },
+		];
+		const w = withModel(EcoCheckboxGroup, {
+			label: "Columns to export",
+			options,
+			modelValue: ["request"],
+		});
+		const boxes = w.findAll("input.cbox");
+		expect((boxes[0].element as HTMLInputElement).checked).toBe(true);
+		await boxes[2].setValue(true);
+		expect(w.props("modelValue")).toEqual(["request", "history"]);
+		await boxes[0].setValue(false);
+		expect(w.props("modelValue")).toEqual(["history"]);
+	});
+
+	it("shows one error for the group and marks every box invalid", () => {
+		const w = track(
+			mount(EcoCheckboxGroup, {
+				props: {
+					label: "Notify by",
+					row: true,
+					error: "Choose at least one way to be notified.",
+					options: [
+						{ label: "Email", value: "email" },
+						{ label: "SMS", value: "sms" },
+					],
+				},
+			}),
+		);
+		expect(w.classes()).toContain("checkgroup--row");
+		expect(w.findAll(".field__err")).toHaveLength(1);
+		expect(w.findAll('input[aria-invalid="true"]')).toHaveLength(2);
+	});
+});
+
+describe("EcoOtpField", () => {
+	it("fills every box from a paste and emits complete", async () => {
+		const w = withModel(
+			EcoOtpField,
+			{ length: 6, modelValue: "" },
+			{ attachTo: document.body },
+		);
+		const boxes = w.findAll("input.otp__d");
+		await boxes[0].trigger("paste", {
+			clipboardData: { getData: () => "428 913" },
+		});
+		await nextTick();
+		expect(w.props("modelValue")).toBe("428913");
+		expect(w.emitted("complete")?.[0]).toEqual(["428913"]);
+		expect(w.findAll(".otp__d.is-filled")).toHaveLength(6);
+	});
+
+	it("advances on input and goes back on Backspace", async () => {
+		const w = withModel(
+			EcoOtpField,
+			{ length: 4, modelValue: "" },
+			{ attachTo: document.body },
+		);
+		const boxes = () => w.findAll("input.otp__d");
+		await boxes()[0].setValue("4");
+		await nextTick();
+		expect(w.props("modelValue")).toBe("4");
+		expect(document.activeElement).toBe(boxes()[1].element);
+		await boxes()[1].setValue("2");
+		await nextTick();
+		expect(document.activeElement).toBe(boxes()[2].element);
+		await boxes()[2].trigger("keydown", { key: "Backspace" });
+		await nextTick();
+		expect(w.props("modelValue")).toBe("4");
+		expect(document.activeElement).toBe(boxes()[1].element);
+	});
+
+	it("ignores non-digits", async () => {
+		const w = track(
+			mount(EcoOtpField, { props: { length: 4, modelValue: "" } }),
+		);
+		await w.findAll("input.otp__d")[0].setValue("a");
+		expect(w.emitted("update:modelValue")).toBeUndefined();
+	});
+});
+
+describe("EcoSelect", () => {
+	const options = [
+		{ label: "Amsterdam · 6 bays", value: "ams" },
+		{ label: "Dublin · 3 bays", value: "dub" },
+		{ label: "Leeds · 5 bays", value: "lds" },
+		{
+			label: "Lyon",
+			value: "lyo",
+			disabled: true,
+			hint: "Closed for refit",
+		},
+		{ label: "Rotterdam · 8 bays", value: "rtm" },
+	];
+
+	function mountSelect(modelValue: string | null = null) {
+		const w = withModel(
+			EcoSelect,
+			{
+				label: "Site",
+				options,
+				modelValue,
+				placeholder: "Choose a site",
+			},
+			{ attachTo: document.body },
+		);
+		return w;
+	}
+
+	it("opens with ArrowDown, skips disabled options and selects with Enter", async () => {
+		const w = mountSelect();
+		const btn = w.get("button.selbtn");
+		expect(btn.attributes("data-placeholder")).toBe("");
+		await btn.trigger("keydown", { key: "ArrowDown" });
+		expect(btn.attributes("aria-expanded")).toBe("true");
+		expect(w.get(".menu--select").classes()).toContain("is-open");
+		// first option highlighted
+		expect(w.findAll(".menu__opt")[0].classes()).toContain("is-hi");
+		await btn.trigger("keydown", { key: "ArrowDown" });
+		await btn.trigger("keydown", { key: "ArrowDown" });
+		await btn.trigger("keydown", { key: "ArrowDown" }); // skips Lyon (disabled)
+		const hi = w.get(".menu__opt.is-hi");
+		expect(hi.text()).toContain("Rotterdam");
+		expect(btn.attributes("aria-activedescendant")).toBe(
+			hi.attributes("id"),
+		);
+		await btn.trigger("keydown", { key: "Enter" });
+		expect(w.props("modelValue")).toBe("rtm");
+		expect(btn.attributes("aria-expanded")).toBe("false");
+		expect(w.get(".selbtn__v").text()).toBe("Rotterdam · 8 bays");
+		expect(btn.attributes("data-placeholder")).toBeUndefined();
+	});
+
+	it("type-ahead jumps, Escape closes and returns focus", async () => {
+		const w = mountSelect("ams");
+		const btn = w.get("button.selbtn");
+		await btn.trigger("click");
+		await btn.trigger("keydown", { key: "l" });
+		expect(w.get(".menu__opt.is-hi").text()).toContain("Leeds");
+		await btn.trigger("keydown", { key: "Escape" });
+		await nextTick();
+		expect(btn.attributes("aria-expanded")).toBe("false");
+		expect(w.props("modelValue")).toBe("ams");
+		expect(document.activeElement).toBe(btn.element);
+	});
+
+	it("closes on an outside click", async () => {
+		const w = mountSelect();
+		const btn = w.get("button.selbtn");
+		await btn.trigger("click");
+		expect(btn.attributes("aria-expanded")).toBe("true");
+		document.body.dispatchEvent(
+			new MouseEvent("mousedown", { bubbles: true }),
+		);
+		await nextTick();
+		expect(btn.attributes("aria-expanded")).toBe("false");
+	});
+});
+
+describe("EcoDatePicker", () => {
+	it("emits the chosen day as an ISO date", async () => {
+		const w = track(
+			mount(EcoDatePicker, {
+				attachTo: document.body,
+				props: {
+					label: "Start date",
+					modelValue: "2026-08-08",
+					today: "2026-08-03",
+				},
+			}),
+		);
+		const input = w.get("input.input");
+		expect((input.element as HTMLInputElement).value).toBe("08/08/2026");
+		await input.trigger("click");
+		await nextTick();
+		expect(w.get(".cal__m").text()).toBe("August 2026");
+		expect(w.findAll(".cal__d")).toHaveLength(42);
+		expect(w.get(".cal__d.is-sel").text()).toBe("8");
+		expect(w.get(".cal__d.is-today").text()).toBe("3");
+		expect(w.findAll(".cal__d.is-out")).toHaveLength(11);
+
+		const day20 = w
+			.findAll(".cal__d:not(.is-out)")
+			.find((b) => b.text() === "20")!;
+		await day20.trigger("click");
+		await w.get(".cal__foot .btn--primary").trigger("click");
+		expect(w.emitted("update:modelValue")?.at(-1)).toEqual(["2026-08-20"]);
+	});
+
+	it("moves by keyboard across months and respects max", async () => {
+		const w = track(
+			mount(EcoDatePicker, {
+				attachTo: document.body,
+				props: {
+					modelValue: "2026-08-31",
+					max: "2026-09-02",
+					today: "2026-08-03",
+				},
+			}),
+		);
+		await w.get("input").trigger("keydown", { key: "ArrowDown" });
+		await nextTick();
+		await w.get(".cal__grid").trigger("keydown", { key: "ArrowRight" });
+		await nextTick();
+		expect(w.get(".cal__m").text()).toBe("September 2026");
+		expect(w.get('.cal__d[tabindex="0"]').text()).toBe("1");
+		await w.get(".cal__grid").trigger("keydown", { key: "ArrowDown" }); // clamps to max
+		await nextTick();
+		const f = w.get('.cal__d[tabindex="0"]');
+		expect(f.text()).toBe("2");
+		await f.trigger("click");
+		await w.get(".cal__foot .btn--primary").trigger("click");
+		expect(w.emitted("update:modelValue")?.at(-1)).toEqual(["2026-09-02"]);
+	});
+
+	it("accepts a typed date", async () => {
+		const w = track(mount(EcoDatePicker, { props: { modelValue: "" } }));
+		const input = w.get("input");
+		await input.setValue("31/08/2026");
+		await input.trigger("change");
+		expect(w.emitted("update:modelValue")?.at(-1)).toEqual(["2026-08-31"]);
+	});
+});
+
+describe("EcoSearchField / EcoNumberField", () => {
+	it("emits search on Enter and clears", async () => {
+		const w = track(
+			mount(EcoSearchField, {
+				props: { modelValue: "north", variant: "finder" },
+			}),
+		);
+		expect(w.classes()).toContain("finder");
+		expect(w.classes()).toContain("has-value");
+		await w.get("input").trigger("keydown", { key: "Enter" });
+		expect(w.emitted("search")?.[0]).toEqual(["north"]);
+		await w.get(".finder__x").trigger("click");
+		expect(w.emitted("update:modelValue")?.at(-1)).toEqual([""]);
+	});
+
+	it("steps within bounds and disables at the end", async () => {
+		const w = withModel(EcoNumberField, {
+			modelValue: 299,
+			min: 5,
+			max: 300,
+			stepper: true,
+			unit: "sec",
+		});
+		await w.get(".stepper__b--up").trigger("click");
+		expect(w.props("modelValue")).toBe(300);
+		expect(w.get(".stepper__b--up").attributes("disabled")).toBeDefined();
+		expect(w.get(".input__unit").text()).toBe("sec");
+	});
+});

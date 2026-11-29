@@ -1,0 +1,53 @@
+<!-- @dsCard group="Layout" height=640 page width=1280 -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hero · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Hero</h4><div data-cell="Hero"><section class="hero noise">
+      <div class="wash" aria-hidden="true"></div>
+      <div class="wash wash--b" aria-hidden="true"></div>
+      <div class="hero__main">
+        <p class="eyebrow eyebrow--onfill">Saturday, 8 August</p>
+        <p class="hero__count"><span class="hero__n">14</span><span class="hero__unit">requests</span></p>
+        <h1 class="hero__line">are waiting on <span class="hi">an owner</span></h1>
+        <p class="hero__sub">Ordered by how long they have been open. Four have been waiting more than a week.</p>
+        <div class="hero__cta">
+          <button class="btn btn--onfill" type="button">Assign them <i class="arr ri-arrow-right-line" aria-hidden="true"></i></button>
+          <button class="btn btn--ghostfill" type="button">View all requests</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel__head">
+          <span class="panel__n">6</span>
+          <p class="eyebrow eyebrow--onfill">Reminders due</p>
+        </div>
+        <button class="prow" type="button">
+          <span class="prow__av" aria-hidden="true">CR</span>
+          <span class="prow__b"><span class="prow__n">Certificate renewal</span><span class="prow__h">api.internal · 6 days</span></span>
+          <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+        </button>
+        <button class="prow" type="button">
+          <span class="prow__av" aria-hidden="true">UR</span>
+          <span class="prow__b"><span class="prow__n">Unassigned reports</span><span class="prow__h">14 items · no owner</span></span>
+          <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+        </button>
+        <button class="prow" type="button">
+          <span class="prow__av" aria-hidden="true">SF</span>
+          <span class="prow__b"><span class="prow__n">Stale feature flags</span><span class="prow__h">9 flags · 90 days</span></span>
+          <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+        </button>
+        <div class="panel__foot">
+          <button class="btn btn--ghostfill btn--sm btn--wide" type="button">View all reminders</button>
+        </div>
+      </div>
+    </section></div></div></div>
+</body></html>
