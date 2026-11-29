@@ -1,0 +1,102 @@
+<!-- @dsCard group="Data" height=1090 width=1000 page subtitle="A ranked list of named values with shares and bars" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>BarList · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid">
+<div class="ds-cell"><h4>Top 5 of 9, with share and Show all</h4><div data-cell="Top 5 of 9, with share and Show all">
+  <section class="card" aria-labelledby="plT">
+    <div class="card__head"><div><h3 class="card-title" id="plT">Revenue by product line, May</h3><p class="caption" style="margin-top:4px">Before tax. Shares are of all revenue in the month.</p></div></div>
+    <div class="card__body">
+      <div class="barlist">
+        <ol class="barlist__list" id="plRows">
+          <li class="barlist__row"><span class="barlist__b"><span class="barlist__n">Kitchenware</span><span class="barlist__h">412 products · 18,240 orders</span></span><span class="barlist__v">$1.84M</span><span class="barlist__pct">38.2%</span><span class="bar" aria-hidden="true"><span style="width:100%"></span></span></li>
+          <li class="barlist__row"><span class="barlist__b"><span class="barlist__n">Outdoor furniture</span><span class="barlist__h">96 products · 4,310 orders</span></span><span class="barlist__v">$1.12M</span><span class="barlist__pct">23.2%</span><span class="bar" aria-hidden="true"><span style="width:60.9%"></span></span></li>
+          <li class="barlist__row"><span class="barlist__b"><span class="barlist__n">Lighting</span><span class="barlist__h">188 products · 9,870 orders</span></span><span class="barlist__v">$0.74M</span><span class="barlist__pct">15.4%</span><span class="bar" aria-hidden="true"><span style="width:40.2%"></span></span></li>
+          <li class="barlist__row"><span class="barlist__b"><span class="barlist__n">Textiles</span><span class="barlist__h">240 products · 11,020 orders</span></span><span class="barlist__v">$0.52M</span><span class="barlist__pct">10.8%</span><span class="bar" aria-hidden="true"><span style="width:28.3%"></span></span></li>
+          <li class="barlist__row"><span class="barlist__b"><span class="barlist__n">Garden tools</span><span class="barlist__h">131 products · 5,460 orders</span></span><span class="barlist__v">$0.31M</span><span class="barlist__pct">6.4%</span><span class="bar" aria-hidden="true"><span style="width:16.8%"></span></span></li>
+          <li class="barlist__row" hidden><span class="barlist__b"><span class="barlist__n">Tableware</span><span class="barlist__h">88 products · 3,150 orders</span></span><span class="barlist__v">$0.14M</span><span class="barlist__pct">2.9%</span><span class="bar" aria-hidden="true"><span style="width:7.6%"></span></span></li>
+          <li class="barlist__row" hidden><span class="barlist__b"><span class="barlist__n">Storage</span><span class="barlist__h">64 products · 2,410 orders</span></span><span class="barlist__v">$0.08M</span><span class="barlist__pct">1.7%</span><span class="bar" aria-hidden="true"><span style="width:4.3%"></span></span></li>
+          <li class="barlist__row" hidden><span class="barlist__b"><span class="barlist__n">Cleaning</span><span class="barlist__h">52 products · 2,980 orders</span></span><span class="barlist__v">$0.05M</span><span class="barlist__pct">1.0%</span><span class="bar" aria-hidden="true"><span style="width:2.7%"></span></span></li>
+          <li class="barlist__row" hidden><span class="barlist__b"><span class="barlist__n">Gift cards</span><span class="barlist__h">6 products · 1,120 orders</span></span><span class="barlist__v">$0.02M</span><span class="barlist__pct">0.4%</span><span class="bar" aria-hidden="true"><span style="width:1.1%"></span></span></li>
+        </ol>
+        <div class="barlist__foot"><span class="caption">Top 5 of 9 product lines</span><button class="link" type="button" aria-expanded="false" aria-controls="plRows">Show all 9</button></div>
+      </div>
+    </div>
+  </section>
+</div></div>
+
+<div class="ds-cell"><h4>Each row a link</h4><div data-cell="Each row a link">
+  <section class="card" aria-labelledby="rgT">
+    <div class="card__head"><div><h3 class="card-title" id="rgT">Sales by region, May</h3><p class="caption" style="margin-top:4px">Open a region to see its stores.</p></div></div>
+    <div class="card__body">
+      <div class="barlist">
+        <ol class="barlist__list">
+          <li class="barlist__row"><span class="barlist__b"><a class="barlist__n" href="#north">North</a><span class="barlist__h">14 stores · 21,960 orders</span></span><span class="barlist__v">$2.10M</span><span class="barlist__pct">43.6%</span><span class="bar" aria-hidden="true"><span style="width:100%"></span></span></li>
+          <li class="barlist__row"><span class="barlist__b"><a class="barlist__n" href="#south">South</a><span class="barlist__h">11 stores · 15,180 orders</span></span><span class="barlist__v">$1.31M</span><span class="barlist__pct">27.2%</span><span class="bar" aria-hidden="true"><span style="width:62.4%"></span></span></li>
+          <li class="barlist__row"><span class="barlist__b"><a class="barlist__n" href="#east">East</a><span class="barlist__h">9 stores · 10,940 orders</span></span><span class="barlist__v">$0.86M</span><span class="barlist__pct">17.8%</span><span class="bar" aria-hidden="true"><span style="width:41%"></span></span></li>
+          <li class="barlist__row"><span class="barlist__b"><a class="barlist__n" href="#west">West</a><span class="barlist__h">8 stores · 7,710 orders</span></span><span class="barlist__v">$0.55M</span><span class="barlist__pct">11.4%</span><span class="bar" aria-hidden="true"><span style="width:26.2%"></span></span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</div></div>
+
+<div class="ds-cell"><h4>Two groups with a signed change, no share</h4><div data-cell="Two groups with a signed change, no share">
+  <section class="card" aria-labelledby="mvT">
+    <div class="card__head"><div><h3 class="card-title" id="mvT">Largest changes from April</h3><p class="caption" style="margin-top:4px">A change is a signal to review, not an error.</p></div></div>
+    <div class="card__body">
+      <div class="barlist">
+        <h4 class="barlist__t">Increases</h4>
+        <ol class="barlist__list">
+          <li class="barlist__row"><span class="barlist__b"><a class="barlist__n" href="#lamps">Desk lamps</a><span class="barlist__h">$408K to $590K</span></span><span class="barlist__v">+$182K</span><span class="bar" aria-hidden="true"><span style="width:100%"></span></span></li>
+          <li class="barlist__row"><span class="barlist__b"><a class="barlist__n" href="#rugs">Outdoor rugs</a><span class="barlist__h">$224K to $320K</span></span><span class="barlist__v">+$96K</span><span class="bar" aria-hidden="true"><span style="width:52.7%"></span></span></li>
+          <li class="barlist__row"><span class="barlist__b"><a class="barlist__n" href="#planters">Planters</a><span class="barlist__h">$131K to $172K</span></span><span class="barlist__v">+$41K</span><span class="bar" aria-hidden="true"><span style="width:22.5%"></span></span></li>
+        </ol>
+      </div>
+      <div class="barlist">
+        <h4 class="barlist__t">Decreases</h4>
+        <ol class="barlist__list">
+          <li class="barlist__row"><span class="barlist__b"><a class="barlist__n" href="#kettles">Pour-over kettles</a><span class="barlist__h">$634K to $510K</span></span><span class="barlist__v">−$124K</span><span class="bar" aria-hidden="true"><span style="width:68.1%"></span></span></li>
+          <li class="barlist__row"><span class="barlist__b"><a class="barlist__n" href="#hoses">Garden hoses</a><span class="barlist__h">$183K to $146K</span></span><span class="barlist__v">−$37K</span><span class="bar" aria-hidden="true"><span style="width:20.3%"></span></span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</div></div>
+
+<div class="ds-cell"><h4>Empty, and an empty group</h4><div data-cell="Empty, and an empty group">
+  <section class="card" aria-labelledby="chT">
+    <div class="card__head"><div><h3 class="card-title" id="chT">Revenue by sales channel, May</h3></div></div>
+    <div class="card__body">
+      <div class="barlist"><p class="barlist__empty">No sales recorded for this store in May.</p></div>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="ch2T" style="margin-top:16px">
+    <div class="card__head"><div><h3 class="card-title" id="ch2T">Largest changes from April</h3></div></div>
+    <div class="card__body">
+      <div class="barlist">
+        <h4 class="barlist__t">Increases</h4>
+        <ol class="barlist__list">
+          <li class="barlist__row"><span class="barlist__b"><a class="barlist__n" href="#vases">Glass vases</a><span class="barlist__h">$52K to $61K</span></span><span class="barlist__v">+$9K</span><span class="bar" aria-hidden="true"><span style="width:100%"></span></span></li>
+        </ol>
+      </div>
+      <div class="barlist">
+        <h4 class="barlist__t">Decreases</h4>
+        <p class="barlist__empty">No product line decreased.</p>
+      </div>
+    </div>
+  </section>
+</div></div>
+</div>
+</body></html>

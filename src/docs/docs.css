@@ -1,0 +1,78 @@
+/* Docs-site glue only. Components get their look from vue-ecosphere's stylesheet. */
+#app { min-height: 100vh; }
+
+.docs-main { min-height: 100vh; }
+/* Scoped to the site's own frame (direct children), so the AppShell demo keeps the system's values. */
+.docs-main > .topbar { position: sticky; top: 0; }
+.docs-work { padding: 40px var(--page-x) 96px 0; max-width: 1080px; }
+
+#app > .sidebar { overflow-y: auto; }
+#app > .sidebar .nav-item { height: 32px; font-size: 13.5px; }
+
+.doc-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--gap-section); }
+.doc-head .subhead { margin: 0; max-width: 680px; color: var(--text-secondary); }
+.doc-prose { max-width: 720px; color: var(--text-secondary); }
+.doc-prose h2 { font: 400 20px/1.25 var(--font-display); color: var(--text-primary); margin: var(--gap-section) 0 8px; }
+.doc-prose p, .doc-prose li { margin: 0 0 8px; }
+.doc-prose code, .doc-code-inline {
+	font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+	background: var(--surface-sunken); border-radius: 6px; padding: 1px 5px; color: var(--text-primary);
+}
+
+.demo { margin: 0 0 var(--gap-section); }
+.demo__t { margin: 0 0 4px; }
+.demo__d { margin: 0 0 12px; color: var(--text-secondary); max-width: 680px; }
+.demo__stage {
+	position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+	padding: 28px; background: var(--surface); border: 1px solid var(--border);
+	border-radius: var(--r-lg) var(--r-lg) 0 0; min-height: 96px;
+}
+/* nowrap: in a wrapping column flexbox each line sizes to its content, so children never stretch. */
+.demo__stage--col { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center; }
+/* No description: keep the heading off the stage. No code bar: round the stage's bottom too. */
+.demo__t + .demo__stage, .demo__t + .tablewrap { margin-top: 8px; }
+.demo__stage:last-child { border-radius: var(--r-lg); }
+/* Leading margins meant for "under a header" (.tabs 22px, .filters 18px, .csec 32px) would stack on the stage padding. */
+.demo__stage > :first-child { margin-top: 0; }
+.demo__stage--canvas { background: var(--app-canvas); }
+.demo__stage--flush { padding: 0; overflow: hidden; }
+.demo__bar {
+	display: flex; justify-content: flex-end; padding: 6px 10px; gap: 6px;
+	border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--r-lg) var(--r-lg);
+	background: var(--surface);
+}
+.demo__bar.is-open { border-radius: 0; }
+.demo__code {
+	margin: 0; padding: 16px 20px; overflow-x: auto; background: var(--surface-inverse); color: #e6edf5;
+	font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+	border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+
+.props-table { width: 100%; }
+.props-table td { vertical-align: top; }
+.props-table td:first-child { white-space: nowrap; }
+.props-table td:nth-child(2) { max-width: 260px; overflow-wrap: anywhere; }
+.props-table td:last-child { min-width: 220px; }
+/* A live readout under a demo ("Value: …") sits apart from the component it reports on. */
+.demo__stage > .caption:last-child { margin-top: 4px; }
+
+/* Landing */
+.landing { position: relative; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.landing__top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 20px var(--page-x); }
+.landing__nav { display: flex; gap: 6px; }
+.landing__hero {
+	position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center;
+	justify-content: center; text-align: center; gap: 14px; padding: 40px 24px 80px;
+}
+.landing__hero .display-1 { font-size: clamp(40px, 6vw, 64px); max-width: 860px; text-wrap: balance; }
+.landing__hero .display-1 em { font-style: italic; color: var(--accent); white-space: nowrap; }
+.landing__bird { margin-bottom: 6px; }
+.landing__hero .subhead { max-width: 560px; color: var(--text-secondary); margin: 0; }
+.landing__cta { display: flex; gap: var(--gap-inline); margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+.landing__install {
+	margin-top: 18px; display: inline-flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px;
+	border-radius: var(--r-pill); background: var(--veil); border: 1px solid var(--border);
+	font: 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-primary);
+	-webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.landing__foot { position: relative; z-index: 1; padding: 16px var(--page-x); display: flex; justify-content: space-between; color: var(--text-secondary); }

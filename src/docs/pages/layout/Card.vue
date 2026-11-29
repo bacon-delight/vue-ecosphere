@@ -1,0 +1,122 @@
+<script setup lang="ts">
+import { EcoCard } from "vue-ecosphere";
+import DocPage from "../../components/DocPage.vue";
+import DemoBlock from "../../components/DemoBlock.vue";
+import PropsTable from "../../components/PropsTable.vue";
+
+const line =
+	"M8 101.3 C15.5 98.1, 82.7 59.4, 97.7 62.7 C112.6 65.9, 172.4 140.0, 187.3 140.0 C202.3 140.0, 262.1 65.9, 277.0 62.7 C291.9 59.4, 351.7 104.6, 366.7 101.3 C381.6 98.1, 441.4 27.2, 456.3 24.0 C471.3 20.8, 538.5 59.4, 546.0 62.7";
+const pts = [
+	[8, 101.3, "Mon"],
+	[97.7, 62.7, "Tue"],
+	[187.3, 140, "Wed"],
+	[277, 62.7, "Thu"],
+	[366.7, 101.3, "Fri"],
+	[456.3, 24, "Sat"],
+	[546, 62.7, "Sun"],
+] as const;
+
+const upcoming = [
+	{ time: "9:00 AM", day: "Today", n: "Deploy window", h: "Release 4.12 · Northwind" },
+	{ time: "4:00 PM", day: "Today", n: "Design review", h: "Console redesign · Initech" },
+	{ time: "11:30 AM", day: "Tue 11", n: "Retro", h: "Sprint 24 · Globex" },
+];
+
+const stat = `<EcoCard eyebrow="Requests closed" body-style="padding-top: 6px">
+  <template #head>
+    <div class="stat__value">
+      <span class="stat__n">18</span>
+      <span class="stat__delta"><i class="ri-arrow-up-line" aria-hidden="true"></i>32%</span>
+    </div>
+  </template>
+  <template #actions>
+    <div class="wknav">…</div>
+  </template>
+  <svg class="plot" viewBox="0 0 554 172" role="img" aria-label="Requests closed, This week">…</svg>
+</EcoCard>`;
+
+const list = `<EcoCard title="Upcoming" class="upcoming">
+  <template #actions>
+    <button class="link" type="button">Calendar<i class="arr ri-arrow-right-line" aria-hidden="true"></i></button>
+  </template>
+  <button class="urow" type="button">
+    <span class="urow__l"><span class="urow__time">9:00 AM</span><span class="urow__day">Today</span></span>
+    <span class="urow__b"><span class="urow__n">Deploy window</span><span class="urow__h">Release 4.12 · Northwind</span></span>
+    <i class="urow__go ri-arrow-right-s-line" aria-hidden="true"></i>
+  </button>
+  …
+</EcoCard>`;
+
+const rows = [
+	{ name: "eyebrow", type: "string", description: "Small caps label at the top of the head. #eyebrow slot overrides it." },
+	{ name: "title", type: "string", description: "Card title (card-title). #title slot overrides it." },
+	{ name: "as", type: '"h2" | "h3" | "h4"', default: '"h2"', description: "Heading level of the title." },
+	{ name: "tag", type: "string", default: '"div"', description: "Element to render (use section for a landmark card)." },
+	{ name: "flush", type: "boolean", default: "false", description: "No body padding, for tables and timetables that run to the edge." },
+	{ name: "bodyStyle", type: "StyleValue", default: "—", description: "Inline style on card__body (the stat card trims its top padding to 6px under the head)." },
+	{ name: "#head", type: "slot", description: "More content under the eyebrow on the left of the head (a stat value)." },
+	{ name: "#actions", type: "slot", description: "Controls on the right of the head: a link, a range picker, icon buttons." },
+	{ name: "default", type: "slot", description: "The body (card__body)." },
+	{ name: "#footer", type: "slot", description: "After the body, edge to edge." },
+];
+</script>
+
+<template>
+	<DocPage
+		group="Layout"
+		title="Card"
+		summary="The resting surface: one border, --el-rest, and no lift on hover."
+		:components="['EcoCard']"
+	>
+		<DemoBlock title="Stat card" description="An eyebrow and a figure on the left of the head, period controls on the right." :code="stat" canvas>
+			<div style="max-width: 556px; width: 100%">
+				<EcoCard eyebrow="Requests closed">
+					<template #head>
+						<div class="stat__value">
+							<span class="stat__n">18</span>
+							<span class="stat__delta"><i class="ri-arrow-up-line" aria-hidden="true"></i>32%</span>
+						</div>
+					</template>
+					<template #actions>
+						<div class="wknav">
+							<button class="iconbtn iconbtn--sm" type="button" aria-label="Previous period"><i class="ri-arrow-left-s-line" aria-hidden="true"></i></button>
+							<div class="rangesel">
+								<button class="rangebtn" type="button" aria-haspopup="menu" aria-expanded="false"><span>This week</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></button>
+							</div>
+							<button class="iconbtn iconbtn--sm" type="button" aria-label="Next period" disabled><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+						</div>
+					</template>
+					<svg class="plot" viewBox="0 0 554 172" role="img" aria-label="Requests closed, This week">
+						<defs>
+							<linearGradient id="lineArea" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0%" style="stop-color: var(--p5)" stop-opacity=".20"></stop>
+								<stop offset="100%" style="stop-color: var(--p5)" stop-opacity="0"></stop>
+							</linearGradient>
+						</defs>
+						<path class="area" :d="`${line} L546 146 L8 146 Z`"></path>
+						<path class="line" :d="line"></path>
+						<circle v-for="p in pts" :key="p[2]" class="dot" :cx="p[0]" :cy="p[1]" r="3.8"></circle>
+						<text v-for="(p, i) in pts" :key="`x${p[2]}`" class="xl" :class="{ on: i === pts.length - 1 }" :x="p[0]" y="166" text-anchor="middle">{{ p[2] }}</text>
+					</svg>
+				</EcoCard>
+			</div>
+		</DemoBlock>
+
+		<DemoBlock title="Upcoming" description="A card title with one link opposite it, and rows in the body." :code="list" canvas>
+			<div style="max-width: 420px; width: 100%">
+				<EcoCard title="Upcoming" tag="section" class="upcoming">
+					<template #actions>
+						<button class="link" type="button">Calendar<i class="arr ri-arrow-right-line" aria-hidden="true"></i></button>
+					</template>
+					<button v-for="u in upcoming" :key="u.n" class="urow" type="button">
+						<span class="urow__l"><span class="urow__time">{{ u.time }}</span><span class="urow__day">{{ u.day }}</span></span>
+						<span class="urow__b"><span class="urow__n">{{ u.n }}</span><span class="urow__h">{{ u.h }}</span></span>
+						<i class="urow__go ri-arrow-right-s-line" aria-hidden="true"></i>
+					</button>
+				</EcoCard>
+			</div>
+		</DemoBlock>
+
+		<PropsTable :rows="rows" />
+	</DocPage>
+</template>

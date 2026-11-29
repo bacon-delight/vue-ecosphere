@@ -1,0 +1,18 @@
+# DataTable
+
+The table with its working parts in one frame: a title and count, tools, search and filter chips, sortable headers, row selection with a bulk bar, frozen columns, row actions, loading, empty and error states, and a pager with rows-per-page.
+
+You provide the rows for the current page, the total, the columns (label, sortable, numeric, filter kind), the query (search, filters, sort, page, page size) and what each action does. The component provides the frame and the layout and states of every part. Keep the query in the URL, so a searched, filtered and sorted page can be shared, bookmarked and reached with Back. The same query shape then serves a table filtered in the browser and one filtered by the server.
+
+Everything that belongs to the table sits inside its border, so the table reads as one object rather than three.
+
+- **`dtable__top`** carries the title (`dtable__t`, set in the display face), the total (`dtable__n`) and the tools at its end. Keep the tools to refresh, download and the column chooser (`dtable__pop` holding a `menu--scroll`, with "Compact rows" in its footer). When rows are checked, the same bar switches to `is-sel`: it says how many are selected, shows the bulk actions and a "Clear selection" button. It is one row of controls in two states, never a second bar sliding in below the first. Keep one filled button there, and let a destructive action be it, naming the count ("Delete 2 requests").
+- **`dtable__bar`** holds the search on its first line, with "Clear filters" at its end while anything is narrowed, and one filter chip per filterable column on the second (see `FilterChips`).
+- **`dtable__scroll`** scrolls the table both ways. Use `table--sticky` whenever the body scrolls, because a header that scrolls away turns every figure into a guess. Use `table--nowrap` so each row stays one line and a wide table scrolls sideways instead of wrapping. Set `is-scrolled` on the scroller while `scrollLeft > 0`, so the frozen columns cast their edge shadow.
+- **`dtable__foot`** holds the `pager--bar`: the range and total ("1–25 of 1,284"), the rows-per-page control, and the page buttons.
+
+**Columns.** The first data column names the row: make it a `th scope="row"`, put its second line in `table__s`, and freeze it with `is-pin`. With a selection column, both freeze: `col-sel is-pin` first, then `is-pin is-pin--next`, which starts where the 44px selection column ends (`--dtable-sel-w`). Freeze the action column at the far edge with `col-act is-pin-end`, and give each icon button an `aria-label` that names the row. Its tooltip opens to the left, inside the table. Numeric columns take `col-num` and are right-aligned in tabular figures. Mark the sorted column with `aria-sort` on its `th` and let the arrow follow it: an arrow on every column says nothing.
+
+**States.** While a page loads, keep the header and put skeleton rows (`skel`, varied widths) in the body, with `aria-busy` on the table. With no rows at all, show an `EmptyState` inside the frame that says how rows will arrive. With no rows because of the search or filters, say so and offer "Clear filters" as the primary action, because the reader's own narrowing is the likely cause. When rows fail to load, show a `notice` in the frame with what happened and Retry. If a sort is the likely cause, offer "Clear sorting" too. Never show an empty table for an error.
+
+Menus and tooltips must render in an overlay layer, not inside the frame: `dtable` clips its contents to keep its rounded corners. Use `table--compact` for dense review work, and offer it as the reader's choice, not the default.

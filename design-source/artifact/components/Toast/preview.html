@@ -1,0 +1,64 @@
+<!-- @dsCard group="Feedback" height=820 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Toast · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.stack{display:flex;flex-direction:column;gap:12px;max-width:420px}
+.stack .toast{min-width:0;max-width:none}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Types</h4><div data-cell="Types"><div class="stack"><div class="toast is-in toast--success" role="status">
+  <i class="toast__ico ri-checkbox-circle-line" aria-hidden="true"></i>
+  <div class="toast__b">
+    <p class="toast__t">Destination added</p>
+    <p class="toast__d">Primary cluster is receiving traffic. The first batch lands within a minute.</p>
+  </div>
+  <button class="iconbtn iconbtn--sm toast__x" type="button" aria-label="Dismiss"><i class="ri-close-line" aria-hidden="true"></i></button>
+</div>
+<div class="toast is-in toast--warning" role="status">
+  <i class="toast__ico ri-error-warning-line" aria-hidden="true"></i>
+  <div class="toast__b">
+    <p class="toast__t">Certificate expires in 6 days</p>
+    <p class="toast__d">Auto-renewal is off for api.internal, so this one needs a manual rotation.</p>
+    <div class="toast__act"><button class="link link--ul" type="button">Renew now</button></div>
+  </div>
+  <button class="iconbtn iconbtn--sm toast__x" type="button" aria-label="Dismiss"><i class="ri-close-line" aria-hidden="true"></i></button>
+</div>
+<div class="toast is-in toast--danger" role="status">
+  <i class="toast__ico ri-close-circle-line" aria-hidden="true"></i>
+  <div class="toast__b">
+    <p class="toast__t">Rotation failed</p>
+    <p class="toast__d">The old connection pool still holds four sessions. Nothing changed — retry once they drain.</p>
+    <div class="toast__act"><button class="link link--ul" type="button">View log</button></div>
+  </div>
+  <button class="iconbtn iconbtn--sm toast__x" type="button" aria-label="Dismiss"><i class="ri-close-line" aria-hidden="true"></i></button>
+</div>
+<div class="toast is-in toast--info" role="status">
+  <i class="toast__ico ri-information-line" aria-hidden="true"></i>
+  <div class="toast__b">
+    <p class="toast__t">Export queued</p>
+    <p class="toast__d">You will get a notification when the file is ready to download.</p>
+  </div>
+  <button class="iconbtn iconbtn--sm toast__x" type="button" aria-label="Dismiss"><i class="ri-close-line" aria-hidden="true"></i></button>
+</div></div></div></div>
+<div class="ds-cell"><h4>Neutral, no status</h4><div data-cell="Neutral, no status"><div class="stack"><div class="toast is-in" role="status">
+  <i class="toast__ico ri-loop-right-line" aria-hidden="true"></i>
+  <div class="toast__b">
+    <p class="toast__t">Rebuilding search index</p>
+    <p class="toast__d">About nine minutes. Results stay available from the old index until it finishes.</p>
+  </div>
+  <button class="iconbtn iconbtn--sm toast__x" type="button" aria-label="Dismiss"><i class="ri-close-line" aria-hidden="true"></i></button>
+</div></div></div></div>
+<div class="ds-cell"><h4>Title only</h4><div data-cell="Title only"><div class="stack"><div class="toast is-in toast--success" role="status">
+  <i class="toast__ico ri-checkbox-circle-line" aria-hidden="true"></i>
+  <div class="toast__b"><p class="toast__t">Record saved</p></div>
+  <button class="iconbtn iconbtn--sm toast__x" type="button" aria-label="Dismiss"><i class="ri-close-line" aria-hidden="true"></i></button>
+</div></div></div></div></div>
+</body></html>

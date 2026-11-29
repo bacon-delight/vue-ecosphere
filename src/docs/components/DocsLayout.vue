@@ -1,0 +1,68 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { useRoute } from "vue-router";
+import { EcoAppShell, EcoNavItem, EcoNavSection } from "vue-ecosphere";
+import { DOCS, GROUPS } from "../nav";
+import BirdLogo from "./BirdLogo.vue";
+
+// The docs site runs in the system's own frame: EcoAppShell with a collapsible rail.
+const route = useRoute();
+const rail = ref(false);
+const navOpen = ref(false);
+
+const sections = computed(() =>
+	GROUPS.map((g) => ({ ...g, items: DOCS.filter((d) => d.group === g.id) })).filter((g) => g.items.length),
+);
+const current = computed(() => DOCS.find((d) => d.path === route.path));
+const groupLabel = computed(() => GROUPS.find((g) => g.id === current.value?.group)?.label);
+</script>
+
+<template>
+	<EcoAppShell
+		v-model:rail="rail"
+		v-model:open="navOpen"
+		class="docs-main"
+		sidebar-label="Documentation"
+		nav-label="Pages"
+	>
+		<template #brand>
+			<RouterLink to="/" class="brand" style="text-decoration: none" aria-label="Ecosphere home">
+				<BirdLogo :size="26" />
+				<span class="brand__w">Ecosphere <em>1.0</em></span>
+			</RouterLink>
+		</template>
+
+		<template #nav>
+			<template v-for="s in sections" :key="s.id">
+				<EcoNavSection :label="s.label" />
+				<EcoNavItem
+					v-for="d in s.items"
+					:key="d.path"
+					:to="d.path"
+					:label="d.title"
+					:active="route.path === d.path"
+				/>
+			</template>
+		</template>
+
+		<template #topbar>
+			<p class="topbar__where">
+				<span style="color: var(--text-muted)">{{ groupLabel }}</span>
+				<template v-if="current"> / {{ current.title }}</template>
+			</p>
+		</template>
+
+		<template #topbar-end>
+			<a class="iconbtn" href="https://github.com/bacon-delight/vue-ecosphere" aria-label="GitHub repository">
+				<i class="ri-github-line" aria-hidden="true"></i>
+			</a>
+			<a class="iconbtn" href="https://www.npmjs.com/package/vue-ecosphere" aria-label="npm package">
+				<i class="ri-npmjs-line" aria-hidden="true"></i>
+			</a>
+		</template>
+
+		<div class="docs-work">
+			<RouterView />
+		</div>
+	</EcoAppShell>
+</template>

@@ -1,0 +1,182 @@
+<!-- @dsCard group="Data" height=2480 width=1000 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>DataTable · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid ds-col">
+
+<div class="ds-cell"><h4>Data table: toolbar, search and filters, frozen columns, wide rows</h4><div data-cell="Data table" style="width:920px;max-width:100%">
+<section class="dtable" aria-label="Open requests">
+  <div class="dtable__top"><span class="dtable__t">Open requests</span><span class="dtable__n">1,284</span>
+    <span class="dtable__end">
+      <button class="iconbtn iconbtn--sm" type="button" aria-label="Refresh" data-tip="Refresh"><i class="ri-refresh-line" aria-hidden="true"></i></button>
+      <button class="iconbtn iconbtn--sm" type="button" aria-label="Download" data-tip="Download"><i class="ri-download-2-line" aria-hidden="true"></i></button>
+      <span class="dtable__pop"><button class="iconbtn iconbtn--sm" type="button" aria-label="Columns and density" aria-haspopup="menu" aria-expanded="false" data-tip="Columns and density"><i class="ri-layout-column-line" aria-hidden="true"></i></button></span>
+    </span></div>
+  <div class="dtable__bar">
+    <div class="dtable__find">
+      <div class="search has-value"><i class="search__ico ri-search-line" aria-hidden="true"></i><input class="search__in" type="search" value="cluster" placeholder="Search requests, owners or destinations" aria-label="Search open requests"><button class="search__x" type="button" aria-label="Clear search"><i class="ri-close-line" aria-hidden="true"></i></button></div>
+      <button class="link link--ul" type="button">Clear filters</button>
+    </div>
+    <div class="filters" role="group" aria-label="Filter open requests">
+      <div class="fil"><span class="chip is-on"><button class="chip__x" type="button" aria-label="Clear Status"><i class="ri-close-line" aria-hidden="true"></i></button><button class="chip__lbl" type="button" aria-haspopup="menu" aria-expanded="false"><span class="chip__k">Status</span><span class="chip__v">Pending</span><span class="chip__n">+1</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></button></span></div>
+      <div class="fil"><span class="chip"><button class="chip__lbl" type="button" aria-haspopup="menu" aria-expanded="false"><span>Owner</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></button></span></div>
+      <div class="fil"><span class="chip"><button class="chip__lbl" type="button" aria-haspopup="menu" aria-expanded="false"><span>Region</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></button></span></div>
+      <div class="fil"><span class="chip is-on"><button class="chip__x" type="button" aria-label="Clear Seats"><i class="ri-close-line" aria-hidden="true"></i></button><button class="chip__lbl" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="chip__k">Seats</span><span class="chip__v">≥ 10</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></button></span></div>
+      <div class="fil"><span class="chip"><button class="chip__lbl" type="button" aria-haspopup="dialog" aria-expanded="false"><span>Reference</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></button></span></div>
+    </div>
+  </div>
+  <div class="dtable__scroll" id="wideScroll" style="max-height:330px">
+    <table class="table table--sticky table--nowrap">
+      <caption class="sr">Open requests</caption>
+      <thead><tr>
+        <th class="col-sel is-pin" scope="col"><input class="cbox" type="checkbox" aria-label="Select all rows on this page"></th>
+        <th class="is-pin is-pin--next" scope="col" aria-sort="ascending"><button class="sortbtn" type="button">Request<i class="ri-arrow-up-line" aria-hidden="true"></i></button></th>
+        <th scope="col"><button class="sortbtn" type="button">Owner<i class="ri-arrow-up-line" aria-hidden="true"></i></button></th>
+        <th scope="col">Status</th>
+        <th scope="col">Destination</th>
+        <th scope="col">Region</th>
+        <th scope="col"><button class="sortbtn" type="button">Created<i class="ri-arrow-up-line" aria-hidden="true"></i></button></th>
+        <th class="col-num" scope="col"><button class="sortbtn" type="button">Age<i class="ri-arrow-up-line" aria-hidden="true"></i></button></th>
+        <th class="col-num" scope="col"><button class="sortbtn" type="button">Seats<i class="ri-arrow-up-line" aria-hidden="true"></i></button></th>
+        <th class="col-num" scope="col">Monthly cost</th>
+        <th class="col-act is-pin-end" scope="col"><span class="sr">Actions</span></th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="col-sel is-pin"><input class="cbox" type="checkbox" aria-label="Select Access review"></td><th class="is-pin is-pin--next" scope="row"><span class="table__t">Access review</span><span class="table__s">Contractor group</span></th><td><span class="table__cell"><span class="avatar avatar--xs" aria-hidden="true">GK</span>Grace Kim</span></td><td><span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td><td>Primary cluster</td><td>eu-west-1</td><td>12 Nov 2026</td><td class="col-num">12d</td><td class="col-num">14</td><td class="col-num">$1,240.00</td><td class="col-act is-pin-end"><span class="table__act"><button class="iconbtn iconbtn--sm" type="button" aria-label="Open Access review" data-tip="Open"><i class="ri-arrow-right-up-line" aria-hidden="true"></i></button><button class="iconbtn iconbtn--sm" type="button" aria-label="More actions for Access review" aria-haspopup="menu" aria-expanded="false"><i class="ri-more-2-fill" aria-hidden="true"></i></button></span></td></tr>
+        <tr><td class="col-sel is-pin"><input class="cbox" type="checkbox" aria-label="Select Cluster failover drill"></td><th class="is-pin is-pin--next" scope="row"><span class="table__t">Cluster failover drill</span><span class="table__s">Quarterly test</span></th><td><span class="table__cell"><span class="avatar avatar--xs" aria-hidden="true">AW</span>Adam Woods</span></td><td><span class="badge badge--danger"><span class="badge__dot" aria-hidden="true"></span>Blocked</span></td><td>Primary cluster</td><td>us-east-2</td><td>3 Nov 2026</td><td class="col-num">21d</td><td class="col-num">32</td><td class="col-num">$4,980.00</td><td class="col-act is-pin-end"><span class="table__act"><button class="iconbtn iconbtn--sm" type="button" aria-label="Open Cluster failover drill" data-tip="Open"><i class="ri-arrow-right-up-line" aria-hidden="true"></i></button><button class="iconbtn iconbtn--sm" type="button" aria-label="More actions for Cluster failover drill" aria-haspopup="menu" aria-expanded="false"><i class="ri-more-2-fill" aria-hidden="true"></i></button></span></td></tr>
+        <tr><td class="col-sel is-pin"><input class="cbox" type="checkbox" aria-label="Select Deploy request"></td><th class="is-pin is-pin--next" scope="row"><span class="table__t">Deploy request</span><span class="table__s">Release 4.12</span></th><td><span class="table__cell"><span class="avatar avatar--xs" aria-hidden="true">DO</span>Daniel Okafor</span></td><td><span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td><td>Primary cluster</td><td>eu-west-1</td><td>21 Nov 2026</td><td class="col-num">3d</td><td class="col-num">12</td><td class="col-num">$860.00</td><td class="col-act is-pin-end"><span class="table__act"><button class="iconbtn iconbtn--sm" type="button" aria-label="Open Deploy request" data-tip="Open"><i class="ri-arrow-right-up-line" aria-hidden="true"></i></button><button class="iconbtn iconbtn--sm" type="button" aria-label="More actions for Deploy request" aria-haspopup="menu" aria-expanded="false"><i class="ri-more-2-fill" aria-hidden="true"></i></button></span></td></tr>
+        <tr><td class="col-sel is-pin"><input class="cbox" type="checkbox" aria-label="Select Key rotation"></td><th class="is-pin is-pin--next" scope="row"><span class="table__t">Key rotation</span><span class="table__s">Primary cluster</span></th><td><span class="table__cell"><span class="avatar avatar--xs" aria-hidden="true">FA</span>Felipe Alfaro</span></td><td><span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td><td>Primary cluster</td><td>ap-south-1</td><td>18 Nov 2026</td><td class="col-num">6d</td><td class="col-num">31</td><td class="col-num">$2,115.50</td><td class="col-act is-pin-end"><span class="table__act"><button class="iconbtn iconbtn--sm" type="button" aria-label="Open Key rotation" data-tip="Open"><i class="ri-arrow-right-up-line" aria-hidden="true"></i></button><button class="iconbtn iconbtn--sm" type="button" aria-label="More actions for Key rotation" aria-haspopup="menu" aria-expanded="false"><i class="ri-more-2-fill" aria-hidden="true"></i></button></span></td></tr>
+        <tr><td class="col-sel is-pin"><input class="cbox" type="checkbox" aria-label="Select Replica resize"></td><th class="is-pin is-pin--next" scope="row"><span class="table__t">Replica resize</span><span class="table__s">Analytics cluster</span></th><td><span class="table__cell"><span class="avatar avatar--xs" aria-hidden="true">EP</span>Elena Petrova</span></td><td><span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td><td>Analytics warehouse</td><td>eu-central-1</td><td>20 Nov 2026</td><td class="col-num">4d</td><td class="col-num">18</td><td class="col-num">$1,602.00</td><td class="col-act is-pin-end"><span class="table__act"><button class="iconbtn iconbtn--sm" type="button" aria-label="Open Replica resize" data-tip="Open"><i class="ri-arrow-right-up-line" aria-hidden="true"></i></button><button class="iconbtn iconbtn--sm" type="button" aria-label="More actions for Replica resize" aria-haspopup="menu" aria-expanded="false"><i class="ri-more-2-fill" aria-hidden="true"></i></button></span></td></tr>
+        <tr><td class="col-sel is-pin"><input class="cbox" type="checkbox" aria-label="Select Seat increase"></td><th class="is-pin is-pin--next" scope="row"><span class="table__t">Seat increase</span><span class="table__s">40 → 55 seats</span></th><td><span class="table__cell"><span class="avatar avatar--xs" aria-hidden="true">KC</span>Kiara Casmer</span></td><td><span class="badge badge--danger"><span class="badge__dot" aria-hidden="true"></span>Blocked</span></td><td>Edge cache</td><td>us-west-1</td><td>15 Nov 2026</td><td class="col-num">9d</td><td class="col-num">55</td><td class="col-num">$6,050.00</td><td class="col-act is-pin-end"><span class="table__act"><button class="iconbtn iconbtn--sm" type="button" aria-label="Open Seat increase" data-tip="Open"><i class="ri-arrow-right-up-line" aria-hidden="true"></i></button><button class="iconbtn iconbtn--sm" type="button" aria-label="More actions for Seat increase" aria-haspopup="menu" aria-expanded="false"><i class="ri-more-2-fill" aria-hidden="true"></i></button></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="dtable__foot"><div class="pager pager--bar"><p class="pager__c">1–25 of 1,284</p><span class="pager__size"><label for="dtRows">Rows</label><span class="pgsize"><select class="pgsel" id="dtRows"><option>10</option><option selected>25</option><option>50</option><option>100</option></select><i class="pgsize__i ri-arrow-down-s-line" aria-hidden="true"></i></span></span><nav class="pager__n" aria-label="Open requests pages"><button class="pg" type="button" disabled aria-label="Previous page"><i class="ri-arrow-left-s-line" aria-hidden="true"></i></button><button class="pg on" type="button" aria-current="page">1</button><button class="pg" type="button">2</button><button class="pg" type="button">3</button><span class="pg pg--gap" aria-hidden="true">…</span><button class="pg" type="button">52</button><button class="pg" type="button" aria-label="Next page"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button></nav></div></div>
+</section>
+</div></div>
+
+<div class="ds-cell"><h4>Column chooser open</h4><div data-cell="Column chooser open" style="width:920px;max-width:100%;min-height:440px">
+<!-- Preview only: in an app the menu renders in an overlay layer, outside the table's clipped frame. -->
+<section class="dtable" aria-label="Open requests" style="overflow:visible">
+  <div class="dtable__top"><span class="dtable__t">Open requests</span><span class="dtable__n">1,284</span>
+    <span class="dtable__end">
+      <span class="dtable__pop"><button class="iconbtn iconbtn--sm" type="button" aria-label="Columns and density" aria-haspopup="menu" aria-expanded="true"><i class="ri-layout-column-line" aria-hidden="true"></i></button>
+        <div class="menu menu--right menu--scroll is-open" role="menu" aria-label="Columns and density" style="top:calc(100% + 8px)">
+          <p class="menu__head">Columns</p>
+          <div class="menu__scroll">
+            <button class="menu__opt on" role="menuitemcheckbox" aria-checked="true" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Request</span></button>
+            <button class="menu__opt on" role="menuitemcheckbox" aria-checked="true" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Owner</span></button>
+            <button class="menu__opt on" role="menuitemcheckbox" aria-checked="true" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Status</span></button>
+            <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Destination</span></button>
+            <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Region</span></button>
+            <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Created</span></button>
+            <button class="menu__opt on" role="menuitemcheckbox" aria-checked="true" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Age</span></button>
+            <button class="menu__opt on" role="menuitemcheckbox" aria-checked="true" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Seats</span></button>
+            <button class="menu__opt" role="menuitemcheckbox" aria-checked="false" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Monthly cost</span></button>
+          </div>
+          <div class="menu__foot"><button class="menu__opt on" role="menuitemcheckbox" aria-checked="true" type="button"><span class="check" aria-hidden="true"><i class="ri-check-line"></i></span><span class="lbl">Compact rows</span></button></div>
+        </div></span>
+    </span></div>
+  <div class="dtable__scroll">
+    <table class="table table--compact table--nowrap">
+      <caption class="sr">Open requests</caption>
+      <thead><tr><th scope="col">Request</th><th scope="col">Owner</th><th scope="col">Status</th><th class="col-num" scope="col">Age</th><th class="col-num" scope="col">Seats</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Access review</th><td>Grace Kim</td><td><span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td><td class="col-num">12d</td><td class="col-num">14</td></tr>
+        <tr><th scope="row">Cluster failover drill</th><td>Adam Woods</td><td><span class="badge badge--danger"><span class="badge__dot" aria-hidden="true"></span>Blocked</span></td><td class="col-num">21d</td><td class="col-num">32</td></tr>
+        <tr><th scope="row">Deploy request</th><td>Daniel Okafor</td><td><span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td><td class="col-num">3d</td><td class="col-num">12</td></tr>
+        <tr><th scope="row">Key rotation</th><td>Felipe Alfaro</td><td><span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td><td class="col-num">6d</td><td class="col-num">31</td></tr>
+        <tr><th scope="row">Replica resize</th><td>Elena Petrova</td><td><span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td><td class="col-num">4d</td><td class="col-num">18</td></tr>
+        <tr><th scope="row">Seat increase</th><td>Kiara Casmer</td><td><span class="badge badge--danger"><span class="badge__dot" aria-hidden="true"></span>Blocked</span></td><td class="col-num">9d</td><td class="col-num">55</td></tr>
+        <tr><th scope="row">Usage export</th><td>Hana Sato</td><td><span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>In review</span></td><td class="col-num">2d</td><td class="col-num">9</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</div></div>
+
+<div class="ds-cell"><h4>Rows selected</h4><div data-cell="Rows selected" style="width:920px;max-width:100%">
+<section class="dtable" aria-label="Open requests">
+  <div class="dtable__top is-sel"><span class="dtable__t" aria-live="polite">2 selected</span>
+    <span class="dtable__end"><button class="btn btn--secondary btn--sm" type="button"><i class="ri-user-shared-line" aria-hidden="true"></i>Reassign</button><button class="btn btn--danger btn--sm" type="button"><i class="ri-delete-bin-line" aria-hidden="true"></i>Delete 2 requests</button><button class="btn btn--tertiary btn--sm" type="button">Clear selection</button></span></div>
+  <div class="dtable__scroll">
+    <table class="table table--nowrap">
+      <caption class="sr">Open requests</caption>
+      <thead><tr><th class="col-sel is-pin" scope="col"><input class="cbox" type="checkbox" data-indeterminate aria-label="Select all rows on this page"></th><th class="is-pin is-pin--next" scope="col">Request</th><th scope="col">Owner</th><th scope="col">Status</th><th class="col-num" scope="col">Age</th></tr></thead>
+      <tbody>
+        <tr class="is-sel"><td class="col-sel is-pin"><input class="cbox" type="checkbox" checked aria-label="Select Access review"></td><th class="is-pin is-pin--next" scope="row">Access review</th><td>Grace Kim</td><td><span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td><td class="col-num">12d</td></tr>
+        <tr><td class="col-sel is-pin"><input class="cbox" type="checkbox" aria-label="Select Cluster failover drill"></td><th class="is-pin is-pin--next" scope="row">Cluster failover drill</th><td>Adam Woods</td><td><span class="badge badge--danger"><span class="badge__dot" aria-hidden="true"></span>Blocked</span></td><td class="col-num">21d</td></tr>
+        <tr class="is-sel"><td class="col-sel is-pin"><input class="cbox" type="checkbox" checked aria-label="Select Deploy request"></td><th class="is-pin is-pin--next" scope="row">Deploy request</th><td>Daniel Okafor</td><td><span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td><td class="col-num">3d</td></tr>
+        <tr><td class="col-sel is-pin"><input class="cbox" type="checkbox" aria-label="Select Key rotation"></td><th class="is-pin is-pin--next" scope="row">Key rotation</th><td>Felipe Alfaro</td><td><span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span></td><td class="col-num">6d</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</div></div>
+
+<div class="ds-cell"><h4>Loading</h4><div data-cell="Loading" style="width:920px;max-width:100%">
+<section class="dtable" aria-label="Open requests" aria-busy="true">
+  <div class="dtable__top"><span class="dtable__t">Open requests</span><span class="dtable__end"><button class="iconbtn iconbtn--sm" type="button" aria-label="Refresh" disabled><i class="ri-refresh-line" aria-hidden="true"></i></button></span></div>
+  <div class="dtable__scroll">
+    <table class="table">
+      <caption class="sr">Open requests, loading</caption>
+      <thead><tr><th scope="col">Request</th><th scope="col">Owner</th><th scope="col">Status</th><th class="col-num" scope="col">Age</th><th class="col-num" scope="col">Seats</th></tr></thead>
+      <tbody>
+        <tr aria-hidden="true"><td colspan="5"><span class="skel" style="width:58%"></span></td></tr>
+        <tr aria-hidden="true"><td colspan="5"><span class="skel" style="width:71%"></span></td></tr>
+        <tr aria-hidden="true"><td colspan="5"><span class="skel" style="width:44%"></span></td></tr>
+        <tr aria-hidden="true"><td colspan="5"><span class="skel" style="width:66%"></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</div></div>
+
+<div class="ds-cell"><h4>No matches</h4><div data-cell="No matches" style="width:920px;max-width:100%">
+<section class="dtable" aria-label="Open requests">
+  <div class="dtable__top"><span class="dtable__t">Open requests</span><span class="dtable__n">0</span></div>
+  <div class="dtable__bar">
+    <div class="dtable__find">
+      <div class="search has-value"><i class="search__ico ri-search-line" aria-hidden="true"></i><input class="search__in" type="search" value="tokyo" aria-label="Search open requests"><button class="search__x" type="button" aria-label="Clear search"><i class="ri-close-line" aria-hidden="true"></i></button></div>
+      <button class="link link--ul" type="button">Clear filters</button>
+    </div>
+  </div>
+  <div class="empty">
+    <span class="empty__ico" aria-hidden="true"><i class="ri-search-line"></i></span>
+    <h2 class="empty__t">No <em>matches</em>.</h2>
+    <p class="empty__h">Nothing matches this search and these filters. Clearing them brings every row back.</p>
+    <div class="tries"><button class="btn btn--primary" type="button"><i class="ri-refresh-line" aria-hidden="true"></i>Clear filters</button></div>
+  </div>
+</section>
+</div></div>
+
+<div class="ds-cell"><h4>Rows did not load</h4><div data-cell="Rows did not load" style="width:920px;max-width:100%">
+<section class="dtable" aria-label="Open requests">
+  <div class="dtable__top"><span class="dtable__t">Open requests</span></div>
+  <div class="notice" role="alert"><i class="notice__i ri-error-warning-line" aria-hidden="true"></i><p class="notice__b"><b>Rows did not load.</b> The server took too long to sort by Monthly cost. Clearing the sort usually helps.</p><span class="notice__a" style="display:flex;gap:8px"><button class="btn btn--secondary btn--sm" type="button">Clear sorting</button><button class="btn btn--secondary btn--sm" type="button">Retry</button></span></div>
+</section>
+</div></div>
+
+</div>
+<script>
+document.querySelectorAll('[data-indeterminate]').forEach(function (box) { box.indeterminate = true; });
+var wide = document.getElementById('wideScroll');
+if (wide) { wide.scrollLeft = 140; }
+document.querySelectorAll('.dtable__scroll').forEach(function (scroller) {
+  var mark = function () { scroller.classList.toggle('is-scrolled', scroller.scrollLeft > 0); };
+  scroller.addEventListener('scroll', mark, { passive: true });
+  mark();
+});
+</script>
+</body></html>

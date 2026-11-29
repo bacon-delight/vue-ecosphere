@@ -1,0 +1,139 @@
+import { describe, expect, it, afterEach } from "vitest";
+import { mount } from "@vue/test-utils";
+import { defineComponent, h, ref } from "vue";
+import { EcoAppShell, EcoHero, EcoNavItem, EcoThread, EcoTimetable } from "../src/lib/components/layout";
+
+afterEach(() => {
+	document.body.removeAttribute("data-rail");
+});
+
+describe("EcoAppShell", () => {
+	it("toggles body[data-rail] from v-model:rail and cleans up on unmount", async () => {
+		const rail = ref(false);
+		const Host = defineComponent({
+			setup: () => () =>
+				h(EcoAppShell, {
+					brand: "Ecosphere",
+					brandSuffix: "Campus",
+					rail: rail.value,
+					"onUpdate:rail": (v: boolean) => (rail.value = v),
+				}),
+		});
+		const w = mount(Host, { attachTo: document.body });
+		expect(document.body.hasAttribute("data-rail")).toBe(false);
+		expect(w.find(".brand__t").text()).toBe("E");
+		expect(w.find(".brand__w em").text()).toBe("Campus");
+
+		await w.find(".railbtn").trigger("click");
+		expect(rail.value).toBe(true);
+		expect(document.body.hasAttribute("data-rail")).toBe(true);
+		expect(w.find(".sidebar").classes()).toContain("is-rail");
+		expect(w.find(".railbtn").attributes("aria-expanded")).toBe("false");
+
+		w.unmount();
+		expect(document.body.hasAttribute("data-rail")).toBe(false);
+	});
+
+	it("opens the drawer from the burger and closes it on Escape and scrim click", async () => {
+		const w = mount(EcoAppShell, { attachTo: document.body, props: { where: "Requests" } });
+		expect(w.find(".topbar__where").text()).toBe("Requests");
+		await w.find(".topbar__burger").trigger("click");
+		expect(w.find(".sidebar").classes()).toContain("is-open");
+		expect(w.find(".scrim").classes()).toContain("is-open");
+		document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+		await w.vm.$nextTick();
+		expect(w.find(".sidebar").classes()).not.toContain("is-open");
+		await w.find(".topbar__burger").trigger("click");
+		await w.find(".scrim").trigger("click");
+		expect(w.find(".sidebar").classes()).not.toContain("is-open");
+		w.unmount();
+	});
+});
+
+describe("EcoNavItem", () => {
+	it("marks the active item with is-active and aria-current", () => {
+		const w = mount(EcoNavItem, { props: { label: "Requests", icon: "mail-line", href: "/requests", active: true, count: 4 } });
+		const a = w.find("a.nav-item");
+		expect(a.classes()).toContain("is-active");
+		expect(a.attributes("aria-current")).toBe("page");
+		expect(a.attributes("data-label")).toBe("Requests");
+		expect(w.find(".nav-item__label").text()).toBe("Requests");
+		expect(w.find(".nav-item__n").text()).toBe("4");
+		expect(w.find("i.ri-mail-line").attributes("aria-hidden")).toBe("true");
+	});
+
+	it("leaves an inactive item without aria-current", () => {
+		const w = mount(EcoNavItem, { props: { label: "Search", href: "/search" } });
+		expect(w.find("a").classes()).not.toContain("is-active");
+		expect(w.find("a").attributes("aria-current")).toBeUndefined();
+	});
+
+	it("falls back to a plain link when `to` is set but vue-router is absent", () => {
+		const w = mount(EcoNavItem, { props: { label: "Dashboard", to: "/dashboard" } });
+		expect(w.find("a").attributes("href")).toBe("/dashboard");
+	});
+});
+
+describe("EcoHero", () => {
+	it("renders the highlighted part of the line in .hi", () => {
+		const w = mount(EcoHero, {
+			props: { eyebrow: "Saturday, 8 August", count: 14, unit: "requests", line: "are waiting on", highlight: "an owner" },
+		});
+		expect(w.find(".hero__n").text()).toBe("14");
+		expect(w.find(".hero__unit").text()).toBe("requests");
+		expect(w.find(".hero__line .hi").text()).toBe("an owner");
+		expect(w.find(".hero__line").text()).toBe("are waiting on an owner");
+		expect(w.find(".panel").exists()).toBe(false);
+	});
+});
+
+describe("EcoThread", () => {
+	it("groups bursts and sits inside .split.is-open", () => {
+		const w = mount(EcoThread, {
+			props: {
+				name: "Kiara Casmer",
+				messages: [
+					{ day: "Today" },
+					{ text: "Hey", time: "9:41 AM" },
+					{ text: "Yes.", mine: true, time: "9:44 AM" },
+					{ text: "Can we rotate them?", mine: true, time: "9:44 AM" },
+				],
+			},
+		});
+		expect(w.find(".split.is-open .detail").exists()).toBe(true);
+		const b = w.findAll(".bubble");
+		expect(b[0].classes()).toEqual(expect.arrayContaining(["bubble--last"]));
+		expect(b[1].classes()).toContain("bubble--me");
+		expect(b[1].classes()).not.toContain("bubble--last");
+		expect(b[2].classes()).toEqual(expect.arrayContaining(["bubble--me", "bubble--cont", "bubble--last"]));
+		expect(w.find(".chatbox__in").attributes("placeholder")).toBe("Message Kiara");
+		expect(w.find(".chatbox__send").attributes("disabled")).toBeDefined();
+	});
+});
+
+describe("EcoTimetable", () => {
+	it("positions events by time on 56px rows", () => {
+		const w = mount(EcoTimetable, {
+			props: {
+				days: [{ label: "Mon", date: 14, today: true }],
+				rows: [
+					{ label: "P1 · 8:00", start: "8:00", end: "8:50" },
+					{ label: "P2 · 8:50", start: "8:50", end: "9:40" },
+					{ label: "10:30", start: "9:40", end: "10:00", break: true },
+				],
+				events: [
+					{ day: 0, start: "8:50", end: "9:40", title: "English", subject: 3, crit: true },
+					{ day: 0, start: "8:00", end: "9:40", title: "Double", subject: 1 },
+				],
+				now: { day: 0, time: "8:25" },
+			},
+		});
+		const evts = w.findAll(".evt");
+		expect(evts[0].attributes("style")).toContain("top: 58px");
+		expect(evts[0].attributes("style")).toContain("height: 52px");
+		expect(evts[0].classes()).toEqual(expect.arrayContaining(["subj3", "is-warn", "evt--crit"]));
+		expect(evts[1].attributes("style")).toContain("height: 108px");
+		expect(w.find(".ttbreak").attributes("style")).toContain("top: 114px");
+		expect(w.find(".tt__now").attributes("style")).toContain("top: 28px");
+	});
+});

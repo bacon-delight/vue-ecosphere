@@ -1,0 +1,77 @@
+<!-- @dsCard group="Forms" height=720 width=1000 page subtitle="A single choice from a list, as a listbox" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Select · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid">
+<div class="ds-cell"><h4>Closed, with a label</h4><div data-cell="Closed, with a label" style="max-width:320px">
+  <div class="field field--first"><span class="field__l" id="regionL">Region</span>
+    <div class="select"><button class="selbtn" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="regionL regionV"><span class="selbtn__v" id="regionV">North America</span><svg class="selbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Nothing chosen yet</h4><div data-cell="Nothing chosen yet" style="max-width:320px">
+  <div class="field field--first"><span class="field__l" id="ownerL">Owner<i class="req" aria-hidden="true">*</i></span>
+    <div class="select"><button class="selbtn" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ownerL" data-placeholder><span class="selbtn__v">Choose an owner</span><svg class="selbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+    <p class="field__hint">The owner gets every reply on this request.</p>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Open: chosen, highlighted, disabled</h4><div data-cell="Open: chosen, highlighted, disabled" style="max-width:320px;min-height:330px">
+  <div class="field field--first"><span class="field__l" id="siteL">Site</span>
+    <div class="select"><button class="selbtn" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="true" aria-controls="siteList" aria-labelledby="siteL siteV" aria-activedescendant="siteO3"><span class="selbtn__v" id="siteV">Lisbon · 4 bays</span><svg class="selbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="menu menu--select is-open" id="siteList" role="listbox" aria-labelledby="siteL">
+        <div class="menu__list">
+          <div class="menu__opt" id="siteO1" role="option" aria-selected="false"><span class="lbl">Amsterdam · 6 bays</span><span class="menu__dot" aria-hidden="true"></span></div>
+          <div class="menu__opt" id="siteO2" role="option" aria-selected="false"><span class="lbl">Dublin · 3 bays</span><span class="menu__dot" aria-hidden="true"></span></div>
+          <div class="menu__opt is-hi" id="siteO3" role="option" aria-selected="false"><span class="lbl">Leeds · 5 bays</span><span class="menu__dot" aria-hidden="true"></span></div>
+          <div class="menu__opt" id="siteO4" role="option" aria-selected="true"><span class="lbl">Lisbon · 4 bays</span><span class="menu__dot" aria-hidden="true"></span></div>
+          <div class="menu__opt" id="siteO5" role="option" aria-selected="false" aria-disabled="true"><span class="lbl">Lyon</span><span class="menu__n">Closed for refit</span></div>
+          <div class="menu__opt" id="siteO6" role="option" aria-selected="false"><span class="lbl">Rotterdam · 8 bays</span><span class="menu__dot" aria-hidden="true"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Small, in a toolbar</h4><div data-cell="Small, in a toolbar" style="min-height:250px">
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="caption" id="periodL" style="color:var(--text-secondary)">Period</span>
+    <div class="select" style="width:168px"><button class="selbtn selbtn--sm" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="true" aria-controls="periodList" aria-labelledby="periodL periodV"><span class="selbtn__v" id="periodV">Last 90 days</span><svg class="selbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="menu menu--select menu--sm is-open" id="periodList" role="listbox" aria-labelledby="periodL">
+        <div class="menu__list">
+          <div class="menu__opt" role="option" aria-selected="false"><span class="lbl">Last 30 days</span><span class="menu__dot" aria-hidden="true"></span></div>
+          <div class="menu__opt" role="option" aria-selected="true"><span class="lbl">Last 90 days</span><span class="menu__dot" aria-hidden="true"></span></div>
+          <div class="menu__opt" role="option" aria-selected="false"><span class="lbl">This year</span><span class="menu__dot" aria-hidden="true"></span></div>
+          <div class="menu__opt" role="option" aria-selected="false"><span class="lbl">All time</span><span class="menu__dot" aria-hidden="true"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Disabled, with the reason</h4><div data-cell="Disabled, with the reason" style="max-width:320px">
+  <div class="field field--first"><span class="field__l" id="planL">Plan</span>
+    <div class="select"><button class="selbtn" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="planL planV" aria-describedby="planH" disabled><span class="selbtn__v" id="planV">Team · 25 seats</span><svg class="selbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+    <p class="field__hint" id="planH">Only an account owner can change the plan.</p>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Invalid</h4><div data-cell="Invalid" style="max-width:320px">
+  <div class="field field--first"><span class="field__l" id="termL">Billing term<i class="req" aria-hidden="true">*</i></span>
+    <div class="select"><button class="selbtn" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="termL" aria-describedby="termE" aria-invalid="true" data-placeholder><span class="selbtn__v">Choose a term</span><svg class="selbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+    <p class="field__err" id="termE"><i class="ri-error-warning-line" aria-hidden="true"></i>Choose a billing term to continue.</p>
+  </div>
+</div></div>
+</div>
+</body></html>

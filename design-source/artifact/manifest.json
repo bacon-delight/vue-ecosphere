@@ -1,0 +1,444 @@
+{
+  "manifestVersion": 3,
+  "name": "Ecosphere Design System",
+  "namespace": "Ecosphere_58d150",
+  "files": [
+    "BUILD.md",
+    "Wide viewport check.html",
+    "assets/notes/MIGRATION-REPORT.md",
+    "components/AppShell/README.md",
+    "components/Avatar/README.md",
+    "components/Badge/README.md",
+    "components/Button/README.md",
+    "components/Card/README.md",
+    "components/ComposeModal/README.md",
+    "components/Composer/README.md",
+    "components/Dialog/README.md",
+    "components/Drawer/README.md",
+    "components/EmptyState/README.md",
+    "components/FilterChips/README.md",
+    "components/Hero/README.md",
+    "components/IconButton/README.md",
+    "components/Link/README.md",
+    "components/ListRow/README.md",
+    "components/Menu/README.md",
+    "components/Notice/README.md",
+    "components/Notifications/README.md",
+    "components/Pager/README.md",
+    "components/RowGroup/README.md",
+    "components/Score/README.md",
+    "components/SearchField/README.md",
+    "components/Skeleton/README.md",
+    "components/Stat/README.md",
+    "components/Tabs/README.md",
+    "components/Tags/README.md",
+    "components/TaskRow/README.md",
+    "components/TextField/README.md",
+    "components/Thread/README.md",
+    "components/Thread/tweaks-panel.jsx",
+    "components/Timeline/README.md",
+    "components/Toast/README.md",
+    "components/Type/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/lib/react-dom.production.min.js",
+    "components/lib/react.production.min.js",
+    "docs/_ds_bundle.annotated.css",
+    "docs/_ds_bundle.css",
+    "docs/_ds_bundle.js",
+    "docs/_ds_manifest.json",
+    "docs/_wide-specimen.html",
+    "docs/components/Actions/Button/Button.md",
+    "docs/components/Actions/IconButton/IconButton.md",
+    "docs/components/Actions/Link/Link.md",
+    "docs/components/Data/Avatar/Avatar.md",
+    "docs/components/Data/Badge/Badge.md",
+    "docs/components/Data/EmptyState/EmptyState.md",
+    "docs/components/Data/ListRow/ListRow.md",
+    "docs/components/Data/RowGroup/RowGroup.md",
+    "docs/components/Data/Score/Score.md",
+    "docs/components/Data/Skeleton/Skeleton.md",
+    "docs/components/Data/Stat/Stat.md",
+    "docs/components/Data/Tags/Tags.md",
+    "docs/components/Data/TaskRow/TaskRow.md",
+    "docs/components/Data/Thread/Thread.md",
+    "docs/components/Data/Timeline/Timeline.md",
+    "docs/components/Feedback/ComposeModal/ComposeModal.md",
+    "docs/components/Feedback/Dialog/Dialog.md",
+    "docs/components/Feedback/Drawer/Drawer.md",
+    "docs/components/Feedback/Menu/Menu.md",
+    "docs/components/Feedback/Notice/Notice.md",
+    "docs/components/Feedback/Notifications/Notifications.md",
+    "docs/components/Feedback/Toast/Toast.md",
+    "docs/components/Forms/Composer/Composer.md",
+    "docs/components/Forms/SearchField/SearchField.md",
+    "docs/components/Forms/TextField/TextField.md",
+    "docs/components/Layout/AppShell/AppShell.md",
+    "docs/components/Layout/Card/Card.md",
+    "docs/components/Layout/Hero/Hero.md",
+    "docs/components/Navigation/FilterChips/FilterChips.md",
+    "docs/components/Navigation/Pager/Pager.md",
+    "docs/components/Navigation/Tabs/Tabs.md",
+    "docs/components/Typography/Type/Type.md",
+    "fonts/GoogleSans.woff2",
+    "support.js",
+    "tokens.css"
+  ],
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18.3.1",
+      "global": "React",
+      "file": "components/lib/react.production.min.js"
+    },
+    {
+      "name": "react-dom",
+      "version": "18.3.1",
+      "global": "ReactDOM",
+      "file": "components/lib/react-dom.production.min.js"
+    }
+  ],
+  "components": [
+    {
+      "name": "AppShell",
+      "group": "Layout",
+      "summary": "The AppShell showcase page from the standalone version (components/Layout/AppShell/AppShell.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Avatar",
+      "group": "Data",
+      "summary": "The Avatar showcase page from the standalone version (components/Data/Avatar/Avatar.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Badge",
+      "group": "Data",
+      "summary": "The Badge showcase page from the standalone version (components/Data/Badge/Badge.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "The Button showcase page from the standalone version (components/Actions/Button/Button.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Card",
+      "group": "Layout",
+      "summary": "The Card showcase page from the standalone version (components/Layout/Card/Card.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "ComposeModal",
+      "group": "Feedback",
+      "summary": "The ComposeModal showcase page from the standalone version (components/Feedback/ComposeModal/ComposeModal.html): plain HTML with the system’s classes — copy th…",
+      "page": true
+    },
+    {
+      "name": "Composer",
+      "group": "Forms",
+      "summary": "The Composer showcase page from the standalone version (components/Forms/Composer/Composer.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Dialog",
+      "group": "Feedback",
+      "summary": "The Dialog showcase page from the standalone version (components/Feedback/Dialog/Dialog.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Drawer",
+      "group": "Feedback",
+      "summary": "The Drawer showcase page from the standalone version (components/Feedback/Drawer/Drawer.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "EmptyState",
+      "group": "Data",
+      "summary": "The EmptyState showcase page from the standalone version (components/Data/EmptyState/EmptyState.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "FilterChips",
+      "group": "Navigation",
+      "summary": "The FilterChips showcase page from the standalone version (components/Navigation/FilterChips/FilterChips.html): plain HTML with the system’s classes — copy the…",
+      "page": true
+    },
+    {
+      "name": "Hero",
+      "group": "Layout",
+      "summary": "The Hero showcase page from the standalone version (components/Layout/Hero/Hero.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "IconButton",
+      "group": "Actions",
+      "summary": "The IconButton showcase page from the standalone version (components/Actions/IconButton/IconButton.html): plain HTML with the system’s classes — copy the marku…",
+      "page": true
+    },
+    {
+      "name": "Link",
+      "group": "Actions",
+      "summary": "The Link showcase page from the standalone version (components/Actions/Link/Link.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "ListRow",
+      "group": "Data",
+      "summary": "The ListRow showcase page from the standalone version (components/Data/ListRow/ListRow.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Menu",
+      "group": "Feedback",
+      "summary": "The Menu showcase page from the standalone version (components/Feedback/Menu/Menu.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Notice",
+      "group": "Feedback",
+      "summary": "The Notice showcase page from the standalone version (components/Feedback/Notice/Notice.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Notifications",
+      "group": "Feedback",
+      "summary": "The Notifications showcase page from the standalone version (components/Feedback/Notifications/Notifications.html): plain HTML with the system’s classes — copy…",
+      "page": true
+    },
+    {
+      "name": "Pager",
+      "group": "Navigation",
+      "summary": "The Pager showcase page from the standalone version (components/Navigation/Pager/Pager.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "RowGroup",
+      "group": "Data",
+      "summary": "The RowGroup showcase page from the standalone version (components/Data/RowGroup/RowGroup.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Score",
+      "group": "Data",
+      "summary": "The Score showcase page from the standalone version (components/Data/Score/Score.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "SearchField",
+      "group": "Forms",
+      "summary": "The SearchField showcase page from the standalone version (components/Forms/SearchField/SearchField.html): plain HTML with the system’s classes — copy the mark…",
+      "page": true
+    },
+    {
+      "name": "Skeleton",
+      "group": "Data",
+      "summary": "The Skeleton showcase page from the standalone version (components/Data/Skeleton/Skeleton.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Stat",
+      "group": "Data",
+      "summary": "The Stat showcase page from the standalone version (components/Data/Stat/Stat.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Tabs",
+      "group": "Navigation",
+      "summary": "The Tabs showcase page from the standalone version (components/Navigation/Tabs/Tabs.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Tags",
+      "group": "Data",
+      "summary": "The Tags showcase page from the standalone version (components/Data/Tags/Tags.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "TaskRow",
+      "group": "Data",
+      "summary": "The TaskRow showcase page from the standalone version (components/Data/TaskRow/TaskRow.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "TextField",
+      "group": "Forms",
+      "summary": "The TextField showcase page from the standalone version (components/Forms/TextField/TextField.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Thread",
+      "group": "Data",
+      "summary": "The Thread showcase page from the standalone version (components/Data/Thread/Thread.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Timeline",
+      "group": "Data",
+      "summary": "The Timeline showcase page from the standalone version (components/Data/Timeline/Timeline.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Toast",
+      "group": "Feedback",
+      "summary": "The Toast showcase page from the standalone version (components/Feedback/Toast/Toast.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    },
+    {
+      "name": "Type",
+      "group": "Typography",
+      "summary": "The Type showcase page from the standalone version (components/Typography/Type/Type.html): plain HTML with the system’s classes — copy the markup.",
+      "page": true
+    }
+  ],
+  "lastChange": {
+    "by": "Migration",
+    "via": "standalone export",
+    "at": "2026-09-18T06:16:45.189Z",
+    "note": "migrated from the standalone version",
+    "source": "claude-design",
+    "authoredIn": "design-sync-cli"
+  },
+  "assetGroups": [
+    {
+      "name": "Uploads",
+      "files": [
+        {
+          "path": "assets/Uploads/Screenshot 2026-09-15 at 12.09.48 AM.png",
+          "id": "a862c843b8988b1ffd7912beb3a06e4c"
+        },
+        {
+          "path": "assets/Uploads/Screenshot 2026-09-15 at 12.10.21 AM.png",
+          "id": "e1ca93cef4dcc63f62bf377291572c1a"
+        },
+        {
+          "path": "assets/Uploads/Screenshot 2026-09-15 at 12.10.53 AM.png",
+          "id": "ef4642a490e45fc9f4a962795f72a563"
+        },
+        {
+          "path": "assets/Uploads/Screenshot 2026-09-16 at 11.14.24 AM.png",
+          "id": "a5122ed230d87606c409d71d9da925cc"
+        },
+        {
+          "path": "assets/Uploads/Screenshot 2026-09-16 at 11.14.39 AM.png",
+          "id": "455f46e61e0635b5d71264fa828e9bad"
+        },
+        {
+          "path": "assets/Uploads/Screenshot 2026-09-16 at 11.14.58 AM.png",
+          "id": "284fe665cce8d07a59ff5089970bfd59"
+        },
+        {
+          "path": "assets/Uploads/draw-114ea98e-4a83-4766-9909-6c0baa89c571.png",
+          "id": "09046eca537b186cd24b0b0c25be87b2"
+        },
+        {
+          "path": "assets/Uploads/draw-3768ff1c-7018-46d1-ad99-69c49523c76c.png",
+          "id": "5a5b35182082351982126fa0e7106c84"
+        },
+        {
+          "path": "assets/Uploads/draw-f1932bd4-cabe-4fcb-bce4-e77b1920e144.png",
+          "id": "c5f8d0ac70b8f631b2c960e6138460a4"
+        }
+      ]
+    },
+    {
+      "name": "notes"
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Uploads/Screenshot 2026-09-15 at 12.09.48 AM.png": {
+        "store": "blob",
+        "id": "a862c843b8988b1ffd7912beb3a06e4c",
+        "sha256": "47a88b66b19a5a7dab9abbdcb7aac59569e3b4674b9363e207e1f68441e59b60",
+        "bytes": 154595,
+        "type": "image/png",
+        "name": "Screenshot 2026-09-15 at 12.09.48 AM.png",
+        "addedAt": "2026-09-18T06:16:45.189Z",
+        "via": "standalone export"
+      },
+      "assets/Uploads/Screenshot 2026-09-15 at 12.10.21 AM.png": {
+        "store": "blob",
+        "id": "e1ca93cef4dcc63f62bf377291572c1a",
+        "sha256": "1d072bee71471f1168dc83a8c14d1867c5290aaa5a4fe3b6c5bc3811116dc592",
+        "bytes": 23737,
+        "type": "image/png",
+        "name": "Screenshot 2026-09-15 at 12.10.21 AM.png",
+        "addedAt": "2026-09-18T06:16:45.189Z",
+        "via": "standalone export"
+      },
+      "assets/Uploads/Screenshot 2026-09-15 at 12.10.53 AM.png": {
+        "store": "blob",
+        "id": "ef4642a490e45fc9f4a962795f72a563",
+        "sha256": "3ee44f8da42cdfb168cc6a57154031c08fa206f1509c0f8c424f304f3af30ac9",
+        "bytes": 16952,
+        "type": "image/png",
+        "name": "Screenshot 2026-09-15 at 12.10.53 AM.png",
+        "addedAt": "2026-09-18T06:16:45.189Z",
+        "via": "standalone export"
+      },
+      "assets/Uploads/Screenshot 2026-09-16 at 11.14.24 AM.png": {
+        "store": "blob",
+        "id": "a5122ed230d87606c409d71d9da925cc",
+        "sha256": "53cefebd329781476a115eeac5afece6d32834f0f0a82d10bee8d711e227cc30",
+        "bytes": 784554,
+        "type": "image/png",
+        "name": "Screenshot 2026-09-16 at 11.14.24 AM.png",
+        "addedAt": "2026-09-18T06:16:45.189Z",
+        "via": "standalone export"
+      },
+      "assets/Uploads/Screenshot 2026-09-16 at 11.14.39 AM.png": {
+        "store": "blob",
+        "id": "455f46e61e0635b5d71264fa828e9bad",
+        "sha256": "20d18f2f6d0437f16662b3e5feb7dbe9ec69e602008aeb95c810ec74a9ebbd50",
+        "bytes": 122738,
+        "type": "image/png",
+        "name": "Screenshot 2026-09-16 at 11.14.39 AM.png",
+        "addedAt": "2026-09-18T06:16:45.189Z",
+        "via": "standalone export"
+      },
+      "assets/Uploads/Screenshot 2026-09-16 at 11.14.58 AM.png": {
+        "store": "blob",
+        "id": "284fe665cce8d07a59ff5089970bfd59",
+        "sha256": "4b9fcaae094337eeb51092e8529e4e01e6e78cef24550d49878d8790c7cc6f4c",
+        "bytes": 151014,
+        "type": "image/png",
+        "name": "Screenshot 2026-09-16 at 11.14.58 AM.png",
+        "addedAt": "2026-09-18T06:16:45.189Z",
+        "via": "standalone export"
+      },
+      "assets/Uploads/draw-114ea98e-4a83-4766-9909-6c0baa89c571.png": {
+        "store": "blob",
+        "id": "09046eca537b186cd24b0b0c25be87b2",
+        "sha256": "09f729be5b9ac2585043e8b5469c80438a4dfb56e0dca40c280e4121cce67600",
+        "bytes": 57482,
+        "type": "image/png",
+        "name": "draw-114ea98e-4a83-4766-9909-6c0baa89c571.png",
+        "addedAt": "2026-09-18T06:16:45.189Z",
+        "via": "standalone export"
+      },
+      "assets/Uploads/draw-3768ff1c-7018-46d1-ad99-69c49523c76c.png": {
+        "store": "blob",
+        "id": "5a5b35182082351982126fa0e7106c84",
+        "sha256": "dc09e9e277ad868577e78d14fa41b0eac0e02d2982a8ec47a4c17132f4b73c2a",
+        "bytes": 44953,
+        "type": "image/png",
+        "name": "draw-3768ff1c-7018-46d1-ad99-69c49523c76c.png",
+        "addedAt": "2026-09-18T06:16:45.189Z",
+        "via": "standalone export"
+      },
+      "assets/Uploads/draw-f1932bd4-cabe-4fcb-bce4-e77b1920e144.png": {
+        "store": "blob",
+        "id": "c5f8d0ac70b8f631b2c960e6138460a4",
+        "sha256": "34c40539965cc0f3662bab604c5a78734bc71c0f764f6600320120d8ae2bfcc1",
+        "bytes": 42500,
+        "type": "image/png",
+        "name": "draw-f1932bd4-cabe-4fcb-bce4-e77b1920e144.png",
+        "addedAt": "2026-09-18T06:16:45.189Z",
+        "via": "standalone export"
+      }
+    },
+    "blobBytesUsed": 1398525
+  }
+}

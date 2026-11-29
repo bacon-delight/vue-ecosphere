@@ -1,56 +1,26 @@
+// Docs site (ecosphere.dev): `npm run dev` / `npm run build:docs`
 import { fileURLToPath, URL } from "node:url";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import path from "node:path";
 
-export default defineConfig(({ mode }) => {
-	process.env = { ...process.env, ...loadEnv(mode, process.cwd()) };
-
-	return {
-		plugins: [
-			vue({
-				template: {
-					transformAssetUrls: {
-						includeAbsolute: false,
-					},
-				},
-			}),
-		],
-		resolve: {
-			alias: {
-				"@": fileURLToPath(new URL("./src", import.meta.url)),
-			},
+export default defineConfig({
+	plugins: [vue()],
+	resolve: {
+		alias: {
+			"@": fileURLToPath(new URL("./src", import.meta.url)),
+			"vue-ecosphere": fileURLToPath(
+				new URL("./src/lib/index.ts", import.meta.url),
+			),
 		},
-		css: {
-			preprocessorOptions: {
-				scss: {
-					additionalData: `@import "@/assets/framework.scss";`,
-				},
-			},
-		},
-		build:
-			process.env.VITE_PACKAGE_MODE === "true"
-				? {
-						cssCodeSplit: false,
-						lib: {
-							name: "vue-ecosphere",
-							entry: path.resolve(
-								__dirname,
-								"./src/plugin/plugin.ts"
-							),
-							fileName(format) {
-								return `vue-ecosphere.${format}.js`;
-							},
-						},
-						rollupOptions: {
-							external: ["vue"],
-							output: {
-								globals: {
-									vue: "Vue",
-								},
-							},
-						},
-				  }
-				: {},
-	};
-});
+	},
+	build: { outDir: "dist-docs" },
+	// Code samples inside docs pages contain import-looking strings, and design-source/ holds
+	// reference HTML: skip Vite's crawler and pre-bundle the two runtime deps explicitly.
+	optimizeDeps: { noDiscovery: true, include: ["vue", "vue-router"] },
+	server: { watch: { ignored: ["**/design-source/**"] } },
+	test: {
+		environment: "jsdom",
+		include: ["tests/**/*.spec.ts"],
+		css: false,
+	},
+} as never);

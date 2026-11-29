@@ -1,0 +1,10 @@
+/*
+ * Ecosphere Design System — the whole stylesheet.
+ * Import once: `import "vue-ecosphere/styles.css"`.
+ * Order matters: display face, tokens (custom properties, type classes, Google Sans + RemixIcon
+ * faces), then every component rule. Mirrors the artifact: tokens.css + bundle.css.
+ */
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "./tokens.css";
+@import "./ecosphere.css";
+@import "./extras.css";

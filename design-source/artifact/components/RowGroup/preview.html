@@ -1,0 +1,50 @@
+<!-- @dsCard group="Data" height=320 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>RowGroup · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Group + rows</h4><div data-cell="Group + rows"><div class="rowgroup"><div class="rowgroup__head">
+  <span class="rowgroup__dot dot1" aria-hidden="true"></span>
+  <h2 class="rowgroup__t">Closest matches</h2>
+  <span class="rowgroup__rule" aria-hidden="true"></span>
+</div>
+<div class="rowitem" role="button" tabindex="0">
+  <span class="avatar" aria-hidden="true">PG</span>
+  <span class="rowitem__b">
+    <span class="rowitem__top">
+      <span class="rowitem__n">payments-gateway</span>
+      <span class="score sc1">95%</span>
+    </span>
+    <span class="rowitem__h">Service · owned by Platform</span>
+  </span>
+  <span class="rowitem__act">
+    <span class="badge badge--success"><span class="badge__dot" aria-hidden="true"></span>Healthy</span>
+    <button class="iconbtn iconbtn--out" type="button" title="Save" aria-label="Save payments-gateway"><i class="ri-bookmark-line" aria-hidden="true"></i></button>
+    <button class="btn btn--primary btn--sm" type="button">Open</button>
+  </span>
+</div>
+<div class="rowitem" role="button" tabindex="0">
+  <span class="avatar" aria-hidden="true">IQ</span>
+  <span class="rowitem__b">
+    <span class="rowitem__top">
+      <span class="rowitem__n">ingest-queue</span>
+      <span class="score sc1">88%</span>
+    </span>
+    <span class="rowitem__h">Service · owned by Data</span>
+  </span>
+  <span class="rowitem__act">
+    <span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Degraded</span>
+    <button class="iconbtn iconbtn--out" type="button" title="Save" aria-label="Save ingest-queue"><i class="ri-bookmark-line" aria-hidden="true"></i></button>
+    <button class="btn btn--primary btn--sm" type="button">Open</button>
+  </span>
+</div></div></div></div></div>
+</body></html>

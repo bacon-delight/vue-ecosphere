@@ -1,0 +1,17 @@
+<!-- @dsCard group="Navigation" height=320 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Segmented · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Stages, with the count inside each option</h4><div data-cell="Stages, with the count inside each option"><div class="seg" role="group" aria-label="Stage"><button class="on" type="button">All 268</button><button type="button">Received 78</button><button type="button">Assessed 48</button><button type="button">Offered 142</button><button type="button">Confirmed 118</button></div></div></div><div class="ds-cell"><h4>seg--tight, with the three register marks</h4><div data-cell="seg--tight, with the three register marks"><div class="seg seg--tight" role="group" aria-label="Mark"><button class="on on--p" type="button">Present</button><button type="button">Absent</button><button type="button">Late</button></div><div class="seg seg--tight" role="group" aria-label="Mark" style="margin-left:10px"><button type="button">Present</button><button class="on on--a" type="button">Absent</button><button type="button">Late</button></div><div class="seg seg--tight" role="group" aria-label="Mark" style="margin-left:10px"><button type="button">Present</button><button type="button">Absent</button><button class="on on--l" type="button">Late</button></div></div></div></div>
+</body></html>

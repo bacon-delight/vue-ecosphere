@@ -1,0 +1,197 @@
+/* Ecosphere Design System — generated from tokens.json */
+:root, [data-theme="default"] {
+  --app-canvas: #f6f7f9;
+  --surface: #fbfcfe;
+  --surface-sunken: #f2f5f9;
+  --surface-inverse: #12202f;
+  --border: #e4e8ee;
+  --border-strong: #d3d9e2;
+  --border-focus: #2c6fc8;
+  --text-primary: #12202f;
+  --text-secondary: #5a6069;
+  --text-muted: #727578;
+  --text-disabled: #a2a5a8;
+  --accent: #1d57a6;
+  --accent-hover: #16468a;
+  --accent-press: #193967;
+  --accent-quiet: #2c6fc8;
+  --accent-tint: #edf2f9;
+  --accent-tint-hi: #dfe8f5;
+  --brand-violet: #2c6fc8;
+  --success: #2f6b52;
+  --success-tint: #e9f1ec;
+  --warning: #a8451b;
+  --warning-tint: #edf1f7;
+  --danger: #9b2c4e;
+  --danger-tint: #fbebf0;
+  --info: #1d57a6;
+  --info-tint: #e8f0fc;
+  --p0: #e8f0fc;
+  --p1: #bad4fd;
+  --p2: #82b4fb;
+  --p3: #5c97ea;
+  --p4: #2c6fc8;
+  --p5: #1d57a6;
+  --brand-violet-tint: #e8f0fc;
+  --brand-violet-tint-hi: #bad4fd;
+  --sc-1: #1d57a6;
+  --sc-1-t: #e8f0fc;
+  --sc-1-b: #bad4fd;
+  --sc-2: #193967;
+  --sc-2-t: #e3e9f2;
+  --sc-2-b: #b9c6d9;
+  --sc-3: #2765b8;
+  --sc-3-t: #edf4fd;
+  --sc-3-b: #c9ddf8;
+  --sc-4: #4b6584;
+  --sc-4-t: #eaeff5;
+  --sc-4-b: #c5d0dd;
+  --sc-5: #5a6069;
+  --sc-5-t: #eef0f2;
+  --sc-5-b: #d3d6da;
+  --sc-6: #3d4a5c;
+  --sc-6-t: #ebedf0;
+  --sc-6-b: #c3c8d0;
+  --text-on-accent: #ffffff;
+  --text-accent: #1d57a6;
+  --veil: rgba(246,247,249,.88);
+  --scrim: rgba(14,37,71,.5);
+  --ink-plate: rgba(18,32,47,.78);
+  --tint-today: rgba(44,111,200,.05);
+  --cat-1: #1d57a6;
+  --cat-2: #4a86dc;
+  --cat-3: #193967;
+  --cat-4: #82b4fb;
+  --cat-5: #a2a5a8;
+  --cat-6: #727578;
+  --el-rest: 0 1px 2px rgba(18,32,47,.04), 0 8px 24px -16px rgba(18,32,47,.14);
+  --el-popover: 0 12px 34px rgba(18,32,47,.10), 0 1px 2px rgba(18,32,47,.05);
+  --el-modal: 0 34px 90px -30px rgba(12,22,34,.34), 0 2px 6px rgba(18,32,47,.06);
+  --el-drag: 0 20px 48px rgba(18,32,47,.14);
+}
+:root {
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+  --ring-w: 3px;
+  --ring-clear: 6px;
+  --gap-card: 16px;
+  --gap-section: 32px;
+  --gap-inline: 8px;
+  --sidebar-w: 248px;
+  --sidebar-w-min: 64px;
+  --topbar-h: 64px;
+  --content-max: 1400px;
+  --page-x: 32px;
+  --row-h: 56px;
+  --rail-w: 346px;
+  --charts-h: 250px;
+  --recent-h: 434px;
+  --gap-control: 18px;
+  --sp-2: 2px;
+  --sp-4: 4px;
+  --sp-6: 6px;
+  --sp-8: 8px;
+  --sp-12: 12px;
+  --sp-16: 16px;
+  --sp-20: 20px;
+  --sp-24: 24px;
+  --sp-32: 32px;
+  --sp-40: 40px;
+  --sp-56: 56px;
+  --sp-80: 80px;
+  --sidebar-w-collapsed: 64px;
+  --cut-r: 16px;
+  --tip-w: 352px;
+  --dur-hover: 180ms;
+  --dur-state: 340ms;
+  --dur-enter: 620ms;
+  --ease-ui: cubic-bezier(.22,.61,.36,1);
+  --ease-out: cubic-bezier(.22,.61,.2,1);
+  --ring: 0 0 0 3px rgba(44,111,200,.16);
+  --ring-danger: 0 0 0 3px rgba(155,44,78,.14);
+  --font-display: 'Fraunces','Fraunces Variable',Georgia,'Times New Roman',serif;
+  --font-num: 'Google Sans','Helvetica Neue',Arial,sans-serif;
+  --font-ui: 'Google Sans','Helvetica Neue',Arial,sans-serif;
+  --text-body: 400 14px/1.55 var(--font-ui); /* From `body` in _ds_bundle.css; also `.body`. */
+  --text-eyebrow: 500 10.5px/1 var(--font-ui); /* From `.eyebrow` in _ds_bundle.css — uppercase. */
+  --text-display-1: 400 40px/1.1 var(--font-display); /* From `.display-1` in _ds_bundle.css. */
+  --text-display-2: 400 28px/1.16 var(--font-display); /* From `.display-2` in _ds_bundle.css. */
+  --text-display-3: 400 20px/1.25 var(--font-display); /* From `.display-3` in _ds_bundle.css. */
+  --text-subhead: 400 15px/1.6 var(--font-ui); /* From `.subhead` in _ds_bundle.css. */
+  --text-body-sm: 400 13px/1.6 var(--font-ui); /* From `.body-sm` in _ds_bundle.css. */
+  --text-caption: 400 12px/1.45 var(--font-ui); /* From `.caption` in _ds_bundle.css. */
+}
+.body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.eyebrow {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+.display-1 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: -0.016em;
+}
+.display-2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.16;
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+.display-3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 400;
+  letter-spacing: -0.008em;
+}
+.subhead {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: -0.003em;
+}
+.body-sm {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Google Sans";
+  src: url("../fonts/GoogleSans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "remixicon";
+  src: url("../fonts/remixicon.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

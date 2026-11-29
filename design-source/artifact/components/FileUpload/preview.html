@@ -1,0 +1,187 @@
+<!-- @dsCard group="Forms" height=2540 width=1000 page subtitle="Pick files with a button and track each one as it uploads" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>FileUpload · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}
+/* Card harness only: .dlg is position:fixed, so two of them in one document
+   would stack on the viewport centre. Each example gets its own containing
+   block and the dialog is switched to absolute inside it. Not design-system
+   CSS — in a real screen the dialog stays fixed. */
+.stage{position:relative;height:720px;border-radius:8px;overflow:hidden;background:var(--app-canvas)}
+.stage .dlg,.stage .dlgscrim{position:absolute}</style>
+</head><body>
+<div class="ds-grid">
+<div class="ds-cell"><h4>Nothing chosen</h4><div data-cell="Nothing chosen">
+  <div class="field field--first"><span class="field__l" id="pk1L">Supplier contracts<i class="req" aria-hidden="true">*</i></span>
+    <div class="upload">
+      <span class="upload__ico" aria-hidden="true"><i class="ri-file-pdf-2-line"></i></span>
+      <div class="upload__b" role="status" aria-atomic="true"><span class="upload__t">Choose your contracts</span><span class="upload__h">Select one or more PDFs from your computer</span></div>
+      <button class="btn btn--secondary btn--sm" id="pk1" type="button" aria-labelledby="pk1 pk1L" aria-describedby="pk1H">Choose PDFs</button>
+      <input type="file" hidden multiple accept=".pdf,application/pdf">
+    </div>
+    <p class="field__hint" id="pk1H">PDF only · Up to 25 MB per file</p>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Drag over (an enhancement)</h4><div data-cell="Drag over (an enhancement)">
+  <div class="field field--first"><span class="field__l" id="pk2L">Supplier contracts<i class="req" aria-hidden="true">*</i></span>
+    <div class="upload is-dragover">
+      <span class="upload__ico" aria-hidden="true"><i class="ri-file-pdf-2-line"></i></span>
+      <div class="upload__b" role="status" aria-atomic="true"><span class="upload__t">Drop to add 2 files</span><span class="upload__h">Release anywhere on this panel</span></div>
+      <button class="btn btn--secondary btn--sm" id="pk2" type="button" aria-labelledby="pk2 pk2L" aria-describedby="pk2H">Choose PDFs</button>
+      <input type="file" hidden multiple accept=".pdf,application/pdf">
+    </div>
+    <p class="field__hint" id="pk2H">PDF only · Up to 25 MB per file</p>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Files chosen, waiting</h4><div data-cell="Files chosen, waiting">
+  <div class="field field--first"><span class="field__l" id="pk3L">Supplier contracts<i class="req" aria-hidden="true">*</i></span>
+    <div class="upload">
+      <span class="upload__ico" aria-hidden="true"><i class="ri-file-pdf-2-line"></i></span>
+      <div class="upload__b" role="status" aria-atomic="true"><span class="upload__t">3 files selected</span><span class="upload__h">Add more PDFs or review your selection below</span></div>
+      <button class="btn btn--secondary btn--sm" id="pk3" type="button" aria-labelledby="pk3 pk3L" aria-describedby="pk3H">Add more</button>
+      <input type="file" hidden multiple accept=".pdf,application/pdf">
+    </div>
+    <p class="field__hint" id="pk3H">PDF only · Up to 25 MB per file</p>
+    <ul class="uplist" aria-label="Selected contracts">
+      <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i>
+        <div class="uplist__b"><span class="uplist__n">Supplier agreement 2026.pdf</span><span class="uplist__h">2.4 MB</span></div>
+        <span class="badge badge--neutral"><span class="badge__dot"></span>Waiting</span>
+        <button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Supplier agreement 2026.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+      <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i>
+        <div class="uplist__b"><span class="uplist__n">Price schedule A.pdf</span><span class="uplist__h">840 KB</span></div>
+        <span class="badge badge--neutral"><span class="badge__dot"></span>Waiting</span>
+        <button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Price schedule A.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+      <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i>
+        <div class="uplist__b"><span class="uplist__n">Product catalogue, spring edition with regional price lists.pdf</span><span class="uplist__h">18.6 MB</span></div>
+        <span class="badge badge--neutral"><span class="badge__dot"></span>Waiting</span>
+        <button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Product catalogue, spring edition with regional price lists.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+    </ul>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Invalid</h4><div data-cell="Invalid">
+  <div class="field field--first"><span class="field__l" id="pk4L">Supplier contracts<i class="req" aria-hidden="true">*</i></span>
+    <div class="upload is-invalid">
+      <span class="upload__ico" aria-hidden="true"><i class="ri-file-pdf-2-line"></i></span>
+      <div class="upload__b" role="status" aria-atomic="true"><span class="upload__t">1 file selected</span><span class="upload__h">Add more PDFs or review your selection below</span></div>
+      <button class="btn btn--secondary btn--sm" id="pk4" type="button" aria-labelledby="pk4 pk4L" aria-describedby="pk4E" aria-invalid="true">Add more</button>
+      <input type="file" hidden multiple accept=".pdf,application/pdf">
+    </div>
+    <p class="field__err" id="pk4E"><i class="ri-error-warning-line" aria-hidden="true"></i>Choose at least one valid PDF to upload.</p>
+    <ul class="uplist" aria-label="Selected contracts">
+      <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i>
+        <div class="uplist__b"><span class="uplist__n">Delivery terms.pdf</span><span class="uplist__h">0 B</span>
+          <span class="uplist__err" role="alert"><i class="ri-error-warning-line" aria-hidden="true"></i>Choose a non-empty PDF file.</span></div>
+        <span class="badge badge--danger"><span class="badge__dot"></span>Check file</span>
+        <button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Delivery terms.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+    </ul>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Queue: saved, failed, uploading</h4><div data-cell="Queue: saved, failed, uploading">
+  <ul class="uplist" aria-label="Selected contracts">
+    <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i>
+      <div class="uplist__b"><span class="uplist__n">Supplier agreement 2026.pdf</span><span class="uplist__h">2.4 MB</span></div>
+      <span class="badge badge--success"><span class="badge__dot"></span>Saved</span></li>
+    <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i>
+      <div class="uplist__b"><span class="uplist__n">Amendment 2.pdf</span><span class="uplist__h">312 KB</span>
+        <span class="uplist__err" role="alert"><i class="ri-error-warning-line" aria-hidden="true"></i>Document storage is unavailable. Try again in a moment.</span></div>
+      <span class="badge badge--danger"><span class="badge__dot"></span>Failed</span>
+      <button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Amendment 2.pdf" disabled><i class="ri-close-line" aria-hidden="true"></i></button></li>
+    <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i>
+      <div class="uplist__b"><span class="uplist__n">Price schedule A.pdf</span><span class="uplist__h">840 KB · 42%</span>
+        <span class="bar uplist__bar" role="progressbar" aria-label="Uploading Price schedule A.pdf" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><span style="width:42%"></span></span></div>
+      <span class="badge badge--accent"><span class="badge__dot"></span>Uploading</span>
+      <button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Price schedule A.pdf" disabled><i class="ri-close-line" aria-hidden="true"></i></button></li>
+  </ul>
+</div></div>
+
+<div class="ds-cell"><h4>Long queue, scrolling</h4><div data-cell="Long queue, scrolling">
+  <ul class="uplist" aria-label="Selected invoices">
+    <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Invoice 10477.pdf</span><span class="uplist__h">88 KB</span></div><span class="badge badge--neutral"><span class="badge__dot"></span>Waiting</span><button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Invoice 10477.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+    <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Invoice 10478.pdf</span><span class="uplist__h">91 KB</span></div><span class="badge badge--neutral"><span class="badge__dot"></span>Waiting</span><button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Invoice 10478.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+    <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Invoice 10479.pdf</span><span class="uplist__h">104 KB</span></div><span class="badge badge--neutral"><span class="badge__dot"></span>Waiting</span><button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Invoice 10479.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+    <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Invoice 10480.pdf</span><span class="uplist__h">76 KB</span></div><span class="badge badge--neutral"><span class="badge__dot"></span>Waiting</span><button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Invoice 10480.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+    <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Invoice 10481.pdf</span><span class="uplist__h">83 KB</span></div><span class="badge badge--neutral"><span class="badge__dot"></span>Waiting</span><button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Invoice 10481.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+    <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Invoice 10482.pdf</span><span class="uplist__h">96 KB</span></div><span class="badge badge--neutral"><span class="badge__dot"></span>Waiting</span><button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Invoice 10482.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+    <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Invoice 10483.pdf</span><span class="uplist__h">112 KB</span></div><span class="badge badge--neutral"><span class="badge__dot"></span>Waiting</span><button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Invoice 10483.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+  </ul>
+</div></div>
+</div>
+
+<div class="ds-grid ds-col" style="padding-top:0">
+<div class="ds-cell"><h4>In a dialog, uploading</h4><div data-cell="In a dialog, uploading"><div class="stage">
+<div class="dlgscrim is-open"></div>
+<div class="dlg is-open" role="dialog" aria-modal="true" aria-labelledby="dU1T" aria-describedby="dU1S">
+  <div class="dlg__h">
+    <h2 class="dlg__t" id="dU1T">Upload supplier contracts</h2>
+    <p class="dlg__s" id="dU1S">Supplier S-2041 · Packaging and print</p>
+    <button class="iconbtn iconbtn--sm dlg__x" type="button" aria-label="Close"><i class="ri-close-line" aria-hidden="true"></i></button>
+  </div>
+  <div class="dlg__body">
+    <div class="notice" role="status"><i class="notice__i ri-information-line" aria-hidden="true"></i><p class="notice__b"><b>Uploading contracts…</b> Keep this dialog open until each file is saved. Reading them continues in the background.</p></div>
+    <div class="field"><span class="field__l" id="dU1L">Supplier contracts<i class="req" aria-hidden="true">*</i></span>
+      <div class="upload">
+        <span class="upload__ico" aria-hidden="true"><i class="ri-file-pdf-2-line"></i></span>
+        <div class="upload__b" role="status" aria-atomic="true"><span class="upload__t">3 files selected</span><span class="upload__h">Add more PDFs or review your selection below</span></div>
+        <button class="btn btn--secondary btn--sm" id="dU1B" type="button" aria-labelledby="dU1B dU1L" aria-describedby="dU1H" disabled>Add more</button>
+        <input type="file" hidden multiple accept=".pdf,application/pdf" disabled>
+      </div>
+      <p class="field__hint" id="dU1H">PDF only · Up to 25 MB per file</p>
+      <ul class="uplist" aria-label="Selected contracts">
+        <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Supplier agreement 2026.pdf</span><span class="uplist__h">2.4 MB</span></div><span class="badge badge--success"><span class="badge__dot"></span>Saved</span></li>
+        <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Product catalogue, spring edition.pdf</span><span class="uplist__h">18.6 MB · 67%</span><span class="bar uplist__bar" role="progressbar" aria-label="Uploading Product catalogue, spring edition.pdf" aria-valuemin="0" aria-valuemax="100" aria-valuenow="67"><span style="width:67%"></span></span></div><span class="badge badge--accent"><span class="badge__dot"></span>Uploading</span><button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Product catalogue, spring edition.pdf" disabled><i class="ri-close-line" aria-hidden="true"></i></button></li>
+        <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Amendment 2.pdf</span><span class="uplist__h">312 KB</span></div><span class="badge badge--neutral"><span class="badge__dot"></span>Waiting</span><button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Amendment 2.pdf" disabled><i class="ri-close-line" aria-hidden="true"></i></button></li>
+      </ul>
+      <p class="uplist__sum" role="status"><b>1 of 3</b> files saved.</p>
+    </div>
+  </div>
+  <div class="dlg__f dlg__f--end">
+    <button class="btn btn--tertiary btn--sm" type="button">Close</button>
+    <button class="btn btn--primary btn--sm" type="button" disabled><i class="ri-upload-2-line" aria-hidden="true"></i>Uploading…</button>
+  </div>
+</div></div></div></div>
+
+<div class="ds-cell"><h4>In a dialog, after a partial failure</h4><div data-cell="In a dialog, after a partial failure"><div class="stage">
+<div class="dlgscrim is-open"></div>
+<div class="dlg is-open" role="dialog" aria-modal="true" aria-labelledby="dU2T" aria-describedby="dU2S">
+  <div class="dlg__h">
+    <h2 class="dlg__t" id="dU2T">Upload supplier contracts</h2>
+    <p class="dlg__s" id="dU2S">Supplier S-2041 · Packaging and print</p>
+    <button class="iconbtn iconbtn--sm dlg__x" type="button" aria-label="Close"><i class="ri-close-line" aria-hidden="true"></i></button>
+  </div>
+  <div class="dlg__body">
+    <div class="field field--first"><span class="field__l" id="dU2L">Supplier contracts<i class="req" aria-hidden="true">*</i></span>
+      <div class="upload">
+        <span class="upload__ico" aria-hidden="true"><i class="ri-file-pdf-2-line"></i></span>
+        <div class="upload__b" role="status" aria-atomic="true"><span class="upload__t">3 files selected</span><span class="upload__h">Add more PDFs or review your selection below</span></div>
+        <button class="btn btn--secondary btn--sm" id="dU2B" type="button" aria-labelledby="dU2B dU2L" aria-describedby="dU2H">Add more</button>
+        <input type="file" hidden multiple accept=".pdf,application/pdf">
+      </div>
+      <p class="field__hint" id="dU2H">PDF only · Up to 25 MB per file</p>
+      <ul class="uplist" aria-label="Selected contracts">
+        <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Supplier agreement 2026.pdf</span><span class="uplist__h">2.4 MB</span></div><span class="badge badge--success"><span class="badge__dot"></span>Saved</span></li>
+        <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Product catalogue, spring edition.pdf</span><span class="uplist__h">18.6 MB</span><span class="uplist__err" role="alert"><i class="ri-error-warning-line" aria-hidden="true"></i>The upload timed out. Try again.</span></div><span class="badge badge--danger"><span class="badge__dot"></span>Failed</span><button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Product catalogue, spring edition.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+        <li class="uplist__item"><i class="uplist__ico ri-file-pdf-2-line" aria-hidden="true"></i><div class="uplist__b"><span class="uplist__n">Amendment 2.pdf</span><span class="uplist__h">312 KB</span><span class="uplist__err" role="alert"><i class="ri-error-warning-line" aria-hidden="true"></i>Document storage is unavailable.</span></div><span class="badge badge--danger"><span class="badge__dot"></span>Failed</span><button class="iconbtn iconbtn--sm" type="button" aria-label="Remove Amendment 2.pdf"><i class="ri-close-line" aria-hidden="true"></i></button></li>
+      </ul>
+      <p class="uplist__sum" role="status"><b>1 of 3</b> files saved.</p>
+    </div>
+  </div>
+  <div class="dlg__f dlg__f--end">
+    <button class="btn btn--tertiary btn--sm" type="button">Close</button>
+    <button class="btn btn--primary btn--sm" type="button"><i class="ri-refresh-line" aria-hidden="true"></i>Retry remaining files</button>
+  </div>
+</div></div></div></div>
+</div>
+</body></html>

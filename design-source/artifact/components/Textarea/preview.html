@@ -1,0 +1,22 @@
+<!-- @dsCard group="Forms" height=480 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Textarea · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid"><div class="ds-cell"><h4>Textarea</h4><div data-cell="Textarea"><div class="field field--first"><label class="field__l" for="taN">Notes</label><textarea class="textarea" id="taN" placeholder="What should the next person know?"></textarea></div></div></div>
+<div class="ds-cell"><h4>With a counter</h4><div data-cell="With a counter"><div class="field field--first"><label class="field__l" for="taS">Summary</label><textarea class="textarea textarea--sm" id="taS">Two checks are still running; the release is otherwise ready.</textarea><div class="field__foot"><span class="field__hint" style="margin-top:0">Shown at the top of the request.</span><span class="charcount">61/140</span></div></div></div></div>
+<div class="ds-cell"><h4>Filled, long</h4><div data-cell="Filled, long"><div class="field field--first"><label class="field__l" for="taH">Handover</label><textarea class="textarea textarea--lg" id="taH">The deploy request is waiting on two checks: the integration suite, which finishes in about ten minutes, and the security scan, which needs someone from platform to approve the exception filed on Tuesday.
+
+If both pass, nothing else is blocking the release.</textarea></div></div></div>
+<div class="ds-cell"><h4>Over the limit</h4><div data-cell="Over the limit"><div class="field field--first"><label class="field__l" for="taR">Reason</label><textarea class="textarea textarea--sm" id="taR" aria-invalid="true">Revoking access for the contractor group, effective at the end of the week, per the security review that closed on Monday afternoon.</textarea><div class="field__foot"><span class="field__err" style="margin-top:0"><i class="ri-error-warning-line" aria-hidden="true"></i>Trim it to 120 characters.</span><span class="charcount is-over">134/120</span></div></div></div></div></div>
+</body></html>

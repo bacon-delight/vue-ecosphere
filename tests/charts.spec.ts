@@ -1,0 +1,610 @@
+import { describe, expect, it, vi } from "vitest";
+import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
+import {
+	EcoAreaChart,
+	EcoBarChart,
+	EcoBarList,
+	EcoChartTooltip,
+	EcoDivergingBarChart,
+	EcoDonutChart,
+	EcoLineChart,
+	EcoPieChart,
+	EcoRadarChart,
+	EcoStepLineChart,
+} from "../src/lib/components/charts";
+import {
+	barWidth,
+	bands,
+	columnPath,
+	labelledIndices,
+	niceSpan,
+	niceStep,
+	niceTicks,
+	placeTooltip,
+	prepareSlices,
+	sliceAngles,
+	smoothPath,
+	stepPath,
+	thinByDistance,
+	thinEvery,
+} from "../src/lib/components/charts/utils";
+
+const months = ["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+const received = [210, 248, 232, 301, 288, 344, 362, 410];
+const closed = [38, 44, 41, 52, 58, 66, 61, 71];
+
+describe("chart utils", () => {
+	it("picks nice steps of 1, 2, 2.5 or 5 × 10ⁿ", () => {
+		expect(niceStep(17.75)).toBe(20);
+		expect(niceStep(2.2)).toBe(2.5);
+		expect(niceStep(4)).toBe(5);
+		expect(niceStep(0.7)).toBe(1);
+		expect(niceStep(18725)).toBe(20000);
+	});
+
+	it("niceTicks gives about four steps from zero to a nice ceiling", () => {
+		expect(niceTicks(71)).toEqual({
+			step: 20,
+			max: 80,
+			ticks: [0, 20, 40, 60, 80],
+		});
+		expect(niceTicks(74900).ticks).toEqual([0, 20000, 40000, 60000, 80000]);
+		expect(niceTicks(0).ticks).toEqual([0, 1]);
+	});
+
+	it("niceSpan shares one step above and below zero", () => {
+		expect(niceSpan(19400, 12200)).toEqual({
+			step: 10000,
+			top: 20000,
+			bottom: 20000,
+		});
+		expect(niceSpan(10, 0).bottom).toBe(0);
+	});
+
+	it("a bar is 60% of its band and at most 64 units", () => {
+		expect(barWidth(110.5)).toBe(64);
+		expect(barWidth(106.5)).toBeCloseTo(63.9, 5);
+		expect(barWidth(26.33)).toBeCloseTo(15.8, 1);
+		expect(barWidth(46.4, 26)).toBe(26);
+	});
+
+	it("bands split the plot evenly, one per bar", () => {
+		const b = bands(8, 8, 892);
+		expect(b.starts).toHaveLength(8);
+		expect(b.band).toBeCloseTo(110.5, 5);
+		expect(b.centres[0]).toBeCloseTo(63.25, 5);
+	});
+
+	it("rounds the data end only", () => {
+		expect(columnPath(31.25, 64, 202, 107.8)).toBe(
+			"M31.3 202.0V110.8A3.0 3.0 0 0 1 34.3 107.8H92.3A3.0 3.0 0 0 1 95.3 110.8V202.0Z",
+		);
+	});
+
+	it("thins labels counted back from the latest", () => {
+		expect(thinEvery(26.3)).toBe(2);
+		expect(thinEvery(110)).toBe(1);
+		expect([...labelledIndices(12, 2)].sort((a, b) => a - b)).toEqual([
+			1, 3, 5, 7, 9, 11,
+		]);
+		expect(
+			[...thinByDistance([0, 30, 60, 200], 52)].sort((a, b) => a - b),
+		).toEqual([0, 2, 3]);
+	});
+
+	it("draws the artifact's smoothed curve and step-after path", () => {
+		const d = smoothPath([
+			{ x: 26, y: 118.9 },
+			{ x: 147.1, y: 103.5 },
+			{ x: 268.3, y: 110 },
+		]);
+		expect(
+			d.startsWith("M26.0 118.9C46.2 116.3,106.7 105.0,147.1 103.5C"),
+		).toBe(true);
+		expect(
+			stepPath([
+				{ x: 92, y: 144.2 },
+				{ x: 224.3, y: 126.1 },
+			]),
+		).toBe("M92.0,144.2 H224.3 V126.1");
+	});
+
+	it("slice angles sum to 360°", () => {
+		const a = sliceAngles([38, 24, 19, 12, 7]);
+		expect(a[0].start).toBe(0);
+		expect(a[a.length - 1].end).toBeCloseTo(360, 9);
+		const sweep = a.reduce((t, s) => t + (s.end - s.start), 0);
+		expect(sweep).toBeCloseTo(360, 9);
+	});
+
+	it("groups more than six slices into Other, largest first", () => {
+		const s = prepareSlices(
+			[1, 9, 2, 8, 3, 7, 4].map((v, i) => ({ label: `c${i}`, value: v })),
+		);
+		expect(s).toHaveLength(6);
+		expect(s[0].value).toBe(9);
+		expect(s[5]).toMatchObject({ label: "Other", value: 3, cls: "s6" });
+		expect(s.reduce((t, x) => t + (x.end - x.start), 0)).toBeCloseTo(
+			360,
+			9,
+		);
+	});
+
+	it("places the tooltip beside the mark and inside the frame", () => {
+		const frame = { width: 900, height: 234 };
+		const card = { width: 220, height: 120 };
+		expect(placeTooltip({ x: 100, y: 100, half: 32 }, frame, card)).toEqual(
+			{ left: 140, top: 40 },
+		);
+		// Crosses the right edge → flips to the left of the mark.
+		expect(
+			placeTooltip({ x: 836.8, y: 26, half: 32 }, frame, card).left,
+		).toBe(577);
+		// Clamped to the top.
+		expect(placeTooltip({ x: 100, y: 10 }, frame, card).top).toBe(0);
+	});
+});
+
+describe("EcoAreaChart", () => {
+	it("renders the preview's SVG structure from data", () => {
+		const w = mount(EcoAreaChart, {
+			props: {
+				labels: months,
+				data: received,
+				unit: "requests",
+				width: 900,
+			},
+		});
+		const svg = w.get("svg");
+		expect(svg.classes()).toEqual(
+			expect.arrayContaining(["plot", "plot--slot", "s1"]),
+		);
+		expect(svg.attributes("viewBox")).toBe("0 0 900 250");
+		expect(w.findAll("path.area")).toHaveLength(1);
+		expect(w.findAll("path.line")).toHaveLength(1);
+		expect(w.findAll("circle.dot")).toHaveLength(8);
+		const xl = w.findAll("text.xl");
+		expect(xl).toHaveLength(8);
+		expect(xl[7].classes()).toContain("on");
+		expect(xl.slice(0, 7).every((t) => !t.classes().includes("on"))).toBe(
+			true,
+		);
+		// Same geometry as the static preview.
+		expect(w.get("path.line").attributes("d")).toMatch(
+			/^M26\.0 118\.9C46\.2 116\.[34],106\.8 105\.0,147\.1 103\.5C/,
+		);
+		expect(w.findAll("circle.dot")[7].attributes()).toMatchObject({
+			cx: "874.0",
+			cy: "37.9",
+		});
+		expect(w.findAll("text.tiptxt")[0].text()).toBe("210 requests");
+		// The gradient is referenced by a generated id, never hard-coded.
+		const id = w.get("linearGradient").attributes("id");
+		expect(w.get("path.area").attributes("style")).toMatch(
+			new RegExp(`url\\("?#${id}"?\\)`),
+		);
+		const hit = w.findAll("rect.hit");
+		expect(hit).toHaveLength(8);
+		expect(hit[0].attributes()).toMatchObject({
+			tabindex: "0",
+			role: "img",
+			"aria-label": "Mar: 210 requests.",
+		});
+	});
+
+	it("drops the labels in small multiples", () => {
+		const w = mount(EcoAreaChart, {
+			props: {
+				labels: months,
+				data: [22, 19, 17, 18, 15, 13, 12, 11],
+				small: true,
+				title: "Blocked",
+				width: 300,
+			},
+		});
+		expect(w.findAll("text.xl")).toHaveLength(0);
+		expect(w.get("h3.chart__t").text()).toBe("Blocked");
+		expect(w.find(".chart__head").exists()).toBe(false);
+	});
+});
+
+describe("EcoBarChart", () => {
+	it("draws one bar per label, 64 wide, values on the caps, the latest label on", () => {
+		const w = mount(EcoBarChart, {
+			props: {
+				labels: months,
+				data: closed,
+				width: 900,
+				unit: "requests closed",
+			},
+		});
+		const bars = w.findAll("path.bar");
+		expect(bars).toHaveLength(8);
+		expect(bars[0].attributes("d")).toBe(
+			"M31.3 202.0V110.8A3.0 3.0 0 0 1 34.3 107.8H92.3A3.0 3.0 0 0 1 95.3 110.8V202.0Z",
+		);
+		expect(w.findAll("text.barval").map((t) => t.text())).toEqual(
+			closed.map(String),
+		);
+		expect(w.findAll(".grid")).toHaveLength(0);
+		expect(w.findAll("text.xl.on").map((t) => t.text())).toEqual(["Oct"]);
+		expect(w.findAll("rect.hit")[1].attributes("aria-label")).toBe(
+			"Apr: 44 requests closed, up 6 on Mar.",
+		);
+		expect(w.get("svg").attributes("role")).toBe("group");
+	});
+
+	it("ghost form: a scale, unlabelled caps and a legend from two series", () => {
+		const w = mount(EcoBarChart, {
+			props: {
+				labels: months,
+				data: closed,
+				ghost: [31, 35, 44, 39, 47, 52, 58, 60],
+				form: "ghost",
+				width: 900,
+			},
+		});
+		expect(w.findAll("text.ytick").map((t) => t.text())).toEqual([
+			"0",
+			"20",
+			"40",
+			"60",
+			"80",
+		]);
+		expect(w.findAll("line.grid")).toHaveLength(4);
+		expect(w.findAll("path.ghost")).toHaveLength(8);
+		expect(w.findAll("text.barval")).toHaveLength(0);
+		expect(w.findAll(".legend__row")).toHaveLength(2);
+	});
+
+	it("stacked: one g per slot, only the top segment rounded, a 2px gap", () => {
+		const w = mount(EcoBarChart, {
+			props: {
+				labels: months.slice(0, 2),
+				series: [
+					{ name: "Replied", values: [21, 25] },
+					{ name: "Awaiting review", values: [12, 13] },
+					{ name: "Blocked", values: [5, 6] },
+				],
+				width: 900,
+			},
+		});
+		const pt = w.findAll("g.pt")[0];
+		expect(
+			pt.findAll("g.s1 path.bar, g.s2 path.bar, g.s3 path.bar"),
+		).toHaveLength(3);
+		expect(pt.get("g.s1 path").attributes("d")).not.toContain("A");
+		expect(pt.get("g.s3 path").attributes("d")).toContain("A");
+		expect(w.findAll(".legend__row")).toHaveLength(3);
+	});
+
+	it("emphasis with a target: s-rest on the others, one value, the target line", () => {
+		const w = mount(EcoBarChart, {
+			props: {
+				labels: months,
+				data: closed,
+				form: "emphasis",
+				target: 60,
+				width: 900,
+			},
+		});
+		expect(w.findAll("g.pt.s-rest")).toHaveLength(7);
+		expect(w.findAll("text.barval").map((t) => t.text())).toEqual(["71"]);
+		expect(w.get("line.target").attributes("y1")).toBe("53.3");
+		expect(w.get("text.targetl").text()).toBe("Target 60");
+	});
+
+	it("horizontal: names, values at the end and a vertical zero", () => {
+		const w = mount(EcoBarChart, {
+			props: {
+				labels: ["Site reliability", "Platform services"],
+				data: [31, 27],
+				form: "horizontal",
+				width: 554,
+			},
+		});
+		expect(w.findAll("text.barname").map((t) => t.text())).toEqual([
+			"Site reliability",
+			"Platform services",
+		]);
+		expect(w.findAll("text.barval.barval--end")).toHaveLength(2);
+		expect(w.get("line.ax--strong").attributes("x1")).toBe("132");
+	});
+
+	it("opens the ChartTooltip on focus, dims the others, closes on Escape", async () => {
+		const w = mount(EcoBarChart, {
+			props: {
+				labels: months,
+				data: closed,
+				width: 900,
+				titles: months.map((m) => `${m} 2026`),
+			},
+		});
+		const tip = w.get(".ctip");
+		expect(tip.attributes("hidden")).toBeDefined();
+		await w.findAll("rect.hit")[3].trigger("focus");
+		expect(w.findAll("g.pt")[3].classes()).toContain("on");
+		expect(w.get(".ctip").attributes("hidden")).toBeUndefined();
+		expect(w.get(".ctip__t").text()).toBe("Jun 2026");
+		expect(w.get(".ctip__total").text()).toContain("52");
+		expect(w.emitted("active-change")?.[0]).toEqual([3]);
+		await w.get(".chart__fig").trigger("keydown", { key: "Escape" });
+		expect(w.get(".ctip").attributes("hidden")).toBeDefined();
+		expect(w.findAll("g.pt.on")).toHaveLength(0);
+	});
+
+	it("shows chart__empty when there is no data", () => {
+		const w = mount(EcoBarChart, {
+			props: {
+				labels: [],
+				data: [],
+				title: "Revenue",
+				emptyTitle: "No revenue recorded yet",
+			},
+		});
+		expect(w.find("svg").exists()).toBe(false);
+		expect(w.get(".chart__empty").text()).toContain(
+			"No revenue recorded yet",
+		);
+		expect(w.get(".chart__t").text()).toBe("Revenue");
+	});
+});
+
+describe("EcoLineChart", () => {
+	const series = [
+		{ name: "Replied", values: [35, 41, 38, 51, 55, 64, 62, 78] },
+		{ name: "Awaiting review", values: [30, 28, 33, 31, 36, 34, 38, 41] },
+		{ name: "Blocked", values: [18, 22, 16, 19, 14, 12, 15, 11] },
+	];
+	it("draws a line, an end dot and an end label per series, with a legend", () => {
+		const w = mount(EcoLineChart, {
+			props: { labels: months, series, width: 640 },
+		});
+		expect(w.findAll("polyline.mk-line")).toHaveLength(3);
+		expect(w.findAll("text.mk-val--end").map((t) => t.text())).toEqual([
+			"78",
+			"41",
+			"11",
+		]);
+		expect(w.findAll(".legend__row .legend__key")).toHaveLength(3);
+		expect(w.findAll("rect.mk-hit")).toHaveLength(8);
+	});
+	it("emphasis greys the context and drops its labels", () => {
+		const w = mount(EcoLineChart, {
+			props: { labels: months, series, emphasis: "Blocked", width: 640 },
+		});
+		expect(w.findAll('g[style*="text-disabled"]')).toHaveLength(2);
+		expect(w.findAll("text.mk-val--end").map((t) => t.text())).toEqual([
+			"11",
+		]);
+	});
+});
+
+describe("EcoPieChart and EcoDonutChart", () => {
+	const data = [
+		{ label: "Replied", value: 38 },
+		{ label: "Awaiting review", value: 24 },
+		{ label: "Closed", value: 19 },
+		{ label: "Blocked", value: 12 },
+		{ label: "Draft", value: 7 },
+	];
+	it("pie: the preview's first wedge, a legend with percentages", () => {
+		const w = mount(EcoPieChart, { props: { data } });
+		const paths = w.findAll("path.pie__s");
+		expect(paths).toHaveLength(5);
+		expect(paths[0].attributes("d")).toBe(
+			"M110.00 110.00L110.00 6.00A104.00 104.00 0 0 1 181.19 185.81Z",
+		);
+		expect(w.findAll(".legend__n").map((t) => t.text())).toEqual([
+			"38%",
+			"24%",
+			"19%",
+			"12%",
+			"7%",
+		]);
+	});
+	it("donut: ring segments and the total in the middle", () => {
+		const w = mount(EcoDonutChart, {
+			props: { data, centerLabel: "Requests" },
+		});
+		expect(w.findAll("path.pie__s")[0].attributes("d")).toBe(
+			"M110.00 6.00A104.00 104.00 0 0 1 181.19 185.81L156.55 159.57A68.00 68.00 0 0 0 110.00 42.00Z",
+		);
+		expect(w.get("text.donut__n").text()).toBe("100");
+		expect(w.get("text.donut__l").text()).toBe("Requests");
+	});
+	it("empty data shows chart__empty", () => {
+		expect(
+			mount(EcoDonutChart, { props: { data: [] } })
+				.find(".chart__empty")
+				.exists(),
+		).toBe(true);
+	});
+});
+
+describe("EcoRadarChart", () => {
+	it("draws four rings, a spoke and label per axis, an outline and wash per series", () => {
+		const w = mount(EcoRadarChart, {
+			props: {
+				axes: [
+					"Speed",
+					"Accuracy",
+					"Coverage",
+					"Cost",
+					"Support",
+					"Uptime",
+				],
+				series: [
+					{ name: "This quarter", values: [82, 74, 62, 58, 88, 92] },
+					{ name: "Last quarter", values: [66, 70, 50, 64, 72, 84] },
+				],
+			},
+		});
+		expect(w.findAll("polygon.radar__web")).toHaveLength(4);
+		expect(w.findAll("line.radar__spoke")).toHaveLength(6);
+		expect(w.findAll("text.radar__t")[0].attributes()).toMatchObject({
+			x: "130.0",
+			y: "24.0",
+		});
+		expect(w.findAll("polygon.radar__area")).toHaveLength(2);
+		expect(w.findAll(".legend__row")).toHaveLength(2);
+	});
+});
+
+describe("EcoStepLineChart", () => {
+	it("steps after each change, hollow markers, labels below on a fall", () => {
+		const w = mount(EcoStepLineChart, {
+			props: {
+				width: 900,
+				unit: "per unit",
+				valueFormat: (v: number) => `$${v.toFixed(2)}`,
+				points: [
+					{ date: "2021-03-01", value: 10.8 },
+					{ date: "2022-01-01", value: 11.4 },
+					{ date: "2023-04-01", value: 12.1 },
+					{ date: "2023-11-01", value: 11.6 },
+				],
+			},
+		});
+		expect(w.get("path.mk-line").attributes("d")).toMatch(
+			/^M92\.0,\d+\.\d H\d+\.\d V/,
+		);
+		expect(w.findAll("circle.mk-dot--hollow")).toHaveLength(4);
+		const vals = w.findAll("text.mk-val");
+		const dots = w.findAll("circle.mk-dot--hollow");
+		expect(Number(vals[3].attributes("y"))).toBeCloseTo(
+			Number(dots[3].attributes("cy")) + 20,
+			1,
+		);
+		expect(w.findAll("rect.mk-hit")[1].attributes("aria-label")).toBe(
+			"From 1 January 2022: $11.40 per unit, up $0.60 from $10.80.",
+		);
+		expect(w.findAll("text.ax__t--x")[0].text()).toBe("Mar 2021");
+	});
+});
+
+describe("EcoDivergingBarChart", () => {
+	it("signed ticks, s1 above and s6 below, a 3px stub and the zero line last", () => {
+		const w = mount(EcoDivergingBarChart, {
+			props: {
+				width: 900,
+				valueFormat: (v: number) => `$${v.toLocaleString("en-US")}`,
+				tickFormat: (v: number) => `$${v / 1000}k`,
+				data: [
+					{ label: "May", year: 2025, over: 4200, under: 1800 },
+					{ label: "Dec", year: 2025, over: 15800, under: 600 },
+					{ label: "Jan", year: 2026, over: 19400, under: 12200 },
+				],
+			},
+		});
+		expect(w.findAll("text.ytick").map((t) => t.text())).toEqual([
+			"−$20k",
+			"−$10k",
+			"0",
+			"+$10k",
+			"+$20k",
+		]);
+		expect(w.findAll("path.bar.s1")).toHaveLength(3);
+		expect(w.findAll("path.bar.s6")).toHaveLength(3);
+		const stub = w.findAll("path.bar.s6")[1].attributes("d");
+		expect(stub).toContain("110.0H");
+		const svgKids = w.get("svg").element.children;
+		expect(svgKids[svgKids.length - 1].getAttribute("class")).toBe("zero");
+		expect(w.findAll("text.xl--yr").map((t) => t.text())).toEqual([
+			"2025",
+			"2026",
+		]);
+		expect(w.findAll("rect.hit")[1].attributes("aria-label")).toBe(
+			"Dec 2025: $15,800 over budget, $600 under budget.",
+		);
+	});
+});
+
+describe("EcoBarList", () => {
+	const items = [
+		{
+			name: "Kitchenware",
+			detail: "412 products · 18,240 orders",
+			value: 1.84,
+			display: "$1.84M",
+			share: "38.2%",
+		},
+		{
+			name: "Outdoor furniture",
+			value: 1.12,
+			display: "$1.12M",
+			share: "23.2%",
+		},
+		{ name: "Lighting", value: 0.74, display: "$0.74M", share: "15.4%" },
+	];
+	it("an ordered list with widths scaled to the largest", () => {
+		const w = mount(EcoBarList, { props: { items } });
+		expect(w.findAll("ol.barlist__list > li.barlist__row")).toHaveLength(3);
+		expect(
+			w.findAll(".bar > span").map((s) => s.attributes("style")),
+		).toEqual(["width: 100%;", "width: 60.9%;", "width: 40.2%;"]);
+	});
+	it("top N with Show all", async () => {
+		const w = mount(EcoBarList, {
+			props: { items, limit: 2, noun: "product lines" },
+		});
+		expect(w.findAll("li[hidden]")).toHaveLength(1);
+		const btn = w.get("button.link");
+		expect(btn.attributes("aria-expanded")).toBe("false");
+		expect(btn.attributes("aria-controls")).toBe(
+			w.get("ol").attributes("id"),
+		);
+		await btn.trigger("click");
+		expect(w.findAll("li[hidden]")).toHaveLength(0);
+		expect(w.get("button.link").text()).toBe("Show top 2");
+	});
+	it("empty", () => {
+		expect(
+			mount(EcoBarList, {
+				props: { items: [], emptyText: "No sales recorded." },
+			})
+				.get(".barlist__empty")
+				.text(),
+		).toBe("No sales recorded.");
+	});
+});
+
+describe("EcoChartTooltip", () => {
+	it("renders the ctip card with keyed rows and closes on Escape", async () => {
+		const w = mount(EcoChartTooltip, {
+			attachTo: document.body,
+			props: {
+				open: true,
+				title: "October 2026",
+				total: "$74,900",
+				unit: "total",
+				rows: [
+					{ label: "Support", value: "$11,600", slot: 3 },
+					{ label: "Change", value: "+$3,700" },
+				],
+			},
+		});
+		expect(w.attributes("aria-hidden")).toBe("true");
+		expect(w.find(".ctip__row.s3 .legend__sw").exists()).toBe(true);
+		expect(w.findAll(".ctip__row")[1].find(".legend__sw").exists()).toBe(
+			false,
+		);
+		await nextTick();
+		document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+		expect(w.emitted("close")).toHaveLength(1);
+		w.unmount();
+	});
+});
+
+describe("chart docs pages", () => {
+	const pages = import.meta.glob<{ default: object }>("../src/docs/pages/charts/*.vue", { eager: true });
+	it.each(Object.keys(pages))("%s renders without warnings", (file) => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		const w = mount(pages[file].default as never);
+		expect(w.find(".chart, .barlist, .ctip").exists()).toBe(true);
+		expect(warn.mock.calls.map((c) => String(c[0]))).toEqual([]);
+		warn.mockRestore();
+		w.unmount();
+	});
+});

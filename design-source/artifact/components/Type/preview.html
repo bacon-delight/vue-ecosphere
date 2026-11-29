@@ -1,0 +1,84 @@
+<!-- @dsCard group="Typography" height=1500 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Type · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.spec{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px 20px;align-items:baseline}
+.spec dt{margin:0;font:400 11px/1.5 var(--font-num);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.spec dd{margin:0;min-width:0}
+.rule{height:1px;background:var(--border);margin:20px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.yn{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.yn__c{padding:16px 18px;border:1px solid var(--border);border-radius:var(--r-md)}
+.yn__h{display:flex;align-items:flex-start;gap:7px;margin:0 0 12px;font:500 11px/1.35 var(--font-ui);letter-spacing:.1em;text-transform:uppercase}
+.yn__h--do{color:var(--success)}.yn__h--no{color:var(--danger)}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Scale</h4><div data-cell="Scale"><dl class="spec">
+  <dt>display-1<br>40 / 44</dt><dd><p class="display-1">Numbers are not headings</p></dd>
+  <dt>display-2<br>28 / 32</dt><dd><p class="display-2">Numbers are not headings</p></dd>
+  <dt>display-3<br>20 / 25</dt><dd><p class="display-3">Numbers are not headings</p></dd>
+  <dt>subhead<br>15 / 24</dt><dd><p class="subhead">The line that pairs beneath a heading. It stays on the UI face and carries the explanation the heading had to leave out.</p></dd>
+  <dt>body<br>14 / 23</dt><dd><p class="body">Running text. Fourteen pixels at 1.62 gives about 72 characters a line, which is where reading speed peaks for this measure.</p></dd>
+  <dt>body-sm<br>13 / 21</dt><dd><p class="body-sm">The secondary size, for supporting text inside a dense component — a row preview, a card footnote.</p></dd>
+  <dt>caption<br>12 / 17</dt><dd><p class="caption">Meta and timestamps. Muted ink, never bold.</p></dd>
+  <dt>eyebrow<br>10.5 / 10.5</dt><dd><p class="eyebrow">Section label</p></dd>
+</dl></div></div>
+<div class="ds-cell"><h4>Heading and subheader pairing</h4><div data-cell="Heading and subheader pairing"><div class="two">
+<div>
+  <p class="eyebrow" style="margin-bottom:10px">Eyebrow → display → subhead</p>
+  <p class="eyebrow">Quarterly review</p>
+  <h2 class="display-2" style="margin-top:7px">Every request closed, in one place</h2>
+  <p class="subhead">The full three-tier pairing. Use it once at the top of a page and nowhere else on it.</p>
+</div>
+<div>
+  <p class="eyebrow" style="margin-bottom:10px">Display → subhead</p>
+  <h2 class="display-2">Nothing here <em>yet</em></h2>
+  <p class="subhead">Two tiers is the default. One <code>em</code> carries the accent; the rest stays in primary ink.</p>
+</div>
+<div>
+  <p class="eyebrow" style="margin-bottom:10px">Display-3 → body</p>
+  <h3 class="display-3">Retention policy</h3>
+  <p class="body" style="margin-top:5px">At section level the heading drops to display-3 and the line beneath it is body, not subhead — a subhead under a small heading makes the two compete.</p>
+</div>
+</div></div></div>
+<div class="ds-cell"><h4>Figures</h4><div data-cell="Figures"><div class="two">
+<div>
+  <p class="eyebrow" style="margin-bottom:12px">Figure with a unit</p>
+  <p class="figure"><span class="num num--xl">1,284</span><span class="num__unit">requests</span></p>
+  <p class="caption" style="margin-top:8px">The unit rides the baseline at a third of the figure's size, in muted ink.</p>
+  <div class="rule"></div>
+  <p class="eyebrow" style="margin-bottom:12px">Figure with a delta</p>
+  <p class="stat__value"><span class="stat__n num--lg">98.6%</span><span class="stat__delta"><i class="ri-arrow-up-line" aria-hidden="true"></i>2.4 pts</span></p>
+  <p class="caption" style="margin-top:8px">The delta is the only place a figure takes a status colour.</p>
+</div>
+<div>
+  <p class="eyebrow" style="margin-bottom:12px">Why figures leave the display face</p>
+  <p class="body-sm" style="margin-bottom:14px">Fraunces sets a lining figure with real stroke contrast. At display size that reads as editorial — a magazine number, not a measurement. The UI face keeps it instrumental, and tabular spacing stops it shifting its neighbours as it changes.</p>
+  <div class="yn">
+    <div class="yn__c"><p class="yn__h yn__h--do"><i class="ri-check-line" aria-hidden="true"></i>Do</p>
+      <p class="figure"><span class="num num--lg">248</span><span class="num__unit">open</span></p></div>
+    <div class="yn__c"><p class="yn__h yn__h--no"><i class="ri-close-line" aria-hidden="true"></i>Don't</p>
+      <p style="margin:0;font-family:var(--font-display);font-size:30px;line-height:1.05;letter-spacing:-.025em">248 <span style="font-size:14px;color:var(--text-muted)">open</span></p></div>
+  </div>
+  <p class="caption" style="margin-top:12px">Same size, same colour. The only difference is the face.</p>
+</div>
+</div></div></div>
+<div class="ds-cell"><h4>Mixing faces</h4><div data-cell="Mixing faces"><div class="yn">
+<div class="yn__c"><p class="yn__h yn__h--do"><i class="ri-check-line" aria-hidden="true"></i>A figure inside a heading stays on the UI face</p>
+  <h3 class="display-3"><span class="num num--sm" style="font-size:20px">14</span> requests need an owner</h3></div>
+<div class="yn__c"><p class="yn__h yn__h--no"><i class="ri-close-line" aria-hidden="true"></i>Not the heading face throughout</p>
+  <h3 class="display-3" style="font-variant-numeric:normal">14 requests need an owner</h3></div>
+<div class="yn__c"><p class="yn__h yn__h--do"><i class="ri-check-line" aria-hidden="true"></i>One accent per heading</p>
+  <h3 class="display-3">Nothing here <em>yet</em></h3></div>
+<div class="yn__c"><p class="yn__h yn__h--no"><i class="ri-close-line" aria-hidden="true"></i>Not three</p>
+  <h3 class="display-3"><em>Nothing</em> here <em>yet</em>, <em>really</em></h3></div>
+</div></div></div></div>
+</body></html>

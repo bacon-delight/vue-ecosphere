@@ -1,0 +1,36 @@
+# Checks every PR and every push to main.
+# Deployment is NOT done here: Vercel's Git integration deploys main to ecosphere.dev
+# (and every other branch to a preview URL) on its own, using vercel.json.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm test
+      - run: npm run build:lib
+      - run: npm run build:docs
+
+      - name: Check the package contents
+        run: npm pack --dry-run

@@ -1,0 +1,311 @@
+<script setup lang="ts">
+/**
+ * DatePicker — a date field with a calendar glyph, and the `cal` month grid that opens from it in
+ * the popover layer. The typed field stays editable: typing is faster for a known date, the grid
+ * for "a Tuesday near the end of the month". Write the format as the hint (`DD/MM/YYYY`).
+ * `is-today` rings today, `is-sel` fills the chosen day; days outside `min`/`max` are disabled.
+ * `v-model` is an ISO date string, `YYYY-MM-DD`.
+ */
+import { computed, nextTick, ref, watch } from "vue";
+import EcoField from "./EcoField.vue";
+import { useEcoId } from "../../composables/useEcoId";
+import { usePopover } from "./usePopover";
+
+defineOptions({ name: "EcoDatePicker" });
+
+const props = withDefaults(
+	defineProps<{
+		label?: string;
+		required?: boolean;
+		hint?: string;
+		error?: string;
+		invalid?: boolean;
+		first?: boolean;
+		disabled?: boolean;
+		id?: string;
+		placeholder?: string;
+		/** Earliest pickable date, ISO. */
+		min?: string;
+		/** Latest pickable date, ISO. */
+		max?: string;
+		/** Locale for the month name and day labels. */
+		locale?: string;
+		/** Override today (ISO), e.g. for a fixed demo. */
+		today?: string;
+		todayLabel?: string;
+		applyLabel?: string;
+	}>(),
+	{ locale: "en-GB", todayLabel: "Today", applyLabel: "Apply" },
+);
+
+const model = defineModel<string>({ default: "" });
+const open = defineModel<boolean>("open", { default: false });
+
+const autoId = useEcoId("dp");
+const inputId = computed(() => props.id ?? autoId);
+const describedId = `${autoId}-d`;
+const dialogId = `${autoId}-cal`;
+
+const root = ref<HTMLElement | null>(null);
+const input = ref<HTMLInputElement | null>(null);
+const grid = ref<HTMLElement | null>(null);
+const { close } = usePopover(open, root, input);
+
+// ── date helpers (local calendar dates, no time zone drift) ──
+const pad = (n: number) => String(n).padStart(2, "0");
+const toISO = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function fromISO(s?: string | null): Date | null {
+	const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? "");
+	if (!m) return null;
+	const d = new Date(+m[1], +m[2] - 1, +m[3]);
+	return d.getMonth() === +m[2] - 1 ? d : null;
+}
+const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const display = (iso: string) => {
+	const d = fromISO(iso);
+	return d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : "";
+};
+function parseTyped(s: string): string | null {
+	const m = /^\s*(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\s*$/.exec(s);
+	if (!m) return null;
+	const d = new Date(+m[3], +m[2] - 1, +m[1]);
+	return d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] ? toISO(d) : null;
+}
+const outOfRange = (iso: string) => (!!props.min && iso < props.min) || (!!props.max && iso > props.max);
+
+const todayISO = computed(() => props.today ?? toISO(new Date()));
+
+// ── state ──
+const text = ref(display(model.value));
+const typedBad = ref(false);
+watch(model, (v) => {
+	text.value = display(v);
+	typedBad.value = false;
+});
+
+const pending = ref<string>("");
+const focused = ref<string>("");
+const view = ref<{ y: number; m: number }>({ y: 2000, m: 0 });
+
+const monthLabel = computed(() =>
+	new Date(view.value.y, view.value.m, 1).toLocaleDateString(props.locale, { month: "long", year: "numeric" }),
+);
+const weekdays = computed(() =>
+	Array.from({ length: 7 }, (_, i) =>
+		new Date(2024, 0, 1 + i).toLocaleDateString(props.locale, { weekday: "narrow" }),
+	),
+);
+const days = computed(() => {
+	const first = new Date(view.value.y, view.value.m, 1);
+	const start = addDays(first, -((first.getDay() + 6) % 7));
+	return Array.from({ length: 42 }, (_, i) => {
+		const d = addDays(start, i);
+		const iso = toISO(d);
+		return {
+			iso,
+			n: d.getDate(),
+			out: d.getMonth() !== view.value.m,
+			label: d.toLocaleDateString(props.locale, { day: "numeric", month: "long", year: "numeric" }),
+			disabled: outOfRange(iso),
+		};
+	});
+});
+
+function setView(iso: string) {
+	const d = fromISO(iso)!;
+	view.value = { y: d.getFullYear(), m: d.getMonth() };
+}
+
+function focusDay() {
+	nextTick(() => grid.value?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus());
+}
+
+function show() {
+	if (props.disabled || open.value) return;
+	pending.value = model.value && fromISO(model.value) ? model.value : "";
+	let start = pending.value || todayISO.value;
+	if (props.min && start < props.min) start = props.min;
+	if (props.max && start > props.max) start = props.max;
+	focused.value = start;
+	setView(start);
+	open.value = true;
+	focusDay();
+}
+
+function pick(iso: string) {
+	if (outOfRange(iso)) return;
+	pending.value = iso;
+	focused.value = iso;
+	if (fromISO(iso)!.getMonth() !== view.value.m) setView(iso);
+}
+
+function shiftMonth(n: number) {
+	const d = new Date(view.value.y, view.value.m + n, 1);
+	view.value = { y: d.getFullYear(), m: d.getMonth() };
+	const f = fromISO(focused.value)!;
+	const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+	focused.value = toISO(new Date(d.getFullYear(), d.getMonth(), Math.min(f.getDate(), last)));
+}
+
+function goToday() {
+	pick(todayISO.value);
+	setView(todayISO.value);
+	focusDay();
+}
+
+function apply() {
+	if (pending.value) model.value = pending.value;
+	close();
+}
+
+function moveFocus(iso: string) {
+	if (props.min && iso < props.min) iso = props.min;
+	if (props.max && iso > props.max) iso = props.max;
+	focused.value = iso;
+	const d = fromISO(iso)!;
+	if (d.getMonth() !== view.value.m || d.getFullYear() !== view.value.y) setView(iso);
+	focusDay();
+}
+
+function onGridKey(e: KeyboardEvent) {
+	const f = fromISO(focused.value);
+	if (!f) return;
+	const wd = (f.getDay() + 6) % 7;
+	const map: Record<string, () => Date> = {
+		ArrowLeft: () => addDays(f, -1),
+		ArrowRight: () => addDays(f, 1),
+		ArrowUp: () => addDays(f, -7),
+		ArrowDown: () => addDays(f, 7),
+		Home: () => addDays(f, -wd),
+		End: () => addDays(f, 6 - wd),
+		PageUp: () => new Date(f.getFullYear() - (e.shiftKey ? 1 : 0), f.getMonth() - (e.shiftKey ? 0 : 1), f.getDate()),
+		PageDown: () => new Date(f.getFullYear() + (e.shiftKey ? 1 : 0), f.getMonth() + (e.shiftKey ? 0 : 1), f.getDate()),
+	};
+	if (map[e.key]) {
+		e.preventDefault();
+		moveFocus(toISO(map[e.key]()));
+	}
+}
+
+function onPanelKey(e: KeyboardEvent) {
+	if (e.key === "Escape") {
+		e.preventDefault();
+		close();
+	}
+}
+
+function onInputKey(e: KeyboardEvent) {
+	if (e.key === "ArrowDown" && !open.value) {
+		e.preventDefault();
+		show();
+	} else if (e.key === "Escape" && open.value) {
+		e.preventDefault();
+		close();
+	} else if (e.key === "Enter") {
+		commitTyped();
+	}
+}
+
+function commitTyped() {
+	const t = text.value.trim();
+	if (!t) {
+		typedBad.value = false;
+		if (model.value) model.value = "";
+		return;
+	}
+	const iso = parseTyped(t);
+	typedBad.value = !iso || outOfRange(iso);
+	if (iso && !typedBad.value && iso !== model.value) model.value = iso;
+}
+
+function onFocusOut(e: FocusEvent) {
+	const to = e.relatedTarget as Node | null;
+	if (open.value && to && root.value && !root.value.contains(to)) close(false);
+}
+
+const isInvalid = computed(() => props.invalid || !!props.error || typedBad.value);
+</script>
+
+<template>
+	<EcoField
+		:label="label"
+		:required="required"
+		:hint="hint"
+		:error="error"
+		:first="first"
+		:for="inputId"
+		:described-id="describedId"
+	>
+		<template v-if="$slots.label" #label><slot name="label" /></template>
+		<div ref="root" style="position: relative" @focusout="onFocusOut">
+			<span class="ifield">
+				<i class="ifield__ico ri-calendar-line" aria-hidden="true"></i>
+				<input
+					:id="inputId"
+					ref="input"
+					v-model="text"
+					class="input"
+					type="text"
+					inputmode="numeric"
+					autocomplete="off"
+					:placeholder="placeholder"
+					:disabled="disabled"
+					aria-haspopup="dialog"
+					:aria-expanded="open ? 'true' : 'false'"
+					:aria-controls="dialogId"
+					:aria-invalid="isInvalid ? 'true' : undefined"
+					:aria-describedby="error || hint ? describedId : undefined"
+					@click="show"
+					@change="commitTyped"
+					@keydown="onInputKey"
+				/>
+			</span>
+			<div
+				:id="dialogId"
+				class="menu"
+				:class="{ 'is-open': open }"
+				role="dialog"
+				aria-label="Choose a date"
+				@keydown="onPanelKey"
+			>
+				<div v-if="open" class="cal">
+					<div class="cal__head">
+						<button class="iconbtn iconbtn--sm" type="button" aria-label="Previous month" @click="shiftMonth(-1)">
+							<i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+						</button>
+						<span class="cal__m" aria-live="polite">{{ monthLabel }}</span>
+						<button class="iconbtn iconbtn--sm" type="button" aria-label="Next month" @click="shiftMonth(1)">
+							<i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+						</button>
+					</div>
+					<div ref="grid" class="cal__grid" @keydown="onGridKey">
+						<span v-for="(w, i) in weekdays" :key="'w' + i" class="cal__dow" aria-hidden="true">{{ w }}</span>
+						<button
+							v-for="d in days"
+							:key="d.iso"
+							class="cal__d"
+							:class="{ 'is-out': d.out, 'is-today': d.iso === todayISO, 'is-sel': d.iso === pending }"
+							type="button"
+							:tabindex="d.iso === focused ? 0 : -1"
+							:aria-label="d.label"
+							:aria-current="d.iso === todayISO ? 'date' : undefined"
+							:aria-pressed="d.iso === pending ? 'true' : undefined"
+							:disabled="d.disabled"
+							@click="pick(d.iso)"
+						>
+							{{ d.n }}
+						</button>
+					</div>
+					<div class="cal__foot">
+						<button class="link link--ul" type="button" :disabled="outOfRange(todayISO)" @click="goToday">
+							{{ todayLabel }}
+						</button>
+						<button class="btn btn--primary btn--sm" type="button" :disabled="!pending" @click="apply">
+							{{ applyLabel }}
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</EcoField>
+</template>

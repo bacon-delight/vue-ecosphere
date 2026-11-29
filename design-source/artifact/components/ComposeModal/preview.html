@@ -1,0 +1,90 @@
+<!-- @dsCard group="Feedback" height=760 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ComposeModal · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}[data-cell]>*{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;margin:0 auto}</style>
+</head><body>
+<div class="ds-single" data-cell="Compose" style=""><div class="cmodal is-open" id="cmodal" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="cbody">
+    <div class="cmodal__h">
+      <h2 class="cmodal__t" id="cTitle">New message</h2>
+      <button class="iconbtn iconbtn--sm cmodal__x" id="cX" type="button" data-tip="Close" aria-label="Close compose">
+        <i class="ri-close-line" aria-hidden="true"></i></button>
+    </div>
+
+    <div class="cfield" id="toField">
+      <span class="cfield__l">To</span>
+      <div id="toSlot" class="cfield__slot"><input class="cfield__in" id="toIn" type="text" autocomplete="off" placeholder="Search your directory, or type an address" aria-label="To"></div>
+      <div class="cfield__a">
+        <button class="cc" id="ccBtn" type="button" aria-pressed="false">Cc</button>
+        <button class="cc" id="bccBtn" type="button" aria-pressed="false">Bcc</button>
+      </div>
+    </div>
+    <div class="cfield" id="ccField" hidden="">
+      <span class="cfield__l">Cc</span>
+      <input class="cfield__in" id="ccIn" type="text" autocomplete="off" aria-label="Cc">
+    </div>
+    <div class="cfield" id="bccField" hidden="">
+      <span class="cfield__l">Bcc</span>
+      <input class="cfield__in" id="bccIn" type="text" autocomplete="off" aria-label="Bcc">
+    </div>
+    <div class="cfield cfield--subj">
+      <span class="cfield__l">Subject</span>
+      <input class="cfield__in" id="cSubj" type="text" autocomplete="off" placeholder="What is this about?" aria-label="Subject">
+    </div>
+
+    <div class="cwrite"><textarea class="cwrite__in" id="cBody" aria-label="Message" placeholder="Write your message"></textarea></div>
+
+    <div class="fmt" id="fmt" hidden="" role="toolbar" aria-label="Formatting">
+      <button class="iconbtn" type="button" data-fmt="b" data-tip-l="" data-tip="Bold" aria-label="Bold">
+        <i class="ri-bold" aria-hidden="true"></i></button>
+      <button class="iconbtn" type="button" data-fmt="i" data-tip-l="" data-tip="Italic" aria-label="Italic">
+        <i class="ri-italic" aria-hidden="true"></i></button>
+      <button class="iconbtn" type="button" data-fmt="u" data-tip-l="" data-tip="Underline" aria-label="Underline">
+        <i class="ri-underline" aria-hidden="true"></i></button>
+      <span class="fmt__sep" aria-hidden="true"></span>
+      <button class="iconbtn" type="button" data-fmt="ul" data-tip-l="" data-tip="Bulleted list" aria-label="Bulleted list">
+        <i class="ri-list-unordered" aria-hidden="true"></i></button>
+      <button class="iconbtn" type="button" data-fmt="ol" data-tip-l="" data-tip="Numbered list" aria-label="Numbered list">
+        <i class="ri-list-ordered" aria-hidden="true"></i></button>
+      <button class="iconbtn" type="button" data-fmt="quote" data-tip-l="" data-tip="Quote" aria-label="Quote">
+        <i class="ri-quote-text" aria-hidden="true"></i></button>
+      <span class="fmt__sep" aria-hidden="true"></span>
+      <button class="iconbtn" type="button" data-fmt="link" data-tip-l="" data-tip="Insert link" aria-label="Insert link">
+        <i class="ri-link" aria-hidden="true"></i></button>
+      <button class="iconbtn" type="button" data-fmt="clear" data-tip-l="" data-tip="Clear formatting" aria-label="Clear formatting">
+        <i class="ri-format-clear" aria-hidden="true"></i></button>
+    </div>
+
+    <div class="cfoot">
+      <div class="split-btn">
+        <button class="btn btn--primary btn--sm" id="cSend" type="button" disabled="">
+          <i class="ri-send-plane-line" aria-hidden="true"></i><span id="cSendLbl">Send</span></button>
+        <button class="split-btn__c" id="cSchedBtn" type="button" data-tip-l="" data-tip="Schedule send" aria-label="Schedule send" aria-haspopup="menu" aria-expanded="false" disabled="">
+          <i class="ri-arrow-down-s-line" aria-hidden="true"></i></button>
+      </div>
+      <button class="iconbtn iconbtn--sm" id="fmtBtn" type="button" data-tip-l="" data-tip="Formatting" aria-label="Formatting options" aria-pressed="false">
+        <i class="ri-font-size" aria-hidden="true"></i></button>
+      <button class="iconbtn iconbtn--sm" type="button" data-tip-l="" data-tip="Attach a file" aria-label="Attach a file">
+        <i class="ri-attachment-2" aria-hidden="true"></i></button>
+      <div class="cwhen" id="cWhen" hidden=""></div>
+      <div class="cfoot__sp"></div>
+      <button class="iconbtn iconbtn--sm" id="cDel" type="button" data-tip="Discard request" aria-label="Discard request">
+        <i class="ri-delete-bin-line" aria-hidden="true"></i></button>
+    </div>
+  </div>
+
+  <aside class="crail" id="crail" aria-label="About this record" hidden="">
+    <div class="crail__scroll"><div class="crail__in" id="crailIn"></div></div>
+  </aside>
+</div></div>
+</body></html>

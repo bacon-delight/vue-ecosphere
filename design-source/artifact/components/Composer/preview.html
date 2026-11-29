@@ -1,0 +1,29 @@
+<!-- @dsCard group="Forms" height=220 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Composer · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Composer</h4><div data-cell="Composer" style="width:652px;max-width:100%"><div class="comp" id="comp">
+        <textarea class="comp__in" id="compIn" aria-label="Your reply" placeholder="Write your reply"></textarea>
+        <div class="comp__bar">
+          <button class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file">
+            <i class="ri-attachment-2" aria-hidden="true"></i></button>
+          <div class="cwhen" id="thWhen" hidden=""></div>
+          <div class="split-btn">
+            <button class="btn btn--primary btn--sm" id="thSend" type="button" disabled=""><i class="ri-send-plane-line" aria-hidden="true"></i>Send</button>
+            <button class="split-btn__c" id="thSchedBtn" type="button" data-tip="Schedule send" aria-label="Schedule send" aria-haspopup="menu" aria-expanded="false" disabled="">
+              <i class="ri-arrow-down-s-line" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div></div></div></div>
+</body></html>

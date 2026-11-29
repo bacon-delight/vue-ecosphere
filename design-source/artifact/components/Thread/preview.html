@@ -1,0 +1,115 @@
+<!-- @dsCard group="Data" height=820 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Thread · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}</style>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Thread</h4><div data-cell="Thread" style="max-width:696px"><div class="split is-open" style="display:grid;grid-template-columns:minmax(0,1fr);height:762px"><section class="detail" aria-label="Conversation">
+  <div class="detail__in">
+    <div class="th__head">
+      <span class="avatar" aria-hidden="true">KC</span>
+      <div class="th__b">
+        <p class="th__n"><span>Kiara Casmer</span></p>
+        <p class="th__h">Senior Product Designer · Northwind</p>
+      </div>
+      <div class="th__acts">
+        <button class="iconbtn iconbtn--sm" type="button" data-tip="Record details" aria-label="Record details"><i class="ri-user-line" aria-hidden="true"></i></button>
+        <button class="iconbtn iconbtn--sm" type="button" data-tip="Close" aria-label="Close conversation"><i class="ri-close-line" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="th__scroll" style="padding:0">
+      <div class="chat" id="chat">
+        <span class="chat__day">Today</span>
+        <article class="bubble bubble--last">
+          <span class="avatar avatar--sm" aria-hidden="true">KC</span>
+          <div class="bubble__b">
+            <p class="bubble__t">Hey — did you get a chance to look at the warehouse credentials?</p>
+            <p class="bubble__meta"><span class="bubble__who">Kiara</span><span>9:41 AM</span></p>
+          </div>
+        </article>
+        <article class="bubble bubble--me">
+          <span class="avatar avatar--sm" aria-hidden="true">AJ</span>
+          <div class="bubble__b">
+            <p class="bubble__t">Yes. They're 14 months old and auto-renewal was never switched on for that host.</p>
+            <p class="bubble__meta"><span class="bubble__who">You</span><span>9:44 AM</span></p>
+          </div>
+        </article>
+        <article class="bubble bubble--me bubble--cont bubble--last">
+          <span class="avatar avatar--sm" aria-hidden="true">AJ</span>
+          <div class="bubble__b">
+            <p class="bubble__t">Can we rotate them in the next maintenance window? Nothing downstream should notice, but I'd rather not do it unwatched.</p>
+            <p class="bubble__meta"><span class="bubble__who">You</span><span>9:44 AM</span></p>
+          </div>
+        </article>
+        <article class="bubble">
+          <span class="avatar avatar--sm" aria-hidden="true">KC</span>
+          <div class="bubble__b">
+            <p class="bubble__t">Thursday after 4 works on my end, or most mornings before 9.</p>
+            <p class="bubble__meta"><span class="bubble__who">Kiara</span><span>10:02 AM</span></p>
+          </div>
+        </article>
+        <article class="bubble bubble--cont bubble--last">
+          <span class="avatar avatar--sm" aria-hidden="true">KC</span>
+          <div class="bubble__b">
+            <p class="bubble__t">One thing — the warehouse still reads through the old connection pool. We should drain that first.</p>
+            <p class="bubble__meta"><span class="bubble__who">Kiara</span><span>10:03 AM</span></p>
+          </div>
+        </article>
+        <article class="bubble bubble--me bubble--last">
+          <span class="avatar avatar--sm" aria-hidden="true">AJ</span>
+          <div class="bubble__b">
+            <p class="bubble__t">Thursday it is. I'll drain the pool first so nothing downstream notices.</p>
+            <p class="bubble__meta"><span class="bubble__who">You</span><span>10:10 AM</span></p>
+          </div>
+        </article>
+      </div>
+    </div>
+    <div class="chatbox">
+      <button class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom:2px"><i class="ri-attachment-2" aria-hidden="true"></i></button>
+      <textarea class="chatbox__in" rows="1" aria-label="Message Kiara" placeholder="Message Kiara"></textarea>
+      <button class="chatbox__send" type="button" aria-label="Send" disabled><i class="ri-send-plane-2-fill" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</section></div></div></div></div>
+<div id="tweaks"></div>
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "layout": "sides",
+  "myBubble": "fill",
+  "avatars": true,
+  "timestamps": "grouped"
+}/*EDITMODE-END*/;
+function Tweaks(){
+  const [t,setTweak]=useTweaks(TWEAK_DEFAULTS);
+  React.useEffect(()=>{
+    const el=document.getElementById('chat');
+    el.className=['chat',
+      t.layout==='stacked'?'chat--stacked':'',
+      t.myBubble==='tint'?'chat--tint':'',
+      t.avatars?'':'chat--noav',
+      t.timestamps==='every'?'chat--stamps':''].filter(Boolean).join(' ');
+  },[t]);
+  return (
+    <TweaksPanel>
+      <TweakSection label="Layout" />
+      <TweakRadio label="Sides" value={t.layout} options={['sides','stacked']} onChange={v=>setTweak('layout',v)} />
+      <TweakToggle label="Avatars" value={t.avatars} onChange={v=>setTweak('avatars',v)} />
+      <TweakSection label="Messages" />
+      <TweakRadio label="My bubble" value={t.myBubble} options={['fill','tint']} onChange={v=>setTweak('myBubble',v)} />
+      <TweakRadio label="Timestamps" value={t.timestamps} options={['grouped','every']} onChange={v=>setTweak('timestamps',v)} />
+    </TweaksPanel>
+  );
+}
+ReactDOM.createRoot(document.getElementById('tweaks')).render(<Tweaks />);
+</script>
+</body></html>

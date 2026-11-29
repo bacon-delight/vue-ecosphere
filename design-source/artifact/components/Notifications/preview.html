@@ -1,0 +1,180 @@
+<!-- @dsCard group="Feedback" height=640 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Notifications · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}[data-cell] .menu,[data-cell] .notif{position:static;opacity:1;visibility:visible;transform:none;pointer-events:auto}</style>
+</head><body>
+<div class="ds-single" data-cell="Notifications" style="width:360px;position:relative;min-height:600px"><div class="notif is-open" id="notif" role="dialog" aria-label="Notifications">
+      <div class="notif__head">
+        <h2 class="notif__t">Notifications</h2>
+        <button class="link" type="button" id="markAll">Mark all as read</button>
+      </div>
+      <div class="tabs" id="notifTabs" role="tablist" aria-label="Notification categories">
+        <button class="tab is-active" id="np-all-t" type="button" role="tab" aria-selected="true" aria-controls="np-all">All</button>
+        <button class="tab" id="np-rep-t" type="button" role="tab" aria-selected="false" aria-controls="np-rep">Replies<span class="tab__n">2</span></button>
+        <button class="tab" id="np-alr-t" type="button" role="tab" aria-selected="false" aria-controls="np-alr">Alerts<span class="tab__n">3</span></button>
+        <button class="tab" id="np-sys-t" type="button" role="tab" aria-selected="false" aria-controls="np-sys">System<span class="tab__n">2</span></button>
+      </div>
+      <div class="notif__body" id="notifBody">
+      <div class="notif__panel" id="np-all" role="tabpanel" aria-labelledby="np-all-t">
+        <p class="notif__sec">Replies</p>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--reply" aria-hidden="true"><i class="ri-reply-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Grace Kim</span>
+            <span class="nrow__h">Replied to your request</span>
+            <span class="nrow__d">Aug 8</span>
+          </span>
+          <span class="nrow__unread" aria-label="Unread"></span>
+        </button>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--reply" aria-hidden="true"><i class="ri-reply-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Daniel Okafor</span>
+            <span class="nrow__h">Replied to your request</span>
+            <span class="nrow__d">Aug 7</span>
+          </span>
+          <span class="nrow__unread" aria-label="Unread"></span>
+        </button>
+        <p class="notif__sec">Alerts</p>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--fup" aria-hidden="true"><i class="ri-time-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Adam Woods</span>
+            <span class="nrow__h">Idle for 8 days — needs an owner</span>
+            <span class="nrow__d">Aug 8</span>
+          </span>
+          <span class="nrow__unread" aria-label="Unread"></span>
+        </button>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--fup" aria-hidden="true"><i class="ri-time-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Elena Petrova</span>
+            <span class="nrow__h">Idle for 9 days — no owner assigned</span>
+            <span class="nrow__d">Aug 7</span>
+          </span>
+        </button>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--err" aria-hidden="true"><i class="ri-error-warning-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Message could not be delivered</span>
+            <span class="nrow__h">h.cole@example.com bounced. Try another address.</span>
+            <span class="nrow__d">Aug 5</span>
+          </span>
+          <span class="nrow__unread" aria-label="Unread"></span>
+        </button>
+        <p class="notif__sec">System</p>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--sys" aria-hidden="true"><i class="ri-settings-3-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Sync complete</span>
+            <span class="nrow__h">118 new messages synced from sync@example.com</span>
+            <span class="nrow__d">Aug 8</span>
+          </span>
+        </button>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--sys" aria-hidden="true"><i class="ri-settings-3-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Chrome extension updated</span>
+            <span class="nrow__h">Saving records from the directory is faster now.</span>
+            <span class="nrow__d">Aug 2</span>
+          </span>
+        </button>
+      </div>
+      <div class="notif__panel" id="np-rep" role="tabpanel" aria-labelledby="np-rep-t" hidden>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--reply" aria-hidden="true"><i class="ri-reply-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Grace Kim</span>
+            <span class="nrow__h">Replied to your request</span>
+            <span class="nrow__d">Aug 8</span>
+          </span>
+          <span class="nrow__unread" aria-label="Unread"></span>
+        </button>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--reply" aria-hidden="true"><i class="ri-reply-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Daniel Okafor</span>
+            <span class="nrow__h">Replied to your request</span>
+            <span class="nrow__d">Aug 7</span>
+          </span>
+          <span class="nrow__unread" aria-label="Unread"></span>
+        </button>
+      </div>
+      <div class="notif__panel" id="np-alr" role="tabpanel" aria-labelledby="np-alr-t" hidden>
+        <p class="notif__sec">Needs a follow-up</p>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--fup" aria-hidden="true"><i class="ri-time-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Adam Woods</span>
+            <span class="nrow__h">Idle for 8 days — needs an owner</span>
+            <span class="nrow__d">Aug 8</span>
+          </span>
+          <span class="nrow__unread" aria-label="Unread"></span>
+        </button>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--fup" aria-hidden="true"><i class="ri-time-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Elena Petrova</span>
+            <span class="nrow__h">Idle for 9 days — no owner assigned</span>
+            <span class="nrow__d">Aug 7</span>
+          </span>
+        </button>
+        <p class="notif__sec">Errors</p>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--err" aria-hidden="true"><i class="ri-error-warning-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Message could not be delivered</span>
+            <span class="nrow__h">h.cole@example.com bounced. Try another address.</span>
+            <span class="nrow__d">Aug 5</span>
+          </span>
+          <span class="nrow__unread" aria-label="Unread"></span>
+        </button>
+      </div>
+      <div class="notif__panel" id="np-sys" role="tabpanel" aria-labelledby="np-sys-t" hidden>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--sys" aria-hidden="true"><i class="ri-settings-3-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Sync complete</span>
+            <span class="nrow__h">118 new messages synced from sync@example.com</span>
+            <span class="nrow__d">Aug 8</span>
+          </span>
+        </button>
+        <button class="nrow" type="button">
+          <span class="nrow__ico nrow__ico--sys" aria-hidden="true"><i class="ri-settings-3-line" aria-hidden="true"></i></span>
+          <span class="nrow__b">
+            <span class="nrow__t">Chrome extension updated</span>
+            <span class="nrow__h">Saving records from the directory is faster now.</span>
+            <span class="nrow__d">Aug 2</span>
+          </span>
+        </button>
+      </div>
+      </div>
+      <div class="notif__foot"><button class="link" type="button">View all notifications
+        <i class="arr ri-arrow-right-line" aria-hidden="true"></i></button></div>
+    </div></div>
+<script>
+(function(){
+  var tabs = [].slice.call(document.querySelectorAll("#notifTabs .tab"));
+  var panels = [].slice.call(document.querySelectorAll(".notif__panel"));
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () {
+      tabs.forEach(function (x, j) {
+        x.classList.toggle("is-active", j === i);
+        x.setAttribute("aria-selected", j === i ? "true" : "false");
+      });
+      panels.forEach(function (p, j) { p.hidden = j !== i; });
+    });
+  });
+})();
+</script>
+</body></html>

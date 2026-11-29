@@ -1,0 +1,110 @@
+<!-- @dsCard group="Data" height=1185 width=1000 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Statistics · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Stat</h4><div data-cell="Stat" style="width:554px;max-width:100%"><div class="card__head" id="sentHead">
+          <div>
+            <p class="eyebrow">Requests closed</p>
+            <div class="stat__value">
+              <span class="stat__n" id="sentN">18</span>
+              <span class="stat__delta" id="sentDelta"><i class="ri-arrow-up-line" aria-hidden="true"></i>32%</span>
+            </div>
+          </div>
+          <div class="wknav">
+            <button class="iconbtn iconbtn--sm" type="button" data-wk="A" data-step="-1" aria-label="Previous period">
+              <i class="ri-arrow-left-s-line" aria-hidden="true"></i></button>
+            <div class="rangesel">
+              <button class="rangebtn" id="rangeBtnA" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="rangeMenuA"><span id="wkLabelA">This week</span>
+                <i class="ri-arrow-down-s-line" aria-hidden="true"></i></button>
+              <div class="menu rangemenu" id="rangeMenuA" role="menu" aria-labelledby="rangeBtnA"><button class="menu__opt on" role="menuitem" type="button" data-setrange="A" data-range="week">Week<i class="tick ri-check-line" aria-hidden="true"></i></button><button class="menu__opt" role="menuitem" type="button" data-setrange="A" data-range="month">Month<i class="tick ri-check-line" aria-hidden="true"></i></button><button class="menu__opt" role="menuitem" type="button" data-setrange="A" data-range="all">All time<i class="tick ri-check-line" aria-hidden="true"></i></button></div>
+            </div>
+            <button class="iconbtn iconbtn--sm" type="button" data-wk="A" data-step="1" aria-label="Next period" disabled="">
+              <i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+          </div>
+        </div></div></div>
+<div class="ds-cell"><h4>Segbar + legend</h4><div data-cell="Segbar + legend" style="width:514px;max-width:100%"><div class="segbar" id="segbar" aria-hidden="true"><span style="flex:45;background:var(--p5)"></span><span style="flex:31;background:var(--p2)"></span><span style="flex:24;background:var(--p0)"></span></div>
+<div class="legend" id="legend"><div class="legend__row"><span class="legend__dot" style="background:var(--p5)"></span>
+          <span class="legend__label">Responded</span><span class="legend__n">45%</span></div><div class="legend__row"><span class="legend__dot" style="background:var(--p2)"></span>
+          <span class="legend__label">Awaiting review</span><span class="legend__n">31%</span></div><div class="legend__row"><span class="legend__dot" style="background:var(--p0)"></span>
+          <span class="legend__label">No response</span><span class="legend__n">24%</span></div></div></div></div>
+<div class="ds-cell"><h4>KPI grid: icon, value, toned delta, helper</h4><div data-cell="KPI grid: icon, value, toned delta, helper"><div class="kpis">
+  <article class="card kpi">
+    <div class="kpi__top"><p class="kpi__l">Revenue in May</p><i class="kpi__ico ri-money-dollar-circle-line" aria-hidden="true"></i></div>
+    <p class="kpi__v">$4.82M</p>
+    <p class="kpi__d kpi__d--good"><i class="ri-arrow-up-line" aria-hidden="true"></i>Up 6.1%<span class="kpi__vs">vs April</span></p>
+    <p class="kpi__h">All product lines, before tax</p>
+  </article>
+  <article class="card kpi">
+    <div class="kpi__top"><p class="kpi__l">Average order value</p><i class="kpi__ico ri-shopping-bag-line" aria-hidden="true"></i></div>
+    <p class="kpi__v">$86.40</p>
+    <p class="kpi__d kpi__d--bad"><i class="ri-arrow-down-line" aria-hidden="true"></i>Down 4.5%<span class="kpi__vs">vs April</span></p>
+    <p class="kpi__h">Across 55,790 orders · online and in store</p>
+  </article>
+  <article class="card kpi">
+    <div class="kpi__top"><p class="kpi__l">Returns, last 12 months</p><i class="kpi__ico ri-refresh-line" aria-hidden="true"></i></div>
+    <p class="kpi__v">$1.21M</p>
+    <p class="kpi__d kpi__d--good"><i class="ri-arrow-down-line" aria-hidden="true"></i>Down 8.2%<span class="kpi__vs">vs the prior 12 months</span></p>
+    <p class="kpi__h">Refunds and exchanges</p>
+  </article>
+  <article class="card kpi">
+    <div class="kpi__top"><p class="kpi__l">Units in stock</p><i class="kpi__ico ri-box-3-line" aria-hidden="true"></i></div>
+    <p class="kpi__v">18,420</p>
+    <p class="kpi__d"><i class="ri-arrow-up-line" aria-hidden="true"></i>Up 2.0%<span class="kpi__vs">vs April</span></p>
+    <p class="kpi__h">Six warehouses</p>
+  </article>
+</div></div></div>
+<div class="ds-cell"><h4>KPI grid: loading, unchanged, nothing to compare</h4><div data-cell="KPI grid: loading, unchanged, nothing to compare"><div class="kpis">
+  <article class="card kpi" aria-busy="true">
+    <div class="kpi__top"><p class="kpi__l">Revenue in June</p><i class="kpi__ico ri-money-dollar-circle-line" aria-hidden="true"></i></div>
+    <span class="skel kpi__sk kpi__sk--v"></span>
+    <span class="skel kpi__sk kpi__sk--d"></span>
+    <span class="skel kpi__sk kpi__sk--h"></span>
+    <span class="sr">Loading</span>
+  </article>
+  <article class="card kpi">
+    <div class="kpi__top"><p class="kpi__l">Active stores</p><i class="kpi__ico ri-store-2-line" aria-hidden="true"></i></div>
+    <p class="kpi__v">42</p>
+    <p class="kpi__d"><i class="ri-arrow-right-line" aria-hidden="true"></i>Unchanged<span class="kpi__vs">vs April</span></p>
+    <p class="kpi__h">Open at least one day in May</p>
+  </article>
+  <article class="card kpi">
+    <div class="kpi__top"><p class="kpi__l">Revenue, last 12 months</p><i class="kpi__ico ri-line-chart-line" aria-hidden="true"></i></div>
+    <p class="kpi__v">$52.6M</p>
+    <p class="kpi__h">No earlier 12 months stored to compare with</p>
+  </article>
+</div></div></div>
+<div class="ds-cell"><h4>Value change: increase, decrease, unchanged</h4><div data-cell="Value change: increase, decrease, unchanged" style="max-width:520px"><div class="card"><div class="card__body">
+  <ul class="vchanges">
+    <li>
+      <h3 class="vchanges__t">Standard unit price</h3>
+      <p class="vchange"><span class="sr">From 12.40 to 13.10, up 5.6%</span><span class="vchange__old" aria-hidden="true">12.40</span><i class="vchange__arr ri-arrow-right-line" aria-hidden="true"></i><span class="vchange__new" aria-hidden="true">13.10</span><span class="badge badge--neutral" aria-hidden="true">+5.6%</span></p>
+      <p class="caption">Per unit · effective 1 Jan 2027</p>
+    </li>
+    <li>
+      <h3 class="vchanges__t">Bulk unit price, 100 units or more</h3>
+      <p class="vchange"><span class="sr">From 9.80 to 9.49, down 3.2%</span><span class="vchange__old" aria-hidden="true">9.80</span><i class="vchange__arr ri-arrow-right-line" aria-hidden="true"></i><span class="vchange__new" aria-hidden="true">9.49</span><span class="badge badge--neutral" aria-hidden="true">−3.2%</span></p>
+      <p class="caption">Per unit · effective 1 Jan 2027</p>
+    </li>
+    <li>
+      <h3 class="vchanges__t">Delivery charge</h3>
+      <p class="vchange"><span class="sr">4.50, unchanged</span><span class="vchange__new" aria-hidden="true">4.50</span><span class="badge badge--neutral" aria-hidden="true">No change</span></p>
+      <p class="caption">Per order · no new rate</p>
+    </li>
+  </ul>
+</div></div></div></div>
+<div class="ds-cell"><h4>Value change, toned where lower is better</h4><div data-cell="Value change, toned where lower is better" style="max-width:520px">
+  <p class="vchange"><span class="sr">Average delivery time from 3.4 to 2.9 days, down 14.7%, an improvement</span><span class="vchange__old" aria-hidden="true">3.4 days</span><i class="vchange__arr ri-arrow-right-line" aria-hidden="true"></i><span class="vchange__new" aria-hidden="true">2.9 days</span><span class="badge badge--success" aria-hidden="true">−14.7%</span></p>
+</div></div>
+</div>
+</body></html>

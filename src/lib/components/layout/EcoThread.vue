@@ -1,0 +1,209 @@
+<script setup lang="ts">
+/**
+ * Thread — a chat-style conversation in the detail pane. The other party sits on the left in
+ * the sunken surface, you on the right in the accent: the side does the work, so nobody has
+ * to read a label to know who spoke. Consecutive messages from one side group into a burst
+ * with one timestamp and one avatar. The message box is attach, one growing textarea and a
+ * round send that is enabled only when there is text.
+ *
+ * It renders its own `.split.is-open` wrapper, which is what makes the detail pane visible.
+ */
+import { computed, nextTick, ref, watch } from "vue";
+import EcoIcon from "../general/EcoIcon.vue";
+import type { StatusTone } from "../../types";
+import type { ThreadDay, ThreadItem, ThreadMessage } from "./types";
+
+defineOptions({ name: "EcoThread" });
+
+const props = withDefaults(
+	defineProps<{
+		/** The other party's name in the header. */
+		name: string;
+		/** Their role and organisation (`th__h`). */
+		hint?: string;
+		/** Their initials; derived from `name` when omitted. */
+		initials?: string;
+		/** Your initials on your bubbles. */
+		myInitials?: string;
+		/** Messages and day dividers, oldest first. */
+		messages?: ThreadItem[];
+		/** Status badge in the bar under the header. */
+		status?: string;
+		statusTone?: StatusTone;
+		/** Muted text at the end of the status bar ("Last reply 2h ago"). */
+		last?: string;
+		/** Every message in one column with a name label (narrow panes). */
+		stacked?: boolean;
+		/** Your bubbles in the accent tint with dark ink instead of a solid fill. */
+		tint?: boolean;
+		/** Hide avatars. */
+		noAvatars?: boolean;
+		/** A timestamp on every message, not just the last of a burst. */
+		stamps?: boolean;
+		/** Composer placeholder; defaults to "Message <first name>". */
+		placeholder?: string;
+		/** Show the record-details and close buttons in the header. */
+		actions?: boolean;
+		/** Height of the pane, e.g. "640px". Omit to size to the parent. */
+		height?: string;
+	}>(),
+	{ messages: () => [], statusTone: "neutral", myInitials: "Me", actions: true },
+);
+
+const emit = defineEmits<{
+	send: [text: string];
+	attach: [];
+	details: [];
+	close: [];
+}>();
+
+/** The composer's draft (`v-model:draft`). */
+const draft = defineModel<string>("draft", { default: "" });
+
+const initialsOf = (n: string) =>
+	n
+		.split(/\s+/)
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((w) => w.charAt(0).toUpperCase())
+		.join("");
+
+const theirInitials = computed(() => props.initials ?? initialsOf(props.name));
+const firstName = computed(() => props.name.split(/\s+/)[0] ?? props.name);
+const ph = computed(() => props.placeholder ?? `Message ${firstName.value}`);
+
+const isDay = (i: ThreadItem): i is ThreadDay => "day" in i;
+
+const rows = computed(() =>
+	props.messages.map((item, i) => {
+		if (isDay(item)) return { kind: "day" as const, key: `d${i}`, day: item.day };
+		const m = item as ThreadMessage;
+		const prev = props.messages[i - 1];
+		const next = props.messages[i + 1];
+		const sameSide = (o: ThreadItem | undefined) => !!o && !isDay(o) && !!o.mine === !!m.mine;
+		return {
+			kind: "msg" as const,
+			key: m.id ?? `m${i}`,
+			m,
+			cls: {
+				"bubble--me": !!m.mine,
+				"bubble--cont": sameSide(prev),
+				"bubble--last": !sameSide(next),
+			},
+			who: m.who ?? (m.mine ? "You" : firstName.value),
+			av: m.initials ?? (m.mine ? props.myInitials : theirInitials.value),
+		};
+	}),
+);
+
+const chatCls = computed(() => ({
+	"chat--stacked": props.stacked,
+	"chat--tint": props.tint,
+	"chat--noav": props.noAvatars,
+	"chat--stamps": props.stamps,
+}));
+
+const scrollEl = ref<HTMLElement | null>(null);
+const input = ref<HTMLTextAreaElement | null>(null);
+
+// Keep the newest message in view.
+watch(
+	() => props.messages.length,
+	async () => {
+		await nextTick();
+		if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight;
+	},
+);
+
+function grow() {
+	const el = input.value;
+	if (!el) return;
+	el.style.height = "auto";
+	el.style.height = `${el.scrollHeight}px`;
+}
+
+function send() {
+	const text = draft.value.trim();
+	if (!text) return;
+	emit("send", text);
+	draft.value = "";
+	nextTick(grow);
+}
+
+function onKey(e: KeyboardEvent) {
+	if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+		e.preventDefault();
+		send();
+	}
+}
+</script>
+
+<template>
+	<div class="split is-open" :style="{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', height }">
+		<section class="detail" aria-label="Conversation">
+			<div class="detail__in">
+				<div class="th__head">
+					<span class="avatar" aria-hidden="true">{{ theirInitials }}</span>
+					<div class="th__b">
+						<p class="th__n"><span>{{ name }}</span></p>
+						<p v-if="hint" class="th__h">{{ hint }}</p>
+					</div>
+					<div class="th__acts">
+						<slot name="actions">
+							<template v-if="actions">
+								<button class="iconbtn iconbtn--sm" type="button" data-tip="Record details" aria-label="Record details" @click="emit('details')">
+									<EcoIcon name="user-line" />
+								</button>
+								<button class="iconbtn iconbtn--sm" type="button" data-tip="Close" aria-label="Close conversation" @click="emit('close')">
+									<EcoIcon name="close-line" />
+								</button>
+							</template>
+						</slot>
+					</div>
+				</div>
+				<div v-if="status || last || $slots.status" class="th__bar">
+					<slot name="status">
+						<span v-if="status" class="badge" :class="`badge--${statusTone}`"><span class="badge__dot" aria-hidden="true"></span>{{ status }}</span>
+					</slot>
+					<span v-if="last" class="thread__last">{{ last }}</span>
+				</div>
+				<div ref="scrollEl" class="th__scroll" style="padding: 0">
+					<div class="chat" :class="chatCls">
+						<slot>
+							<template v-for="r in rows" :key="r.key">
+								<span v-if="r.kind === 'day'" class="chat__day">{{ r.day }}</span>
+								<article v-else class="bubble" :class="r.cls">
+									<span class="avatar avatar--sm" aria-hidden="true">{{ r.av }}</span>
+									<div class="bubble__b">
+										<p class="bubble__t">{{ r.m.text }}</p>
+										<p class="bubble__meta"><span class="bubble__who">{{ r.who }}</span><span v-if="r.m.time">{{ r.m.time }}</span></p>
+									</div>
+								</article>
+							</template>
+						</slot>
+					</div>
+				</div>
+				<slot name="composer">
+					<div class="chatbox">
+						<button class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom: 2px" @click="emit('attach')">
+							<EcoIcon name="attachment-2" />
+						</button>
+						<textarea
+							ref="input"
+							v-model="draft"
+							class="chatbox__in"
+							rows="1"
+							:aria-label="ph"
+							:placeholder="ph"
+							@input="grow"
+							@keydown="onKey"
+						></textarea>
+						<button class="chatbox__send" type="button" aria-label="Send" :disabled="!draft.trim()" @click="send">
+							<EcoIcon name="send-plane-2-fill" />
+						</button>
+					</div>
+				</slot>
+			</div>
+		</section>
+	</div>
+</template>

@@ -1,0 +1,71 @@
+<!-- @dsCard group="Feedback" height=1610 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dialog · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+/* Card harness only: .dlg is position:fixed, so two of them in one document
+   would stack on the viewport centre. Each example gets its own containing
+   block and the dialog is switched to absolute inside it. Not design-system
+   CSS — in a real screen the dialog stays fixed. */
+.stage{position:relative;height:534px;border-radius:8px;overflow:hidden;background:var(--app-canvas)}
+.stage--sm{height:250px}
+.stage .dlg,.stage .dlgscrim{position:absolute}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Picker</h4><div data-cell="Picker"><div class="stage">
+<div class="dlgscrim"></div>
+<div class="dlg is-open" role="dialog" aria-modal="true" aria-labelledby="dlgAdd">
+  <div class="dlg__h">
+    <h2 class="dlg__t" id="dlgAdd">Add a destination</h2>
+    <p class="dlg__s">Pick one of the destinations already configured, or register a new one.</p>
+    <button class="iconbtn iconbtn--sm dlg__x" type="button" aria-label="Close"><i class="ri-close-line" aria-hidden="true"></i></button>
+  </div>
+  <div class="dlg__body">
+    <div class="dlg__find">
+      <i class="ri-search-line" aria-hidden="true"></i>
+      <input class="input" type="text" autocomplete="off" placeholder="Filter destinations…" aria-label="Filter destinations">
+    </div>
+    <button class="dlg__opt" type="button">
+      <span class="avatar avatar--sm" aria-hidden="true">PC</span>
+      <span class="dlg__opt-b"><span class="dlg__opt-n">Primary cluster</span><span class="dlg__opt-h">eu-west-1 · 4 nodes</span></span>
+    </button>
+    <button class="dlg__opt" type="button">
+      <span class="avatar avatar--sm" aria-hidden="true">AW</span>
+      <span class="dlg__opt-b"><span class="dlg__opt-n">Analytics warehouse</span><span class="dlg__opt-h">Read replica · nightly</span></span>
+    </button>
+    <button class="dlg__opt" type="button">
+      <span class="avatar avatar--sm" aria-hidden="true">CS</span>
+      <span class="dlg__opt-b"><span class="dlg__opt-n">Cold storage</span><span class="dlg__opt-h">Object store · 90-day retention</span></span>
+    </button>
+    <button class="dlg__new" type="button">
+      <span class="dlg__new-i" aria-hidden="true"><i class="ri-add-line"></i></span>
+      <span><span class="dlg__new-t">Register a new destination</span>
+      <span class="dlg__new-h">You will need its host and credentials</span></span></button>
+  </div>
+  <div class="dlg__f">
+    <p class="dlg__n"><i class="req" aria-hidden="true">*</i> Required</p>
+    <button class="btn btn--tertiary btn--sm" type="button">Cancel</button>
+    <button class="btn btn--primary btn--sm" type="button">Add destination</button>
+  </div>
+</div></div></div></div>
+<div class="ds-cell"><h4>Destructive</h4><div data-cell="Destructive"><div class="stage stage--sm">
+<div class="dlgscrim"></div>
+<div class="dlg is-open" role="dialog" aria-modal="true" aria-labelledby="dlgDel">
+  <div class="dlg__h">
+    <h2 class="dlg__t" id="dlgDel">Delete “Cold storage”?</h2>
+    <p class="dlg__s">Everything routed here stops on save. Ninety days of retained objects are deleted with it, and this cannot be undone.</p>
+    <button class="iconbtn iconbtn--sm dlg__x" type="button" aria-label="Close"><i class="ri-close-line" aria-hidden="true"></i></button>
+  </div>
+  <div class="dlg__f dlg__f--end">
+    <button class="btn btn--tertiary btn--sm" type="button">Cancel</button>
+    <button class="btn btn--danger btn--sm" type="button">Delete destination</button>
+  </div>
+</div></div></div></div><div class="ds-cell"><h4>Wide, with a list of sub-records</h4><div data-cell="Wide, with a list of sub-records"><div class="stage" style="height:640px"><div class="dscrim" data-open></div><div class="dlg dlg--wide" data-open role="dialog" aria-modal="true" aria-labelledby="dlgCls"><div class="dlg__h"><h2 class="dlg__t" id="dlgCls">New class</h2><p class="dlg__s">A class is a grade level. Its sections are created with it, and each one gets a register the moment it has a teacher and a room.</p><button class="iconbtn iconbtn--sm dlg__x" type="button" aria-label="Close"><i class="ri-close-line" aria-hidden="true"></i></button></div><div class="dlg__b"><div class="fgrid" style="margin-top:0"><span class="field field--first"><span class="field__l">Grade</span><input class="input" value="Grade 6"></span><span class="field field--first"><span class="field__l">Home block</span><button class="selbtn" type="button" aria-expanded="false"><span>Block A · 9 rooms</span><svg class="selbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span></div><span class="field"><span class="field__l">Sections</span><div class="pills"><button class="pill on" type="button">A</button><button class="pill on" type="button">B</button><button class="pill on" type="button">C</button><button class="pill" type="button">D</button><button class="pill pill--add" type="button">Stream instead</button></div></span><span class="field"><span class="field__l">Already created</span><div class="dlgrow"><span class="dlgrow__b"><span class="dlgrow__n">Grade 6 · A</span><span class="dlgrow__h">R. Menon · 9B-Home · 38 students</span></span><span class="badge badge--success"><span class="badge__dot"></span>Ready</span></div><div class="dlgrow"><span class="dlgrow__b"><span class="dlgrow__n">Grade 6 · B</span><span class="dlgrow__h">P. Nair · 9C-Home · 41 students</span></span><span class="badge badge--success"><span class="badge__dot"></span>Ready</span></div><div class="dlgrow"><span class="dlgrow__b"><span class="dlgrow__n">Grade 6 · C</span><span class="dlgrow__h">No class teacher yet</span></span><span class="badge badge--warning"><span class="badge__dot"></span>Unmapped</span></div></span></div><div class="dlg__f"><p class="dlg__note">Registers open once a section has both a teacher and a room.</p><span class="sp"></span><button class="btn btn--tertiary btn--sm" type="button">Cancel</button><button class="btn btn--primary btn--sm" type="button">Create class</button></div></div></div></div></div></div>
+</body></html>

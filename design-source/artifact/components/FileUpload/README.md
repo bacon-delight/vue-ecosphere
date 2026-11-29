@@ -1,0 +1,31 @@
+# FileUpload
+
+A file picker for one or more files: the `upload` panel opens a hidden file input from a real button, and the `uplist` queue under it shows each picked file with its size, status, any error and a remove control.
+
+You provide the accepted types and size limit, the picked files with their status, the error text, and what happens on pick, remove and upload. The component provides the panel in its empty, chosen, invalid and drag-over states, the queue rows in each status, the progress bar and the saved summary. Opening the picker, validating files, uploading and retrying are your code; the classes do not do anything on their own.
+
+**The panel.** `upload` holds a file-type tile (`upload__ico`, a RemixIcon such as `ri-file-pdf-2-line`), a text block (`upload__b`) with a title (`upload__t`) and a hint (`upload__h`), and a `btn btn--secondary btn--sm`. After the button, put `<input type="file" hidden multiple accept="…">` and have the button call the input's `click()`. Change the copy with the count: with nothing chosen say "Choose your contracts" / "Select one or more PDFs from your computer" and label the button "Choose PDFs"; once files are chosen say "3 files selected" / "Add more PDFs or review your selection below" and label it "Add more". Clear the input's value after each pick, so picking the same file again still fires `change`, and drop exact duplicates (same name, size and last-modified time) rather than queueing them twice.
+
+Wrap the panel in a `field`. Give the field label an `id` and name the button with `aria-labelledby` pointing at the button itself and then the label, so its name is "Choose PDFs, Supplier contracts" and starts with the words on screen. Put the accepted types and limit in a `field__hint` under the panel and point `aria-describedby` at it. Make `upload__b` `role="status"` with `aria-atomic="true"`, so the new count is announced after each pick.
+
+**Invalid.** Add `is-invalid` to the panel, set `aria-invalid="true"` on the button, and replace the hint with a `field__err` that the button's `aria-describedby` points at. The border and the tile turn to `--danger`. Use it when an upload is attempted with no valid file ("Choose at least one valid PDF to upload."). A single bad file is reported on its own row instead (below), so the rest can still upload.
+
+**Drag and drop is an enhancement.** Ecosphere has no drop-only picker. If you add drag and drop, set `is-dragover` on the panel while files are over it: the border goes dashed in `--border-focus` on `--brand-violet-tint` with the focus ring, and the title can say "Drop to add 2 files". The Choose button must always remain, because keyboard, switch and screen-reader users cannot drag, and many touch devices cannot drag files at all. Never make dropping the only way to add a file, and never hide the button while dragging.
+
+**The queue.** `uplist` is a `ul` with an `aria-label` ("Selected contracts"). Each `uplist__item` holds a file icon (`uplist__ico`), a body (`uplist__b`) with the name (`uplist__n`, which wraps rather than truncates so similar names stay distinguishable) and the size (`uplist__h`, in tabular figures), then a status `badge` with `badge__dot`, then an `iconbtn iconbtn--sm` whose `aria-label` names the file ("Remove Price schedule A.pdf"). Rows sit in a four-column grid, so the badges line up whether or not a row has a remove button. The list scrolls past 256px, about four rows. Put `uplist__sum` under it with the count of saved files ("**1 of 3** files saved.") as `role="status"`.
+
+Statuses, each a `badge`:
+
+- **Waiting** (`badge--neutral`): picked and valid, not sent yet. Remove is enabled.
+- **Uploading** (`badge--accent`): being sent. If your transport reports progress, add `bar uplist__bar` (a 3px `bar`) inside `uplist__b` with `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and an `aria-label` naming the file, and show the percentage after the size. Leave the bar out when progress is unknown; the badge already says the file is uploading.
+- **Saved** (`badge--success`): stored. Remove the remove button; a saved file is not taken back from this list. Say "Already saved" when the server reports a duplicate.
+- **Failed** (`badge--danger`): the upload was attempted and failed. Add `uplist__err` with `role="alert"` and an icon, saying what happened in the reader's terms.
+- **Check file** (`badge--danger`): the file failed validation before upload (wrong type, empty, too large). Use `uplist__err` the same way, and never upload it.
+
+While any file is uploading, disable every remove button and the Add more button (and the hidden input), so the queue cannot change under the upload. Keep them visible.
+
+**In a dialog.** Put the field and the queue in `dlg__body` of a `Dialog`, with the dialog's subtitle naming where the files go. While uploading, put a `notice` ("Uploading contracts…") at the top of the body and set the primary footer button to a disabled "Uploading…". Keep Close enabled; closing cancels what has not been sent. Upload one file at a time, so a long selection cannot flood the server, and stop on cancel without reporting stale success. After the run, if every file saved, finish (or label the button "Done"). If some failed, keep the dialog open, keep the failed rows with their errors, and label the primary button "Retry remaining files": it sends only files without a saved result, and the same file objects, so nothing has to be picked again.
+
+Use it for documents a person chooses from their own device: contracts, invoices, catalogues, statements. For a single small file in a dense form, the same panel works with one file and no queue. Do not use it for importing rows into a table where the file's content is checked before anything is saved; that needs a review step. Do not auto-upload on pick unless the files are small and the action is easy to undo; the separate Upload action lets the reader review the queue first.
+
+Accessibility: the picker is a native button opening a native file input, so it is keyboard and screen-reader operable without extra wiring. The panel's count and the saved summary are polite status messages; per-file failures are alerts. Every remove button names its file. Error and status text uses `--danger` and `--text-secondary`; only the file size uses `--text-muted`, as 12px metadata.

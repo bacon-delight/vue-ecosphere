@@ -1,0 +1,71 @@
+<!-- @dsCard group="Data" height=420 page width=1280 -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ListRow · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>Rows</h4><div data-cell="Rows"><div class="listrows"><div class="listrow" role="button" tabindex="0">
+  <button class="iconbtn iconbtn--sm iconbtn--star listrow__lead is-on" type="button" aria-pressed="true" aria-label="Unstar Deploy request"><i class="ri-star-fill" aria-hidden="true"></i></button>
+  <span class="avatar avatar--sm" aria-hidden="true">DR</span>
+  <span class="listrow__b">
+    <span class="listrow__t">Deploy request</span>
+    <span class="listrow__dot" aria-hidden="true"></span><span class="sr">Unread</span>
+    <span class="listrow__s">Release 4.12 to production</span>
+    <span class="listrow__dash" aria-hidden="true">—</span>
+    <span class="listrow__p">Two checks are still running. Approval unlocks once they pass.</span>
+  </span>
+  <span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span>
+  <span class="listrow__meta">2:20 PM</span>
+  <button class="iconbtn iconbtn--sm listrow__more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for Deploy request"><i class="ri-more-2-fill" aria-hidden="true"></i></button>
+</div>
+<div class="listrow" role="button" tabindex="0">
+  <button class="iconbtn iconbtn--sm iconbtn--star listrow__lead" type="button" aria-pressed="false" aria-label="Star Schema change"><i class="ri-star-line" aria-hidden="true"></i></button>
+  <span class="avatar avatar--sm" aria-hidden="true">SC</span>
+  <span class="listrow__b">
+    <span class="listrow__t">Schema change</span>
+    <span class="listrow__dot" aria-hidden="true"></span><span class="sr">Unread</span>
+    <span class="listrow__s">Add index on orders.created_at</span>
+    <span class="listrow__dash" aria-hidden="true">—</span>
+    <span class="listrow__p">Reviewed and merged. Migration will run in the next window.</span>
+  </span>
+  <span class="badge badge--success"><span class="badge__dot" aria-hidden="true"></span>Merged</span>
+  <span class="listrow__meta">11:20 AM</span>
+  <button class="iconbtn iconbtn--sm listrow__more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for Schema change"><i class="ri-more-2-fill" aria-hidden="true"></i></button>
+</div>
+<div class="listrow is-read" role="button" tabindex="0">
+  <button class="iconbtn iconbtn--sm iconbtn--star listrow__lead" type="button" aria-pressed="false" aria-label="Star Access log"><i class="ri-star-line" aria-hidden="true"></i></button>
+  <span class="avatar avatar--sm" aria-hidden="true">AL</span>
+  <span class="listrow__b">
+    <span class="listrow__t">Access log</span>
+    
+    <span class="listrow__s">Unrecognised sign-in from a new device</span>
+    <span class="listrow__dash" aria-hidden="true">—</span>
+    <span class="listrow__p">Location and device do not match this account’s recent history.</span>
+  </span>
+  <span class="badge badge--danger"><span class="badge__dot" aria-hidden="true"></span>Needs review</span>
+  <span class="listrow__meta">9 Aug</span>
+  <button class="iconbtn iconbtn--sm listrow__more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for Access log"><i class="ri-more-2-fill" aria-hidden="true"></i></button>
+</div>
+<div class="listrow is-read" role="button" tabindex="0">
+  <button class="iconbtn iconbtn--sm iconbtn--star listrow__lead is-on" type="button" aria-pressed="true" aria-label="Unstar Backup"><i class="ri-star-fill" aria-hidden="true"></i></button>
+  <span class="avatar avatar--sm" aria-hidden="true">BK</span>
+  <span class="listrow__b">
+    <span class="listrow__t">Backup</span>
+    
+    <span class="listrow__s">Weekly snapshot completed</span>
+    <span class="listrow__dash" aria-hidden="true">—</span>
+    <span class="listrow__p">Retained for 30 days. Nothing to do.</span>
+  </span>
+  <span class="badge badge--neutral">Archived</span>
+  <span class="listrow__meta">7 Aug</span>
+  <button class="iconbtn iconbtn--sm listrow__more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for Backup"><i class="ri-more-2-fill" aria-hidden="true"></i></button>
+</div></div></div></div></div>
+</body></html>

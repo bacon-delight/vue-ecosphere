@@ -1,0 +1,383 @@
+/**
+ * Shared geometry and formatting for the chart components. Pure functions, no DOM:
+ * nice ticks, the bar width rule, label thinning, bar / curve / step / arc paths, polar points.
+ */
+import type { ChartAnchor, ChartSlot } from "./types";
+
+/** One decimal, as the artifact writes its coordinates. */
+export const r1 = (n: number): string => (Math.round(n * 10) / 10).toFixed(1);
+/** Two decimals (arc endpoints). */
+export const r2 = (n: number): string => (Math.round(n * 100) / 100).toFixed(2);
+
+export const MINUS = "−";
+
+/** Slot → class: `1` → `s1`, `"rest"` → `s-rest`. */
+export function slotClass(slot: ChartSlot | undefined, index = 0): string {
+	if (slot === "rest") return "s-rest";
+	return `s${slot ?? Math.min(index + 1, 6)}`;
+}
+
+/** Plain number, grouped: 18240 → "18,240". */
+export const defaultFormat = (v: number): string =>
+	v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+/** Signed with a true minus: +6, −3, 0. */
+export function signed(
+	v: number,
+	fmt: (n: number) => string = defaultFormat,
+): string {
+	if (v > 0) return `+${fmt(v)}`;
+	if (v < 0) return `${MINUS}${fmt(-v)}`;
+	return fmt(0);
+}
+
+/** A change and its per cent: "+6 (+16%)", "−$0.50 (−4.1%)". */
+export function changeText(
+	value: number,
+	prev: number,
+	fmt: (n: number) => string = defaultFormat,
+	pctDigits = 0,
+): string {
+	const d = value - prev;
+	if (!prev) return signed(d, fmt);
+	const p = (d / Math.abs(prev)) * 100;
+	const pct = signed(Number(p.toFixed(pctDigits)), (n) =>
+		n.toFixed(pctDigits),
+	);
+	return `${signed(d, fmt)} (${pct}%)`;
+}
+
+// ---------------------------------------------------------------- scale
+
+/** The smallest "nice" step (1, 2, 2.5 or 5 × 10ⁿ) at or above `raw`. */
+export function niceStep(raw: number): number {
+	if (!(raw > 0) || !Number.isFinite(raw)) return 1;
+	const p = Math.pow(10, Math.floor(Math.log10(raw)));
+	for (const m of [1, 2, 2.5, 5, 10]) {
+		const s = m * p;
+		if (s >= raw - p * 1e-9) return s;
+	}
+	return 10 * p;
+}
+
+/**
+ * Ticks from zero to a nice ceiling over `max`, about `steps` steps.
+ * niceTicks(71) → { step: 20, max: 80, ticks: [0, 20, 40, 60, 80] }.
+ */
+export function niceTicks(
+	max: number,
+	steps = 4,
+): { step: number; max: number; ticks: number[] } {
+	if (!(max > 0)) return { step: 1, max: 1, ticks: [0, 1] };
+	const step = niceStep(max / steps);
+	const top = Math.ceil(max / step - 1e-9) * step;
+	const ticks: number[] = [];
+	for (let v = 0; v <= top + step * 1e-9; v += step)
+		ticks.push(Number(v.toPrecision(12)));
+	return { step, max: top, ticks };
+}
+
+/** A shared signed scale over `-lo … hi` with one nice step for about `steps` steps overall. */
+export function niceSpan(
+	hi: number,
+	lo: number,
+	steps = 4,
+): { step: number; top: number; bottom: number } {
+	const span = Math.max(0, hi) + Math.max(0, lo);
+	const step = niceStep(span > 0 ? span / steps : 1);
+	return {
+		step,
+		top: hi > 0 ? Math.ceil(hi / step - 1e-9) * step : 0,
+		bottom: lo > 0 ? Math.ceil(lo / step - 1e-9) * step : 0,
+	};
+}
+
+/** A bar is 60% of its band and at most `max` units wide (64 in BarChart, 26 in DivergingBarChart). */
+export function barWidth(band: number, max = 64, ratio = 0.6): number {
+	return Math.max(0, Math.min(max, band * ratio));
+}
+
+/** Evenly divided bands: start, width and centre of each. */
+export function bands(
+	n: number,
+	x0: number,
+	x1: number,
+): { band: number; starts: number[]; centres: number[] } {
+	const band = n > 0 ? (x1 - x0) / n : 0;
+	const starts = Array.from({ length: n }, (_, i) => x0 + i * band);
+	return { band, starts, centres: starts.map((s) => s + band / 2) };
+}
+
+/** Label every ⌈minGap ÷ band⌉-th period, counted back from the latest so it always shows. */
+export function thinEvery(band: number, minGap = 40): number {
+	if (!(band > 0)) return 1;
+	return Math.max(1, Math.ceil(minGap / band - 1e-9));
+}
+
+/** Indices that keep a label when every `every`-th is labelled, counted back from the last. */
+export function labelledIndices(n: number, every: number): Set<number> {
+	const out = new Set<number>();
+	for (let i = n - 1; i >= 0; i -= Math.max(1, every)) out.add(i);
+	return out;
+}
+
+/**
+ * Distance thinning (StepLineChart): keep the first and last; keep a middle label only when it is
+ * at least `gap` from the last kept label and from the last point.
+ */
+export function thinByDistance(xs: number[], gap: number): Set<number> {
+	const keep = new Set<number>();
+	if (!xs.length) return keep;
+	const last = xs.length - 1;
+	keep.add(0);
+	keep.add(last);
+	let prev = xs[0];
+	for (let i = 1; i < last; i++) {
+		if (xs[i] - prev >= gap && xs[last] - xs[i] >= gap) {
+			keep.add(i);
+			prev = xs[i];
+		}
+	}
+	return keep;
+}
+
+// ---------------------------------------------------------------- bar paths
+
+/** A column from `base` up to `top`, 3px radius on the top corners only. */
+export function columnPath(
+	x: number,
+	w: number,
+	base: number,
+	top: number,
+	radius = 3,
+): string {
+	const h = base - top;
+	if (h <= 0 || w <= 0) return "";
+	const r = Math.min(radius, h, w / 2);
+	return (
+		`M${r1(x)} ${r1(base)}V${r1(top + r)}` +
+		`A${r1(r)} ${r1(r)} 0 0 1 ${r1(x + r)} ${r1(top)}H${r1(x + w - r)}` +
+		`A${r1(r)} ${r1(r)} 0 0 1 ${r1(x + w)} ${r1(top + r)}V${r1(base)}Z`
+	);
+}
+
+/** A bar from `start` down to `end` (below zero), rounded at the bottom only. */
+export function columnDownPath(
+	x: number,
+	w: number,
+	start: number,
+	end: number,
+	radius = 3,
+): string {
+	const h = end - start;
+	if (h <= 0 || w <= 0) return "";
+	const r = Math.min(radius, h, w / 2);
+	return (
+		`M${r1(x)} ${r1(start)}V${r1(end - r)}` +
+		`A${r1(r)} ${r1(r)} 0 0 0 ${r1(x + r)} ${r1(end)}H${r1(x + w - r)}` +
+		`A${r1(r)} ${r1(r)} 0 0 0 ${r1(x + w)} ${r1(end - r)}V${r1(start)}Z`
+	);
+}
+
+/** A square stacked segment (every segment but the top one). */
+export function segmentPath(
+	x: number,
+	w: number,
+	top: number,
+	h: number,
+): string {
+	if (h <= 0 || w <= 0) return "";
+	return `M${r1(x)} ${r1(top)}h${r1(w)}v${r1(h)}h-${r1(w)}Z`;
+}
+
+/** A horizontal bar from `x0` to `x1`, rounded on the right end only. */
+export function hbarPath(
+	x0: number,
+	x1: number,
+	y: number,
+	h: number,
+	radius = 3,
+): string {
+	const w = x1 - x0;
+	if (w <= 0 || h <= 0) return "";
+	const r = Math.min(radius, w, h / 2);
+	return (
+		`M${r1(x0)} ${r1(y)}H${r1(x1 - r)}A${r1(r)} ${r1(r)} 0 0 1 ${r1(x1)} ${r1(y + r)}` +
+		`V${r1(y + h - r)}A${r1(r)} ${r1(r)} 0 0 1 ${r1(x1 - r)} ${r1(y + h)}H${r1(x0)}Z`
+	);
+}
+
+// ---------------------------------------------------------------- line paths
+
+export interface Pt {
+	x: number;
+	y: number;
+}
+
+/**
+ * The smoothed curve the system's cards draw: a Catmull–Rom spline written as cubic Béziers,
+ * control points a sixth of the neighbour span away, end tangents clamped.
+ */
+export function smoothPath(pts: Pt[]): string {
+	if (!pts.length) return "";
+	if (pts.length === 1) return `M${r1(pts[0].x)} ${r1(pts[0].y)}`;
+	let d = `M${r1(pts[0].x)} ${r1(pts[0].y)}`;
+	for (let i = 0; i < pts.length - 1; i++) {
+		const p0 = pts[Math.max(0, i - 1)];
+		const p1 = pts[i];
+		const p2 = pts[i + 1];
+		const p3 = pts[Math.min(pts.length - 1, i + 2)];
+		const c1x = p1.x + (p2.x - p0.x) / 6;
+		const c1y = p1.y + (p2.y - p0.y) / 6;
+		const c2x = p2.x - (p3.x - p1.x) / 6;
+		const c2y = p2.y - (p3.y - p1.y) / 6;
+		d += `C${r1(c1x)} ${r1(c1y)},${r1(c2x)} ${r1(c2y)},${r1(p2.x)} ${r1(p2.y)}`;
+	}
+	return d;
+}
+
+/** Step-after: `M x0,y0 H x1 V y1 H x2 V y2 …`. */
+export function stepPath(pts: Pt[]): string {
+	if (!pts.length) return "";
+	let d = `M${r1(pts[0].x)},${r1(pts[0].y)}`;
+	for (let i = 1; i < pts.length; i++)
+		d += ` H${r1(pts[i].x)} V${r1(pts[i].y)}`;
+	return d;
+}
+
+/** "x,y x,y …" for polyline / polygon. */
+export const pointsAttr = (pts: Pt[]): string =>
+	pts.map((p) => `${r1(p.x)},${r1(p.y)}`).join(" ");
+
+// ---------------------------------------------------------------- polar
+
+/** A point at `deg` degrees clockwise from twelve o'clock. */
+export function polar(cx: number, cy: number, r: number, deg: number): Pt {
+	const a = ((deg - 90) * Math.PI) / 180;
+	return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+}
+
+/** Start and end angle (degrees, clockwise from twelve) of each slice. They sum to 360. */
+export function sliceAngles(
+	values: number[],
+): { start: number; end: number }[] {
+	const total = values.reduce((s, v) => s + Math.max(0, v), 0);
+	let acc = 0;
+	return values.map((v) => {
+		const start = acc;
+		acc += total > 0 ? (Math.max(0, v) / total) * 360 : 0;
+		return { start, end: acc };
+	});
+}
+
+/** A pie wedge. A full circle is drawn as two half arcs. */
+export function piePath(
+	cx: number,
+	cy: number,
+	r: number,
+	start: number,
+	end: number,
+): string {
+	if (end - start >= 359.999) {
+		const a = polar(cx, cy, r, 0);
+		const b = polar(cx, cy, r, 180);
+		return `M${r2(a.x)} ${r2(a.y)}A${r2(r)} ${r2(r)} 0 1 1 ${r2(b.x)} ${r2(b.y)}A${r2(r)} ${r2(r)} 0 1 1 ${r2(a.x)} ${r2(a.y)}Z`;
+	}
+	const a = polar(cx, cy, r, start);
+	const b = polar(cx, cy, r, end);
+	const large = end - start > 180 ? 1 : 0;
+	return `M${r2(cx)} ${r2(cy)}L${r2(a.x)} ${r2(a.y)}A${r2(r)} ${r2(r)} 0 ${large} 1 ${r2(b.x)} ${r2(b.y)}Z`;
+}
+
+/** A ring segment between radius `ri` and `ro`. */
+export function donutPath(
+	cx: number,
+	cy: number,
+	ro: number,
+	ri: number,
+	start: number,
+	end: number,
+): string {
+	if (end - start >= 359.999) {
+		// Two half rings so a single 100% slice still draws.
+		return (
+			donutPath(cx, cy, ro, ri, 0, 180) +
+			donutPath(cx, cy, ro, ri, 180, 360 - 1e-6)
+		);
+	}
+	const a = polar(cx, cy, ro, start);
+	const b = polar(cx, cy, ro, end);
+	const c = polar(cx, cy, ri, end);
+	const d = polar(cx, cy, ri, start);
+	const large = end - start > 180 ? 1 : 0;
+	return (
+		`M${r2(a.x)} ${r2(a.y)}A${r2(ro)} ${r2(ro)} 0 ${large} 1 ${r2(b.x)} ${r2(b.y)}` +
+		`L${r2(c.x)} ${r2(c.y)}A${r2(ri)} ${r2(ri)} 0 ${large} 0 ${r2(d.x)} ${r2(d.y)}Z`
+	);
+}
+
+// ---------------------------------------------------------------- tooltip placement
+
+/**
+ * ChartTooltip placement: 8px right of the mark, else 8px left; clamp to the frame;
+ * centre vertically on the mark's data end, clamped. Returns px relative to `chart__fig`.
+ */
+export function placeTooltip(
+	anchor: ChartAnchor,
+	frame: { width: number; height: number },
+	card: { width: number; height: number },
+): { left: number; top: number } {
+	const half = anchor.half ?? 0;
+	let x = anchor.x + half + 8;
+	if (x + card.width > frame.width) x = anchor.x - half - 8 - card.width;
+	const clamp = (v: number, lo: number, hi: number) =>
+		Math.max(lo, Math.min(v, Math.max(lo, hi)));
+	return {
+		left: Math.round(clamp(x, 0, frame.width - card.width)),
+		top: Math.round(
+			clamp(anchor.y - card.height / 2, 0, frame.height - card.height),
+		),
+	};
+}
+
+/** Approximate width of a label in px (for padding the y-axis to its longest tick). */
+export const textWidth = (s: string, px = 7): number => s.length * px;
+
+// ---------------------------------------------------------------- slices
+
+export interface PreparedSlice {
+	label: string;
+	value: number;
+	cls: string;
+	pct: number;
+	start: number;
+	end: number;
+}
+
+/**
+ * Pie and donut slices: largest first (unless `sort` is false), at most six — the tail is grouped
+ * into "Other" — each in its slot, with its share and its angles clockwise from twelve o'clock.
+ */
+export function prepareSlices(
+	data: { label: string; value: number; slot?: ChartSlot }[],
+	sort = true,
+	otherLabel = "Other",
+): PreparedSlice[] {
+	let list = data.filter((d) => d.value > 0).map((d) => ({ ...d }));
+	if (sort) list.sort((a, b) => b.value - a.value);
+	if (list.length > 6) {
+		const head = list.slice(0, 5);
+		const rest = list.slice(5).reduce((t, d) => t + d.value, 0);
+		list = [...head, { label: otherLabel, value: rest, slot: 6 }];
+	}
+	const total = list.reduce((t, d) => t + d.value, 0);
+	const angles = sliceAngles(list.map((d) => d.value));
+	return list.map((d, i) => ({
+		label: d.label,
+		value: d.value,
+		cls: slotClass(d.slot, i),
+		pct: total > 0 ? (d.value / total) * 100 : 0,
+		start: angles[i].start,
+		end: angles[i].end,
+	}));
+}

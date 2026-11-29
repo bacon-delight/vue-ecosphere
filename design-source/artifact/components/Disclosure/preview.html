@@ -1,0 +1,107 @@
+<!-- @dsCard group="Layout" height=1110 width=1000 page subtitle="A native details section, alone or stacked as an accordion" -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Disclosure · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid">
+<div class="ds-cell"><h4>Closed</h4><div data-cell="Closed">
+  <details class="disc">
+    <summary class="disc__s"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">Task timing and worker details</span></summary>
+    <div class="disc__b"><dl class="kv"><dt>Task</dt><dd>T-58213</dd><dt>Attempts</dt><dd>1 of 3</dd><dt>Queued</dt><dd>24 Nov 2026, 09:12</dd></dl></div>
+  </details>
+</div></div>
+
+<div class="ds-cell"><h4>Open, with a key-value list</h4><div data-cell="Open, with a key-value list">
+  <details class="disc" open>
+    <summary class="disc__s"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">Task timing and worker details</span></summary>
+    <div class="disc__b"><dl class="kv"><dt>Task</dt><dd>T-58213</dd><dt>Attempts</dt><dd>1 of 3</dd><dt>Queued</dt><dd>24 Nov 2026, 09:12</dd><dt>Finished</dt><dd>24 Nov 2026, 09:14</dd></dl></div>
+  </details>
+</div></div>
+
+<div class="ds-cell"><h4>With a count, open</h4><div data-cell="With a count, open">
+  <details class="disc" open>
+    <summary class="disc__s"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">Details needing attention</span><span class="disc__n">3</span></summary>
+    <div class="disc__b"><ul><li>No signed date was found in the contract.</li><li>Price schedule B is referenced but not attached.</li><li>Two delivery charges use different currencies.</li></ul></div>
+  </details>
+</div></div>
+
+<div class="ds-cell"><h4>Disabled-looking, with the reason</h4><div data-cell="Disabled-looking, with the reason">
+  <details class="disc">
+    <summary class="disc__s" aria-disabled="true" aria-describedby="dcR"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">Extraction notes</span><span class="disc__n">0</span><span class="disc__m" id="dcR">None recorded</span></summary>
+    <div class="disc__b"></div>
+  </details>
+</div></div>
+</div>
+
+<div class="ds-grid ds-col" style="padding-top:0">
+<div class="ds-cell"><h4>Open, with a value and a table</h4><div data-cell="Open, with a value and a table">
+  <details class="disc" open>
+    <summary class="disc__s"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">Invoice lines</span><span class="disc__n">4</span><span class="disc__m">Total 4,539.25</span></summary>
+    <div class="disc__b"><div class="tablewrap"><table class="table table--compact">
+      <thead><tr><th scope="col">Line</th><th scope="col">Description</th><th scope="col" class="col-num">Quantity</th><th scope="col" class="col-num">Amount</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>Corrugated boxes, size 4</td><td class="col-num">1,200</td><td class="col-num">2,160.00</td></tr>
+        <tr><th scope="row">2</th><td>Printed sleeves</td><td class="col-num">800</td><td class="col-num">1,456.00</td></tr>
+        <tr><th scope="row">3</th><td>Pallet wrap</td><td class="col-num">40</td><td class="col-num">611.25</td></tr>
+        <tr><th scope="row">4</th><td>Delivery</td><td class="col-num">1</td><td class="col-num">312.00</td></tr>
+      </tbody>
+    </table></div></div>
+  </details>
+</div></div>
+</div>
+
+<div class="ds-grid" style="padding-top:0">
+<div class="ds-cell"><h4>Accordion, each opens on its own</h4><div data-cell="Accordion, each opens on its own">
+  <div class="discs">
+    <details class="disc" open>
+      <summary class="disc__s"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">Payment terms</span></summary>
+      <div class="disc__b"><dl class="kv"><dt>Due</dt><dd>30 days from invoice</dd><dt>Early payment</dt><dd>2% within 10 days</dd><dt>Currency</dt><dd>EUR</dd></dl></div>
+    </details>
+    <details class="disc">
+      <summary class="disc__s"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">Delivery</span><span class="disc__m">Incoterms DAP</span></summary>
+      <div class="disc__b"><p class="body-sm">Goods are delivered to the named warehouse. The supplier carries the risk until unloading.</p></div>
+    </details>
+    <details class="disc">
+      <summary class="disc__s"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">Price lists</span><span class="disc__n">2</span></summary>
+      <div class="disc__b"><ul><li>Catalogue prices, spring 2026</li><li>Volume discounts</li></ul></div>
+    </details>
+    <details class="disc">
+      <summary class="disc__s" aria-disabled="true" aria-describedby="dcR2"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">Amendments</span><span class="disc__m" id="dcR2">None yet</span></summary>
+      <div class="disc__b"></div>
+    </details>
+  </div>
+</div></div>
+
+<div class="ds-cell"><h4>Accordion, one open at a time</h4><div data-cell="Accordion, one open at a time">
+  <div class="discs">
+    <details class="disc" name="supplier-faq" open>
+      <summary class="disc__s"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">What counts as a late delivery?</span></summary>
+      <div class="disc__b"><p class="body-sm">Any delivery that arrives more than two working days after the confirmed date.</p></div>
+    </details>
+    <details class="disc" name="supplier-faq">
+      <summary class="disc__s"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">How are disputed invoices handled?</span></summary>
+      <div class="disc__b"><p class="body-sm">The disputed lines are held, and the rest of the invoice is paid on its normal terms.</p></div>
+    </details>
+    <details class="disc" name="supplier-faq">
+      <summary class="disc__s"><svg class="disc__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="disc__t">When does a new catalogue apply?</span></summary>
+      <div class="disc__b"><p class="body-sm">From the first order placed after its effective date. Open orders keep their original prices.</p></div>
+    </details>
+  </div>
+</div></div>
+</div>
+<script>
+document.querySelectorAll('.disc__s[aria-disabled="true"]').forEach(function (s) {
+  s.addEventListener('click', function (e) { e.preventDefault(); });
+});
+</script>
+</body></html>

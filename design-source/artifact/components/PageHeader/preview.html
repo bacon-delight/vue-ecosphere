@@ -1,0 +1,17 @@
+<!-- @dsCard group="Layout" height=370 width=1000 page -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>PageHeader · Ecosphere</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;display=swap">
+  <style>html{background:var(--app-canvas)}
+body{display:flex;flex-direction:column}
+body>*{flex:1 0 auto;padding:24px;box-sizing:border-box;background:var(--app-canvas)}
+body{margin:0;padding:0;min-height:100vh;box-sizing:border-box;background:var(--app-canvas)}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.ds-grid.ds-col{grid-template-columns:1fr}
+.ds-col .ds-cell{border:0;padding:0}
+.ds-cell{border:1px solid #e5e7eb;border-radius:8px;padding:12px;min-width:0;overflow:hidden}
+.ds-cell>h4{margin:0 0 8px;font:600 12px system-ui;color:#6b7280;text-transform:uppercase;letter-spacing:.04em}
+.ds-single{}</style>
+</head><body>
+<div class="ds-grid ds-col"><div class="ds-cell"><h4>With a subtitle and three actions</h4><div data-cell="With a subtitle and three actions"><div class="ptop"><div><p class="eyebrow">Institution setup</p><h2 class="ptitle">Classes, sections and rooms</h2><p class="psub">Everything downstream reads from here — the timetable validator, the registers, the report-card template and what guardians see in their app.</p></div><div class="pacts"><button class="btn btn--tertiary" type="button">Import from CSV</button><button class="btn btn--secondary" type="button">Add a section</button><button class="btn btn--primary" type="button"><i class="ri-add-line" aria-hidden="true"></i> New class</button></div></div></div></div><div class="ds-cell"><h4>Title only, scoped by a cycle</h4><div data-cell="Title only, scoped by a cycle"><div class="ptop"><div><p class="eyebrow">Admissions</p><h2 class="ptitle">Applicants</h2></div><div class="pacts"><div class="cycsel"><button class="cycbtn" type="button" aria-expanded="false"><span class="cycbtn__k">Cycle</span><span>2027–28</span><svg class="cycbtn__c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><button class="btn btn--primary" type="button">Record an enquiry</button></div></div></div></div></div>
+</body></html>
