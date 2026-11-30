@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 — 2026-11-30
+
+### Docs
+
+- New README: screenshots of ecosphere.dev, a quick start, a component index linking every docs
+  page, theming, TypeScript and principles.
+- Corrected the component count to 93 (1.0.0's notes said 98).
+
+No code changes.
+
 ## 1.0.0 — 2026-11-29
 
 A ground-up rebuild on the Ecosphere Design System. **This is a breaking release**: no 0.x component

@@ -1,6 +1,6 @@
 {
 	"name": "vue-ecosphere",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Ecosphere Design System for Vue 3: blue-on-slate components, tokens and a framework-agnostic stylesheet.",
 	"title": "Vue Ecosphere Design System",
 	"type": "module",
