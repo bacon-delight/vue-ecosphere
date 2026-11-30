@@ -7,7 +7,7 @@ API carries over unchanged. See the [migration guide](https://ecosphere.dev/docs
 
 ### New
 
-- 98 Vue 3 components rebuilt on the design system's markup and tokens: forms (date and time
+- 93 Vue 3 components rebuilt on the design system's markup and tokens: forms (date and time
   pickers, OTP, phone, file upload…), data (sortable/selectable tables, tree view and tree table,
   list and task rows, timelines, stats), nine data-driven SVG charts, overlays (menu, dialog,
   drawer, toasts via `useToast()`, notifications), and layout (app shell with collapsible rail,
