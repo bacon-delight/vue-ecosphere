@@ -31,6 +31,10 @@
   server-rendered href) and is current while its route is active, including a nested view below it;
   an empty-path "overview" tab is not current while a sibling's route is. A string `to` falls back to
   a plain link without the router.
+- `EcoSearchField` passes extra attributes (`id`, `role`, `aria-*`, listeners) to its `<input>` instead of
+  the wrapper; `class` and `style` stay on the wrapper. The field can now be the input of a combobox
+  (`role="combobox"`, `aria-activedescendant`…). A `keydown` handler passed by the app runs first, and
+  calling `preventDefault()` in it stops the field's own Enter (`search`) and Escape (clear).
 
 ## 1.1.0 — 2026-12-03
 
