@@ -40,7 +40,7 @@ const autoId = useEcoId("sw");
 const inputId = computed(() => props.id ?? autoId);
 const hintId = `${autoId}-h`;
 const busy = computed(() => props.loading && !props.disabled);
-const { rootAttrs, controlAttrs } = useFieldAttrs();
+const { rootAttrs, controlAttrs, describedBy } = useFieldAttrs();
 
 /** Space and label clicks both arrive as a click on the input: cancel it while busy. */
 function onClick(e: MouseEvent) {
@@ -66,7 +66,7 @@ function onClick(e: MouseEvent) {
 				:disabled="disabled"
 				:aria-checked="model ? 'true' : 'false'"
 				:aria-busy="busy ? 'true' : undefined"
-				:aria-describedby="hint || $slots.hint ? hintId : undefined"
+				:aria-describedby="describedBy(hint || $slots.hint ? hintId : undefined)"
 				@click="onClick"
 			/>
 			<span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>

@@ -12,6 +12,7 @@ import {
 	EcoSearchField,
 	EcoNumberField,
 	EcoSwitch,
+	EcoPhoneField,
 } from "../src/lib/components/forms";
 
 const mounted: VueWrapper[] = [];
@@ -719,6 +720,80 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(w.emitted("update:modelValue")?.at(-1)).toEqual([""]);
 	});
 
+	it("passes attributes and listeners to the input, class to the wrapper", async () => {
+		const seen: string[] = [];
+		const w = track(
+			mount(EcoSearchField, {
+				props: { modelValue: "ann", label: "Search people" },
+				attrs: {
+					id: "people-q",
+					class: "toolbar__q",
+					role: "combobox",
+					"aria-controls": "people-list",
+					"aria-expanded": "true",
+					"aria-activedescendant": "people-opt-0",
+					"aria-autocomplete": "list",
+					onKeydown: (e: KeyboardEvent) => seen.push(e.key),
+				},
+			}),
+		);
+		expect(w.classes()).toContain("toolbar__q");
+		expect(w.attributes("id")).toBeUndefined();
+		expect(w.attributes("role")).toBeUndefined();
+		const input = w.get("input");
+		expect(input.attributes("id")).toBe("people-q");
+		expect(input.attributes("role")).toBe("combobox");
+		expect(input.attributes("aria-controls")).toBe("people-list");
+		expect(input.attributes("aria-expanded")).toBe("true");
+		expect(input.attributes("aria-activedescendant")).toBe("people-opt-0");
+		expect(input.attributes("aria-autocomplete")).toBe("list");
+		expect(input.classes()).not.toContain("toolbar__q");
+		// Both handlers run: the parent's and the field's own Enter.
+		await input.trigger("keydown", { key: "Enter" });
+		expect(seen).toEqual(["Enter"]);
+		expect(w.emitted("search")?.[0]).toEqual(["ann"]);
+	});
+
+	it("leaves Enter and Escape to a parent handler that prevents the default", async () => {
+		const w = track(
+			mount(EcoSearchField, {
+				props: { modelValue: "ann" },
+				attrs: { onKeydown: (e: KeyboardEvent) => e.preventDefault() },
+			}),
+		);
+		await w.get("input").trigger("keydown", { key: "Enter" });
+		await w.get("input").trigger("keydown", { key: "Escape" });
+		expect(w.emitted("search")).toBeUndefined();
+		expect(w.emitted("clear")).toBeUndefined();
+	});
+
+	it("clears the model and marks the input invalid for text that is not a number", async () => {
+		const w = withModel(EcoNumberField, { modelValue: 12, label: "Price" });
+		const input = w.get("input");
+		await input.setValue("12a");
+		expect(w.props("modelValue")).toBeNull();
+		expect(input.element.value).toBe("12a");
+		expect(input.attributes("aria-invalid")).toBe("true");
+		await input.setValue("1,250");
+		expect(w.props("modelValue")).toBe(1250);
+		expect(input.attributes("aria-invalid")).toBeUndefined();
+		// On the way to a number: empty model, but not flagged while typing.
+		await input.setValue("-");
+		expect(w.props("modelValue")).toBeNull();
+		expect(input.attributes("aria-invalid")).toBeUndefined();
+		await input.setValue("12.");
+		expect(w.props("modelValue")).toBe(12);
+	});
+
+	it("uses a decimal keypad for fractional steps and keeps a passed inputmode", () => {
+		const whole = track(mount(EcoNumberField, { props: { modelValue: 3 } }));
+		expect(whole.get("input").attributes("inputmode")).toBe("numeric");
+		const frac = track(mount(EcoNumberField, { props: { modelValue: 2.5, step: 0.5, stepper: true } }));
+		expect(frac.get("input").attributes("inputmode")).toBe("decimal");
+		const passed = track(mount(EcoNumberField, { props: { modelValue: 18 }, attrs: { inputmode: "decimal" } }));
+		expect(passed.get("input").attributes("inputmode")).toBe("decimal");
+	});
+
 	it("steps within bounds and disables at the end", async () => {
 		const w = withModel(EcoNumberField, {
 			modelValue: 299,
@@ -731,5 +806,126 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(w.props("modelValue")).toBe(300);
 		expect(w.get(".stepper__b--up").attributes("disabled")).toBeDefined();
 		expect(w.get(".input__unit").text()).toBe("sec");
+	});
+
+	it("offers the decimal keypad only for a fractional step", async () => {
+		const whole = track(mount(EcoNumberField, { props: { label: "Seats" } }));
+		expect(whole.get("input").attributes("inputmode")).toBe("numeric");
+		const half = withModel(EcoNumberField, { modelValue: 2, step: 0.5, stepper: true });
+		expect(half.get("input").attributes("inputmode")).toBe("decimal");
+		await half.get(".stepper__b--up").trigger("click");
+		expect(half.props("modelValue")).toBe(2.5);
+	});
+
+	it("pulls a typed figure back into min/max when the field is left", async () => {
+		const blurs: FocusEvent[] = [];
+		const w = withModel(
+			EcoNumberField,
+			{ modelValue: 10, min: 1, max: 40 },
+			{ attrs: { onBlur: (e: FocusEvent) => blurs.push(e) } },
+		);
+		const input = w.get("input");
+		const el = input.element as HTMLInputElement;
+
+		await input.setValue("400");
+		expect(w.props("modelValue")).toBe(400); // not while typing
+		await input.trigger("blur");
+		expect(w.props("modelValue")).toBe(40);
+		expect(el.value).toBe("40");
+
+		await input.setValue("0");
+		await input.trigger("blur");
+		expect(w.props("modelValue")).toBe(1);
+		expect(el.value).toBe("1");
+
+		await input.setValue("25");
+		await input.trigger("blur");
+		expect(w.props("modelValue")).toBe(25);
+
+		await input.setValue("");
+		await input.trigger("blur");
+		expect(w.props("modelValue")).toBeNull();
+		expect(el.value).toBe("");
+
+		// The app's own blur listener still runs.
+		expect(blurs).toHaveLength(4);
+	});
+
+	it("leaves a typed figure alone on blur without bounds", async () => {
+		const w = withModel(EcoNumberField, { modelValue: 3 });
+		const input = w.get("input");
+		await input.setValue("-900");
+		await input.trigger("blur");
+		expect(w.props("modelValue")).toBe(-900);
+	});
+});
+
+describe("aria-describedby passed to a field", () => {
+	it("keeps the caller's ids on the control when the field has no hint or error", () => {
+		for (const comp of [EcoTextField, EcoNumberField, EcoTextarea]) {
+			const w = track(mount(comp, { props: { label: "Age" }, attrs: { "aria-describedby": "age-note" } }));
+			const control = w.get("input, textarea");
+			expect(control.attributes("aria-describedby")).toBe("age-note");
+			// Not leaked onto the field wrapper.
+			expect(w.find(".field").attributes("aria-describedby")).toBeUndefined();
+		}
+		const sw = track(mount(EcoSwitch, { props: { label: "Email me" }, attrs: { "aria-describedby": "sw-note" } }));
+		expect(sw.get("input").attributes("aria-describedby")).toBe("sw-note");
+	});
+
+	it("merges the caller's ids after the field's own hint or error", async () => {
+		const w = track(
+			mount(EcoTextField, {
+				props: { label: "Age", hint: "In years." },
+				attrs: { "aria-describedby": "age-note" },
+			}),
+		);
+		const hintId = w.get(".field__hint").attributes("id");
+		expect(w.get("input").attributes("aria-describedby")).toBe(`${hintId} age-note`);
+		await w.setProps({ error: "Enter your age in years." });
+		const errId = w.get(".field__err").attributes("id");
+		expect(w.get("input").attributes("aria-describedby")).toBe(`${errId} age-note`);
+
+		const n = track(
+			mount(EcoNumberField, {
+				props: { label: "Age", unit: "years", hint: "18 to 70." },
+				attrs: { "aria-describedby": "age-note" },
+			}),
+		);
+		expect(n.get("input").attributes("aria-describedby")).toBe(`${n.get(".field__hint").attributes("id")} age-note`);
+	});
+});
+
+describe("EcoPhoneField", () => {
+	const codes = [
+		{ code: "+91", label: "India" },
+		{ code: "+44", label: "United Kingdom" },
+	];
+
+	it("shows a fixed dial code as text, out of the tab order, describing the number", () => {
+		const w = track(
+			mount(EcoPhoneField, { props: { modelValue: "98765 43210", code: "+91", label: "Mobile", hint: "For alerts." } }),
+		);
+		expect(w.find("button").exists()).toBe(false);
+		expect(w.find("[aria-haspopup]").exists()).toBe(false);
+		expect(w.find('[role="menu"]').exists()).toBe(false);
+		const cc = w.get(".phonefield__cc");
+		expect(cc.element.tagName).toBe("SPAN");
+		expect(cc.text()).toBe("+91");
+		expect(cc.attributes("tabindex")).toBeUndefined();
+		const ids = w.get("input").attributes("aria-describedby")!.split(" ");
+		expect(ids).toContain(cc.attributes("id"));
+		expect(ids).toHaveLength(2);
+	});
+
+	it("keeps the dial-code menu trigger when there are codes to choose from", async () => {
+		const w = withModel(EcoPhoneField, { modelValue: "", code: "+91", codes, label: "Mobile" }, { attachTo: document.body });
+		const trigger = w.get("button.phonefield__cc");
+		expect(trigger.attributes("aria-haspopup")).toBe("menu");
+		expect(trigger.attributes("aria-label")).toBe("Dial code, currently +91");
+		expect(w.get("input").attributes("aria-describedby")).toBeUndefined();
+		await trigger.trigger("click");
+		await w.findAll(".menu__opt")[1].trigger("click");
+		expect(w.emitted("update:code")?.at(-1)).toEqual(["+44"]);
 	});
 });

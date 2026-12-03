@@ -6,6 +6,8 @@
  * `btn--danger` in that position and its subtitle says what is lost.
  * While the commit runs, set `confirmLoading`: the commit button shows its spinner and the dialog
  * stays put (Cancel, ×, Escape and the scrim do nothing) until you close it or clear the flag.
+ * A dialog that must be answered (a consent gate, a required step) sets `closable` to false: no ×,
+ * and Escape and the scrim do nothing, so only the footer's own buttons close it.
  */
 import { computed, ref, useSlots } from "vue";
 import EcoButton from "../actions/EcoButton.vue";
@@ -37,6 +39,11 @@ const props = withDefaults(
 		note?: string;
 		/** Close on a scrim click (default true). */
 		dismissible?: boolean;
+		/**
+		 * Offer the implicit ways out: the × button, Escape and the scrim (default true). Set false for
+		 * a dialog that must be answered; only the footer's buttons (Cancel, `close` from `#footer`) close it.
+		 */
+		closable?: boolean;
 		closeLabel?: string;
 	}>(),
 	{
@@ -46,6 +53,7 @@ const props = withDefaults(
 		confirmDisabled: false,
 		confirmLoading: false,
 		dismissible: true,
+		closable: true,
 		closeLabel: "Close",
 	},
 );
@@ -63,6 +71,10 @@ function close() {
 	open.value = false;
 	emit("close");
 }
+/* The implicit routes out (×, Escape, scrim) are offered only while the dialog is closable. */
+function dismiss() {
+	if (props.closable) close();
+}
 function cancel() {
 	if (props.confirmLoading) return;
 	emit("cancel");
@@ -73,7 +85,7 @@ function confirm() {
 	emit("confirm");
 }
 
-const { rendered, shown } = useModalOverlay(open, panel, { onEscape: close, skipInitial: ".dlg__x" });
+const { rendered, shown } = useModalOverlay(open, panel, { onEscape: dismiss, skipInitial: ".dlg__x" });
 
 const hasNote = computed(() => !!props.note || !!slots.note);
 const hasFooter = computed(() => !!slots.footer || !!props.confirmLabel);
@@ -82,7 +94,7 @@ const hasFooter = computed(() => !!slots.footer || !!props.confirmLabel);
 <template>
 	<Teleport to="body">
 		<template v-if="rendered">
-			<div class="dlgscrim" :class="{ 'is-open': shown }" @click="dismissible && close()"></div>
+			<div class="dlgscrim" :class="{ 'is-open': shown }" @click="dismissible && dismiss()"></div>
 			<div
 				ref="panel"
 				class="dlg"
@@ -95,7 +107,14 @@ const hasFooter = computed(() => !!slots.footer || !!props.confirmLabel);
 				<div class="dlg__h">
 					<h2 :id="titleId" class="dlg__t"><slot name="title">{{ title }}</slot></h2>
 					<p v-if="subtitle || $slots.subtitle" class="dlg__s"><slot name="subtitle">{{ subtitle }}</slot></p>
-					<button class="iconbtn iconbtn--sm dlg__x" type="button" :aria-label="closeLabel" :disabled="confirmLoading" @click="close">
+					<button
+						v-if="closable"
+						class="iconbtn iconbtn--sm dlg__x"
+						type="button"
+						:aria-label="closeLabel"
+						:disabled="confirmLoading"
+						@click="close"
+					>
 						<i class="ri-close-line" aria-hidden="true"></i>
 					</button>
 				</div>

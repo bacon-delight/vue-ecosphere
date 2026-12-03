@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { EcoButton, EcoDialog } from "vue-ecosphere";
+import { EcoButton, EcoCheckbox, EcoDialog } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
@@ -32,6 +32,9 @@ function rotate() {
 		rotOpen.value = false;
 	}, 1800);
 }
+
+const gateOpen = ref(false);
+const gateAgreed = ref(false);
 
 const wideOpen = ref(false);
 const sections = ref(["A", "B", "C"]);
@@ -138,6 +141,21 @@ const wideCodeReact = `<EcoDialog open={open} onOpenChange={setOpen} wide title=
   <div className="dlgrow">…</div>
 </EcoDialog>`;
 
+const gateCode = `<EcoDialog v-model:open="open" :closable="false" title="Before you continue"
+  subtitle="We keep a record of your choice. You can change the optional ones later in Privacy settings.">
+  <EcoCheckbox v-model="agreed">I have read and agree to the Terms of service</EcoCheckbox>
+  <template #footer>
+    <EcoButton variant="primary" size="sm" :disabled="!agreed" @click="accept">Continue</EcoButton>
+  </template>
+</EcoDialog>`;
+const gateCodeReact = `const [agreed, setAgreed] = useState(false);
+
+<EcoDialog open={open} onOpenChange={setOpen} closable={false} title="Before you continue"
+  subtitle="We keep a record of your choice. You can change the optional ones later in Privacy settings."
+  footer={<EcoButton variant="primary" size="sm" disabled={!agreed} onClick={accept}>Continue</EcoButton>}>
+  <EcoCheckbox checked={agreed} onChange={setAgreed}>I have read and agree to the Terms of service</EcoCheckbox>
+</EcoDialog>`;
+
 const rows = [
 	{ name: "v-model:open", type: "boolean", default: "false", description: "Shows dlg and dlgscrim (teleported to body). Escape, the × and the scrim close it; focus is trapped and returns to the opener; body scroll locks.", react: { description: "Shows dlg and dlgscrim (portalled to body). Escape, the × and the scrim close it; focus is trapped and returns to the opener; body scroll locks. Or defaultOpen, uncontrolled." } },
 	{ name: "title", type: "string", description: "dlg__t; labels the dialog (#title slot).", react: { type: "ReactNode", description: "dlg__t; labels the dialog. Text, or a node." } },
@@ -150,6 +168,7 @@ const rows = [
 	{ name: "confirmDisabled", type: "boolean", default: "false", description: "Disable the commit until the dialog is complete." },
 	{ name: "confirmLoading", type: "boolean", default: "false", description: "The commit is running: the commit button shows loading, Cancel and × are disabled, and Escape and the scrim do nothing. Close it yourself on success; clear it on failure." },
 	{ name: "dismissible", type: "boolean", default: "true", description: "Close on a scrim click." },
+	{ name: "closable", type: "boolean", default: "true", description: "Offer the × and close on Escape and the scrim. False for a dialog that must be answered: only the footer's buttons close it." },
 	{ name: "#default / #footer", type: "slot", description: "Body (dlg__body) and a replacement footer ({ close, cancel }).", react: { type: "ReactNode / (scope: { close, cancel }) => ReactNode", description: "Body (dlg__body) and a replacement footer." } },
 	{ name: "@confirm / @cancel / @close", type: "() => void", description: "Commit clicked; Cancel clicked; closed by any route." },
 ];
@@ -234,6 +253,25 @@ const rows = [
 				:confirm-loading="rotating"
 				@confirm="rotate"
 			/>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Must be answered"
+			description="closable false: no ×, and Escape and the scrim do nothing. Keep it for a step the app cannot continue without, and give the footer the one way on."
+			:code="gateCode" :react="gateCodeReact"
+		>
+			<EcoButton @click="(gateOpen = true), (gateAgreed = false)">Show the consent step</EcoButton>
+			<EcoDialog
+				v-model:open="gateOpen"
+				:closable="false"
+				title="Before you continue"
+				subtitle="We keep a record of your choice. You can change the optional ones later in Privacy settings."
+			>
+				<EcoCheckbox v-model="gateAgreed">I have read and agree to the Terms of service</EcoCheckbox>
+				<template #footer>
+					<EcoButton variant="primary" size="sm" :disabled="!gateAgreed" @click="gateOpen = false">Continue</EcoButton>
+				</template>
+			</EcoDialog>
 		</DemoBlock>
 
 		<DemoBlock title="Wide, with a list of sub-records" description="dlg--wide for a two-column form; dlgrow for the sub-records." :code="wideCode" :react="wideCodeReact">

@@ -9,6 +9,7 @@ const qty = ref<number | null>(12);
 const seats = ref<number | null>(8);
 const timeout = ref<number | null>(30);
 const retries = ref<number | null>(14);
+const mark = ref<number | null>(37.5);
 
 const plain = `<EcoNumberField v-model="qty" label="Quantity" hint="Whole units only." first />`;
 const plainReact = `const [qty, setQty] = useState<number | null>(12);
@@ -21,9 +22,12 @@ const stepperReact = `const [seats, setSeats] = useState<number | null>(8);
 const unit = `<EcoNumberField v-model="timeout" label="Timeout" stepper unit="sec"
   :min="5" :max="300" :step="5" hint="Between 5 and 300 seconds." first />`;
 const unitReact = `const [timeout, setTimeout] = useState<number | null>(30);
-
 <EcoNumberField value={timeout} onChange={setTimeout} label="Timeout" stepper unit="sec"
   min={5} max={300} step={5} hint="Between 5 and 300 seconds." first />`;
+const decimal = `<EcoNumberField v-model="mark" label="Mark" unit="/ 50" :step="0.5"
+  :min="0" :max="50" hint="Half marks allowed." first />`;
+const decimalReact = `<EcoNumberField value={mark} onChange={setMark} label="Mark" unit="/ 50" step={0.5}
+  min={0} max={50} hint="Half marks allowed." first />`;
 const range = `<EcoNumberField v-model="retries" label="Retries" stepper :min="0"
   :error="(retries ?? 0) > 10 ? 'Ten retries is the most this plan allows.' : undefined" first />`;
 const rangeReact = `const [retries, setRetries] = useState<number | null>(14);
@@ -32,10 +36,11 @@ const rangeReact = `const [retries, setRetries] = useState<number | null>(14);
   error={(retries ?? 0) > 10 ? "Ten retries is the most this plan allows." : undefined} first />`;
 
 const rows = [
-	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty." },
+	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty or holds text that is not a number (the input is then aria-invalid)." },
 	{ name: "stepper", type: "boolean", default: "false", description: "Up/down buttons, only where a person nudges the value. ArrowUp/ArrowDown step too." },
-	{ name: "min / max", type: "number", description: "Bounds for stepping; a stepper disables at the end of its range." },
-	{ name: "step", type: "number", default: "1", description: "Stepper increment." },
+	{ name: "min / max", type: "number", description: "Bounds. A stepper disables at the end of its range, and a typed figure outside them is pulled back to the nearest bound when the field is left." },
+	{ name: "step", type: "number", default: "1", description: "Stepper increment. A fractional step brings up the decimal keypad (inputmode=decimal)." },
+	{ name: "inputmode", type: "string", description: "Passed to the input and wins over the default (numeric, or decimal for a fractional step)." },
 	{ name: "unit", type: "string", description: "Unit inside the box (input__unit), never in the label." },
 	{ name: "label / required / hint / error / invalid / first", type: "—", description: "Field props. Say the range in the hint." },
 	{ name: "increaseLabel / decreaseLabel", type: "string", default: '"Increase" / "Decrease"', description: "Stepper button names." },
@@ -49,7 +54,7 @@ const rows = [
 		summary="An editable figure in tabular figures, with optional steppers and a unit inside the box."
 		:components="['EcoNumberField']"
 	>
-		<DemoBlock title="Number" description="A text input with inputmode=numeric, never type=number." :code="plain" :react="plainReact" column>
+		<DemoBlock title="Number" description="A text input with inputmode=numeric (decimal for a fractional step), never type=number." :code="plain" :react="plainReact" column>
 			<div style="max-width: 240px"><EcoNumberField v-model="qty" label="Quantity" hint="Whole units only." first /></div>
 			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(qty) }}</code></p>
 		</DemoBlock>
@@ -57,7 +62,7 @@ const rows = [
 			<div style="max-width: 240px"><EcoNumberField v-model="seats" label="Seats" stepper :min="1" first /></div>
 			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(seats) }}</code></p>
 		</DemoBlock>
-		<DemoBlock title="With a unit" description="Step down to 5 and the down button disables." :code="unit" :react="unitReact" column>
+		<DemoBlock title="With a unit" description="Step down to 5 and the down button disables. Type 900 and leave the field: it becomes 300." :code="unit" :react="unitReact" column>
 			<div style="max-width: 240px">
 				<EcoNumberField
 					v-model="timeout"
@@ -71,6 +76,17 @@ const rows = [
 					first
 				/>
 			</div>
+		</DemoBlock>
+		<DemoBlock
+			title="Decimal"
+			description="A fractional step switches the touch keypad to inputmode=decimal, so the point can be typed."
+			:code="decimal" :react="decimalReact"
+			column
+		>
+			<div style="max-width: 240px">
+				<EcoNumberField v-model="mark" label="Mark" unit="/ 50" :step="0.5" :min="0" :max="50" hint="Half marks allowed." first />
+			</div>
+			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(mark) }}</code></p>
 		</DemoBlock>
 		<DemoBlock title="Out of range" description="Step below 11 to clear the error." :code="range" :react="rangeReact" column>
 			<div style="max-width: 240px">

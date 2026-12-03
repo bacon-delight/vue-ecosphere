@@ -1,5 +1,68 @@
 # Changelog
 
+## 1.2.0 — 2026-12-03
+
+Fixes and additions found while moving the Logiforma apps onto Ecosphere.
+
+### Added
+
+- `EcoButton` and `EcoLink`: `to`, a vue-router destination. With vue-router installed it renders an
+  anchor through RouterLink (resolved `href`, client-side navigation, server-rendered href); a string
+  falls back to a plain link when the router is absent. A disabled or loading button still renders a
+  `<button>`. The link to the current route carries `aria-current="page"`, and a tertiary button for it
+  shows it (`--surface-sunken`), so a row of tertiary buttons works as a topbar.
+- `EcoTabs`: a tab item takes `to`. With vue-router installed the tab renders through RouterLink
+  (resolved `href`, client-side navigation, modifier-clicks left to the browser, server-rendered href)
+  and is current while its route is active, including a nested view below it; an empty-path "overview"
+  tab is not current while a sibling's route is. A string `to` falls back to a plain link.
+- `EcoProgressSteps` (horizontal): a step takes `to`, rendered through RouterLink when the app has
+  vue-router (a string falls back to a plain link). `reachable` marks an upcoming step the form lets
+  people skip ahead to: with `href` or `to` it links too, keeping its number. Complete steps link as
+  before; the current step never does.
+- `EcoDialog`: `closable` (default `true`). Set it to `false` for a dialog that must be answered, such
+  as a consent gate: the × is not rendered, and Escape and the scrim do nothing, so only the footer's
+  own buttons close it.
+- `EcoAppShell`: `contentTag` (`"main"` by default, see Fixed). An app whose slot already renders its
+  own `<main>` sets `content-tag="div"` to keep a single main landmark.
+- `EcoToast`: `live` (default `true`, so a standalone toast is still a status); `EcoToaster` sets it to
+  `false` (see Fixed).
+
+### Fixed
+
+- `EcoAppShell`: the work area is now a `<main>` landmark (it was a `<div>`), so screen-reader users
+  can jump straight to the content.
+- `EcoToaster`: toasts from `useToast()` are now read out reliably. The always-present `.toasts` list
+  is the `aria-live="polite"` region. Before, each toast was a `role="status"` region inserted together
+  with its text, which screen readers often skip.
+- Dialogs (and `useConfirm`) now stack above an open `EcoDrawer`. Both sat at z-index 75 with the
+  dialog scrim at 70, so a confirm opened from a drawer left the drawer bright and clickable behind the
+  modal. `.dlgscrim` is now 80 and `.dlg` 85, still under toasts (95).
+- `.page` (a free-form screen inside `EcoAppShell`) now carries the right `--page-x` gutter, like
+  `.work__top` and `.listpane`, so a page's content no longer runs to the right edge of the window.
+  The AppShell docs now say which containers bring the gutter.
+- `EcoMeter` is a `role="meter"` with `aria-valuenow` (rounded), `aria-valuemin="0"`,
+  `aria-valuemax="100"` and `aria-valuetext` on the bar or ring itself. A ring is named by its
+  `label`; an `aria-label` or `aria-labelledby` passed by the app names a bar (or an unlabelled ring).
+  Before, assistive tech got a bare `span`/`div` with no value.
+- `EcoNumberField`:
+  - a typed figure outside `min`/`max` is pulled back to the nearest bound when the field loses
+    focus. Before, a typed `400` in a field with `:max="40"` reached the model unchanged.
+  - text that stops being a number no longer keeps the last good figure: `12a` now emits `null` and
+    sets `aria-invalid="true"` (a lone `-` or `.` while typing empties the model without flagging it).
+  - a fractional `step` (0.5, 0.1) sets `inputmode="decimal"`, so phone keypads offer the decimal
+    point, and an `inputmode` passed by the app now wins instead of being overwritten.
+- `EcoTextField`, `EcoEmailField`, `EcoNumberField`, `EcoTextarea` and `EcoSwitch` keep an
+  `aria-describedby` passed by the app: it is merged after the field's own hint or error id instead of
+  being replaced (or dropped when the field had neither).
+- `EcoSearchField` passes extra attributes (`id`, `role`, `aria-*`, listeners) to its `<input>`
+  instead of the wrapper; `class` and `style` stay on the wrapper, so the field can be the input of a
+  combobox. A `keydown` handler passed by the app runs first, and calling `preventDefault()` in it
+  stops the field's own Enter (`search`) and Escape (clear).
+- `EcoPhoneField` without `codes` shows the dial code as plain text (`phonefield__cc--fixed`) instead
+  of a focusable menu button that opened nothing, and the number input is described by it.
+- `EcoTimeline` (trail): a stage status shows its badge dot by default, as its `EcoDataBadge` type
+  documents and every other data component does. `dot: false` still hides it.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive

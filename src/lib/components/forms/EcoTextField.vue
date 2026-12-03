@@ -55,7 +55,7 @@ const inputType = computed(() => (canReveal.value && shown.value ? "text" : prop
 
 const glyph = computed(() => props.icon ?? (canReveal.value ? undefined : props.iconEnd));
 const glyphAtEnd = computed(() => !props.icon && !!glyph.value);
-const { rootAttrs, controlAttrs } = useFieldAttrs();
+const { rootAttrs, controlAttrs, describedBy } = useFieldAttrs();
 </script>
 
 <template>
@@ -86,7 +86,7 @@ const { rootAttrs, controlAttrs } = useFieldAttrs();
 				:disabled="disabled"
 				:readonly="readonly"
 				:aria-invalid="isInvalid ? 'true' : undefined"
-				:aria-describedby="error || hint ? describedId : undefined"
+				:aria-describedby="describedBy(error || hint ? describedId : undefined)"
 			/>
 			<button
 				v-if="canReveal"
@@ -112,7 +112,7 @@ const { rootAttrs, controlAttrs } = useFieldAttrs();
 			:disabled="disabled"
 			:readonly="readonly"
 			:aria-invalid="isInvalid ? 'true' : undefined"
-			:aria-describedby="error || hint ? describedId : undefined"
+			:aria-describedby="describedBy(error || hint ? describedId : undefined)"
 		/>
 	</EcoField>
 </template>

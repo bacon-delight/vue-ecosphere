@@ -28,8 +28,13 @@ const props = withDefaults(
 		/** Set while the toast plays its exit transition (drops `is-in`). */
 		leaving?: boolean;
 		dismissLabel?: string;
+		/**
+		 * Announce itself as a `role="status"` live region. `EcoToaster` turns this off: its list is
+		 * the live region, because one inserted together with its text is often not read out.
+		 */
+		live?: boolean;
 	}>(),
-	{ tone: "accent", dismissible: true, leaving: false, dismissLabel: "Dismiss" },
+	{ tone: "accent", dismissible: true, leaving: false, dismissLabel: "Dismiss", live: true },
 );
 
 const emit = defineEmits<{ dismiss: []; action: [] }>();
@@ -54,7 +59,7 @@ const iconName = computed(() => props.icon ?? ICONS[props.tone]);
 </script>
 
 <template>
-	<div :class="classes" role="status">
+	<div :class="classes" :role="live ? 'status' : undefined">
 		<EcoIcon :name="iconName" class="toast__ico" />
 		<div class="toast__b">
 			<p class="toast__t">{{ title }}</p>

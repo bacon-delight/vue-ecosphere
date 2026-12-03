@@ -4,6 +4,8 @@
  * its formatting as typed. On an invalid number the whole `phonefield` turns, and the error says
  * what a valid number looks like in that country.
  * `v-model` is the number, `v-model:code` the dial code; `codes` fills the dial-code menu.
+ * Without `codes` the dial code is plain text (not a button, not in the tab order) and the number
+ * is described by it, so a fixed code is read out but never offered as a control that does nothing.
  */
 import { computed, nextTick, ref } from "vue";
 import EcoField from "./EcoField.vue";
@@ -38,7 +40,13 @@ const autoId = useEcoId("ph");
 const inputId = computed(() => props.id ?? autoId);
 const describedId = `${autoId}-d`;
 const menuId = `${autoId}-m`;
+const codeId = `${autoId}-cc`;
 const isInvalid = computed(() => props.invalid || !!props.error);
+/* With no codes to choose from the dial code is fixed: text, not a trigger. */
+const fixed = computed(() => !props.codes.length);
+const describedBy = computed(
+	() => [fixed.value ? codeId : null, props.error || props.hint ? describedId : null].filter(Boolean).join(" ") || undefined,
+);
 
 const open = ref(false);
 const root = ref<HTMLElement | null>(null);
@@ -105,13 +113,15 @@ function onTriggerKey(e: KeyboardEvent) {
 		<template v-if="$slots.label" #label><slot name="label" /></template>
 		<div ref="root" style="position: relative">
 			<span class="phonefield" :aria-invalid="isInvalid ? 'true' : undefined">
+				<span v-if="fixed" :id="codeId" class="phonefield__cc phonefield__cc--fixed">{{ code }}</span>
 				<button
+					v-else
 					ref="trigger"
 					class="phonefield__cc"
 					type="button"
 					aria-haspopup="menu"
 					:aria-expanded="open ? 'true' : 'false'"
-					:aria-controls="codes.length ? menuId : undefined"
+					:aria-controls="menuId"
 					:aria-label="`Dial code, currently ${code}`"
 					:disabled="disabled"
 					@click="toggle"
@@ -131,7 +141,7 @@ function onTriggerKey(e: KeyboardEvent) {
 					:disabled="disabled"
 					:aria-label="label ? undefined : numberLabel"
 					:aria-invalid="isInvalid ? 'true' : undefined"
-					:aria-describedby="error || hint ? describedId : undefined"
+					:aria-describedby="describedBy"
 				/>
 			</span>
 			<div

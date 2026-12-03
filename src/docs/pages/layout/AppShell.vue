@@ -96,11 +96,12 @@ const shellRows = [
 	{ name: "v-model:rail", type: "boolean", default: "false", description: "Collapse to the rail: puts data-rail on body (removed on unmount), which re-points --sidebar-w." },
 	{ name: "v-model:open", type: "boolean", default: "false", description: "The off-canvas drawer below 1024px. Escape, the scrim and following a link close it." },
 	{ name: "sidebarLabel / navLabel", type: "string", default: '"Main" / "Primary"', description: "Accessible names of the sidebar landmark and the navigation." },
+	{ name: "contentTag", type: '"main" | "div"', default: '"main"', description: "Element of the work area. `main` is the screen's main landmark; use `div` only when the slot renders its own `<main>`." },
 	{ name: "#brand", type: "slot", description: "Replace the lockup with your own mark.", react: { name: "lockup", type: "ReactNode" } },
 	{ name: "#nav", type: "slot", description: "EcoNavSection and EcoNavItem children.", react: { name: "nav", type: "ReactNode" } },
 	{ name: "#sidebar-foot", type: "slot", description: "Content in the sidebar foot, before the rail button.", react: { name: "sidebarFoot", type: "ReactNode" } },
 	{ name: "#topbar / #topbar-end", type: "slot", description: "Replace topbar__where; controls at the end of the topbar (notifications, account).", react: { name: "topbar / topbarEnd", type: "ReactNode" } },
-	{ name: "default", type: "slot", description: "The work area: capped at --content-max with --page-x gutters.", react: { name: "children", type: "ReactNode" } },
+	{ name: "default", type: "slot", description: "The work area: capped at --content-max, with the --page-x gutter on its left. Its content brings the right gutter: .work__top and .listpane carry it, and a free-form screen goes in a .page.", react: { name: "children", type: "ReactNode" } },
 ];
 
 const itemRows = [
