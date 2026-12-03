@@ -82,11 +82,11 @@
 .landing__agents-link:hover { color: var(--accent); }
 .landing__agents {
 	position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px;
-	max-width: 880px; margin: 0 auto; padding: var(--gap-section) 24px 96px; text-align: center;
+	box-sizing: border-box; width: 100%; max-width: 880px; margin: 0 auto; padding: var(--gap-section) 24px 96px; text-align: center;
 }
 .landing__agents .display-2 em { font-style: italic; color: var(--accent); }
 .landing__agents .subhead { max-width: 620px; color: var(--text-secondary); margin: 0; }
-.landing__cmds { display: grid; gap: var(--gap-inline); width: 100%; max-width: 680px; margin-top: 10px; }
+.landing__cmds { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-inline); width: 100%; max-width: 680px; margin-top: 10px; }
 .landing__cmd {
 	display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; text-align: left;
 	border-radius: var(--r-md); background: var(--veil); border: 1px solid var(--border);

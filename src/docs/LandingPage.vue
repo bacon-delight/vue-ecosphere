@@ -39,7 +39,7 @@ async function copy(key: string, text: string) {
 
 		<main class="landing__hero">
 			<BirdLogo :size="112" class="landing__bird" />
-			<p class="eyebrow">Vue 3 · Version 1.0</p>
+			<p class="eyebrow">Vue 3 · Version 1.1</p>
 			<h1 class="display-1">Calm interfaces for <em>data-heavy</em> work</h1>
 			<p class="subhead">
 				A modern, lightweight design system built on minimalism and inspired by Scandinavian architecture.

@@ -1,5 +1,59 @@
 # Changelog
 
+## 1.1.0 — 2026-12-03
+
+Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive
+only: nothing in 1.0 changes behaviour, except where noted under Changed.
+
+### New
+
+- `EcoSpinner`: a `role="status"` ring in three sizes with an optional caption. With a default slot it
+  dims and locks the wrapped content while `spinning`, a block loading state for a region.
+- `useConfirm()` + `<EcoConfirmHost />`: promise-based confirmations rendered as an `EcoDialog`.
+  `await confirm({ title, text, confirmLabel, danger })` resolves `true` or `false`; an async
+  `onConfirm` shows loading on the commit button, and a throw keeps the dialog open for a retry.
+- `EcoSwitch`: an on/off switch on a native checkbox (`role="switch"`), with a hint, `loading` (busy,
+  not toggleable) and a small size.
+- `EcoTooltip`: a `role="tooltip"` bubble for one trigger, wired with `aria-describedby`. It opens on
+  hover after 400ms and at once on keyboard focus, closes on Escape, and has four placements and a
+  `content` slot.
+- `EcoDivider`: a plain rule, or a labelled one aligned at the start or centre.
+
+### Added to existing components
+
+- `EcoButton` and `EcoIconButton`: `loading`. A spinner takes the icon's place, the button is
+  `aria-busy`, clicks and submits are ignored, and it keeps its colour and focus.
+- `EcoDialog`: `confirmLoading`. `EcoComposeModal`: `sendLoading`. The commit button shows its spinner
+  and the window cannot be dismissed while it runs.
+- `EcoSelect`: `searchable` (a search box in the open list, with combobox keyboard support and ARIA),
+  `filter` (on by default, `false` for server-side search, or a function), the `search` event,
+  `clearable` (a × in the trigger, or Delete/Backspace, sets `null` and emits `clear`), `loading` /
+  `loadingText`, and `emptyText`.
+- `EcoTable` and `EcoDataTable`: expandable rows. `expandable`, `v-model:expanded`, an
+  `#expanded="{ row, index }"` detail row and `expand` / `collapse` events, working with selection,
+  pinned columns, sorting, compact rows and the loading, error and empty states.
+- `EcoNotice`: `tone` (`info`, `success`, `danger`; `warning` stays the default look) and a
+  `dismissible` × that emits `dismiss`.
+- `EcoDrawer`: `width` (px or any CSS length); the drawer still spans the screen on small viewports.
+- `EcoTextField`: `reveal`, a show/hide button for password fields.
+- New types: `EcoConfirmOptions`, `EcoConfirm`, `EcoTooltipPlacement`, `EcoNoticeTone`,
+  `EcoSelectFilter`, `EcoRowExpandable`, `EcoRowToggleLabel`.
+
+### Changed
+
+- `EcoSelect`: `role="listbox"` and the list's id moved from `.menu` to its `.menu__list` child, so
+  the search box and status row are not children of the listbox. Classes are unchanged.
+
+### Docs and tests
+
+- New pages: Spinner, Confirm, Switch, Tooltip, Divider, and **Build with AI agents**, which
+  introduces the [Ecosphere skill](https://github.com/bacon-delight/ecosphere-skill) for Claude Code,
+  Codex and ChatGPT. The landing page and README promote it too.
+- Loading, search, expansion, tone and width demos on the existing pages.
+- Every component is now rendered with `renderToString` in Node in the test suite, so server
+  rendering and prerendering (vite-ssg) stay safe.
+- The component count is 97 (1.0's notes said 93; it was 92).
+
 ## 1.0.1 — 2026-11-30
 
 ### Docs
