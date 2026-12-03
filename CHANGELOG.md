@@ -46,6 +46,11 @@
 - `EcoPhoneField` without `codes` shows the dial code as plain text (`phonefield__cc--fixed`) instead of
   a focusable menu button that opened nothing, and the number input is described by it. With `codes`
   the dial-code menu is unchanged.
+### Fixed
+
+- `EcoAppShell`: the work area is now a `<main>` landmark (it was a `<div>`), so screen-reader users
+  can jump straight to the content. New `contentTag` prop: an app whose slot already renders its own
+  `<main>` sets `content-tag="div"` to keep a single main landmark.
 
 ## 1.1.0 — 2026-12-03
 

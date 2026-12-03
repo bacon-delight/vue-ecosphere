@@ -96,6 +96,7 @@ const shellRows = [
 	{ name: "v-model:rail", type: "boolean", default: "false", description: "Collapse to the rail: puts data-rail on body (removed on unmount), which re-points --sidebar-w." },
 	{ name: "v-model:open", type: "boolean", default: "false", description: "The off-canvas drawer below 1024px. Escape, the scrim and following a link close it." },
 	{ name: "sidebarLabel / navLabel", type: "string", default: '"Main" / "Primary"', description: "Accessible names of the sidebar landmark and the navigation." },
+	{ name: "contentTag", type: '"main" | "div"', default: '"main"', description: "Element of the work area. `main` is the screen's main landmark; use `div` only when the slot renders its own `<main>`." },
 	{ name: "#brand", type: "slot", description: "Replace the lockup with your own mark.", react: { name: "lockup", type: "ReactNode" } },
 	{ name: "#nav", type: "slot", description: "EcoNavSection and EcoNavItem children.", react: { name: "nav", type: "ReactNode" } },
 	{ name: "#sidebar-foot", type: "slot", description: "Content in the sidebar foot, before the rail button.", react: { name: "sidebarFoot", type: "ReactNode" } },
