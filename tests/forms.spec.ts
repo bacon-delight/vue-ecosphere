@@ -719,6 +719,53 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(w.emitted("update:modelValue")?.at(-1)).toEqual([""]);
 	});
 
+	it("passes attributes and listeners to the input, class to the wrapper", async () => {
+		const seen: string[] = [];
+		const w = track(
+			mount(EcoSearchField, {
+				props: { modelValue: "ann", label: "Search people" },
+				attrs: {
+					id: "people-q",
+					class: "toolbar__q",
+					role: "combobox",
+					"aria-controls": "people-list",
+					"aria-expanded": "true",
+					"aria-activedescendant": "people-opt-0",
+					"aria-autocomplete": "list",
+					onKeydown: (e: KeyboardEvent) => seen.push(e.key),
+				},
+			}),
+		);
+		expect(w.classes()).toContain("toolbar__q");
+		expect(w.attributes("id")).toBeUndefined();
+		expect(w.attributes("role")).toBeUndefined();
+		const input = w.get("input");
+		expect(input.attributes("id")).toBe("people-q");
+		expect(input.attributes("role")).toBe("combobox");
+		expect(input.attributes("aria-controls")).toBe("people-list");
+		expect(input.attributes("aria-expanded")).toBe("true");
+		expect(input.attributes("aria-activedescendant")).toBe("people-opt-0");
+		expect(input.attributes("aria-autocomplete")).toBe("list");
+		expect(input.classes()).not.toContain("toolbar__q");
+		// Both handlers run: the parent's and the field's own Enter.
+		await input.trigger("keydown", { key: "Enter" });
+		expect(seen).toEqual(["Enter"]);
+		expect(w.emitted("search")?.[0]).toEqual(["ann"]);
+	});
+
+	it("leaves Enter and Escape to a parent handler that prevents the default", async () => {
+		const w = track(
+			mount(EcoSearchField, {
+				props: { modelValue: "ann" },
+				attrs: { onKeydown: (e: KeyboardEvent) => e.preventDefault() },
+			}),
+		);
+		await w.get("input").trigger("keydown", { key: "Enter" });
+		await w.get("input").trigger("keydown", { key: "Escape" });
+		expect(w.emitted("search")).toBeUndefined();
+		expect(w.emitted("clear")).toBeUndefined();
+	});
+
 	it("steps within bounds and disables at the end", async () => {
 		const w = withModel(EcoNumberField, {
 			modelValue: 299,

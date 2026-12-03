@@ -29,6 +29,12 @@ const rows = [
 	{ name: "@search", type: "(value: string) => void", description: "Enter in the field." },
 	{ name: "@clear / @filter", type: "() => void", description: "Clear button (or Escape) / filter button." },
 	{ name: "#filter", type: "slot", description: "Replace the filter button, e.g. with a menu trigger." },
+	{
+		name: "attributes",
+		type: "id, role, aria-*, listeners",
+		description:
+			"Go to the <input> (class and style stay on the wrapper), so it can be a combobox's input. A keydown handler you pass runs first; preventDefault() keeps Enter or Escape for you.",
+	},
 ];
 </script>
 
