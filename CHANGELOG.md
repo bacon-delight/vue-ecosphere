@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Dialogs (and `useConfirm`) now stack above an open `EcoDrawer`. Both sat at z-index 75 with the
+  dialog scrim at 70, so a confirm opened from a drawer left the drawer bright and clickable behind
+  the modal. `.dlgscrim` is now 80 and `.dlg` 85, still under toasts (95).
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive
