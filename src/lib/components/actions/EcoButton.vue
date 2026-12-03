@@ -5,11 +5,14 @@
  * Name the consequence on a destructive button: "Delete request", never "OK".
  * While its action runs, set `loading`: the leading icon becomes a spinner, the label stays
  * (so the width barely moves), the variant keeps its colour and clicks are ignored.
+ * Pass `to` to navigate through vue-router's RouterLink when the app has it installed, or `href`
+ * for a plain link.
  */
-import { computed } from "vue";
+import { computed, getCurrentInstance, resolveComponent, type Component } from "vue";
 import EcoIcon from "../general/EcoIcon.vue";
 import EcoSpinner from "../feedback/EcoSpinner.vue";
 import type { IconName } from "../../types";
+import type { NavTarget } from "../layout/types";
 
 defineOptions({ name: "EcoButton" });
 
@@ -35,6 +38,11 @@ const props = withDefaults(
 		loading?: boolean;
 		/** Render as a link. */
 		href?: string;
+		/**
+		 * A router destination: renders through RouterLink (an anchor with the resolved href that
+		 * navigates client-side) when vue-router is installed; a string falls back to a plain link.
+		 */
+		to?: NavTarget;
 	}>(),
 	{ variant: "secondary", size: "md", type: "button" },
 );
@@ -45,6 +53,16 @@ const classes = computed(() => [
 	{ "btn--sm": props.size === "sm", "btn--wide": props.wide, "is-loading": props.loading && !props.disabled },
 ]);
 
+// Resolve RouterLink only when the app registered it, so the package never needs vue-router.
+const instance = getCurrentInstance();
+const routerLink = computed<Component | null>(() => {
+	if (props.to == null || props.disabled || props.loading) return null;
+	return instance?.appContext.components.RouterLink ? (resolveComponent("RouterLink") as Component) : null;
+});
+
+/** Plain href: `href`, or a string `to` when RouterLink is not available. */
+const plainHref = computed(() => props.href ?? (typeof props.to === "string" ? props.to : undefined));
+
 /* Runs before any listener the parent attached, so a busy button never reaches them. */
 function guard(e: MouseEvent) {
 	if (!props.loading) return;
@@ -54,7 +72,14 @@ function guard(e: MouseEvent) {
 </script>
 
 <template>
-	<a v-if="href && !disabled && !loading" :class="classes" :href="href">
+	<component :is="routerLink" v-if="routerLink" v-slot="{ href: rHref, navigate }" :to="to" custom>
+		<a :class="classes" :href="rHref" @click="navigate">
+			<EcoIcon v-if="icon" :name="icon" />
+			<slot>{{ label }}</slot>
+			<EcoIcon v-if="iconEnd" :name="iconEnd" class="arr" />
+		</a>
+	</component>
+	<a v-else-if="plainHref && !disabled && !loading" :class="classes" :href="plainHref">
 		<EcoIcon v-if="icon" :name="icon" />
 		<slot>{{ label }}</slot>
 		<EcoIcon v-if="iconEnd" :name="iconEnd" class="arr" />

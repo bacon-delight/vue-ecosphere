@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `EcoButton` and `EcoLink`: `to`, a vue-router destination. With vue-router installed it renders an
+  anchor through RouterLink (resolved `href`, client-side navigation, server-rendered href); a string
+  falls back to a plain link when the router is absent. A disabled or loading button still renders a
+  `<button>`.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive
