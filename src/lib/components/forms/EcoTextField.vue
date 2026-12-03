@@ -2,9 +2,11 @@
 /**
  * TextField — a labelled `input` with an optional required mark and one line of help.
  * Put a glyph inside the box with `icon` (or `iconEnd`); the glyph is inert and never a button.
- * Extra attributes (name, autocomplete, inputmode, listeners) go to the `<input>`.
+ * For a password, add `reveal`: an eye button at the end of the box shows and hides what was
+ * typed (it takes the end of the box over `iconEnd`). Extra attributes (name, autocomplete,
+ * inputmode, listeners) go to the `<input>`.
  */
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import EcoField from "./EcoField.vue";
 import EcoIcon from "../general/EcoIcon.vue";
 import { useEcoId } from "../../composables/useEcoId";
@@ -28,10 +30,16 @@ const props = withDefaults(
 		placeholder?: string;
 		/** Leading glyph inside the box (`ifield` + `ifield__ico`). */
 		icon?: IconName;
-		/** Trailing glyph inside the box (`ifield--end`). */
+		/** Trailing glyph inside the box (`ifield--end`). Ignored while `reveal` shows its button. */
 		iconEnd?: IconName;
+		/** With `type="password"`: a show/hide button at the end of the box (`aria-pressed` while shown). */
+		reveal?: boolean;
+		/** Accessible name of the reveal button while the password is hidden. */
+		showLabel?: string;
+		/** Accessible name of the reveal button while the password is shown. */
+		hideLabel?: string;
 	}>(),
-	{ type: "text" },
+	{ type: "text", reveal: false, showLabel: "Show password", hideLabel: "Hide password" },
 );
 
 const model = defineModel<string>({ default: "" });
@@ -40,7 +48,13 @@ const autoId = useEcoId("tf");
 const inputId = computed(() => props.id ?? autoId);
 const describedId = `${autoId}-d`;
 const isInvalid = computed(() => props.invalid || !!props.error);
-const glyph = computed(() => props.icon ?? props.iconEnd);
+
+const canReveal = computed(() => props.reveal && props.type === "password");
+const shown = ref(false);
+const inputType = computed(() => (canReveal.value && shown.value ? "text" : props.type));
+
+const glyph = computed(() => props.icon ?? (canReveal.value ? undefined : props.iconEnd));
+const glyphAtEnd = computed(() => !props.icon && !!glyph.value);
 const { rootAttrs, controlAttrs } = useFieldAttrs();
 </script>
 
@@ -56,20 +70,36 @@ const { rootAttrs, controlAttrs } = useFieldAttrs();
 		:described-id="describedId"
 	>
 		<template v-if="$slots.label" #label><slot name="label" /></template>
-		<span v-if="glyph" class="ifield" :class="{ 'ifield--end': !icon && iconEnd }">
-			<EcoIcon :name="glyph" class="ifield__ico" />
+		<span
+			v-if="glyph || canReveal"
+			class="ifield"
+			:class="{ 'ifield--end': glyphAtEnd, 'ifield--reveal': canReveal }"
+		>
+			<EcoIcon v-if="glyph" :name="glyph" class="ifield__ico" />
 			<input
 				v-bind="controlAttrs"
 				:id="inputId"
 				v-model="model"
 				class="input"
-				:type="type"
+				:type="inputType"
 				:placeholder="placeholder"
 				:disabled="disabled"
 				:readonly="readonly"
 				:aria-invalid="isInvalid ? 'true' : undefined"
 				:aria-describedby="error || hint ? describedId : undefined"
 			/>
+			<button
+				v-if="canReveal"
+				class="iconbtn iconbtn--sm ifield__btn"
+				type="button"
+				:aria-label="shown ? hideLabel : showLabel"
+				:aria-pressed="shown ? 'true' : 'false'"
+				:aria-controls="inputId"
+				:disabled="disabled"
+				@click="shown = !shown"
+			>
+				<EcoIcon :name="shown ? 'eye-off-line' : 'eye-line'" />
+			</button>
 		</span>
 		<input
 			v-else

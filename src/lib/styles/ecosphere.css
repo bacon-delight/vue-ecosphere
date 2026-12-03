@@ -918,7 +918,8 @@ input{font:inherit;color:inherit}
 .skelrow__d{flex:0 0 auto;width:44px;height:9px;margin-top:20px}
 .scrim--drawer{background:var(--scrim-soft,rgba(14,37,71,.28));transition-duration:var(--dur-hover);
        -webkit-backdrop-filter:none;backdrop-filter:none}
-.drawer{position:fixed;top:18px;right:18px;bottom:18px;z-index:75;width:min(64vw,900px);
+.drawer{position:fixed;top:18px;right:18px;bottom:18px;z-index:75;
+        width:min(var(--drawer-w,min(64vw,900px)),calc(100vw - 36px));
         display:flex;flex-direction:column;background:var(--surface);
         border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--el-modal);
         overflow:hidden;transform:translateX(calc(100% + 24px));visibility:hidden;
@@ -5413,3 +5414,115 @@ a.barlist__n:hover{color:var(--accent-hover);text-decoration:underline;text-unde
 .select__x{transition:none}
 .table__tog :is(svg,i[class*="ri-"]){transition:none}
 }
+/* ── 1.1.0 additions: switch, tooltip, divider, notice tones ── */
+
+/* Switch: a native checkbox (role="switch") laid over a pill track; the thumb slides across when on. */
+.switch{display:inline-flex;align-items:flex-start;gap:10px;max-width:100%;
+     font:400 14px/1.45 var(--font-ui);color:var(--text-primary);cursor:pointer}
+.switch__ctl{position:relative;flex:0 0 auto;display:block}
+.switch__in{position:absolute;top:0;left:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.switch__track{position:relative;display:block;width:34px;height:20px;
+     border:1px solid var(--border-strong);border-radius:var(--r-pill);background:var(--surface-sunken);
+     transition:background var(--dur-hover) var(--ease-ui),border-color var(--dur-hover) var(--ease-ui),
+                box-shadow var(--dur-hover) var(--ease-ui)}
+.switch__thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+     background:var(--surface);
+     box-shadow:0 0 0 1px var(--border-strong),0 1px 2px color-mix(in oklab,var(--text-primary) 16%,transparent);
+     transition:transform var(--dur-state) var(--ease-out),box-shadow var(--dur-hover) var(--ease-ui)}
+.switch__in:checked + .switch__track{background:var(--accent);border-color:var(--accent)}
+.switch__in:checked + .switch__track .switch__thumb{transform:translateX(14px);
+     box-shadow:0 1px 2px color-mix(in oklab,var(--text-primary) 24%,transparent)}
+.switch:not(.is-disabled,.is-busy):hover .switch__in:not(:checked) + .switch__track{border-color:var(--accent-quiet)}
+.switch:not(.is-disabled,.is-busy):hover .switch__in:checked + .switch__track{background:var(--accent-hover);border-color:var(--accent-hover)}
+.switch__in:focus-visible + .switch__track{outline:2px solid var(--border-focus);outline-offset:2px;box-shadow:var(--ring)}
+html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline:none}
+.switch__b{display:flex;flex-direction:column;gap:2px;min-width:0}
+.switch__h{font-size:12px;line-height:1.45;color:var(--text-secondary)}
+.switch.is-disabled{color:var(--text-disabled);cursor:not-allowed}
+.switch.is-disabled .switch__h{color:var(--text-disabled)}
+.switch__in:disabled + .switch__track{background:var(--surface-sunken);border-color:var(--border)}
+.switch__in:disabled + .switch__track .switch__thumb{box-shadow:0 0 0 1px var(--border)}
+.switch__in:disabled:checked + .switch__track{background:var(--text-disabled);border-color:transparent}
+.switch__in:disabled:checked + .switch__track .switch__thumb{box-shadow:none}
+.switch.is-busy{cursor:progress}
+.switch__thumb::after{content:"";position:absolute;inset:2px;border-radius:50%;
+     border:1.5px solid var(--accent);border-right-color:transparent;opacity:0;
+     transition:opacity var(--dur-hover) var(--ease-ui)}
+.switch.is-busy .switch__thumb::after{opacity:1;animation:switch-spin 800ms linear infinite}
+@keyframes switch-spin{to{transform:rotate(360deg)}}
+.switch--sm{gap:8px;font-size:13px}
+.switch--sm .switch__ctl{margin-top:1px}
+.switch--sm .switch__track{width:28px;height:16px}
+.switch--sm .switch__thumb{width:10px;height:10px}
+.switch--sm .switch__in:checked + .switch__track .switch__thumb{transform:translateX(12px)}
+.switch--sm .switch__thumb::after{inset:1.5px;border-width:1.25px}
+@media (pointer:coarse){
+.switch__in{top:-12px;left:-5px;width:44px;height:44px}
+.switch--sm .switch__in{top:-14px;left:-8px}
+}
+@media (prefers-reduced-motion:reduce){
+.switch__track,.switch__thumb{transition:none}
+.switch.is-busy .switch__thumb::after{animation:none}
+}
+
+/* Tooltip: the [data-tip] bubble as a component — role="tooltip" beside its trigger, inside an inline wrapper. */
+.tip{position:relative;display:inline-flex;vertical-align:middle}
+.tip__b{position:absolute;z-index:65;width:max-content;max-width:240px;padding:6px 10px;border-radius:var(--r-sm);
+  background:var(--surface);color:var(--text-primary);
+  border:1px solid var(--border);box-shadow:var(--el-popover);
+  font:400 12px/1.35 var(--font-ui);letter-spacing:normal;text-align:start;text-transform:none;
+  white-space:normal;overflow-wrap:break-word;pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity var(--dur-hover) var(--ease-ui),transform var(--dur-hover) var(--ease-ui),
+             visibility 0s linear var(--dur-hover)}
+.tip__b::before{content:"";position:absolute;inset:-8px}
+.tip__b--top{bottom:calc(100% + 7px);left:50%;translate:-50% 0;transform:translateY(2px)}
+.tip__b--bottom{top:calc(100% + 7px);left:50%;translate:-50% 0;transform:translateY(-2px)}
+.tip__b--start{inset-inline-end:calc(100% + 7px);top:50%;translate:0 -50%;transform:translateX(2px)}
+.tip__b--end{inset-inline-start:calc(100% + 7px);top:50%;translate:0 -50%;transform:translateX(-2px)}
+.tip.is-open>.tip__b{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
+.tip:has(>[aria-expanded="true"])>.tip__b{opacity:0;visibility:hidden;pointer-events:none}
+@media (pointer:coarse){
+.tip__b{display:none}
+}
+@media (max-width:1023px){
+.tip__b{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+.tip__b{transform:none}
+}
+
+/* Divider: a hairline rule, or a labelled one (small caps) that heads the run of content below it. */
+.divider{display:block;height:0;margin:var(--gap-card) 0;padding:0;border:0;border-top:1px solid var(--border);
+     background:none;color:inherit;overflow:visible}
+.divider--label{display:flex;align-items:center;gap:var(--sp-12);height:auto;
+     margin:var(--gap-section) 0 var(--gap-card);border-top:0}
+.divider--label::before,
+.divider--label::after{content:"";flex:1 1 0;min-width:var(--sp-16);border-top:1px solid var(--border)}
+.divider--start::before{display:none}
+.divider__t{flex:0 1 auto;min-width:0;font:var(--text-eyebrow);line-height:1.4;letter-spacing:.14em;
+     text-transform:uppercase;color:var(--text-muted)}
+.divider--first{margin-top:0}
+
+/* Notice tones: info (accent), success and danger recolour the stripe, icon and action; warning is the default look. */
+.notice--info{background:var(--accent-tint)}
+.notice--info::before{background:var(--accent)}
+.notice--info .notice__i,
+.notice--info .notice__a .link{color:var(--accent)}
+.notice--info .notice__a .link:hover{color:var(--accent-hover)}
+.notice--success{background:var(--success-tint)}
+.notice--success::before{background:var(--success)}
+.notice--success .notice__i,
+.notice--success .notice__a .link{color:var(--success)}
+.notice--success .notice__a .link:hover{color:color-mix(in oklab,var(--success) 78%,var(--text-primary))}
+.notice--danger{background:var(--danger-tint)}
+.notice--danger::before{background:var(--danger)}
+.notice--danger .notice__i,
+.notice--danger .notice__a .link{color:var(--danger)}
+.notice--danger .notice__a .link:hover{color:color-mix(in oklab,var(--danger) 78%,var(--text-primary))}
+.notice__x{flex:0 0 auto;align-self:flex-start;margin:-6px -8px -6px 2px}
+.notice__x:hover{background:color-mix(in oklab,var(--text-primary) 6%,transparent)}
+
+/* TextField reveal: the show/hide password button at the end of the box. */
+.ifield--reveal .input{padding-right:44px}
+.ifield--reveal>.input:first-child{padding-left:14px}
+.ifield__btn{position:absolute;top:50%;right:4px;transform:translateY(-50%)}

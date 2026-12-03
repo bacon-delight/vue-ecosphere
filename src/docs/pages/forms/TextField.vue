@@ -11,6 +11,7 @@ const title = ref("");
 const company = ref("");
 const handle = ref("h.cole@example");
 const own = ref("Northwind");
+const password = ref("correct horse battery");
 const hasDomain = (v: string) => /@[^@\s]+\.[a-z]{2,}$/i.test(v);
 
 const field = `<EcoTextField v-model="email" label="Email" required type="email"
@@ -27,6 +28,9 @@ const help = `<EcoTextField v-model="handle" label="Email" icon="mail-line"
   hint="The address every notification goes to."
   :error="/@[^@\\s]+\\.[a-z]{2,}$/i.test(handle) ? undefined : 'That address is missing a domain, like .com.'" first />`;
 
+const reveal = `<EcoTextField v-model="password" label="Password" type="password" reveal
+  autocomplete="current-password" first />`;
+
 const custom = `<EcoField label="Workspace" for="ws" hint="Shown in the sidebar." first>
   <input id="ws" v-model="own" class="input" />
 </EcoField>`;
@@ -41,7 +45,9 @@ const rows = [
 	{ name: "type", type: '"text" | "email" | "password" | "tel" | "url" | "search" | "number"', default: '"text"', description: "Native input type." },
 	{ name: "placeholder", type: "string", description: "An example value, never the label." },
 	{ name: "icon", type: "string", description: "Leading glyph inside the box (ifield + ifield__ico). Inert." },
-	{ name: "iconEnd", type: "string", description: "Trailing glyph inside the box (ifield--end)." },
+	{ name: "iconEnd", type: "string", description: "Trailing glyph inside the box (ifield--end). Ignored while reveal shows its button." },
+	{ name: "reveal", type: "boolean", default: "false", description: 'With type="password": an eye button at the end of the box shows and hides the value (aria-pressed while shown).' },
+	{ name: "showLabel / hideLabel", type: "string", default: '"Show password" / "Hide password"', description: "Accessible name of the reveal button while the value is hidden / shown." },
 	{ name: "first", type: "boolean", default: "false", description: "First field in its container: drops the top margin (field--first)." },
 	{ name: "disabled / readonly", type: "boolean", default: "false", description: "Pair disabled with a hint that says why." },
 	{ name: "id", type: "string", description: "Input id; generated when omitted." },
@@ -102,6 +108,17 @@ const fieldRows = [
 					:error="hasDomain(handle) ? undefined : 'That address is missing a domain, like .com.'"
 					first
 				/>
+			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Password with reveal"
+			description="The eye button swaps the input between password and text; the end of the box is its, so iconEnd is ignored."
+			:code="reveal"
+			column
+		>
+			<div style="max-width: 360px">
+				<EcoTextField v-model="password" label="Password" type="password" reveal autocomplete="current-password" first />
 			</div>
 		</DemoBlock>
 

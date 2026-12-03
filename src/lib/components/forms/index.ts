@@ -5,6 +5,7 @@ export { default as EcoTextField } from "./EcoTextField.vue";
 export { default as EcoTextarea } from "./EcoTextarea.vue";
 export { default as EcoCheckbox } from "./EcoCheckbox.vue";
 export { default as EcoCheckboxGroup } from "./EcoCheckboxGroup.vue";
+export { default as EcoSwitch } from "./EcoSwitch.vue";
 export { default as EcoSearchField } from "./EcoSearchField.vue";
 export { default as EcoNumberField } from "./EcoNumberField.vue";
 export { default as EcoEmailField } from "./EcoEmailField.vue";

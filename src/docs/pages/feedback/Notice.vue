@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { EcoNotice } from "vue-ecosphere";
+import { EcoButton, EcoNotice } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
 
 const clicks = ref(0);
+const showImport = ref(true);
 
 const code = `<EcoNotice
   title="You have used all 20 requests on your plan today."
@@ -14,11 +15,29 @@ const code = `<EcoNotice
   @action="openPlans"
 />`;
 
+const tones = `<EcoNotice tone="info" title="Term 2 starts on 6 January." text="Timetables publish to students a week before." />
+<EcoNotice tone="success" title="Fees are reconciled." text="All 412 payments for October match the bank statement." />
+<EcoNotice tone="warning" title="3 classes have no teacher." text="Students in them see an empty timetable slot." action="Assign" />
+<EcoNotice tone="danger" title="The import failed." text="Row 18 has no admission number. Nothing was saved." action="Download report" />`;
+
+const dismiss = `<EcoNotice
+  v-if="showImport"
+  tone="success"
+  title="Imported 120 students."
+  text="They can sign in once their guardians accept the invite."
+  dismissible
+  @dismiss="showImport = false"
+/>`;
+
 const rows = [
 	{ name: "title", type: "string", description: "The fact, in bold, first." },
 	{ name: "text", type: "string", description: "What it means (the default slot overrides it)." },
-	{ name: "icon", type: "string", default: '"information-line"', description: "Leading icon (notice__i)." },
+	{ name: "tone", type: '"warning" | "info" | "success" | "danger"', default: '"warning"', description: "Colours the stripe, icon and action link. warning is the original look; info uses the accent." },
+	{ name: "icon", type: "string", description: "Leading icon (notice__i). Defaults to the tone's: information-line (warning, info), checkbox-circle-line (success), close-circle-line (danger)." },
 	{ name: "action", type: "string", description: "One action link (notice__a); emits action. Or use the #action slot." },
+	{ name: "dismissible", type: "boolean", default: "false", description: "Adds a small × (notice__x) that emits dismiss. The parent removes the notice." },
+	{ name: "dismissLabel", type: "string", default: '"Dismiss"', description: "Accessible name of the × button." },
+	{ name: "@action / @dismiss", type: "() => void", description: "The action link was pressed / the × was pressed." },
 ];
 </script>
 
@@ -26,7 +45,7 @@ const rows = [
 	<DocPage
 		group="Feedback & overlays"
 		title="Notice"
-		summary="An inline plan or limit notice with an icon, a body and one action."
+		summary="An inline notice with an icon, a body and one action, in four tones."
 		:components="['EcoNotice']"
 	>
 		<DemoBlock
@@ -42,6 +61,35 @@ const rows = [
 				@action="clicks++"
 			/>
 			<p v-if="clicks" class="caption" style="margin: 0; color: var(--text-secondary)">See plans clicked {{ clicks }}×</p>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Tones"
+			description="info for neutral news, success for something done, warning (the default) for a limit, danger for something that failed or cannot be undone. The words carry the meaning as well as the colour."
+			:code="tones"
+			column
+		>
+			<EcoNotice tone="info" title="Term 2 starts on 6 January." text="Timetables publish to students a week before." />
+			<EcoNotice tone="success" title="Fees are reconciled." text="All 412 payments for October match the bank statement." />
+			<EcoNotice tone="warning" title="3 classes have no teacher." text="Students in them see an empty timetable slot." action="Assign" />
+			<EcoNotice tone="danger" title="The import failed." text="Row 18 has no admission number. Nothing was saved." action="Download report" />
+		</DemoBlock>
+
+		<DemoBlock
+			title="Dismissible"
+			description="The × only emits dismiss: remove the notice with v-if, and remember the choice if it should stay gone."
+			:code="dismiss"
+			column
+		>
+			<EcoNotice
+				v-if="showImport"
+				tone="success"
+				title="Imported 120 students."
+				text="They can sign in once their guardians accept the invite."
+				dismissible
+				@dismiss="showImport = false"
+			/>
+			<div v-else><EcoButton variant="tertiary" size="sm" @click="showImport = true">Show it again</EcoButton></div>
 		</DemoBlock>
 
 		<PropsTable :rows="rows" />

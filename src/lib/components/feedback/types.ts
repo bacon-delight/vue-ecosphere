@@ -21,6 +21,12 @@ export interface EcoMenuItem {
 
 export type EcoToastTone = ToastTone;
 
+/** `EcoNotice` status colour. `warning` (the default) is the original look; `info` uses the accent. */
+export type EcoNoticeTone = "warning" | "info" | "success" | "danger";
+
+/** Side of the trigger an `EcoTooltip` opens on; `start` / `end` follow the writing direction. */
+export type EcoTooltipPlacement = "top" | "bottom" | "start" | "end";
+
 export interface EcoToastOptions {
 	/** A fact, not a sentence: "Rotation failed". */
 	title: string;
