@@ -42,6 +42,8 @@
 	background: var(--surface);
 }
 .demo__bar.is-open { border-radius: 0; }
+.demo__lang { margin-right: auto; align-self: center; padding-left: 6px; color: var(--text-secondary); }
+.docs-fw { margin-right: 6px; }
 .demo__code {
 	margin: 0; padding: 16px 20px; overflow-x: auto; background: var(--surface-inverse); color: #e6edf5;
 	font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** Page frame for one docs entry: eyebrow (group), display title, one-line summary, then content. */
+import { framework, pkgName } from "../framework";
+
 defineProps<{
 	title: string;
 	summary?: string;
@@ -16,7 +18,7 @@ defineProps<{
 			<h1 class="display-2">{{ title }}</h1>
 			<p v-if="summary" class="subhead">{{ summary }}</p>
 			<p v-if="components?.length" class="caption" style="margin: 0; color: var(--text-secondary)">
-				<code class="doc-code-inline">import { {{ components.join(", ") }} } from "vue-ecosphere"</code>
+				<code class="doc-code-inline">import { {{ components.join(", ") }} } from "{{ pkgName(framework) }}"</code>
 			</p>
 		</header>
 		<slot />

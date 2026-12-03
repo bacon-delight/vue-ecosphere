@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
-import { EcoAppShell, EcoNavItem, EcoNavSection } from "vue-ecosphere";
+import { EcoAppShell, EcoNavItem, EcoNavSection, EcoSegmented } from "vue-ecosphere";
 import { DOCS, GROUPS } from "../nav";
+import { FRAMEWORKS, framework } from "../framework";
 import BirdLogo from "./BirdLogo.vue";
 
 // The docs site runs in the system's own frame: EcoAppShell with a collapsible rail.
@@ -15,6 +16,7 @@ const sections = computed(() =>
 );
 const current = computed(() => DOCS.find((d) => d.path === route.path));
 const groupLabel = computed(() => GROUPS.find((g) => g.id === current.value?.group)?.label);
+const fw = computed(() => FRAMEWORKS.find((f) => f.value === framework.value) ?? FRAMEWORKS[0]);
 </script>
 
 <template>
@@ -28,7 +30,7 @@ const groupLabel = computed(() => GROUPS.find((g) => g.id === current.value?.gro
 		<template #brand>
 			<RouterLink to="/" class="brand" style="text-decoration: none" aria-label="Ecosphere home">
 				<BirdLogo :size="26" />
-				<span class="brand__w">Ecosphere <em>1.0</em></span>
+				<span class="brand__w">Ecosphere <em>1.1</em></span>
 			</RouterLink>
 		</template>
 
@@ -53,10 +55,17 @@ const groupLabel = computed(() => GROUPS.find((g) => g.id === current.value?.gro
 		</template>
 
 		<template #topbar-end>
-			<a class="iconbtn" href="https://github.com/bacon-delight/vue-ecosphere" aria-label="GitHub repository">
+			<EcoSegmented
+				v-model="framework"
+				class="docs-fw"
+				:options="FRAMEWORKS.map((f) => ({ label: f.label, value: f.value }))"
+				label="Framework"
+				tight
+			/>
+			<a class="iconbtn" :href="fw.repo" :aria-label="`${fw.pkg} on GitHub`">
 				<i class="ri-github-line" aria-hidden="true"></i>
 			</a>
-			<a class="iconbtn" href="https://www.npmjs.com/package/vue-ecosphere" aria-label="npm package">
+			<a class="iconbtn" :href="`https://www.npmjs.com/package/${fw.pkg}`" :aria-label="`${fw.pkg} on npm`">
 				<i class="ri-npmjs-line" aria-hidden="true"></i>
 			</a>
 		</template>

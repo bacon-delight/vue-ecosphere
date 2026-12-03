@@ -1,9 +1,20 @@
 <script setup lang="ts">
-/** API table for a component: name, type, default, description. */
-defineProps<{
+/**
+ * API table for a component: name, type, default, description. Rows are written in Vue's terms
+ * (`v-model:open`, `@close`, `#footer`); for React readers they are translated (`open /
+ * onOpenChange`, `onClose`, `footer`), with a row's `react` field overriding the translation.
+ */
+import { computed } from "vue";
+import { framework, toReact, type ApiRow } from "../framework";
+
+const props = defineProps<{
 	title?: string;
-	rows: { name: string; type: string; default?: string; description: string }[];
+	rows: ApiRow[];
 }>();
+
+const shown = computed(() =>
+	framework.value === "react" ? props.rows.map(toReact).filter((r): r is ApiRow => r !== null) : props.rows,
+);
 </script>
 
 <template>
@@ -20,7 +31,7 @@ defineProps<{
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="r in rows" :key="r.name">
+					<tr v-for="r in shown" :key="r.name">
 						<td><code class="doc-code-inline">{{ r.name }}</code></td>
 						<td><code class="doc-code-inline">{{ r.type }}</code></td>
 						<td>{{ r.default ?? "—" }}</td>
