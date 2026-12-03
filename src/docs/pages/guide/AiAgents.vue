@@ -9,6 +9,8 @@ const AGENSI = "https://www.agensi.io/skills/ecosphere-build-vue-react-ui-with-a
 const claudeCommands = `/plugin marketplace add bacon-delight/ecosphere-skill
 /plugin install ecosphere@ecosphere`;
 const codexCommand = `codex plugin marketplace add bacon-delight/ecosphere-skill`;
+const geminiCommand = `gemini extensions install https://github.com/bacon-delight/ecosphere-skill --auto-update`;
+const skillsCommand = `npx skills add bacon-delight/ecosphere-skill`;
 
 const prompts = [
 	"Build a settings page with Ecosphere: profile fields, a notifications switch and a save button.",
@@ -19,9 +21,10 @@ const prompts = [
 ];
 
 const copied = ref<string | null>(null);
-async function copy(key: "claude" | "codex") {
+const commands = { claude: claudeCommands, codex: codexCommand, gemini: geminiCommand, skills: skillsCommand };
+async function copy(key: keyof typeof commands) {
 	try {
-		await navigator.clipboard.writeText(key === "claude" ? claudeCommands : codexCommand);
+		await navigator.clipboard.writeText(commands[key]);
 		copied.value = key;
 		setTimeout(() => (copied.value = null), 1400);
 	} catch {
@@ -41,8 +44,9 @@ async function copy(key: "claude" | "codex") {
 			<ul style="padding-left: 18px">
 				<li>
 					<strong>ecosphere</strong>: setup, a component for every need, recipes for shells, forms, tables,
-					dialogs, toasts and charts, and a reference for every component with its examples, props, events,
-					slots and <code>v-model</code>s, plus the tokens, the icons and the design guide. It detects whether the
+					dialogs, toasts and charts, and a reference for every component with its props, events, slots and
+					<code>v-model</code>s and a link to its page here for live examples, plus the tokens, the icons and the
+					design guide. It detects whether the
 					project uses Vue or React and writes for that package.
 				</li>
 				<li>
@@ -52,8 +56,9 @@ async function copy(key: "claude" | "codex") {
 				</li>
 			</ul>
 			<p>
-				The skill is one plugin for Claude Code, Codex and the ChatGPT desktop app, a skill upload for
-				claude.ai and ChatGPT, and a listing on Agensi for Cursor, VS Code and other agents that use MCP. It is free
+				The skill is one plugin for Claude Code, Codex and the ChatGPT desktop app, an extension for Gemini CLI,
+				a skill upload for claude.ai and ChatGPT, and a listing on Agensi for Cursor, VS Code and other agents that
+				use MCP. It is free
 				and MIT licensed, like Ecosphere.
 			</p>
 		</div>
@@ -80,6 +85,29 @@ async function copy(key: "claude" | "codex") {
 			<pre class="demo__code" style="border-radius: var(--r-lg)"><code>{{ codexCommand }}</code></pre>
 			<EcoButton size="sm" variant="tertiary" :icon="copied === 'codex' ? 'check-line' : 'file-copy-line'" @click="copy('codex')">
 				{{ copied === "codex" ? "Copied" : "Copy command" }}
+			</EcoButton>
+		</section>
+
+		<section class="demo">
+			<h2 class="display-3 demo__t">Gemini CLI</h2>
+			<p class="body demo__d">
+				Install the extension from GitHub. With <code class="doc-code-inline">--auto-update</code> it follows each
+				new release.
+			</p>
+			<pre class="demo__code" style="border-radius: var(--r-lg)"><code>{{ geminiCommand }}</code></pre>
+			<EcoButton size="sm" variant="tertiary" :icon="copied === 'gemini' ? 'check-line' : 'file-copy-line'" @click="copy('gemini')">
+				{{ copied === "gemini" ? "Copied" : "Copy command" }}
+			</EcoButton>
+		</section>
+
+		<section class="demo">
+			<h2 class="display-3 demo__t">Other agents, with the skills CLI</h2>
+			<p class="body demo__d">
+				The <code class="doc-code-inline">skills</code> CLI installs the skills into most coding agents' skill folders.
+			</p>
+			<pre class="demo__code" style="border-radius: var(--r-lg)"><code>{{ skillsCommand }}</code></pre>
+			<EcoButton size="sm" variant="tertiary" :icon="copied === 'skills' ? 'check-line' : 'file-copy-line'" @click="copy('skills')">
+				{{ copied === "skills" ? "Copied" : "Copy command" }}
 			</EcoButton>
 		</section>
 
