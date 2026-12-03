@@ -5528,3 +5528,9 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 .ifield--reveal .input{padding-right:44px}
 .ifield--reveal>.input:first-child{padding-left:14px}
 .ifield__btn{position:absolute;top:50%;right:4px;transform:translateY(-50%)}
+
+/* ── Unreleased: phonefield with a fixed dial code ── */
+
+/* No codes to choose from: the dial code is plain text in the same slot, so no pointer or hover. */
+.phonefield__cc--fixed{cursor:default}
+.phonefield__cc--fixed:hover{color:var(--text-secondary)}

@@ -43,6 +43,9 @@
   emits `null` and sets `aria-invalid="true"` on the input (a lone `-` or `.` while typing empties the
   model without flagging it). Its keypad follows `step` (`inputmode="decimal"` for a fractional step,
   `numeric` otherwise), and an `inputmode` passed by the app now wins instead of being overwritten.
+- `EcoPhoneField` without `codes` shows the dial code as plain text (`phonefield__cc--fixed`) instead of
+  a focusable menu button that opened nothing, and the number input is described by it. With `codes`
+  the dial-code menu is unchanged.
 
 ## 1.1.0 — 2026-12-03
 

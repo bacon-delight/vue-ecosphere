@@ -16,6 +16,7 @@ const codes = [
 const mobile = ref("98765 43210");
 const mobileCode = ref("+91");
 const work = ref("");
+const local = ref("");
 const workCode = ref("+1");
 const uk = ref("7700 90");
 const ukCode = ref("+44");
@@ -41,6 +42,8 @@ const invalid = `<EcoPhoneField v-model="uk" v-model:code="ukCode" :codes="codes
   :error="uk.replace(/\\D/g, '').length === 10 ? undefined : 'A UK mobile has ten digits after the dial code.'" first />`;
 const invalidReact = `<EcoPhoneField value={uk} onChange={setUk} code={ukCode} onCodeChange={setUkCode} codes={codes} label="Mobile"
   error={uk.replace(/\\D/g, "").length === 10 ? undefined : "A UK mobile has ten digits after the dial code."} first />`;
+const fixed = `<EcoPhoneField v-model="local" code="+91" label="Mobile"
+  hint="Numbers in India only." first />`;
 const disabled = `<EcoPhoneField model-value="98765 43210" code="+91" label="Mobile" disabled
   hint="Verified numbers are changed from account settings." first />`;
 const disabledReact = `<EcoPhoneField value="98765 43210" code="+91" label="Mobile" disabled
@@ -77,6 +80,16 @@ const rows = [
 		<DemoBlock title="Not a number" description="Type the missing digits to clear the error." :code="invalid" :react="invalidReact" column>
 			<div style="max-width: 360px">
 				<EcoPhoneField v-model="uk" v-model:code="ukCode" :codes="codes" label="Mobile" :error="ukError" first />
+			</div>
+		</DemoBlock>
+		<DemoBlock
+			title="Fixed dial code"
+			description="Without codes the dial code is text: nothing to tab to or click, and it is read with the number."
+			:code="fixed"
+			column
+		>
+			<div style="max-width: 360px">
+				<EcoPhoneField v-model="local" code="+91" label="Mobile" hint="Numbers in India only." first />
 			</div>
 		</DemoBlock>
 		<DemoBlock title="Disabled" :code="disabled" :react="disabledReact" column>
