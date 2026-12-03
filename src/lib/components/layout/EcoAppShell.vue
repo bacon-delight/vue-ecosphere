@@ -27,8 +27,13 @@ const props = withDefaults(
 		sidebarLabel?: string;
 		/** Accessible name of the primary navigation. */
 		navLabel?: string;
+		/**
+		 * Element of the work area. `main` gives the screen its main landmark; pass `div` only
+		 * when the default slot renders its own `<main>`, so there is never more than one.
+		 */
+		contentTag?: "main" | "div";
 	}>(),
-	{ brand: "Ecosphere", sidebarLabel: "Main", navLabel: "Primary" },
+	{ brand: "Ecosphere", sidebarLabel: "Main", navLabel: "Primary", contentTag: "main" },
 );
 
 /** Collapsed to the rail. Mirrored onto `document.body` as `data-rail`. */
@@ -144,8 +149,8 @@ onBeforeUnmount(() => {
 			</slot>
 			<slot name="topbar-end" />
 		</header>
-		<div class="work">
+		<component :is="contentTag" class="work">
 			<slot />
-		</div>
+		</component>
 	</div>
 </template>

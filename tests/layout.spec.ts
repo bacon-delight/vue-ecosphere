@@ -48,6 +48,16 @@ describe("EcoAppShell", () => {
 		expect(w.find(".sidebar").classes()).not.toContain("is-open");
 		w.unmount();
 	});
+	it("renders the work area as the main landmark, or a div when the slot brings its own", () => {
+		const w = mount(EcoAppShell, { slots: { default: "<p>Content</p>" } });
+		expect(w.find("main.work").exists()).toBe(true);
+		expect(w.find("main.work p").text()).toBe("Content");
+		expect(w.findAll("main")).toHaveLength(1);
+
+		const d = mount(EcoAppShell, { props: { contentTag: "div" }, slots: { default: "<main>Own</main>" } });
+		expect(d.find("div.work").exists()).toBe(true);
+		expect(d.findAll("main")).toHaveLength(1);
+	});
 });
 
 describe("EcoNavItem", () => {

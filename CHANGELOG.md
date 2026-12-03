@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `EcoAppShell`: the work area is now a `<main>` landmark (it was a `<div>`), so screen-reader users
+  can jump straight to the content. New `contentTag` prop: an app whose slot already renders its own
+  `<main>` sets `content-tag="div"` to keep a single main landmark.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive
