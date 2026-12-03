@@ -120,7 +120,7 @@ const refSnippet = `const input = useRef<HTMLInputElement>(null);
 
 		<DemoBlock
 			title="Refs"
-			description="Components that wrap a native control (buttons, links, text fields, selects) forward their ref to it, so focus and measuring work as they would on the element."
+			description="Components built on a native control (buttons, links, text, number, email, phone and search fields, textareas, checkboxes, switches, and the date and time pickers) forward their ref to it, so focus and measuring work as they would on the element. The other components take no ref."
 			:code="refSnippet"
 			:react="refSnippet"
 		>
