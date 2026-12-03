@@ -11,6 +11,7 @@ import {
 	EcoTextarea,
 	EcoSearchField,
 	EcoNumberField,
+	EcoSwitch,
 } from "../src/lib/components/forms";
 
 const mounted: VueWrapper[] = [];
@@ -97,6 +98,137 @@ describe("EcoTextField", () => {
 		);
 		expect(w.find("i.req").exists()).toBe(true);
 		expect(w.find(".ifield .ifield__ico.ri-mail-line").exists()).toBe(true);
+	});
+
+	it("reveals a password with a pressed toggle that takes the end over iconEnd", async () => {
+		const w = track(
+			mount(EcoTextField, {
+				props: {
+					label: "Password",
+					type: "password",
+					reveal: true,
+					iconEnd: "lock-line",
+					hideLabel: "Hide it",
+				},
+				attrs: { autocomplete: "current-password", class: "login" },
+			}),
+		);
+		const input = w.get("input.input");
+		expect(input.attributes("type")).toBe("password");
+		expect(input.attributes("autocomplete")).toBe("current-password");
+		expect(w.classes()).toContain("login");
+		expect(w.find(".ri-lock-line").exists()).toBe(false);
+		expect(w.get(".ifield").classes()).toContain("ifield--reveal");
+		expect(w.get(".ifield").classes()).not.toContain("ifield--end");
+		const btn = w.get("button.ifield__btn");
+		expect(btn.attributes("type")).toBe("button");
+		expect(btn.attributes("aria-pressed")).toBe("false");
+		expect(btn.attributes("aria-label")).toBe("Show password");
+		expect(btn.attributes("aria-controls")).toBe(input.attributes("id"));
+		expect(btn.find(".ri-eye-line").exists()).toBe(true);
+
+		await btn.trigger("click");
+		expect(input.attributes("type")).toBe("text");
+		expect(btn.attributes("aria-pressed")).toBe("true");
+		expect(btn.attributes("aria-label")).toBe("Hide it");
+		expect(btn.find(".ri-eye-off-line").exists()).toBe(true);
+
+		await btn.trigger("click");
+		expect(input.attributes("type")).toBe("password");
+	});
+
+	it("ignores reveal on other types and keeps a leading icon beside it", async () => {
+		const w = track(
+			mount(EcoTextField, {
+				props: { label: "Email", type: "email", reveal: true, iconEnd: "mail-line" },
+			}),
+		);
+		expect(w.find(".ifield__btn").exists()).toBe(false);
+		expect(w.get(".ifield").classes()).toContain("ifield--end");
+		await w.setProps({ type: "password", icon: "lock-line", disabled: true });
+		expect(w.find(".ifield__ico.ri-lock-line").exists()).toBe(true);
+		expect(w.get(".ifield__btn").attributes("disabled")).toBeDefined();
+	});
+});
+
+describe("EcoSwitch", () => {
+	it("is a native checkbox with role=switch whose label toggles it", async () => {
+		const w = withModel(EcoSwitch, {
+			label: "Email me when a request is assigned",
+			name: "assign_mail",
+			modelValue: false,
+		}, { attachTo: document.body });
+		expect(w.element.tagName).toBe("LABEL");
+		expect(w.classes()).toContain("switch");
+		const input = w.get("input");
+		const el = input.element as HTMLInputElement;
+		expect(el.type).toBe("checkbox");
+		expect(input.attributes("role")).toBe("switch");
+		expect(input.attributes("name")).toBe("assign_mail");
+		expect(input.attributes("aria-checked")).toBe("false");
+		expect(w.get(".switch__b").text()).toBe("Email me when a request is assigned");
+
+		await w.get(".switch__b").trigger("click");
+		expect(w.props("modelValue")).toBe(true);
+		expect(el.checked).toBe(true);
+		expect(input.attributes("aria-checked")).toBe("true");
+		expect(w.get(".switch__track").attributes("aria-hidden")).toBe("true");
+	});
+
+	it("toggles from the keyboard: focusable, and Space's click flips it", async () => {
+		const w = withModel(EcoSwitch, { label: "Dark mode", modelValue: true }, { attachTo: document.body });
+		const el = w.get("input").element as HTMLInputElement;
+		el.focus();
+		expect(document.activeElement).toBe(el);
+		expect(el.tabIndex).toBe(0);
+		// A browser turns Space on a focused checkbox into a click on it.
+		el.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+		el.click();
+		await nextTick();
+		expect(w.props("modelValue")).toBe(false);
+		expect(w.get("input").attributes("aria-checked")).toBe("false");
+	});
+
+	it("is busy and ignores input while loading, and wires the hint", async () => {
+		const w = withModel(EcoSwitch, {
+			label: "Auto-renew",
+			hint: "Renews on the 1st of each month.",
+			loading: true,
+			modelValue: false,
+			size: "sm",
+		}, { attachTo: document.body });
+		expect(w.classes()).toEqual(expect.arrayContaining(["switch--sm", "is-busy"]));
+		const input = w.get("input");
+		const el = input.element as HTMLInputElement;
+		expect(input.attributes("aria-busy")).toBe("true");
+		expect(input.attributes("disabled")).toBeUndefined();
+		el.click();
+		await w.get(".switch__b").trigger("click");
+		expect(el.checked).toBe(false);
+		expect(w.emitted("update:modelValue")).toBeUndefined();
+		expect(input.attributes("aria-describedby")).toBe(w.get(".switch__h").attributes("id"));
+
+		await w.setProps({ loading: false });
+		expect(input.attributes("aria-busy")).toBeUndefined();
+		el.click();
+		await nextTick();
+		expect(w.props("modelValue")).toBe(true);
+	});
+
+	it("passes attributes to the input and honours disabled and id", async () => {
+		const w = track(
+			mount(EcoSwitch, {
+				props: { id: "sw-x", disabled: true },
+				attrs: { "aria-label": "Notifications", class: "row-switch" },
+			}),
+		);
+		expect(w.classes()).toEqual(expect.arrayContaining(["row-switch", "is-disabled"]));
+		expect(w.attributes("aria-label")).toBeUndefined();
+		const input = w.get("input");
+		expect(input.attributes("aria-label")).toBe("Notifications");
+		expect(input.attributes("id")).toBe("sw-x");
+		expect(input.attributes("disabled")).toBeDefined();
+		expect(w.find(".switch__b").exists()).toBe(false);
 	});
 });
 
