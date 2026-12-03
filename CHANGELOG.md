@@ -6,6 +6,9 @@
   anchor through RouterLink (resolved `href`, client-side navigation, server-rendered href); a string
   falls back to a plain link when the router is absent. A disabled or loading button still renders a
   `<button>`.
+- `EcoDialog`: `closable` (default `true`). Set it to `false` for a dialog that must be answered, such
+  as a consent gate: the × is not rendered, and Escape and the scrim do nothing, so only the footer's
+  own buttons close it.
 
 ## 1.1.0 — 2026-12-03
 
