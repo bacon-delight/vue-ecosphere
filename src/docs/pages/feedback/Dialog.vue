@@ -169,6 +169,7 @@ const rows = [
 	{ name: "confirmLoading", type: "boolean", default: "false", description: "The commit is running: the commit button shows loading, Cancel and × are disabled, and Escape and the scrim do nothing. Close it yourself on success; clear it on failure." },
 	{ name: "dismissible", type: "boolean", default: "true", description: "Close on a scrim click." },
 	{ name: "closable", type: "boolean", default: "true", description: "Offer the × and close on Escape and the scrim. False for a dialog that must be answered: only the footer's buttons close it." },
+	{ name: "alert", type: "boolean", default: "false", description: "An interruption that asks for a decision, like a confirmation: role=\"alertdialog\". The subtitle describes every dialog (aria-describedby), so it is read with the title." },
 	{ name: "#default / #footer", type: "slot", description: "Body (dlg__body) and a replacement footer ({ close, cancel }).", react: { type: "ReactNode / (scope: { close, cancel }) => ReactNode", description: "Body (dlg__body) and a replacement footer." } },
 	{ name: "@confirm / @cancel / @close", type: "() => void", description: "Commit clicked; Cancel clicked; closed by any route." },
 ];
