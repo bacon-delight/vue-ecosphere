@@ -44,7 +44,7 @@ const autoId = useEcoId("nf");
 const inputId = computed(() => props.id ?? autoId);
 const describedId = `${autoId}-d`;
 const isInvalid = computed(() => props.invalid || !!props.error);
-const { rootAttrs, controlAttrs } = useFieldAttrs();
+const { rootAttrs, controlAttrs, describedBy } = useFieldAttrs();
 
 const text = ref(model.value == null ? "" : String(model.value));
 watch(model, (v) => {
@@ -134,7 +134,7 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 				:disabled="disabled"
 				:style="unit ? { paddingRight: stepper ? '86px' : '56px' } : undefined"
 				:aria-invalid="isInvalid ? 'true' : undefined"
-				:aria-describedby="error || hint ? describedId : undefined"
+				:aria-describedby="describedBy(error || hint ? describedId : undefined)"
 				@input="onInput"
 				@keydown="onKey"
 				@blur="onBlur"
@@ -176,7 +176,7 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 			:disabled="disabled"
 			:style="unit ? { paddingRight: stepper ? '86px' : '56px' } : undefined"
 			:aria-invalid="isInvalid ? 'true' : undefined"
-			:aria-describedby="error || hint ? describedId : undefined"
+			:aria-describedby="describedBy(error || hint ? describedId : undefined)"
 			@input="onInput"
 			@keydown="onKey"
 			@blur="onBlur"

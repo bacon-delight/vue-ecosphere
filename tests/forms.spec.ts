@@ -784,3 +784,39 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(w.props("modelValue")).toBe(-900);
 	});
 });
+
+describe("aria-describedby passed to a field", () => {
+	it("keeps the caller's ids on the control when the field has no hint or error", () => {
+		for (const comp of [EcoTextField, EcoNumberField, EcoTextarea]) {
+			const w = track(mount(comp, { props: { label: "Age" }, attrs: { "aria-describedby": "age-note" } }));
+			const control = w.get("input, textarea");
+			expect(control.attributes("aria-describedby")).toBe("age-note");
+			// Not leaked onto the field wrapper.
+			expect(w.find(".field").attributes("aria-describedby")).toBeUndefined();
+		}
+		const sw = track(mount(EcoSwitch, { props: { label: "Email me" }, attrs: { "aria-describedby": "sw-note" } }));
+		expect(sw.get("input").attributes("aria-describedby")).toBe("sw-note");
+	});
+
+	it("merges the caller's ids after the field's own hint or error", async () => {
+		const w = track(
+			mount(EcoTextField, {
+				props: { label: "Age", hint: "In years." },
+				attrs: { "aria-describedby": "age-note" },
+			}),
+		);
+		const hintId = w.get(".field__hint").attributes("id");
+		expect(w.get("input").attributes("aria-describedby")).toBe(`${hintId} age-note`);
+		await w.setProps({ error: "Enter your age in years." });
+		const errId = w.get(".field__err").attributes("id");
+		expect(w.get("input").attributes("aria-describedby")).toBe(`${errId} age-note`);
+
+		const n = track(
+			mount(EcoNumberField, {
+				props: { label: "Age", unit: "years", hint: "18 to 70." },
+				attrs: { "aria-describedby": "age-note" },
+			}),
+		);
+		expect(n.get("input").attributes("aria-describedby")).toBe(`${n.get(".field__hint").attributes("id")} age-note`);
+	});
+});
