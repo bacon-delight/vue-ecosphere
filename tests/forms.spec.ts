@@ -929,3 +929,78 @@ describe("EcoPhoneField", () => {
 		expect(w.emitted("update:code")?.at(-1)).toEqual(["+44"]);
 	});
 });
+
+describe("forms fixes (1.2.1)", () => {
+	it("EcoDatePicker opened through v-model:open shows the chosen month and moves between months", async () => {
+		const w = track(
+			mount(EcoDatePicker, {
+				props: {
+					modelValue: "2026-03-14",
+					open: true,
+					"onUpdate:open": (v: boolean) => w.setProps({ open: v }),
+				},
+				attachTo: document.body,
+			}),
+		);
+		await nextTick();
+		await nextTick();
+		const title = () => w.get(".cal__head").text();
+		expect(title()).toMatch(/March 2026/);
+		const next = w.get('[aria-label="Next month"]');
+		await next.trigger("click");
+		expect(title()).toMatch(/April 2026/);
+	});
+
+	it("EcoSearchField: the filter button's tooltip follows filterLabel", () => {
+		const w = track(mount(EcoSearchField, { props: { variant: "finder", filterLabel: "Filtrer" } }));
+		const btn = w.get(".filb button");
+		expect(btn.attributes("data-tip")).toBe("Filtrer");
+		expect(btn.attributes("aria-label")).toBe("Filtrer");
+	});
+
+	it("EcoTimePicker: grouped options, one tab stop, aria-selected false on the rest", async () => {
+		const { EcoTimePicker } = await import("../src/lib/components/forms");
+		const w = track(mount(EcoTimePicker, { props: { modelValue: "13:00", start: "11:00", end: "14:00", step: 60, open: true } }));
+		await nextTick();
+		const listbox = w.get('[role="listbox"]');
+		for (const child of listbox.element.children) expect(["group", "option"]).toContain(child.getAttribute("role"));
+		const groups = listbox.findAll('[role="group"]');
+		expect(groups.map((g) => document.getElementById(g.attributes("aria-labelledby")!)?.textContent ?? g.find(`#${g.attributes("aria-labelledby")}`).text())).toEqual([
+			"Morning",
+			"Afternoon",
+		]);
+		const opts = listbox.findAll('[role="option"]');
+		expect(opts.map((o) => o.attributes("aria-selected"))).toEqual(["false", "false", "true", "false"]);
+		expect(opts.map((o) => o.attributes("tabindex"))).toEqual(["-1", "-1", "0", "-1"]);
+	});
+
+	it("EcoSelectButton without a label names its menu", async () => {
+		const { EcoSelectButton } = await import("../src/lib/components/forms");
+		const options = [{ value: "a", label: "Alpha" }];
+		const named = track(mount(EcoSelectButton, { props: { options, ariaLabel: "Sort by" } }));
+		expect(named.get('[role="menu"]').attributes("aria-label")).toBe("Sort by");
+		const bare = track(mount(EcoSelectButton, { props: { options, modelValue: "a" } }));
+		const by = bare.get('[role="menu"]').attributes("aria-labelledby")!;
+		expect(bare.get("button.selbtn").attributes("id")).toBe(by);
+		const slotted = track(mount(EcoSelectButton, { props: { options }, slots: { label: "Sort" } }));
+		const id = slotted.get('[role="menu"]').attributes("aria-labelledby")!;
+		expect(slotted.get(`#${id}`).text()).toBe("Sort");
+	});
+
+	it("EcoSelect with a #label slot renders the field and labels the list by it", async () => {
+		const options = [{ value: "a", label: "Alpha" }];
+		const w = track(mount(EcoSelect, { props: { options }, slots: { label: "Team" }, attachTo: document.body }));
+		expect(w.find(".field").exists()).toBe(true);
+		const label = w.get(".field__l, label");
+		expect(label.text()).toBe("Team");
+		const list = w.get('[role="listbox"]');
+		expect(list.attributes("aria-labelledby")).toBe(label.attributes("id"));
+	});
+
+	it("EcoTextField type=number reports the text as a string", async () => {
+		const w = withModel(EcoTextField, { modelValue: "", type: "number", label: "Seats" });
+		await w.get("input").setValue("12.50");
+		expect(w.emitted("update:modelValue")?.at(-1)).toEqual(["12.50"]);
+		expect(typeof w.props("modelValue")).toBe("string");
+	});
+});

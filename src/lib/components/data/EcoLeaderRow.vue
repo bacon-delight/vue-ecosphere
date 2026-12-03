@@ -23,7 +23,7 @@ defineProps<{
 	selected?: boolean;
 }>();
 
-defineEmits<{ click: [event: MouseEvent] }>();
+/* `click` is a native listener, not a declared emit: it falls through to the row, button or not. */
 </script>
 
 <template>
@@ -33,7 +33,6 @@ defineEmits<{ click: [event: MouseEvent] }>();
 		:class="{ 'lbr--top': top, 'is-sel': selected }"
 		type="button"
 		:aria-pressed="selected"
-		@click="$emit('click', $event)"
 	>
 		<span v-if="rank != null" class="lbr__p">{{ rank }}</span>
 		<slot name="avatar"><span v-if="initials" class="avatar avatar--sm" aria-hidden="true">{{ initials }}</span></slot>

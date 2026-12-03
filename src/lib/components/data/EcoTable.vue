@@ -9,7 +9,7 @@
  * gets a chevron toggle in a leading column and opens its `#expanded` content in a full-width
  * row directly under it — for a row's secondary detail, not for a hierarchy (use EcoTreeTable).
  */
-import { computed, ref } from "vue";
+import { computed, ref, watchEffect } from "vue";
 import { useEcoId } from "../../composables/useEcoId";
 import type {
 	EcoRowExpandable,
@@ -137,6 +137,15 @@ const pageKeys = computed(() => viewRows.value.map(keyOf));
 const selSet = computed(() => new Set(selected.value));
 const allSelected = computed(() => pageKeys.value.length > 0 && pageKeys.value.every((k) => selSet.value.has(k)));
 const someSelected = computed(() => !allSelected.value && pageKeys.value.some((k) => selSet.value.has(k)));
+/* `indeterminate` is a DOM property with no HTML attribute: set it on the element, so a server
+   render does not write a non-standard `indeterminate` attribute. */
+const allBox = ref<HTMLInputElement | null>(null);
+watchEffect(
+	() => {
+		if (allBox.value) allBox.value.indeterminate = someSelected.value;
+	},
+	{ flush: "post" },
+);
 
 function toggleAll() {
 	const page = new Set(pageKeys.value);
@@ -219,7 +228,7 @@ function onScroll(e: Event) {
 							class="cbox"
 							type="checkbox"
 							:checked="allSelected"
-							:indeterminate="someSelected"
+							ref="allBox"
 							:disabled="loading || !pageKeys.length"
 							:aria-label="selectAllLabel"
 							@change="toggleAll"

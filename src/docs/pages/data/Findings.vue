@@ -52,7 +52,7 @@ const props = [
 	{ name: "items", type: "EcoFinding[]", description: "{ tone?, text, link? }. Wrap the figure that matters in **…** to set it in bold. Problems first; five or fewer." },
 	{ name: "tone", type: '"danger" | "warning" | "success" | "neutral"', default: '"neutral"', description: "Each tone has its own icon and sr word (Problem, Check, Good, Note), never colour alone." },
 	{ name: "link", type: "{ label, href }", description: "Opens the rows the finding is about. Gets aria-describedby pointing at its statement." },
-	{ name: "label", type: "string", default: '"Findings"', description: "aria-label of the list." },
+	{ name: "label", type: "string", default: '"Findings"', description: "aria-label of the list. Without it, a passed aria-labelledby names the list instead." },
 	{ name: "compact", type: "boolean", default: "false", description: "Bare 16px icons and 13px statements, inside a card or under a KPI figure." },
 ];
 </script>

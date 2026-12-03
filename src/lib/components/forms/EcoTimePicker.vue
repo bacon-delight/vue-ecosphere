@@ -96,6 +96,12 @@ watch(model, (v) => {
 });
 watch(() => props.hour12, () => (text.value = format(model.value)));
 
+/** The list is one tab stop: the chosen time, or the first one. The arrow keys move between them. */
+const tabStop = computed(() => {
+	const all = sections.value.flatMap((s) => s.times);
+	return all.includes(model.value) ? model.value : all[0];
+});
+
 function options() {
 	return Array.from(list.value?.querySelectorAll<HTMLButtonElement>(".timeopt") ?? []);
 }
@@ -210,8 +216,8 @@ const isInvalid = computed(() => props.invalid || !!props.error || typedBad.valu
 			</span>
 			<div class="menu menu--narrow" :class="{ 'is-open': open }" role="dialog" aria-label="Choose a time">
 				<div :id="panelId" ref="list" class="timelist" role="listbox" aria-label="Times" @keydown="onListKey">
-					<template v-for="s in sections" :key="s.title">
-						<p class="timelist__sec">{{ s.title }}</p>
+					<div v-for="(s, si) in sections" :key="s.title" role="group" :aria-labelledby="`${panelId}-s${si}`">
+						<p :id="`${panelId}-s${si}`" class="timelist__sec">{{ s.title }}</p>
 						<button
 							v-for="t in s.times"
 							:key="t"
@@ -219,13 +225,13 @@ const isInvalid = computed(() => props.invalid || !!props.error || typedBad.valu
 							:class="{ on: t === model }"
 							type="button"
 							role="option"
-							:aria-selected="t === model ? 'true' : undefined"
-							:tabindex="open ? 0 : -1"
+							:aria-selected="t === model ? 'true' : 'false'"
+							:tabindex="open && t === tabStop ? 0 : -1"
 							@click="choose(t)"
 						>
 							{{ format(t) || t }}<i v-if="t === model" class="ri-check-line" aria-hidden="true"></i>
 						</button>
-					</template>
+					</div>
 				</div>
 			</div>
 		</div>

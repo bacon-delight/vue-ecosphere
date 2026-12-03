@@ -88,8 +88,8 @@ const classes = computed(() => ["pager", { "pager--bar": props.form === "bar", "
 			<span v-if="pageSizes?.length" class="pager__size">
 				<label :for="sizeId">{{ sizeLabel }}</label>
 				<span class="pgsize">
-					<select :id="sizeId" class="pgsel" :value="pageSize" @change="setSize">
-						<option v-for="s in pageSizes" :key="s" :value="s">{{ s }}</option>
+					<select :id="sizeId" class="pgsel" @change="setSize">
+						<option v-for="s in pageSizes" :key="s" :value="s" :selected="s === pageSize">{{ s }}</option>
 					</select>
 					<i class="pgsize__i ri-arrow-down-s-line" aria-hidden="true"></i>
 				</span>

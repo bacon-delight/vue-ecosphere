@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.2.1 — 2026-12-03
+
+Bug fixes, each mirrored in react-ecosphere 1.2.1.
+
+### Fixed
+
+- Charts: the width observer re-attaches when the figure first renders after an empty state, so a chart
+  that starts empty sizes itself once data arrives.
+- Area, bar, diverging, line and step-line charts: one tab stop per chart (roving tabindex). Arrow keys,
+  Home and End move between periods; Escape closes the tooltip.
+- `EcoLineChart`: a line's `<title>` names the period of its own last point, and the hover dot no
+  longer doubles the end dot when the active period is that point.
+- Chart legends are keyed by position, so two series with the same name no longer collide.
+- `EcoRowGroup`: rows without `saved` pass `false`, not `undefined`, to the star toggle.
+- `EcoTreeView`: keyboard handling ignores keys from controls inside a row's `#more` content, and the
+  `#more` slot now reaches nested nodes.
+- `EcoTable`: the select-all box sets its `indeterminate` property instead of a non-standard attribute
+  (which SSR wrote into the markup).
+- `EcoFindings`: `aria-labelledby` from the caller is no longer overridden by the default "Findings"
+  label.
+- `EcoLeaderRow`: `click` is no longer a declared emit, so the caller's listener falls through to the
+  row as a native listener.
+- `EcoListRow`: with a `#title` slot, the star and actions buttons are named after the row's title.
+- `EcoTimeline`: attributes land on the trail `ol` (after its `aria-label`, so a passed label wins) or
+  on a wrapper `div` around the groups; before, the group variant dropped them.
+- `EcoNotifications`: with `v-model:open`, opening moves focus into the panel (it read the stale model);
+  closing returns focus to a `#trigger` slot's element too; the unread dot is `role="img"`, so its
+  "Unread" name is read.
+- `EcoMenu`: a `#trigger` slot's menu is labelled by its trigger.
+- `EcoSelectButton` and `EcoSelect`: a `#label` slot counts as a label (field wrapper, labelling of the
+  list); without any label the menu is named by its trigger.
+- `EcoFilterChips`: a range filter accepts numbers and `null`; "Clear filters" emits `change` for each
+  filter it clears.
+- `EcoTabs`: only the current tab carries `aria-controls`, since only its panel is rendered.
+- `EcoPagination`: the page-size select marks the selected option, so server-rendered markup shows the
+  right size.
+- `EcoAppShell`: a drawer that starts open behaves as open (focus trap, scroll lock) from mount.
+- `EcoDatePicker`: opening through `v-model:open` prepares the month and focuses the day, like the
+  trigger does; closing clears the focused day.
+- `EcoSearchField`: the filter button's tooltip is its label.
+- `EcoTimePicker`: sections are labelled groups, options report `aria-selected="false"` when not
+  chosen, and the list has a single tab stop.
+- `EcoTextField`: `type="number"` keeps the model a string, as typed (v-model cast it to a number),
+  and input during IME composition waits for `compositionend`.
+
 ## 1.2.0 — 2026-12-03
 
 Fixes and additions found while moving the Logiforma apps onto Ecosphere.

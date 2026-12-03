@@ -50,7 +50,7 @@ withDefaults(
 			     12px margin sets the gap instead of adding to the .chart flex gap. -->
 			<div v-if="legendFirst && legend.length">
 				<div class="legend legend--row" style="margin-top: 0">
-					<div v-for="l in legend" :key="l.label" class="legend__row" :class="l.cls" :style="l.style">
+					<div v-for="(l, li) in legend" :key="li" class="legend__row" :class="l.cls" :style="l.style">
 						<span :class="l.key === 'key' ? 'legend__key' : 'legend__sw'"></span>
 						<span class="legend__label">{{ l.label }}</span>
 						<span v-if="l.n" class="legend__n">{{ l.n }}</span>
@@ -60,7 +60,7 @@ withDefaults(
 			</div>
 			<slot v-else />
 			<div v-if="!legendFirst && legend.length" class="legend legend--row">
-				<div v-for="l in legend" :key="l.label" class="legend__row" :class="l.cls" :style="l.style">
+				<div v-for="(l, li) in legend" :key="li" class="legend__row" :class="l.cls" :style="l.style">
 					<span :class="l.key === 'key' ? 'legend__key' : 'legend__sw'"></span>
 					<span class="legend__label">{{ l.label }}</span>
 					<span v-if="l.n" class="legend__n">{{ l.n }}</span>

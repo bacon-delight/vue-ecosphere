@@ -56,6 +56,13 @@ const inputType = computed(() => (canReveal.value && shown.value ? "text" : prop
 const glyph = computed(() => props.icon ?? (canReveal.value ? undefined : props.iconEnd));
 const glyphAtEnd = computed(() => !props.icon && !!glyph.value);
 const { rootAttrs, controlAttrs, describedBy } = useFieldAttrs();
+
+/* Not `v-model`: on a `type="number"` input it casts to a number, and the model is a string. The
+   text is reported as typed, once an IME composition (if any) is done. */
+function onInput(e: Event) {
+	if ((e as InputEvent).isComposing) return;
+	model.value = (e.target as HTMLInputElement).value;
+}
 </script>
 
 <template>
@@ -79,7 +86,9 @@ const { rootAttrs, controlAttrs, describedBy } = useFieldAttrs();
 			<input
 				v-bind="controlAttrs"
 				:id="inputId"
-				v-model="model"
+				:value="model"
+				@input="onInput"
+				@compositionend="onInput"
 				class="input"
 				:type="inputType"
 				:placeholder="placeholder"
@@ -105,7 +114,9 @@ const { rootAttrs, controlAttrs, describedBy } = useFieldAttrs();
 			v-else
 			v-bind="controlAttrs"
 			:id="inputId"
-			v-model="model"
+			:value="model"
+				@input="onInput"
+				@compositionend="onInput"
 			class="input"
 			:type="type"
 			:placeholder="placeholder"

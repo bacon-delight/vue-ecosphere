@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { h, nextTick } from "vue";
 import EcoTable from "../src/lib/components/data/EcoTable.vue";
@@ -297,5 +297,120 @@ describe("EcoTreeView", () => {
 		expect(tog.attributes("aria-label")).toBe("Expand children for Leeds branch");
 		await tog.trigger("click");
 		expect(w.emitted("update:expanded")?.[0]).toEqual([["leeds"]]);
+	});
+});
+
+describe("data fixes (1.2.1)", () => {
+	it("EcoRowGroup: an item without `saved` still has aria-pressed=false", async () => {
+		const { default: EcoRowGroup } = await import("../src/lib/components/data/EcoRowGroup.vue");
+		const w = mount(EcoRowGroup, { props: { title: "Shortlist", items: [{ id: "1", name: "Kiara Shah" }] } });
+		const save = w.find("[aria-pressed]");
+		expect(save.exists()).toBe(true);
+		expect(save.attributes("aria-pressed")).toBe("false");
+	});
+
+	it("EcoTreeView (selectable): Enter on Retry or Show more stays with the button", async () => {
+		const nodes: EcoTreeNode[] = [
+			{ id: "a", label: "Alpha", state: "error", hasChildren: true, children: [] },
+			{ id: "b", label: "Beta", children: [{ id: "b1", label: "One" }], more: { message: "1 of 3", label: "Show 2 more" } },
+		];
+		const w = mount(EcoTreeView, { props: { nodes, selectable: true, expanded: ["a", "b"] }, attachTo: document.body });
+		const retry = w.findAll("button").find((b) => b.text() === "Retry")!;
+		const more = w.findAll("button").find((b) => b.text() === "Show 2 more")!;
+		for (const btn of [retry, more]) {
+			const ev = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+			btn.element.dispatchEvent(ev);
+			expect(ev.defaultPrevented).toBe(false);
+		}
+		expect(w.emitted("select")).toBeUndefined();
+		expect(w.emitted("toggle")).toBeUndefined();
+		w.unmount();
+	});
+
+	it("EcoTreeView forwards #more to every branch", () => {
+		const nodes: EcoTreeNode[] = [
+			{
+				id: "a",
+				label: "Alpha",
+				children: [{ id: "a1", label: "One", children: [{ id: "x", label: "X" }], more: { message: "1 of 2", label: "More" } }],
+				more: { message: "1 of 4", label: "More" },
+			},
+		];
+		const w = mount(EcoTreeView, {
+			props: { nodes, expanded: ["a", "a1"] },
+			slots: { more: ({ node }: { node: EcoTreeNode }) => h("a", { class: "custom-more", href: `#${node.id}` }, "Load") },
+		});
+		expect(w.findAll("a.custom-more").map((a) => a.attributes("href"))).toEqual(["#a1", "#a"]);
+	});
+
+	it("EcoTable: the server render writes no indeterminate attribute, the client sets the property", async () => {
+		const { createSSRApp } = await import("vue");
+		const { renderToString } = await import("vue/server-renderer");
+		const props = { columns, rows, selectable: true, selected: ["a"] };
+		const html = await renderToString(createSSRApp({ render: () => h(EcoTable, props) }));
+		expect(html).not.toMatch(/indeterminate/);
+		const w = mount(EcoTable, { props });
+		await nextTick();
+		expect((w.get("thead input").element as HTMLInputElement).indeterminate).toBe(true);
+	});
+
+	it("EcoLeaderRow: @click reaches the plain row and the selectable button once", async () => {
+		const { default: EcoLeaderRow } = await import("../src/lib/components/data/EcoLeaderRow.vue");
+		const onClick = vi.fn();
+		const plain = mount(EcoLeaderRow, { props: { name: "Kiara" }, attrs: { onClick } });
+		await plain.trigger("click");
+		expect(onClick).toHaveBeenCalledTimes(1);
+		const sel = mount(EcoLeaderRow, { props: { name: "Kiara", selectable: true }, attrs: { onClick } });
+		await sel.trigger("click");
+		expect(onClick).toHaveBeenCalledTimes(2);
+	});
+
+	it("EcoFindings: aria-labelledby names the list without the default label", async () => {
+		const { default: EcoFindings } = await import("../src/lib/components/data/EcoFindings.vue");
+		const items = [{ text: "West fell **18%**", tone: "danger" as const }];
+		const byHeading = mount(EcoFindings, { props: { items }, attrs: { "aria-labelledby": "h1" } });
+		expect(byHeading.attributes("aria-label")).toBeUndefined();
+		expect(byHeading.attributes("aria-labelledby")).toBe("h1");
+		expect(mount(EcoFindings, { props: { items } }).attributes("aria-label")).toBe("Findings");
+		expect(mount(EcoFindings, { props: { items, label: "What changed" } }).attributes("aria-label")).toBe("What changed");
+	});
+
+	it("EcoListRow: with a #title slot the buttons are named by the title element", () => {
+		const w = mount(EcoListRow, {
+			props: { starrable: true, moreButton: true },
+			slots: { title: () => h("b", "Quarterly report") },
+			attachTo: document.body,
+		});
+		const name = (el: Element) =>
+			el
+				.getAttribute("aria-labelledby")!
+				.split(" ")
+				.map((id) => {
+					const t = document.getElementById(id)!;
+					return t === el ? t.getAttribute("aria-label") : t.textContent;
+				})
+				.join(" ");
+		expect(name(w.get(".listrow__lead").element)).toBe("Star Quarterly report");
+		expect(name(w.get(".listrow__more").element)).toBe("Actions for Quarterly report");
+		w.unmount();
+		// With the title prop the names stay plain aria-labels.
+		const p = mount(EcoListRow, { props: { title: "Quarterly report", starrable: true } });
+		expect(p.get(".listrow__lead").attributes("aria-label")).toBe("Star Quarterly report");
+		expect(p.get(".listrow__lead").attributes("aria-labelledby")).toBeUndefined();
+	});
+
+	it("EcoTimeline (group): attributes land on the wrapper around the groups", async () => {
+		const { default: EcoTimeline } = await import("../src/lib/components/data/EcoTimeline.vue");
+		const w = mount(EcoTimeline, {
+			props: { groups: [{ title: "Northwind" }, { title: "Contoso" }] },
+			attrs: { class: "x", "data-x": "1", "aria-label": "Roles" },
+		});
+		expect(w.classes()).toContain("x");
+		expect(w.attributes("data-x")).toBe("1");
+		expect(w.attributes("aria-label")).toBe("Roles");
+		expect(w.findAll(".tl")).toHaveLength(2);
+		const t = mount(EcoTimeline, { props: { variant: "trail", stages: [] }, attrs: { class: "y" } });
+		expect(t.element.tagName).toBe("OL");
+		expect(t.classes()).toContain("y");
 	});
 });

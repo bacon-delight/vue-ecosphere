@@ -852,3 +852,73 @@ describe("EcoDrawer", () => {
 		w.unmount();
 	});
 });
+
+describe("feedback fixes (1.2.1)", () => {
+	const items = [
+		{ id: "1", title: "Kiara replied", unread: true },
+		{ id: "2", title: "Build finished" },
+	];
+
+	it("EcoNotifications with v-model:open moves focus into the panel", async () => {
+		const { default: EcoNotifications } = await import("../src/lib/components/feedback/EcoNotifications.vue");
+		const Host = defineComponent({
+			setup() {
+				const open = ref(false);
+				return () => h(EcoNotifications, { items, open: open.value, "onUpdate:open": (v: boolean) => (open.value = v) });
+			},
+		});
+		const w = mount(Host, { attachTo: document.body });
+		const bell = w.get("button.iconbtn");
+		(bell.element as HTMLElement).focus();
+		await bell.trigger("click");
+		await flush();
+		expect(w.find(".notif").classes()).toContain("is-open");
+		expect(document.activeElement?.classList.contains("nrow")).toBe(true);
+		w.unmount();
+	});
+
+	it("EcoNotifications: the unread marker is a named image, not a labelled span", async () => {
+		const { default: EcoNotifications } = await import("../src/lib/components/feedback/EcoNotifications.vue");
+		const w = mount(EcoNotifications, { props: { items } });
+		const dot = w.get(".nrow__unread");
+		expect(dot.attributes("role")).toBe("img");
+		expect(dot.attributes("aria-label")).toBe("Unread");
+	});
+
+	it("EcoNotifications: Escape returns focus to a #trigger slot's button", async () => {
+		const { default: EcoNotifications } = await import("../src/lib/components/feedback/EcoNotifications.vue");
+		const w = mount(EcoNotifications, {
+			props: { items },
+			slots: {
+				trigger: ({ attrs }: { attrs: Record<string, unknown> }) => h("button", { class: "mine", type: "button", ...attrs }, "Alerts"),
+			},
+			attachTo: document.body,
+		});
+		const mine = w.get("button.mine");
+		(mine.element as HTMLElement).focus();
+		await mine.trigger("click");
+		await flush();
+		expect(document.activeElement?.classList.contains("nrow")).toBe(true);
+		await w.get(".notif").trigger("keydown", { key: "Escape" });
+		await flush();
+		expect(w.find(".notif").classes()).not.toContain("is-open");
+		expect(document.activeElement).toBe(mine.element);
+		w.unmount();
+	});
+
+	it("EcoMenu: no aria-labelledby to a missing trigger; the trigger names it when present", () => {
+		const menuItems: EcoMenuItem[] = [{ label: "Rename" }];
+		const bare = mount(EcoMenu, { props: { items: menuItems } });
+		const id = bare.get('[role="menu"]').attributes("aria-labelledby");
+		expect(id).toBeUndefined();
+		const withTrigger = mount(EcoMenu, {
+			props: { items: menuItems },
+			slots: { trigger: ({ attrs }: { attrs: Record<string, unknown> }) => h("button", { type: "button", ...attrs }, "More") },
+		});
+		const ref = withTrigger.get('[role="menu"]').attributes("aria-labelledby")!;
+		expect(withTrigger.get("button").attributes("id")).toBe(ref);
+		const named = mount(EcoMenu, { props: { items: menuItems, label: "Row actions" } });
+		expect(named.get('[role="menu"]').attributes("aria-label")).toBe("Row actions");
+		expect(named.get('[role="menu"]').attributes("aria-labelledby")).toBeUndefined();
+	});
+});

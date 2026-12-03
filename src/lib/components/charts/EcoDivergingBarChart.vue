@@ -61,7 +61,7 @@ const emit = defineEmits<{ "active-change": [index: number | null] }>();
 
 const fig = ref<HTMLElement | null>(null);
 const W = useChartWidth(fig, () => 900, () => props.width);
-const { active, open, close, onKeydown } = useChartHover((i) => emit("active-change", i));
+const { active, open, close, focus, tabindexOf, onKeydown } = useChartHover((i) => emit("active-change", i));
 
 const fmt = computed(() => props.valueFormat ?? defaultFormat);
 const tickFmt = computed(() => props.tickFormat ?? fmt.value);
@@ -204,12 +204,12 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Diverging bar
 							:width="r1(layout.band)"
 							:height="r1(layout.bottom - layout.top)"
 							rx="6"
-							tabindex="0"
+							:tabindex="tabindexOf(i, pts.length)"
 							role="img"
 							:aria-label="hitLabel(i)"
 							@pointerenter="open(i)"
 							@pointerleave="close"
-							@focus="open(i)"
+							@focus="focus(i)"
 							@blur="close"
 						/>
 					</g>

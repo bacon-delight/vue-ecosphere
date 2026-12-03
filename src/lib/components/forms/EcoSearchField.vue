@@ -88,7 +88,7 @@ defineExpose({ focus: () => input.value?.focus() });
 					<button
 						class="iconbtn iconbtn--sm"
 						type="button"
-						data-tip="Filter"
+						:data-tip="filterLabel"
 						:aria-label="filterLabel"
 						aria-haspopup="menu"
 						:aria-expanded="filterOpen ? 'true' : 'false'"

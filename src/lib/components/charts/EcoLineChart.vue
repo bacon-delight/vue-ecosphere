@@ -46,7 +46,7 @@ const emit = defineEmits<{ "active-change": [index: number | null] }>();
 
 const fig = ref<HTMLElement | null>(null);
 const W = useChartWidth(fig, () => 640, () => props.width);
-const { active, open, close, onKeydown } = useChartHover((i) => emit("active-change", i));
+const { active, open, close, focus, tabindexOf, onKeydown } = useChartHover((i) => emit("active-change", i));
 
 const fmt = computed(() => props.valueFormat ?? defaultFormat);
 const tickFmt = computed(() => props.tickFormat ?? fmt.value);
@@ -90,7 +90,8 @@ interface Line {
 	style?: string;
 	name: string;
 	segments: Pt[][];
-	last?: Pt & { v: number };
+	/** The series' own last point with a value, and its index. */
+	last?: Pt & { v: number; i: number };
 	pts: (Pt | null)[];
 	emphasised: boolean;
 	slot: ChartSlot;
@@ -118,7 +119,7 @@ const lines = computed<Line[]>(() =>
 			style: grey ? "color:var(--text-disabled)" : undefined,
 			name: s.name,
 			segments,
-			last: li >= 0 ? { ...(pts[li] as Pt), v: s.values[li] as number } : undefined,
+			last: li >= 0 ? { ...(pts[li] as Pt), v: s.values[li] as number, i: li } : undefined,
 			pts,
 			emphasised: !grey,
 			slot: s.slot ?? (Math.min(j + 1, 6) as ChartSlot),
@@ -201,11 +202,11 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Line chart");
 					<line class="ax ax--strong" :x1="r1(layout.padL)" :y1="r1(layout.base)" :x2="r1(layout.x1)" :y2="r1(layout.base)" />
 				</g>
 				<g v-for="(l, j) in lines" :key="j" :class="l.cls" :style="l.style" aria-hidden="true">
-					<title>{{ l.name }}{{ l.last ? ` — ${labels[labels.length - 1]} ${fmt(l.last.v)}` : "" }}</title>
+					<title>{{ l.name }}{{ l.last ? ` — ${labels[l.last.i]} ${fmt(l.last.v)}` : "" }}</title>
 					<polyline v-for="(seg, k) in l.segments" :key="k" class="mk-line" :points="pointsAttr(seg)" />
 					<circle v-if="l.last" class="mk-dot" :cx="r1(l.last.x)" :cy="r1(l.last.y)" r="4" />
 					<circle
-						v-if="active !== null && l.pts[active] && active !== labels.length - 1"
+						v-if="active !== null && l.pts[active] && active !== l.last?.i"
 						class="mk-dot"
 						:cx="r1(l.pts[active]!.x)"
 						:cy="r1(l.pts[active]!.y)"
@@ -226,12 +227,12 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Line chart");
 						:width="r1(layout.step)"
 						:height="r1(layout.base - layout.top)"
 						rx="6"
-						tabindex="0"
+						:tabindex="tabindexOf(i, labels.length)"
 						role="img"
 						:aria-label="hitLabel(i)"
 						@pointerenter="open(i)"
 						@pointerleave="close"
-						@focus="open(i)"
+						@focus="focus(i)"
 						@blur="close"
 					/>
 				</g>
