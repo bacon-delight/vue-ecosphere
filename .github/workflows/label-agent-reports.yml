@@ -1,0 +1,32 @@
+name: Label agent reports
+
+# Adds the agent-reported label to issues and pull requests whose body ends with the line
+# "Reported by an AI agent" (the templates explain it; the Ecosphere skill writes it). Contributors opening a
+# pull request from a fork can't set labels themselves, so this does it for them.
+# pull_request_target runs with this repository's token, so this job never checks out or runs
+# code from the pull request: it only reads the body text.
+on:
+  issues:
+    types: [opened, edited]
+  pull_request_target:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label when the body says it came from an AI agent
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          BODY: ${{ github.event.issue.body || github.event.pull_request.body }}
+        run: |
+          # Ignore HTML comments, where the templates explain the marker, then look for it on a line of its own.
+          if node -e 'const b = (process.env.BODY || "").replace(/<!--[\s\S]*?-->/g, ""); process.exit(/^\s*Reported by an AI agent\s*$/m.test(b) ? 0 : 1)'; then
+            gh issue edit "$NUMBER" -R "$REPO" --add-label agent-reported
+          fi
