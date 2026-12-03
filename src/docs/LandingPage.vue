@@ -3,12 +3,18 @@ import { ref } from "vue";
 import { EcoAuroraBackground, EcoButton } from "vue-ecosphere";
 import BirdLogo from "./components/BirdLogo.vue";
 
-const copied = ref(false);
-async function copyInstall() {
+const INSTALL = "npm install vue-ecosphere";
+const AGENTS = [
+	{ key: "claude", label: "Claude Code", command: "/plugin marketplace add bacon-delight/ecosphere-skill" },
+	{ key: "codex", label: "Codex · ChatGPT", command: "codex plugin marketplace add bacon-delight/ecosphere-skill" },
+];
+
+const copied = ref<string | null>(null);
+async function copy(key: string, text: string) {
 	try {
-		await navigator.clipboard.writeText("npm install vue-ecosphere");
-		copied.value = true;
-		setTimeout(() => (copied.value = false), 1600);
+		await navigator.clipboard.writeText(text);
+		copied.value = key;
+		setTimeout(() => (copied.value = null), 1600);
 	} catch {
 		/* clipboard blocked: the command is visible anyway */
 	}
@@ -26,6 +32,7 @@ async function copyInstall() {
 			<nav class="landing__nav" aria-label="Site">
 				<RouterLink class="btn btn--tertiary btn--sm" to="/docs/guide/getting-started">Docs</RouterLink>
 				<RouterLink class="btn btn--tertiary btn--sm" to="/docs/actions/button">Components</RouterLink>
+				<RouterLink class="btn btn--tertiary btn--sm" to="/docs/guide/ai-agents">AI agents</RouterLink>
 				<a class="btn btn--tertiary btn--sm" href="https://github.com/bacon-delight/vue-ecosphere">GitHub</a>
 			</nav>
 		</header>
@@ -45,17 +52,51 @@ async function copyInstall() {
 				<EcoButton @click="$router.push('/docs/actions/button')">Browse components</EcoButton>
 			</div>
 			<div class="landing__install">
-				<span>npm install vue-ecosphere</span>
+				<span>{{ INSTALL }}</span>
 				<button
 					class="iconbtn iconbtn--sm"
 					type="button"
-					:aria-label="copied ? 'Copied' : 'Copy install command'"
-					@click="copyInstall"
+					:aria-label="copied === 'npm' ? 'Copied' : 'Copy install command'"
+					@click="copy('npm', INSTALL)"
 				>
-					<i :class="copied ? 'ri-check-line' : 'ri-file-copy-line'" aria-hidden="true"></i>
+					<i :class="copied === 'npm' ? 'ri-check-line' : 'ri-file-copy-line'" aria-hidden="true"></i>
 				</button>
 			</div>
+			<a class="landing__agents-link caption" href="#agents">
+				<i class="ri-sparkling-2-line" aria-hidden="true"></i>New: the Ecosphere skill for AI coding agents
+				<i class="ri-arrow-down-line" aria-hidden="true"></i>
+			</a>
 		</main>
+
+		<section id="agents" class="landing__agents" aria-labelledby="agents-t">
+			<p class="eyebrow">For AI coding agents</p>
+			<h2 id="agents-t" class="display-2">Your agent speaks <em>Ecosphere</em></h2>
+			<p class="subhead">
+				Install the Ecosphere skill in Claude Code, Codex or ChatGPT. Your agent picks the right component,
+				writes the real props of the release you run, and keeps to the tokens and the rules. A second skill
+				moves existing apps over from Ant Design Vue.
+			</p>
+			<div class="landing__cmds">
+				<div v-for="a in AGENTS" :key="a.key" class="landing__cmd">
+					<span class="landing__cmd-l caption">{{ a.label }}</span>
+					<code>{{ a.command }}</code>
+					<button
+						class="iconbtn iconbtn--sm"
+						type="button"
+						:aria-label="copied === a.key ? 'Copied' : `Copy the ${a.label} command`"
+						@click="copy(a.key, a.command)"
+					>
+						<i :class="copied === a.key ? 'ri-check-line' : 'ri-file-copy-line'" aria-hidden="true"></i>
+					</button>
+				</div>
+			</div>
+			<div class="landing__cta">
+				<EcoButton variant="primary" icon-end="arrow-right-line" @click="$router.push('/docs/guide/ai-agents')">
+					Set up your agent
+				</EcoButton>
+				<EcoButton icon="github-line" href="https://github.com/bacon-delight/ecosphere-skill">Ecosphere skill on GitHub</EcoButton>
+			</div>
+		</section>
 
 		<footer class="landing__foot caption">
 			<span>MIT licensed</span>

@@ -19,7 +19,7 @@ export const GROUPS: { id: string; label: string; icon: string }[] = [
 
 /** Pages that should lead their group, by file name. */
 const FIRST: Record<string, string[]> = {
-	guide: ["GettingStarted", "Installation", "Migration"],
+	guide: ["GettingStarted", "Installation", "Migration", "AiAgents"],
 	foundations: ["Colors", "Typography", "Spacing", "Icons"],
 };
 
@@ -41,6 +41,7 @@ const words = (s: string) => {
 };
 const TITLE_OVERRIDES: Record<string, string> = {
 	GettingStarted: "Getting started",
+	AiAgents: "AI agents",
 	OtpField: "OTP field",
 	KeyValue: "Key–value",
 };

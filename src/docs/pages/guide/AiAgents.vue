@@ -1,0 +1,113 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import DocPage from "../../components/DocPage.vue";
+import { EcoButton } from "vue-ecosphere";
+
+const REPO = "https://github.com/bacon-delight/ecosphere-skill";
+
+const claudeCommands = `/plugin marketplace add bacon-delight/ecosphere-skill
+/plugin install ecosphere@ecosphere`;
+const codexCommand = `codex plugin marketplace add bacon-delight/ecosphere-skill`;
+
+const prompts = [
+	"Build a settings page with Ecosphere: profile fields, a notifications switch and a save button.",
+	"Add an invoices table with sorting, pagination, a loading state and an empty state.",
+	"Migrate src/views/UsersView.vue from Ant Design Vue to Ecosphere.",
+	"Review this screen against the Ecosphere rules and fix what breaks them.",
+];
+
+const copied = ref<string | null>(null);
+async function copy(key: "claude" | "codex") {
+	try {
+		await navigator.clipboard.writeText(key === "claude" ? claudeCommands : codexCommand);
+		copied.value = key;
+		setTimeout(() => (copied.value = null), 1400);
+	} catch {
+		/* clipboard blocked: the command is visible anyway */
+	}
+}
+</script>
+
+<template>
+	<DocPage
+		group="Get started"
+		title="Build with AI agents"
+		summary="The Ecosphere skill teaches coding agents the system: which component fits each need, the real props of the release you run, the tokens and the rules. Install it once, and your agent builds Ecosphere screens instead of hand-rolling them or reaching for another kit."
+	>
+		<div class="doc-prose">
+			<h2>What your agent learns</h2>
+			<ul style="padding-left: 18px">
+				<li>
+					<strong>ecosphere</strong>: setup, a component for every need, recipes for shells, forms, tables,
+					dialogs, toasts and charts, and a reference for every component with its examples, props, events,
+					slots and <code>v-model</code>s, plus the tokens, the icons and the design guide.
+				</li>
+				<li>
+					<strong>ecosphere-migrate</strong>: a playbook for moving an app from Ant Design Vue or hand-rolled
+					components onto Ecosphere, with component and icon mappings, theme removal, CSS clean-up and a
+					checklist.
+				</li>
+			</ul>
+			<p>
+				The skill is one plugin for Claude Code, Codex and the ChatGPT desktop app, and a skill upload for
+				claude.ai and ChatGPT. It is free and MIT licensed, like Ecosphere.
+			</p>
+		</div>
+
+		<section class="demo">
+			<h2 class="display-3 demo__t">Claude Code</h2>
+			<p class="body demo__d">
+				Add the marketplace and install the plugin. Get updates with <code class="doc-code-inline">/plugin marketplace update ecosphere</code>,
+				or turn on auto-update for the marketplace.
+			</p>
+			<pre class="demo__code" style="border-radius: var(--r-lg)"><code>{{ claudeCommands }}</code></pre>
+			<EcoButton size="sm" variant="tertiary" :icon="copied === 'claude' ? 'check-line' : 'file-copy-line'" @click="copy('claude')">
+				{{ copied === "claude" ? "Copied" : "Copy commands" }}
+			</EcoButton>
+		</section>
+
+		<section class="demo">
+			<h2 class="display-3 demo__t">Codex and the ChatGPT desktop app</h2>
+			<p class="body demo__d">
+				Add the marketplace, then open the Plugins directory, choose the <strong>Ecosphere</strong> marketplace
+				and install <strong>Ecosphere</strong>. Workspace admins can also import the plugin from GitHub in the
+				ChatGPT admin settings.
+			</p>
+			<pre class="demo__code" style="border-radius: var(--r-lg)"><code>{{ codexCommand }}</code></pre>
+			<EcoButton size="sm" variant="tertiary" :icon="copied === 'codex' ? 'check-line' : 'file-copy-line'" @click="copy('codex')">
+				{{ copied === "codex" ? "Copied" : "Copy command" }}
+			</EcoButton>
+		</section>
+
+		<section class="demo">
+			<h2 class="display-3 demo__t">claude.ai and ChatGPT skill upload</h2>
+			<p class="body demo__d">
+				Download <code class="doc-code-inline">ecosphere-skill.zip</code> (and
+				<code class="doc-code-inline">ecosphere-migrate-skill.zip</code>) from the latest release and upload each
+				one as a skill. <code class="doc-code-inline">ecosphere-plugin.zip</code> is the whole plugin, for plugin
+				upload.
+			</p>
+			<EcoButton size="sm" icon="download-2-line" :href="`${REPO}/releases/latest`">Latest release</EcoButton>
+		</section>
+
+		<div class="doc-prose">
+			<h2>Try it</h2>
+			<ul style="padding-left: 18px">
+				<li v-for="p in prompts" :key="p">{{ p }}</li>
+			</ul>
+
+			<h2>How it stays current</h2>
+			<p>
+				The references are generated from the vue-ecosphere source at each release tag: the component metadata,
+				these docs pages, the design notes and the tokens. When a new version of the package reaches npm, the
+				skill regenerates, gets a new version of its own and is published the same day. The skill names the
+				release it matches and tells the agent to check the version your project has installed.
+			</p>
+		</div>
+
+		<div class="landing__cta" style="justify-content: flex-start">
+			<EcoButton variant="primary" icon="github-line" :href="REPO">View on GitHub</EcoButton>
+			<EcoButton icon-end="arrow-right-line" @click="$router.push('/docs/guide/getting-started')">Getting started</EcoButton>
+		</div>
+	</DocPage>
+</template>

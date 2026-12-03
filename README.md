@@ -13,7 +13,7 @@ blue on cool slate, quiet surfaces, and figures that never shift.
 [![Downloads](https://img.shields.io/npm/dm/vue-ecosphere?style=flat-square&color=4b6584)](https://www.npmjs.com/package/vue-ecosphere)
 [![License](https://img.shields.io/npm/l/vue-ecosphere?style=flat-square&color=4b6584)](LICENSE)
 
-[**Documentation**](https://ecosphere.dev) · [Components](#components) · [Getting started](#quick-start) · [Changelog](CHANGELOG.md)
+[**Documentation**](https://ecosphere.dev) · [Components](#components) · [Getting started](#quick-start) · [AI agents](#use-with-ai-agents) · [Changelog](CHANGELOG.md)
 
 <br />
 
@@ -105,6 +105,21 @@ The Vue components render the system's markup exactly, so the classes work on th
 Each component's page on [ecosphere.dev](https://ecosphere.dev) documents its classes and states.
 
 </details>
+
+## Use with AI agents
+
+The [Ecosphere skill](https://github.com/bacon-delight/ecosphere-skill) teaches coding agents the system: which component fits each need, the real props of the release you run, the tokens and the rules. Agents with it build Ecosphere screens instead of hand-rolling components or adding another UI kit, and a second skill moves existing apps over from Ant Design Vue.
+
+```bash
+# Claude Code
+/plugin marketplace add bacon-delight/ecosphere-skill
+/plugin install ecosphere@ecosphere
+
+# Codex CLI and the ChatGPT desktop app
+codex plugin marketplace add bacon-delight/ecosphere-skill
+```
+
+For claude.ai or a ChatGPT skill upload, download `ecosphere-skill.zip` from the [latest release](https://github.com/bacon-delight/ecosphere-skill/releases/latest). The skill is regenerated from every vue-ecosphere release. See [Build with AI agents](https://ecosphere.dev/docs/guide/ai-agents).
 
 ## Components
 
