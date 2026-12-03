@@ -62,6 +62,11 @@
   list is the `aria-live="polite"` region. Before, each toast was a `role="status"` region inserted
   together with its text, which screen readers often skip. New `EcoToast` prop `live` (default
   `true`, so a standalone toast is still a status); the toaster sets it to `false`.
+### Fixed
+
+- `.page` (a free-form screen inside `EcoAppShell`) now carries the right `--page-x` gutter, like
+  `.work__top` and `.listpane`. The shell pads only the work area's left edge, so a page's content
+  ran to the right edge of the window. The AppShell docs now say which containers bring the gutter.
 
 ## 1.1.0 — 2026-12-03
 
