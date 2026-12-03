@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `EcoNumberField`: a fractional `step` (0.5, 0.1) now sets `inputmode="decimal"` instead of
+  `numeric`, so phone keypads offer the decimal point; whole steps keep the numeric pad.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive
