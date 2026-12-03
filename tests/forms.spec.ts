@@ -719,6 +719,33 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(w.emitted("update:modelValue")?.at(-1)).toEqual([""]);
 	});
 
+	it("clears the model and marks the input invalid for text that is not a number", async () => {
+		const w = withModel(EcoNumberField, { modelValue: 12, label: "Price" });
+		const input = w.get("input");
+		await input.setValue("12a");
+		expect(w.props("modelValue")).toBeNull();
+		expect(input.element.value).toBe("12a");
+		expect(input.attributes("aria-invalid")).toBe("true");
+		await input.setValue("1,250");
+		expect(w.props("modelValue")).toBe(1250);
+		expect(input.attributes("aria-invalid")).toBeUndefined();
+		// On the way to a number: empty model, but not flagged while typing.
+		await input.setValue("-");
+		expect(w.props("modelValue")).toBeNull();
+		expect(input.attributes("aria-invalid")).toBeUndefined();
+		await input.setValue("12.");
+		expect(w.props("modelValue")).toBe(12);
+	});
+
+	it("uses a decimal keypad for fractional steps and keeps a passed inputmode", () => {
+		const whole = track(mount(EcoNumberField, { props: { modelValue: 3 } }));
+		expect(whole.get("input").attributes("inputmode")).toBe("numeric");
+		const frac = track(mount(EcoNumberField, { props: { modelValue: 2.5, step: 0.5, stepper: true } }));
+		expect(frac.get("input").attributes("inputmode")).toBe("decimal");
+		const passed = track(mount(EcoNumberField, { props: { modelValue: 18 }, attrs: { inputmode: "decimal" } }));
+		expect(passed.get("input").attributes("inputmode")).toBe("decimal");
+	});
+
 	it("steps within bounds and disables at the end", async () => {
 		const w = withModel(EcoNumberField, {
 			modelValue: 299,

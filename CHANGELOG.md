@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `EcoNumberField` no longer keeps the last good figure when the text stops being a number: `12a` now
+  emits `null` and sets `aria-invalid="true"` on the input (a lone `-` or `.` while typing empties the
+  model without flagging it). Its keypad follows `step` (`inputmode="decimal"` for a fractional step,
+  `numeric` otherwise), and an `inputmode` passed by the app now wins instead of being overwritten.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive

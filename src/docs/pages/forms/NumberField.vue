@@ -18,10 +18,11 @@ const range = `<EcoNumberField v-model="retries" label="Retries" stepper :min="0
   :error="(retries ?? 0) > 10 ? 'Ten retries is the most this plan allows.' : undefined" first />`;
 
 const rows = [
-	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty." },
+	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty or holds text that is not a number (the input is then aria-invalid)." },
 	{ name: "stepper", type: "boolean", default: "false", description: "Up/down buttons, only where a person nudges the value. ArrowUp/ArrowDown step too." },
 	{ name: "min / max", type: "number", description: "Bounds for stepping; a stepper disables at the end of its range." },
-	{ name: "step", type: "number", default: "1", description: "Stepper increment." },
+	{ name: "step", type: "number", default: "1", description: "Stepper increment. A fractional step brings up the decimal keypad (inputmode=decimal)." },
+	{ name: "inputmode", type: "string", description: "Passed to the input and wins over the default (numeric, or decimal for a fractional step)." },
 	{ name: "unit", type: "string", description: "Unit inside the box (input__unit), never in the label." },
 	{ name: "label / required / hint / error / invalid / first", type: "—", description: "Field props. Say the range in the hint." },
 	{ name: "increaseLabel / decreaseLabel", type: "string", default: '"Increase" / "Decrease"', description: "Stepper button names." },
@@ -35,7 +36,7 @@ const rows = [
 		summary="An editable figure in tabular figures, with optional steppers and a unit inside the box."
 		:components="['EcoNumberField']"
 	>
-		<DemoBlock title="Number" description="A text input with inputmode=numeric, never type=number." :code="plain" column>
+		<DemoBlock title="Number" description="A text input with inputmode=numeric (decimal for a fractional step), never type=number." :code="plain" column>
 			<div style="max-width: 240px"><EcoNumberField v-model="qty" label="Quantity" hint="Whole units only." first /></div>
 			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(qty) }}</code></p>
 		</DemoBlock>
