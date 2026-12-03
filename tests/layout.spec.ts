@@ -175,3 +175,21 @@ describe("EcoDivider", () => {
 		expect(w.get(".divider__t span").text()).toBe("Fees");
 	});
 });
+
+describe("EcoAppShell drawer", () => {
+	it("mounting with the drawer open moves focus into it and closes on Escape", async () => {
+		const open = ref(true);
+		const w = mount(
+			defineComponent({
+				setup: () => () =>
+					h(EcoAppShell, { open: open.value, "onUpdate:open": (v: boolean) => (open.value = v) }, { nav: () => h("a", { href: "/x" }, "Inbox") }),
+			}),
+			{ attachTo: document.body },
+		);
+		await new Promise((r) => setTimeout(r, 0));
+		expect(document.activeElement?.textContent).toBe("Inbox");
+		document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		expect(open.value).toBe(false);
+		w.unmount();
+	});
+});

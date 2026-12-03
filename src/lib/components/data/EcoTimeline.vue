@@ -3,11 +3,12 @@
  * Timeline — a dated group with a tile, a heading pair, and nested entries under a running
  * rule: versions of a release, stages of a case, roles at an employer. `variant="trail"`
  * turns it into an evidence trail: the stages a value passed through, source first, each
- * with a heading, a status badge, its evidence and a link to that stage's source.
+ * with a heading, a status badge, its evidence and a link to that stage's source. Attributes
+ * (`class`, `style`, `aria-*`) land on the trail's `ol`, or on the plain `div` around the groups.
  */
 import type { EcoTimelineGroup, EcoTrailStage } from "./types";
 
-defineOptions({ name: "EcoTimeline" });
+defineOptions({ name: "EcoTimeline", inheritAttrs: false });
 
 withDefaults(
 	defineProps<{
@@ -23,10 +24,12 @@ withDefaults(
 	}>(),
 	{ variant: "group", level: 3 },
 );
+/* The groups share one plain wrapper, so class, style and other attributes have an element to
+   land on (a fragment of `tl` blocks would drop them). */
 </script>
 
 <template>
-	<ol v-if="variant === 'trail'" class="tl tl--trail" :aria-label="label">
+	<ol v-if="variant === 'trail'" class="tl tl--trail" :aria-label="label" v-bind="$attrs">
 		<li v-for="(s, i) in stages" :key="i" class="tl__sub">
 			<span class="tl__dot" aria-hidden="true"></span>
 			<div class="tl__top">
@@ -45,7 +48,7 @@ withDefaults(
 			<a v-if="s.link" class="link" :href="s.link.href">{{ s.link.label }}<i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>
 		</li>
 	</ol>
-	<template v-else>
+	<div v-else v-bind="$attrs">
 		<div v-for="(g, gi) in groups" :key="gi" class="tl">
 			<p v-if="g.when" class="tl__when">{{ g.when }}</p>
 			<div class="tl__item">
@@ -69,5 +72,5 @@ withDefaults(
 				</div>
 			</div>
 		</div>
-	</template>
+	</div>
 </template>

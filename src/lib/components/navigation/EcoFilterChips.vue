@@ -106,9 +106,12 @@ function clear(f: EcoFilter) {
 }
 function clearAll() {
 	const next = { ...model.value };
+	const cleared = props.filters.filter((f) => f.key in next);
 	for (const f of props.filters) delete next[f.key];
 	model.value = next;
 	openKey.value = null;
+	// Each filter that was set reports its clearing, as clearing it on its own does.
+	for (const f of cleared) emit("change", f.key, undefined);
 }
 
 function syncDraft(f: EcoFilter) {
@@ -173,7 +176,9 @@ function applyOptions(f: EcoFilter) {
 }
 
 /* Range */
-const parse = (s: string) => (s.trim() === "" ? null : Number(s));
+/* The range inputs are `type="number"`, so `v-model` hands back a number once something is typed
+   (and "" when emptied): accept either. */
+const parse = (s: string | number | null | undefined) => (s == null || String(s).trim() === "" ? null : Number(s));
 function rangeInvalid(f: EcoFilter) {
 	const d = draftRange[f.key];
 	if (!d) return false;

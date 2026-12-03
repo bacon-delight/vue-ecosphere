@@ -151,7 +151,7 @@ function onKeydown(e: KeyboardEvent, i: number) {
 			role="tab"
 			type="button"
 			:aria-selected="t.key === current ? 'true' : 'false'"
-			:aria-controls="hasPanel ? panelId(t.key) : undefined"
+			:aria-controls="hasPanel && t.key === current ? panelId(t.key) : undefined"
 			:tabindex="t.key === current ? 0 : -1"
 			:disabled="t.disabled"
 			@click="select(t)"

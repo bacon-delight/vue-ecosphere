@@ -120,17 +120,39 @@ function focusDay() {
 	nextTick(() => grid.value?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus());
 }
 
-function show() {
-	if (props.disabled || open.value) return;
+/** Set the panel up on the chosen date (or today), inside `min`/`max`. */
+function prepare() {
 	pending.value = model.value && fromISO(model.value) ? model.value : "";
 	let start = pending.value || todayISO.value;
 	if (props.min && start < props.min) start = props.min;
 	if (props.max && start > props.max) start = props.max;
 	focused.value = start;
 	setView(start);
+}
+
+function show() {
+	if (props.disabled || open.value) return;
+	prepare();
 	open.value = true;
 	focusDay();
 }
+
+// Opened from outside (`v-model:open`) rather than through `show`: set the panel up the same way,
+// so it never shows its placeholder month or moves from an empty focused date.
+watch(
+	open,
+	(isOpen) => {
+		if (!isOpen) {
+			focused.value = "";
+			return;
+		}
+		if (!focused.value) {
+			prepare();
+			focusDay();
+		}
+	},
+	{ immediate: true },
+);
 
 function pick(iso: string) {
 	if (outOfRange(iso)) return;

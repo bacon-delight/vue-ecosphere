@@ -70,18 +70,24 @@ function close() {
 	open.value = false;
 }
 
-watch(open, async (isOpen) => {
-	if (typeof document === "undefined") return;
-	if (isOpen) {
-		document.addEventListener("keydown", onKey);
-		await nextTick();
-		sidebarEl.value?.querySelector<HTMLElement>("a[href], button:not([disabled])")?.focus();
-	} else {
-		document.removeEventListener("keydown", onKey);
-		// Return focus to the burger only if it was inside the drawer.
-		if (sidebarEl.value?.contains(document.activeElement)) burgerEl.value?.focus();
-	}
-});
+// Immediate, so a shell that mounts with the drawer open (`v-model:open` already true) still moves
+// focus into it and listens for Escape.
+watch(
+	open,
+	async (isOpen) => {
+		if (typeof document === "undefined") return;
+		if (isOpen) {
+			document.addEventListener("keydown", onKey);
+			await nextTick();
+			sidebarEl.value?.querySelector<HTMLElement>("a[href], button:not([disabled])")?.focus();
+		} else {
+			document.removeEventListener("keydown", onKey);
+			// Return focus to the burger only if it was inside the drawer.
+			if (sidebarEl.value?.contains(document.activeElement)) burgerEl.value?.focus();
+		}
+	},
+	{ immediate: true },
+);
 
 /** Following a link inside the drawer closes it. */
 function onNavClick(e: MouseEvent) {

@@ -49,7 +49,7 @@ const emit = defineEmits<{ "active-change": [index: number | null] }>();
 
 const fig = ref<HTMLElement | null>(null);
 const W = useChartWidth(fig, () => (props.small ? 300 : 900), () => props.width);
-const { active, open, close, onKeydown } = useChartHover((i) => emit("active-change", i));
+const { active, open, close, focus, tabindexOf, onKeydown } = useChartHover((i) => emit("active-change", i));
 const gradId = useEcoId("area-grad");
 
 const fmt = computed(() => props.valueFormat ?? defaultFormat);
@@ -155,12 +155,12 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Area chart");
 							:y="r1(layout.top)"
 							:width="r1(tips[i].hit.w)"
 							:height="r1(layout.base - layout.top)"
-							tabindex="0"
+							:tabindex="tabindexOf(i, points.length)"
 							role="img"
 							:aria-label="tips[i].label"
 							@pointerenter="open(i)"
 							@pointerleave="close"
-							@focus="open(i)"
+							@focus="focus(i)"
 							@blur="close"
 						/>
 						<rect

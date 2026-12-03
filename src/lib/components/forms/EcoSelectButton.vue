@@ -5,7 +5,7 @@
  * exactly, so it sits in an `fgrid` beside real inputs. The trigger shows the chosen value; the
  * label sits above it.
  */
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, ref, useSlots } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { usePopover } from "./usePopover";
@@ -36,6 +36,7 @@ const open = defineModel<boolean>("open", { default: false });
 
 const autoId = useEcoId("sb");
 const labelId = `${autoId}-l`;
+const triggerId = `${autoId}-b`;
 const textId = `${autoId}-t`;
 const menuId = `${autoId}-m`;
 const describedId = `${autoId}-d`;
@@ -51,7 +52,10 @@ const text = computed(() =>
 		? [selected.value.label, selected.value.hint].filter(Boolean).join(props.separator)
 		: props.placeholder,
 );
-const hasField = computed(() => !!(props.label || props.hint || props.error));
+const slots = useSlots();
+/** A visible label: the `label` prop or a `#label` slot. */
+const hasLabel = computed(() => !!(props.label || slots.label));
+const hasField = computed(() => !!(hasLabel.value || props.hint || props.error));
 
 function items() {
 	return Array.from(menu.value?.querySelectorAll<HTMLButtonElement>(".menu__opt:not(:disabled)") ?? []);
@@ -113,13 +117,14 @@ function onMenuKey(e: KeyboardEvent) {
 		<div ref="root" class="select">
 			<button
 				ref="trigger"
+				:id="!hasLabel && !ariaLabel ? triggerId : undefined"
 				class="selbtn"
 				type="button"
 				aria-haspopup="menu"
 				:aria-expanded="open ? 'true' : 'false'"
 				:aria-controls="menuId"
-				:aria-labelledby="label ? `${labelId} ${textId}` : undefined"
-				:aria-label="label ? undefined : ariaLabel"
+				:aria-labelledby="hasLabel ? `${labelId} ${textId}` : undefined"
+				:aria-label="hasLabel ? undefined : ariaLabel"
 				:aria-describedby="error || hint ? describedId : undefined"
 				:aria-invalid="error ? 'true' : undefined"
 				:data-placeholder="selected ? undefined : ''"
@@ -136,7 +141,8 @@ function onMenuKey(e: KeyboardEvent) {
 				class="menu menu--select"
 				:class="{ 'is-open': open }"
 				role="menu"
-				:aria-labelledby="label ? labelId : undefined"
+				:aria-labelledby="hasLabel ? labelId : ariaLabel ? undefined : triggerId"
+				:aria-label="hasLabel ? undefined : ariaLabel"
 				@keydown="onMenuKey"
 			>
 				<div class="menu__list">

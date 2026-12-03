@@ -123,6 +123,9 @@ function onFocusin(e: FocusEvent) {
 
 function onKeydown(e: KeyboardEvent) {
 	if (!props.selectable) return;
+	// Only keys pressed on a treeitem move through the tree; a Retry or Show-more button inside a
+	// branch keeps its own Enter and Space.
+	if (![...els.values()].includes(e.target as HTMLElement)) return;
 	const list = visible.value;
 	const i = list.findIndex((v) => v.node.id === tabId.value);
 	if (i < 0) return;
@@ -200,6 +203,8 @@ provide(TREE_CTX, {
 			:setsize="nodes.length"
 			:posinset="i + 1"
 			:ancestors="[]"
-		/>
+		>
+			<template v-if="$slots.more" #more="scope"><slot name="more" v-bind="scope" /></template>
+		</EcoTreeViewNode>
 	</ul>
 </template>

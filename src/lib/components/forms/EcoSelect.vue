@@ -10,7 +10,7 @@
  * set `:filter="false"`, answer `search` by replacing `options`, and show `loading` meanwhile.
  * `clearable` adds a × while a value is chosen; use it only where "nothing" is a valid answer.
  */
-import { computed, nextTick, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, ref, shallowRef, useSlots, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { usePopover, scrollIntoList } from "./usePopover";
@@ -125,8 +125,11 @@ watch(selected, (o) => o && (remembered.value = o), { immediate: true });
 
 const selectedIndex = computed(() => view.value.findIndex((o) => o.value === model.value));
 const isInvalid = computed(() => props.invalid || !!props.error);
-const hasField = computed(() => !!(props.label || props.hint || props.error));
-const listLabelledby = computed(() => (props.label ? labelId : props.labelledby));
+const slots = useSlots();
+/** A visible label: the `label` prop or a `#label` slot. */
+const hasLabel = computed(() => !!(props.label || slots.label));
+const hasField = computed(() => !!(hasLabel.value || props.hint || props.error));
+const listLabelledby = computed(() => (hasLabel.value ? labelId : props.labelledby));
 const labelledby = computed(() => {
 	return [listLabelledby.value, selected.value ? valueId : undefined].filter(Boolean).join(" ") || undefined;
 });

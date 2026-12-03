@@ -5,7 +5,7 @@
  * icon shape and `sr` word, so it never rests on colour alone. Order problems first; keep it
  * to five or fewer. `compact` drops the discs for use inside a card or under a KPI figure.
  */
-import { computed } from "vue";
+import { computed, useAttrs } from "vue";
 import { useEcoId } from "../../composables/useEcoId";
 import type { EcoFinding, EcoFindingTone } from "./types";
 
@@ -14,12 +14,19 @@ defineOptions({ name: "EcoFindings" });
 const props = withDefaults(
 	defineProps<{
 		items: EcoFinding[];
-		/** Accessible name of the list (omit when a visible heading labels it via `aria-labelledby`). */
+		/**
+		 * Accessible name of the list. Default "Findings", unless a visible heading names it through
+		 * an `aria-labelledby` you pass.
+		 */
 		label?: string;
 		compact?: boolean;
 	}>(),
-	{ label: "Findings" },
+	{ label: undefined },
 );
+
+const attrs = useAttrs();
+/* An aria-labelledby names the list on its own; the default name would only compete with it. */
+const ariaLabel = computed(() => props.label ?? (attrs["aria-labelledby"] ? undefined : "Findings"));
 
 const TONES: Record<EcoFindingTone, { icon: string; word: string }> = {
 	danger: { icon: "ri-error-warning-line", word: "Problem: " },
@@ -44,7 +51,7 @@ const rows = computed(() =>
 </script>
 
 <template>
-	<ul class="findings" :class="{ 'findings--compact': compact }" :aria-label="label">
+	<ul class="findings" :class="{ 'findings--compact': compact }" :aria-label="ariaLabel">
 		<li v-for="r in rows" :key="r.id" class="findings__row" :class="{ [`findings__row--${r.tone}`]: r.tone !== 'neutral' }">
 			<i class="findings__ico" :class="r.icon" aria-hidden="true"></i>
 			<div class="findings__b">

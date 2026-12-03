@@ -80,11 +80,18 @@ const panels = computed(() => (props.tabs.length ? props.tabs.map((t) => t.key) 
 function close(restore = true) {
 	if (!open.value) return;
 	open.value = false;
-	if (restore) bell.value?.focus();
+	if (restore) trigger()?.focus();
+}
+/** The opener: the default bell, or the element a `#trigger` slot bound `attrs` to. */
+function trigger() {
+	return bell.value ?? root.value?.querySelector<HTMLElement>(`[aria-controls="${baseId}-pop"]`) ?? null;
 }
 function toggle() {
-	open.value = !open.value;
-	if (open.value) nextTick(() => panelEl.value?.querySelector<HTMLElement>(".tab.is-active, .nrow")?.focus());
+	// Read the new state from a local: with `v-model:open` the model only changes once the parent
+	// re-renders, so `open.value` still holds the old value here.
+	const next = !open.value;
+	open.value = next;
+	if (next) nextTick(() => panelEl.value?.querySelector<HTMLElement>(".tab.is-active, .nrow")?.focus());
 }
 
 function onKeydown(e: KeyboardEvent) {
@@ -171,7 +178,7 @@ const bellAttrs = computed(() => ({
 								<span v-if="n.text" class="nrow__h">{{ n.text }}</span>
 								<span v-if="n.date" class="nrow__d">{{ n.date }}</span>
 							</span>
-							<span v-if="n.unread" class="nrow__unread" aria-label="Unread"></span>
+							<span v-if="n.unread" class="nrow__unread" role="img" aria-label="Unread"></span>
 						</button>
 					</template>
 					<slot v-if="!groups(key).length" name="empty" :tab="key" />

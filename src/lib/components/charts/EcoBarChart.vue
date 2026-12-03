@@ -104,7 +104,7 @@ const fig = ref<HTMLElement | null>(null);
 const effForm = computed<BarChartForm>(() => props.form ?? (props.series?.length ? "stacked" : "columns"));
 const horizontal = computed(() => effForm.value === "horizontal");
 const W = useChartWidth(fig, () => (horizontal.value ? 554 : 900), () => props.width);
-const { active, open, close, onKeydown } = useChartHover((i) => emit("active-change", i));
+const { active, open, close, focus, tabindexOf, onKeydown } = useChartHover((i) => emit("active-change", i));
 
 const fmt = computed(() => props.valueFormat ?? defaultFormat);
 const capFmt = computed(() => props.capFormat ?? fmt.value);
@@ -422,12 +422,12 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Bar chart");
 							:width="r1(p.hit.w)"
 							:height="r1(p.hit.h)"
 							rx="6"
-							tabindex="0"
+							:tabindex="tabindexOf(i, pts.length)"
 							role="img"
 							:aria-label="p.label"
 							@pointerenter="open(i)"
 							@pointerleave="close"
-							@focus="open(i)"
+							@focus="focus(i)"
 							@blur="close"
 						/>
 					</g>

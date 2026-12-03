@@ -5,6 +5,8 @@
  * `read` settles it back. Order inside the body is fixed: title, unread dot, subtitle,
  * em-dash, preview — only the preview truncates.
  */
+import { useSlots } from "vue";
+import { useEcoId } from "../../composables/useEcoId";
 import type { EcoDataBadgeTone } from "./types";
 
 defineOptions({ name: "EcoListRow" });
@@ -58,6 +60,14 @@ function toggleStar() {
 	starred.value = !starred.value;
 }
 const name = () => props.title ?? "";
+/* With a `#title` slot the row's name is markup, not a string: the buttons are then named by their
+   own word plus the title element (`aria-labelledby` = self + title). */
+const slots = useSlots();
+const uid = useEcoId("lr");
+const titleId = `${uid}-t`;
+const starId = `${uid}-star`;
+const moreId = `${uid}-more`;
+const slotTitle = () => !!slots.title;
 </script>
 
 <template>
@@ -68,7 +78,9 @@ const name = () => props.title ?? "";
 			:class="{ 'is-on': starred }"
 			type="button"
 			:aria-pressed="starred"
-			:aria-label="`${starred ? 'Unstar' : 'Star'} ${name()}`"
+			:id="slotTitle() ? starId : undefined"
+			:aria-label="slotTitle() ? (starred ? 'Unstar' : 'Star') : `${starred ? 'Unstar' : 'Star'} ${name()}`"
+			:aria-labelledby="slotTitle() ? `${starId} ${titleId}` : undefined"
 			@click.stop="toggleStar"
 			@keydown.stop
 		>
@@ -78,7 +90,7 @@ const name = () => props.title ?? "";
 			<span v-if="initials" class="avatar avatar--sm" aria-hidden="true">{{ initials }}</span>
 		</slot>
 		<span class="listrow__b">
-			<span class="listrow__t"><slot name="title">{{ title }}</slot></span>
+			<span class="listrow__t" :id="slotTitle() ? titleId : undefined"><slot name="title">{{ title }}</slot></span>
 			<template v-if="!read"><span class="listrow__dot" aria-hidden="true"></span><span class="sr">Unread</span></template>
 			<span v-if="subtitle || $slots.subtitle" class="listrow__s"><slot name="subtitle">{{ subtitle }}</slot></span>
 			<template v-if="preview || $slots.preview">
@@ -98,7 +110,9 @@ const name = () => props.title ?? "";
 			type="button"
 			aria-haspopup="menu"
 			:aria-expanded="moreExpanded"
-			:aria-label="`Actions for ${name()}`"
+			:id="slotTitle() ? moreId : undefined"
+			:aria-label="slotTitle() ? 'Actions for' : `Actions for ${name()}`"
+			:aria-labelledby="slotTitle() ? `${moreId} ${titleId}` : undefined"
 			@click.stop="emit('more', $event)"
 			@keydown.stop
 		>

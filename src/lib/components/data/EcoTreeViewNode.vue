@@ -17,6 +17,7 @@ const props = defineProps<{
 	posinset: number;
 	ancestors: string[];
 }>();
+defineSlots<{ more?: (scope: { node: EcoTreeNode }) => unknown }>();
 
 const ctx = inject(TREE_CTX)!;
 const uid = useEcoId("tree");
@@ -138,7 +139,9 @@ function onItemClick() {
 						:setsize="node.children?.length ?? 0"
 						:posinset="i + 1"
 						:ancestors="childAncestors"
-					/>
+					>
+						<template v-if="$slots.more" #more="{ node: n }"><slot name="more" :node="n" /></template>
+					</EcoTreeViewNode>
 				</template>
 				<li v-if="node.more && node.state !== 'loading' && node.state !== 'error'" class="tree__state">
 					<p class="tree__msg">{{ node.more.message }}</p>

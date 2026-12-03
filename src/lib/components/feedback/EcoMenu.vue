@@ -179,7 +179,7 @@ defineExpose({ show, close, toggle });
 			:class="classes"
 			role="menu"
 			:aria-label="label"
-			:aria-labelledby="label ? undefined : triggerId"
+			:aria-labelledby="label || !$slots.trigger ? undefined : triggerId"
 			@keydown="onMenuKeydown"
 		>
 			<slot name="head">
