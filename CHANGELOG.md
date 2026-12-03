@@ -18,6 +18,10 @@
 - `EcoNumberField`: a typed figure outside `min`/`max` is now pulled back to the nearest bound when
   the field loses focus. Before, only the steppers and arrow keys respected the bounds, so a typed
   `400` in a field with `:max="40"` reached the model unchanged. Typing itself is not interrupted.
+- `EcoProgressSteps` (horizontal): a step takes `to`, a vue-router destination rendered through RouterLink
+  when the app has it installed (client-side navigation, server-rendered href; a string falls back to a
+  plain link without it). `reachable` marks an upcoming step the form lets people skip ahead to: with
+  `href` or `to` it links too, keeping its number. Complete steps link as before; the current step never does.
 
 ## 1.1.0 — 2026-12-03
 
