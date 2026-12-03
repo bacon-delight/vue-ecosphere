@@ -66,7 +66,7 @@ const shellRows = [
 	{ name: "#nav", type: "slot", description: "EcoNavSection and EcoNavItem children." },
 	{ name: "#sidebar-foot", type: "slot", description: "Content in the sidebar foot, before the rail button." },
 	{ name: "#topbar / #topbar-end", type: "slot", description: "Replace topbar__where; controls at the end of the topbar (notifications, account)." },
-	{ name: "default", type: "slot", description: "The work area: capped at --content-max with --page-x gutters." },
+	{ name: "default", type: "slot", description: "The work area: capped at --content-max, with the --page-x gutter on its left. Its content brings the right gutter: .work__top and .listpane carry it, and a free-form screen goes in a .page." },
 ];
 
 const itemRows = [

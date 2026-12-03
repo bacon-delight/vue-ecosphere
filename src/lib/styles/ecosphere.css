@@ -4678,7 +4678,7 @@ svg.urow__go{width:13px;height:13px}
 @keyframes mast-tight{to{padding-top:13px;padding-bottom:13px}}
 @keyframes mast-fade{to{opacity:0;margin-bottom:0;font-size:0;height:0}}
 @keyframes mast-name{to{font-size:16px}}
-.page{flex:1;min-width:0;padding:22px 0 64px}
+.page{flex:1;min-width:0;padding:22px var(--page-x) 64px 0}
 .ptop{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
      padding-bottom:20px}
 .ptitle{margin:5px 0 0;font-family:var(--font-display);font-weight:500;font-size:25px;line-height:1.14;

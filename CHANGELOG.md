@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `.page` (a free-form screen inside `EcoAppShell`) now carries the right `--page-x` gutter, like
+  `.work__top` and `.listpane`. The shell pads only the work area's left edge, so a page's content
+  ran to the right edge of the window. The AppShell docs now say which containers bring the gutter.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive
