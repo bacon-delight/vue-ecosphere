@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `EcoTabs` (and the notification tabs): a row of tabs wider than its container now scrolls
+  sideways inside it. Before, it ran past the card or screen edge, and on a phone the whole page
+  became wider than the screen. The baseline is now an inset shadow instead of a border, so the
+  active tab's 2px underline still shows in full inside the scrolling row. Tab labels no longer wrap.
+  The focus ring sits inside the tab, so the row does not clip it (header tabs clipped it before).
+
 ## 1.2.0 — 2026-12-03
 
 Fixes and additions found while moving the Logiforma apps onto Ecosphere.

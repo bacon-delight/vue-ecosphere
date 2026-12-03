@@ -165,7 +165,7 @@ const rows = [
 	>
 		<DemoBlock
 			title="Page tabs"
-			description="The screen's main views. Arrow keys, Home and End move between tabs; only the tab where acting is possible takes the filled notification count."
+			description="The screen's main views. Arrow keys, Home and End move between tabs; only the tab where acting is possible takes the filled notification count. A row wider than its container scrolls sideways instead of wrapping or widening the page."
 			:code="pageCode"
 			:react="pageCodeReact"
 			column
