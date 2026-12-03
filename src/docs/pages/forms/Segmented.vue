@@ -28,11 +28,25 @@ const counts = `<EcoSegmented v-model="stage" label="Stage" :options="[
   { label: 'Received', value: 'received', count: 78 },
   …
 ]" />`;
+const countsReact = `const [stage, setStage] = useState<string | null>("all");
+
+<EcoSegmented value={stage} onChange={setStage} label="Stage" options={[
+  { label: "All", value: "all", count: 268 },
+  { label: "Received", value: "received", count: 78 },
+  …
+]} />`;
 const tight = `<EcoSegmented v-model="mark" label="Mark" tight :options="[
   { label: 'Present', value: 'present', mark: 'p' },
   { label: 'Absent', value: 'absent', mark: 'a' },
   { label: 'Late', value: 'late', mark: 'l' },
 ]" />`;
+const tightReact = `const [mark, setMark] = useState<string | null>("present");
+
+<EcoSegmented value={mark} onChange={setMark} label="Mark" tight options={[
+  { label: "Present", value: "present", mark: "p" },
+  { label: "Absent", value: "absent", mark: "a" },
+  { label: "Late", value: "late", mark: "l" },
+]} />`;
 
 const rows = [
 	{ name: "v-model", type: "string | number | null", default: "null", description: "The chosen value — options are mutually exclusive." },
@@ -51,11 +65,11 @@ const rows = [
 		summary="A filter over one dimension where the options are few, exclusive, and worth seeing at once."
 		:components="['EcoSegmented']"
 	>
-		<DemoBlock title="Stages, with the count inside each option" :code="counts" column>
+		<DemoBlock title="Stages, with the count inside each option" :code="counts" :react="countsReact" column>
 			<div><EcoSegmented v-model="stage" label="Stage" :options="stages" /></div>
 			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(stage) }}</code></p>
 		</DemoBlock>
-		<DemoBlock title="seg--tight, with the three register marks" :code="tight">
+		<DemoBlock title="seg--tight, with the three register marks" :code="tight" :react="tightReact">
 			<EcoSegmented v-model="rowA" label="Mark" tight :options="marks" />
 			<EcoSegmented v-model="rowB" label="Mark" tight :options="marks" />
 			<EcoSegmented v-model="rowC" label="Mark" tight :options="marks" />

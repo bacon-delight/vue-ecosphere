@@ -10,10 +10,17 @@ const reminder = ref("");
 
 const field = `<EcoTimePicker v-model="sendAt" label="Send at" hint="Your timezone, GMT+5:30."
   start="08:00" end="14:00" :step="30" first />`;
+const fieldReact = `const [sendAt, setSendAt] = useState("09:30");
+
+<EcoTimePicker value={sendAt} onChange={setSendAt} label="Send at" hint="Your timezone, GMT+5:30."
+  start="08:00" end="14:00" step={30} first />`;
 const empty = `<EcoTimePicker v-model="reminder" label="Reminder" placeholder="HH:MM AM" first />`;
+const emptyReact = `const [reminder, setReminder] = useState("");
+
+<EcoTimePicker value={reminder} onChange={setReminder} label="Reminder" placeholder="HH:MM AM" first />`;
 
 const rows = [
-	{ name: "v-model", type: "string", default: '""', description: "24-hour HH:mm. The field shows 09:30 AM and stays typeable." },
+	{ name: "v-model", type: "string", default: '""', description: "24-hour HH:mm. The field shows 09:30 AM and stays typeable.", react: { description: "24-hour HH:mm (defaultValue when uncontrolled). The field shows 09:30 AM and stays typeable; a typed time commits on the native change event (blur or Enter)." } },
 	{ name: "v-model:open", type: "boolean", default: "false", description: "Whether the list is open." },
 	{ name: "step", type: "number", default: "30", description: "Minutes between options." },
 	{ name: "start / end", type: "string", default: '"08:00" / "18:00"', description: "First and last option, HH:mm. Offer the times people actually pick." },
@@ -33,7 +40,7 @@ const rows = [
 		<DemoBlock
 			title="Time field"
 			description="Times are banded Morning and Afternoon. Type any time the list does not hold."
-			:code="field"
+			:code="field" :react="fieldReact"
 			column
 		>
 			<div style="max-width: 240px; min-height: 330px">
@@ -41,7 +48,7 @@ const rows = [
 				<p class="caption" style="margin-top: 12px">Value: <code class="doc-code-inline">{{ JSON.stringify(sendAt) }}</code></p>
 			</div>
 		</DemoBlock>
-		<DemoBlock title="Empty" :code="empty" column>
+		<DemoBlock title="Empty" :code="empty" :react="emptyReact" column>
 			<div style="max-width: 240px; min-height: 330px">
 				<EcoTimePicker v-model="reminder" label="Reminder" placeholder="HH:MM AM" first />
 				<p class="caption" style="margin-top: 12px">Value: <code class="doc-code-inline">{{ JSON.stringify(reminder) }}</code></p>

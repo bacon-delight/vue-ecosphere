@@ -125,6 +125,20 @@ const code = `<EcoTreeView
 
 // nodes: ancestors carry path: true, the current node current: true;
 // a branch not loaded yet has hasChildren: true and state: "loading" | "error" | "empty" while it loads.`;
+const codeReact = `const [expanded, setExpanded] = useState(["north", "leeds"]);
+
+<EcoTreeView
+  label="Hierarchy of North region"
+  nodes={nodes}
+  expanded={expanded}
+  onExpandedChange={setExpanded}
+  onToggle={(node, open) => { if (open) loadChildren(node); }}
+  onRetry={loadChildren}
+  onMore={appendPage}
+/>
+
+// nodes: ancestors carry path: true, the current node current: true;
+// a branch not loaded yet has hasChildren: true and state: "loading" | "error" | "empty" while it loads.`;
 
 const pickCode = `<p class="caption" id="pickLabel">Move 12 vehicles to</p>
 <EcoTreeView
@@ -133,6 +147,19 @@ const pickCode = `<p class="caption" id="pickLabel">Move 12 vehicles to</p>
   :nodes="depots"
   v-model:expanded="open"
   v-model:selected="depot"
+/>`;
+const pickCodeReact = `const [open, setOpen] = useState(["p-leeds"]);
+const [depot, setDepot] = useState<string | string[] | null>("p-kirk");
+
+<p className="caption" id="pickLabel">Move 12 vehicles to</p>
+<EcoTreeView
+  selectable
+  labelledby="pickLabel"
+  nodes={depots}
+  expanded={open}
+  onExpandedChange={setOpen}
+  selected={depot}
+  onSelectedChange={setDepot}
 />`;
 
 const props = [
@@ -159,7 +186,7 @@ const props = [
 		<DemoBlock
 			title="Ancestor path, current node and loaded branches"
 			description="Open York (it loads) or Hull (it fails once; Retry). “Show 2 more” appends a page, including a branch that comes back empty."
-			:code="code"
+			:code="code" :react="codeReact"
 			column
 		>
 			<section class="card" aria-label="Hierarchy" style="max-width: 640px">
@@ -185,7 +212,7 @@ const props = [
 		<DemoBlock
 			title="Selection widget"
 			description="Tab into the tree, then use the arrow keys: Right opens or moves in, Left closes or moves to the parent, Enter or Space selects."
-			:code="pickCode"
+			:code="pickCode" :react="pickCodeReact"
 			column
 		>
 			<div class="card" style="padding: 12px 8px; max-width: 360px">

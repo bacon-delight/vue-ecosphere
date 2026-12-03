@@ -32,6 +32,26 @@ const emphasis = `<EcoLineChart
   caption="Eleven in October, down from twenty-two in April."
 />`;
 
+const threeReact = `<EcoLineChart
+  labels={["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]}
+  series={[
+    { name: "Replied", values: [42, 48, 45, 58, 62, 71, 69, 78] },
+    { name: "Awaiting review", values: [30, 28, 33, 31, 36, 34, 38, 41] },
+    { name: "Blocked", values: [18, 22, 16, 19, 14, 12, 15, 11] },
+  ]}
+  title="Requests by outcome"
+  subtitle="March – October"
+/>`;
+
+const emphasisReact = `<EcoLineChart
+  labels={months}
+  series={series}
+  emphasis="Blocked"
+  title="Blocked requests"
+  subtitle="The one series the story is about; the rest are context"
+  caption="Eleven in October, down from twenty-two in April."
+/>`;
+
 const rows = [
 	{ name: "labels", type: "string[]", description: "x labels, thinned to the width." },
 	{ name: "series", type: "ChartSeries[]", description: "Two to four series in slot order. One y-axis only." },
@@ -53,10 +73,10 @@ const rows = [
 		summary="Change over time: a 2px line per series, a dot on the last point and the value beside it."
 		:components="['EcoLineChart']"
 	>
-		<DemoBlock title="Three series" description="Label the end of each line rather than every point; the axis carries the rest. Focus a month for every series' value." :code="three" column>
+		<DemoBlock title="Three series" description="Label the end of each line rather than every point; the axis carries the rest. Focus a month for every series' value." :code="three" :react="threeReact" column>
 			<EcoLineChart :labels="months" :titles="titles" :series="series" title="Requests by outcome" subtitle="March – October" aria-label="Requests by outcome, March to October" />
 		</DemoBlock>
-		<DemoBlock title="Emphasis" description="One line in its slot colour, the rest in --text-disabled: almost always clearer than several colours competing." :code="emphasis" column>
+		<DemoBlock title="Emphasis" description="One line in its slot colour, the rest in --text-disabled: almost always clearer than several colours competing." :code="emphasis" :react="emphasisReact" column>
 			<EcoLineChart
 				:labels="months"
 				:titles="titles"

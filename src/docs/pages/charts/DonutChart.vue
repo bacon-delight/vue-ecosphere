@@ -38,6 +38,28 @@ const ratioCode = `<EcoDonutChart
   subtitle="Resets on the 1st"
 />`;
 
+const totalCodeReact = `<EcoDonutChart
+  data={[
+    { label: "Replied", value: 38 },
+    { label: "Awaiting review", value: 24 },
+    { label: "Closed", value: 19 },
+    { label: "Blocked", value: 12 },
+    { label: "Draft", value: 7 },
+  ]}
+  centerLabel="Requests"
+  title="Requests by outcome"
+  subtitle="August"
+/>`;
+const ratioCodeReact = `<EcoDonutChart
+  data={[{ label: "Used", value: 360 }, { label: "Remaining", value: 140, slot: "rest" }]}
+  total="72%"
+  centerLabel="of 500"
+  legendValue="value"
+  size={200}
+  title="Plan usage"
+  subtitle="Resets on the 1st"
+/>`;
+
 const rows = [
 	{ name: "data", type: "ChartSlice[]", description: "Label, value and optional slot per slice (six at most)." },
 	{ name: "total", type: "string | number", default: "the sum", description: "The figure in the hole (donut__n): the total, or the one ratio the ring is about." },
@@ -58,12 +80,12 @@ const rows = [
 		summary="A pie with its middle given back: the same part-to-whole reading, plus room for the total the slices add up to."
 		:components="['EcoDonutChart']"
 	>
-		<DemoBlock title="Donut with a total" description="The centre figure takes --font-num like every other number, and it is never a decoration." :code="totalCode">
+		<DemoBlock title="Donut with a total" description="The centre figure takes --font-num like every other number, and it is never a decoration." :code="totalCode" :react="totalCodeReact">
 			<div style="width: 320px">
 				<EcoDonutChart :data="outcomes" center-label="Requests" title="Requests by outcome" subtitle="August" aria-label="Share of requests by outcome" />
 			</div>
 		</DemoBlock>
-		<DemoBlock title="One ratio" description="Pick the donut over a meter when the remainder matters as much as the used part; the remainder takes s-rest." :code="ratioCode">
+		<DemoBlock title="One ratio" description="Pick the donut over a meter when the remainder matters as much as the used part; the remainder takes s-rest." :code="ratioCode" :react="ratioCodeReact">
 			<div style="width: 320px">
 				<EcoDonutChart :data="usage" total="72%" center-label="of 500" legend-value="value" :size="200" title="Plan usage" subtitle="Resets on the 1st" aria-label="Plan usage" />
 			</div>

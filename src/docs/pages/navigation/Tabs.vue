@@ -48,6 +48,22 @@ const views = [
 <EcoTabs v-model="view" :items="views" size="page" label="Views">
   <template #panel>…the {{ view }} list…</template>
 </EcoTabs>`;
+const pageCodeReact = `const [view, setView] = useState("open");
+const views = [
+  { key: "open", label: "Open", count: 12, notify: true },
+  { key: "scheduled", label: "Scheduled", count: 4 },
+  { key: "closed", label: "Closed", count: 248 },
+  { key: "archived", label: "Archived" },
+];
+
+<EcoTabs
+  value={view}
+  onChange={setView}
+  items={views}
+  size="page"
+  label="Views"
+  renderPanel={() => <>…the {view} list…</>}
+/>`;
 
 const sectionCode = `<EcoTabs v-model="section" :items="[
   { key: 'activity', label: 'Activity', count: 3, notify: true },
@@ -58,12 +74,32 @@ const sectionCode = `<EcoTabs v-model="section" :items="[
   <template #panel-details>…</template>
   <template #panel-history>…</template>
 </EcoTabs>`;
+const sectionCodeReact = `<EcoTabs
+  value={section}
+  onChange={setSection}
+  label="Sections"
+  items={[
+    { key: "activity", label: "Activity", count: 3, notify: true },
+    { key: "details", label: "Details" },
+    { key: "history", label: "History", count: 26 },
+  ]}
+  renderPanel={{
+    activity: () => <>…</>,
+    details: () => <>…</>,
+    history: () => <>…</>,
+  }}
+/>`;
 
 const plainCode = `<EcoTabs v-model="tab" size="page" label="Views" :items="[
   { key: 'overview', label: 'Overview' },
   { key: 'usage', label: 'Usage' },
   { key: 'billing', label: 'Billing' },
 ]" />`;
+const plainCodeReact = `<EcoTabs value={tab} onChange={setTab} size="page" label="Views" items={[
+  { key: "overview", label: "Overview" },
+  { key: "usage", label: "Usage" },
+  { key: "billing", label: "Billing" },
+]} />`;
 
 const linkCode = `<!-- Every item has an href: renders nav.tabs with a.tab and aria-current="page" -->
 <EcoTabs v-model="tab" size="page" label="Record" :items="[
@@ -74,14 +110,28 @@ const linkCode = `<!-- Every item has an href: renders nav.tabs with a.tab and a
 ]">
   <template #panel-summary><dl class="kv">…</dl></template>
 </EcoTabs>`;
+const linkCodeReact = `{/* Every item has an href: renders nav.tabs with a.tab and aria-current="page" */}
+<EcoTabs
+  value={tab}
+  onChange={setTab}
+  size="page"
+  label="Record"
+  items={[
+    { key: "summary", label: "Summary", icon: "file-list-3-line", href: "/accounts/42" },
+    { key: "vehicles", label: "Vehicles", icon: "car-line", href: "/accounts/42/vehicles", count: "1,204" },
+    { key: "drivers", label: "Drivers", icon: "steering-2-line", href: "/accounts/42/drivers", count: 986 },
+    { key: "billing", label: "Billing", icon: "bill-line", href: "/accounts/42/billing" },
+  ]}
+  renderPanel={{ summary: () => <dl className="kv">…</dl> }}
+/>`;
 
 const rows = [
 	{ name: "items", type: "EcoTabItem[]", description: "{ key, label, count?, notify?, icon?, href?, disabled? }. notify renders the count as badge--notification (one tab per row at most)." },
-	{ name: "v-model", type: "string", default: "first tab", description: "Key of the active tab." },
+	{ name: "v-model", type: "string", default: "first tab", description: "Key of the active tab.", react: { name: "value / defaultValue / onChange", description: "Key of the active tab; onChange(key) fires when it changes." } },
 	{ name: "size", type: '"page" | "section"', default: '"section"', description: "page → tabs--page for the screen's main views; section tabs share the width equally." },
 	{ name: "label", type: "string", description: "Accessible name of the row." },
-	{ name: "#panel-<key> / #panel", type: "slot", description: "Content in tabpanel under the row, 16px clear of the rule." },
-	{ name: "@change", type: "(key: string) => void", description: "Fires when the active tab changes." },
+	{ name: "#panel-<key> / #panel", type: "slot", description: "Content in tabpanel under the row, 16px clear of the rule.", react: { name: "renderPanel", type: "((scope: { item }) => ReactNode) | Record<string, (scope: { item }) => ReactNode>", description: "Content in tabpanel under the row, 16px clear of the rule: one function for every tab, or a record of functions by tab key." } },
+	{ name: "@change", type: "(key: string) => void", description: "Fires when the active tab changes.", react: false as const },
 ];
 </script>
 
@@ -96,6 +146,7 @@ const rows = [
 			title="Page tabs"
 			description="The screen's main views. Arrow keys, Home and End move between tabs; only the tab where acting is possible takes the filled notification count."
 			:code="pageCode"
+			:react="pageCodeReact"
 			column
 		>
 			<div>
@@ -109,7 +160,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Section tabs" description="Two to four short sections inside a card or a drawer." :code="sectionCode" column>
+		<DemoBlock title="Section tabs" description="Two to four short sections inside a card or a drawer." :code="sectionCode" :react="sectionCodeReact" column>
 			<div>
 				<EcoTabs v-model="section" :items="sections" label="Sections" style="margin-top: 0">
 					<template #panel-activity><p class="body-sm" style="margin: 0">3 new replies since your last visit.</p></template>
@@ -119,7 +170,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="No counts" :code="plainCode" column>
+		<DemoBlock title="No counts" :code="plainCode" :react="plainCodeReact" column>
 			<EcoTabs v-model="plainTab" :items="plain" size="page" label="Views" />
 		</DemoBlock>
 
@@ -127,6 +178,7 @@ const rows = [
 			title="Links to views, with icons and a panel"
 			description="When each view is worth a URL, give every tab an href: the row becomes nav.tabs with aria-current, and the browser history does the rest."
 			:code="linkCode"
+			:react="linkCodeReact"
 			column
 		>
 			<div>

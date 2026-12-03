@@ -41,13 +41,37 @@ const narrow = `<div style="width:360px">
   <EcoDivergingBarChart :data="data" :height="216" … />
 </div>`;
 
+const codeReact = `<EcoDivergingBarChart
+  data={[
+    { label: "May", year: 2025, over: 4200, under: 1800, title: "May 2025" },
+    { label: "Jun", year: 2025, over: 0, under: 7600, title: "June 2025" },
+    …
+    { label: "Oct", year: 2026, over: 9800, under: 2600, title: "October 2026" },
+  ]}
+  overLabel="Over budget"
+  underLabel="Under budget"
+  valueFormat={(v) => "$" + v.toLocaleString("en-US")}
+  tickFormat={(v) => "$" + v / 1000 + "k"}
+  title="Spend against budget"
+  subtitle="By month, May 2025 – October 2026"
+/>`;
+
+const narrowReact = `<div style={{ width: 360 }}>
+  <EcoDivergingBarChart data={data} height={216} … />
+</div>`;
+
 const rows = [
 	{ name: "data", type: "DivergingDatum[]", description: "Per period: label, both amounts as positive numbers, the year and a long title." },
 	{ name: "overLabel / underLabel", type: "string", default: '"Over budget" / "Under budget"', description: "Words for each side, used in the legend, the tooltip and every hit label." },
 	{ name: "valueFormat", type: "(v: number) => string", description: "Full figures (“$15,800”)." },
 	{ name: "tickFormat", type: "(v: number) => string", description: "Unsigned tick figures; the chart adds + and a true minus." },
 	{ name: "height / width", type: "number", default: "240 / measured", description: "viewBox size; labels thin from the measured width, counted back from the latest." },
-	{ name: "title / subtitle / caption / ariaLabel", type: "string", description: "Head, closing chart__sub and the svg label. Slot actions holds the Chart | Table toggle." },
+	{
+		name: "title / subtitle / caption / ariaLabel",
+		type: "string",
+		description: "Head, closing chart__sub and the svg label. Slot actions holds the Chart | Table toggle.",
+		react: { description: "Head, closing chart__sub and the svg label. The actions prop (ReactNode) holds the Chart | Table toggle." },
+	},
 	{ name: "emptyTitle / emptyText", type: "string", description: "chart__empty when there is no data." },
 ];
 </script>
@@ -62,7 +86,7 @@ const rows = [
 		<DemoBlock
 			title="Over and under, by month"
 			description="Over in s1, under in s6: one blue and one neutral, never red and green. A tiny amount still draws a 3px stub; the exact figure is in the tooltip."
-			:code="code"
+			:code="code" :react="codeReact"
 			column
 		>
 			<EcoDivergingBarChart
@@ -73,7 +97,7 @@ const rows = [
 				subtitle="By month, May 2025 – October 2026"
 			/>
 		</DemoBlock>
-		<DemoBlock title="Narrow and empty" description="At 360px every third month is labelled and the legend wraps." :code="narrow">
+		<DemoBlock title="Narrow and empty" description="At 360px every third month is labelled and the legend wraps." :code="narrow" :react="narrowReact">
 			<div style="display: flex; flex-wrap: wrap; gap: 24px; width: 100%; align-items: flex-start">
 				<div style="width: 360px; max-width: 100%">
 					<EcoDivergingBarChart :data="data" :height="216" :value-format="usd" :tick-format="usdK" title="Spend against budget" subtitle="At 360px: every third month" />

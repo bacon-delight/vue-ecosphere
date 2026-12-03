@@ -55,11 +55,44 @@ const empty = `<section class="card" aria-labelledby="chT">
   </div>
 </section>`;
 
+const topReact = `const [expanded, setExpanded] = useState(false);
+
+<section className="card" aria-labelledby="plT">
+  <div className="card__head"><div>
+    <h3 className="card-title" id="plT">Revenue by product line, May</h3>
+    <p className="caption">Before tax. Shares are of all revenue in the month.</p>
+  </div></div>
+  <div className="card__body">
+    <EcoBarList expanded={expanded} onExpandedChange={setExpanded} items={lines} limit={5} noun="product lines" />
+  </div>
+</section>`;
+
+const linksReact = `<EcoBarList items={[
+  { name: "North", href: "#north", detail: "14 stores · 21,960 orders", value: 2.1, display: "$2.10M", share: "43.6%" },
+  …
+]} />`;
+
+const groupsReact = `<EcoBarList title="Increases" items={ups} showShare={false} scaleMax={182} />
+<EcoBarList title="Decreases" items={downs} showShare={false} scaleMax={182} />`;
+
+const emptyReact = `<section className="card" aria-labelledby="chT">
+  <div className="card__head"><div><h3 className="card-title" id="chT">Revenue by sales channel, May</h3></div></div>
+  <div className="card__body">
+    <EcoBarList items={[]} emptyText="No sales recorded for this store in May." />
+  </div>
+</section>`;
+
 const rows = [
 	{ name: "items", type: "BarListItem[]", description: "Rows in rank order: name, detail, value, display, share, href." },
 	{ name: "title", type: "string", description: "Group title (h4.barlist__t) for two related rankings." },
 	{ name: "limit", type: "number", description: "Show the top N and a “Show all” disclosure button." },
-	{ name: "v-model:expanded", type: "boolean", default: "false", description: "Whether every row is shown." },
+	{
+		name: "v-model:expanded",
+		type: "boolean",
+		default: "false",
+		description: "Whether every row is shown.",
+		react: { description: "Whether every row is shown. Leave both out, or pass defaultExpanded, and the list keeps its own state." },
+	},
 	{ name: "noun", type: "string", default: '"items"', description: "Footer caption: “Top 5 of 9 product lines”." },
 	{ name: "total", type: "number", description: "The whole the computed shares are of, including rows not shown." },
 	{ name: "showShare", type: "boolean", default: "true", description: "Leave the share out where it means nothing, as with changes." },
@@ -76,7 +109,7 @@ const rows = [
 		summary="A ranked list of named values: a two-line label, the value, its share of the total and a bar scaled to the largest item."
 		:components="['EcoBarList']"
 	>
-		<DemoBlock title="Top 5 of 9, with share and Show all" description="The order is the ranking, so it is a real ol. The share column is of the whole month, including the rows not shown." :code="top">
+		<DemoBlock title="Top 5 of 9, with share and Show all" description="The order is the ranking, so it is a real ol. The share column is of the whole month, including the rows not shown." :code="top" :react="topReact">
 			<section class="card" aria-labelledby="doc-plT" style="width: 420px; max-width: 100%">
 				<div class="card__head">
 					<div>
@@ -89,7 +122,7 @@ const rows = [
 				</div>
 			</section>
 		</DemoBlock>
-		<DemoBlock title="Each row a link" description="Link the name only, not the value or the bar." :code="links">
+		<DemoBlock title="Each row a link" description="Link the name only, not the value or the bar." :code="links" :react="linksReact">
 			<section class="card" aria-labelledby="doc-rgT" style="width: 420px; max-width: 100%">
 				<div class="card__head">
 					<div>
@@ -100,7 +133,7 @@ const rows = [
 				<div class="card__body"><EcoBarList :items="regions" /></div>
 			</section>
 		</DemoBlock>
-		<DemoBlock title="Two groups with a signed change, no share" description="Sign every value with a true minus and scale both groups to the largest absolute change." :code="groups">
+		<DemoBlock title="Two groups with a signed change, no share" description="Sign every value with a true minus and scale both groups to the largest absolute change." :code="groups" :react="groupsReact">
 			<section class="card" aria-labelledby="doc-mvT" style="width: 420px; max-width: 100%">
 				<div class="card__head">
 					<div>
@@ -114,7 +147,7 @@ const rows = [
 				</div>
 			</section>
 		</DemoBlock>
-		<DemoBlock title="Empty" description="Say what is missing and for when." :code="empty">
+		<DemoBlock title="Empty" description="Say what is missing and for when." :code="empty" :react="emptyReact">
 			<section class="card" aria-labelledby="doc-chT" style="width: 420px; max-width: 100%">
 				<div class="card__head">
 					<div><h3 id="doc-chT" class="card-title">Revenue by sales channel, May</h3></div>

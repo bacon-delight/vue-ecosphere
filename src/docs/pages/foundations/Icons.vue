@@ -38,6 +38,11 @@ const usage = `<EcoIcon name="add-line" />                    <!-- decorative: a
 
 <!-- or the raw markup -->
 <i class="ri-add-line" aria-hidden="true"></i>`;
+const usageReact = `<EcoIcon name="add-line" />                           {/* decorative: aria-hidden */}
+<EcoIcon name="error-warning-line" label="Warning" /> {/* meaningful: role="img" */}
+
+{/* or the raw markup */}
+<i className="ri-add-line" aria-hidden="true"></i>`;
 
 const rows = [
 	{ name: "name", type: "string", description: "Required. RemixIcon name without ri- (a full ri-… name also works)." },
@@ -56,6 +61,7 @@ const rows = [
 			title="Using EcoIcon"
 			description="The glyph inherits colour and size from its parent, so an icon never carries its own colour rule: 16px in a btn, 14px in a btn--sm, 18px in an iconbtn, 38px in an empty__ico. Give an icon-only control an aria-label. Never inline an SVG for an icon."
 			:code="usage"
+			:react="usageReact"
 		>
 			<EcoIcon name="add-line" />
 			<span style="color: var(--warning); font-size: 20px"><EcoIcon name="error-warning-line" label="Warning" /></span>

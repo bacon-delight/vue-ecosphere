@@ -104,6 +104,30 @@ const code = `<EcoDataTable title="Organisation units" count="3 regions">
 
 // rows: { id, cells: { unit, kind, … }, href?, sub?, children?, hasChildren?,
 //         state?: "loading" | "error" | "empty", stateText?, more?: { message, label } }`;
+const codeReact = `const [expanded, setExpanded] = useState(["north", "leeds"]);
+
+<EcoDataTable title="Organisation units" count="3 regions">
+  <EcoTreeTable
+    expanded={expanded}
+    onExpandedChange={setExpanded}
+    caption="Organisation units. A row with a toggle lists its child units directly below it."
+    columns={columns}
+    rows={rows}
+    onToggle={(row, open) => { if (open) loadLevel(row); }}
+    onRetry={loadLevel}
+    onMore={appendPage}
+    renderCell={{
+      parent: ({ value }) => <a className="link" href="#">{String(value)}</a>,
+      status: ({ value }) => (
+        <span className={value === "Open" ? "badge badge--accent" : "badge badge--neutral"}>
+          <span className="badge__dot" aria-hidden="true"></span>{String(value)}</span>
+      ),
+    }}
+  />
+</EcoDataTable>
+
+// rows: { id, cells: { unit, kind, … }, href?, sub?, children?, hasChildren?,
+//         state?: "loading" | "error" | "empty", stateText?, more?: { message, label } }`;
 
 const props = [
 	{ name: "columns", type: "EcoTableColumn[]", description: "The first column is the name cell (th scope=row) with the toggle or spacer." },
@@ -128,7 +152,7 @@ const props = [
 		<DemoBlock
 			title="Nested rows"
 			description="Open York (it loads), Hull (it fails once; Retry) or South region. “Show 2 more” appends to North region, including a level that comes back empty."
-			:code="code"
+			:code="code" :react="codeReact"
 			column
 		>
 			<div style="width: 920px; max-width: 100%">

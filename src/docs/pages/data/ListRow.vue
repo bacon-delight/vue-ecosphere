@@ -36,20 +36,48 @@ const code = `<EcoListRows>
     @more="showMenu(r, $event)"
   />
 </EcoListRows>`;
+const codeReact = `<EcoListRows>
+  {rows.map((r) => (
+    <EcoListRow
+      key={r.id}
+      starred={r.starred}
+      onStarredChange={(starred) => update(r.id, { starred })}
+      initials={r.initials}
+      title={r.title}
+      subtitle={r.subtitle}
+      preview={r.preview}
+      status={r.status}
+      statusLabel={r.statusLabel}
+      statusDot={r.dot}
+      meta={r.meta}
+      read={r.read}
+      onOpen={() => open(r)}
+      onMore={(event) => showMenu(r, event)}
+    />
+  ))}
+</EcoListRows>`;
 
 const slotCode = `<EcoListRow title="Access log" subtitle="Unrecognised sign-in from a new device" initials="AL" read meta="9 Aug">
   <template #badge><span class="badge badge--danger"><span class="badge__dot" aria-hidden="true"></span>Needs review</span></template>
 </EcoListRow>`;
+const slotCodeReact = `<EcoListRow
+  title="Access log"
+  subtitle="Unrecognised sign-in from a new device"
+  initials="AL"
+  read
+  meta="9 Aug"
+  badge={<span className="badge badge--danger"><span className="badge__dot" aria-hidden="true"></span>Needs review</span>}
+/>`;
 
 const props = [
-	{ name: "title / subtitle / preview", type: "string", description: "The body in fixed order. Only the preview truncates. Slots of the same names override." },
-	{ name: "initials", type: "string", description: "Avatar initials. The #avatar slot overrides it." },
+	{ name: "title / subtitle / preview", type: "string", description: "The body in fixed order. Only the preview truncates. Slots of the same names override.", react: { type: "ReactNode", description: "The body in fixed order. Only the preview truncates. A node renders as given; the star and overflow buttons are named from title only when it is a string." } },
+	{ name: "initials", type: "string", description: "Avatar initials. The #avatar slot overrides it.", react: { description: "Avatar initials. The avatar prop (ReactNode) overrides it." } },
 	{ name: "read", type: "boolean", default: "false", description: "Settled row (is-read). Unread rows show the dot and an sr “Unread”." },
 	{ name: "v-model:starred", type: "boolean", default: "false", description: "The leading star toggle (aria-pressed)." },
 	{ name: "starrable", type: "boolean", default: "true", description: "Show the star toggle." },
-	{ name: "status / statusLabel", type: "StatusTone / string", description: "Status badge; or use the #badge slot." },
+	{ name: "status / statusLabel", type: "StatusTone / string", description: "Status badge; or use the #badge slot.", react: { description: "Status badge; or pass your own as the badge prop (ReactNode)." } },
 	{ name: "statusDot", type: "boolean", default: "true", description: "Show the badge dot." },
-	{ name: "meta", type: "string", description: "Time or date at the end." },
+	{ name: "meta", type: "string", description: "Time or date at the end.", react: { type: "ReactNode" } },
 	{ name: "selected", type: "boolean", default: "false", description: "Selected row (is-sel)." },
 	{ name: "moreButton / moreExpanded", type: "boolean", default: "true / false", description: "Overflow button and its aria-expanded while its menu is open." },
 	{ name: "@open", type: "(event) => void", description: "Row clicked, or Enter / Space while the row has focus." },
@@ -67,7 +95,7 @@ const props = [
 		<DemoBlock
 			title="Rows"
 			description="Unread by default; opening a row settles it to read. The row is a button: click it or press Enter. Star and overflow act on their own."
-			:code="code"
+			:code="code" :react="codeReact"
 			column
 		>
 			<EcoListRows>
@@ -90,7 +118,7 @@ const props = [
 			<p class="caption" aria-live="polite">{{ opened ? `Opened ${opened}` : "Open a row to mark it read." }}</p>
 		</DemoBlock>
 
-		<DemoBlock title="Badge slot" description="Pass any badge markup through the #badge slot." :code="slotCode" column>
+		<DemoBlock title="Badge slot" description="Pass any badge markup through the #badge slot." :code="slotCode" :react="slotCodeReact" column>
 			<EcoListRows>
 				<EcoListRow title="Access log" subtitle="Unrecognised sign-in from a new device" initials="AL" read meta="9 Aug">
 					<template #badge><span class="badge badge--danger"><span class="badge__dot" aria-hidden="true"></span>Needs review</span></template>

@@ -71,8 +71,32 @@ async function archive() {
   if (ok) await api.archive(ids);
 }
 <` + `/script>`;
+const askCodeReact = `// once, near the app root
+<EcoConfirmHost />
+
+// anywhere: a component, an event handler, a plain module
+import { useConfirm } from "react-ecosphere";
+const confirm = useConfirm();
+
+async function archive() {
+  const ok = await confirm({
+    title: "Archive 12 requests?",
+    text: "They leave the open list and stop sending reminders. You can restore them from Archived.",
+    confirmLabel: "Archive requests",
+  });
+  if (ok) await api.archive(ids);
+}`;
 
 const asyncCode = `const ok = await confirm({
+  title: "Delete this report?",
+  text: "It disappears for everyone it was shared with. This cannot be undone.",
+  confirmLabel: "Delete report",
+  cancelLabel: "Keep it",
+  danger: true,
+  onConfirm: () => api.deleteReport(id), // commit shows loading; the dialog cannot be dismissed
+});
+if (ok) toast.success("Report deleted");`;
+const asyncCodeReact = `const ok = await confirm({
   title: "Delete this report?",
   text: "It disappears for everyone it was shared with. This cannot be undone.",
   confirmLabel: "Delete report",
@@ -96,9 +120,23 @@ const failCode = `const ok = await confirm({
     }
   },
 });`;
+const failCodeReact = `const ok = await confirm({
+  title: "Revoke Grace Kim’s access?",
+  text: "She is signed out everywhere and loses access to 4 workspaces at once.",
+  confirmLabel: "Revoke access",
+  danger: true,
+  onConfirm: async () => {
+    try {
+      await api.revoke(userId);
+    } catch (e) {
+      toast.danger("Access was not revoked", { description: "The directory did not answer. Nothing changed — try again." });
+      throw e; // keeps the dialog open: the user can retry or cancel
+    }
+  },
+});`;
 
 const rows = [
-	{ name: "useConfirm()", type: "(options) => Promise<boolean>", description: "Returns confirm(). It resolves true once confirmed (after onConfirm succeeds), false on Cancel, ×, Escape or the scrim. Questions queue and show one at a time." },
+	{ name: "useConfirm()", type: "(options) => Promise<boolean>", description: "Returns confirm(). It resolves true once confirmed (after onConfirm succeeds), false on Cancel, ×, Escape or the scrim. Questions queue and show one at a time.", react: { description: "Returns confirm(), the same function every time; call it from components, handlers or plain modules. It resolves true once confirmed (after onConfirm succeeds), false on Cancel, ×, Escape or the scrim. Questions queue and show one at a time." } },
 	{ name: "options.title", type: "string", description: "The question, as the dialog title: “Delete this report?”." },
 	{ name: "options.text", type: "string", description: "The subtitle: what happens, and for a destructive action what is lost." },
 	{ name: "options.confirmLabel", type: "string", description: "Required. The commit button: name the consequence (“Delete report”), never “OK”." },
@@ -120,6 +158,7 @@ const rows = [
 			title="Ask, then act"
 			description="The promise resolves true for the commit and false for every way out. Replaces Modal.confirm and a-popconfirm."
 			:code="askCode"
+			:react="askCodeReact"
 		>
 			<EcoButton icon="archive-line" @click="archive">Archive 12 requests</EcoButton>
 			<p v-if="archived !== null" class="caption" style="margin: 0; color: var(--text-secondary)">
@@ -131,6 +170,7 @@ const rows = [
 			title="Destructive, with the work inside"
 			description="Pass onConfirm and the commit shows its spinner while it runs; the dialog closes when it succeeds."
 			:code="asyncCode"
+			:react="asyncCodeReact"
 		>
 			<EcoButton variant="danger" icon="delete-bin-line" :disabled="deleted" @click="removeReport">Delete report</EcoButton>
 			<EcoButton v-if="deleted" variant="tertiary" size="sm" @click="deleted = false">Restore demo</EcoButton>
@@ -140,6 +180,7 @@ const rows = [
 			title="When it fails"
 			description="Throw from onConfirm to keep the dialog open. Say what went wrong yourself, with a toast; the user retries or cancels. This demo fails once, then succeeds."
 			:code="failCode"
+			:react="failCodeReact"
 		>
 			<EcoButton variant="danger" size="sm" icon="user-forbid-line" @click="revoke">Revoke access</EcoButton>
 		</DemoBlock>

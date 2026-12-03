@@ -12,10 +12,21 @@ const filterOn = ref(false);
 
 const page = `<EcoSearchField v-model="q" placeholder="Search requests, owners, or destinations"
   label="Search requests" @search="(v) => (searched = v)" />`;
+const pageReact = `const [q, setQ] = useState("");
+const [searched, setSearched] = useState("");
+
+<EcoSearchField value={q} onChange={setQ} placeholder="Search requests, owners, or destinations"
+  label="Search requests" onSearch={setSearched} />`;
 
 const finder = `<EcoSearchField v-model="f" variant="finder" placeholder="Filter requests"
   label="Filter requests" filter-label="Filter requests" :filter-active="filterOn"
   @filter="filterOn = !filterOn" />`;
+const finderReact = `const [f, setF] = useState("");
+const [filterOn, setFilterOn] = useState(false);
+
+<EcoSearchField value={f} onChange={setF} variant="finder" placeholder="Filter requests"
+  label="Filter requests" filterLabel="Filter requests" filterActive={filterOn}
+  onFilter={() => setFilterOn((on) => !on)} />`;
 
 const rows = [
 	{ name: "v-model", type: "string", default: '""', description: "The query. The clear button shows only while it has a value (has-value)." },
@@ -28,7 +39,7 @@ const rows = [
 	{ name: "filterLabel", type: "string", default: '"Filter"', description: "Accessible name of the filter button." },
 	{ name: "@search", type: "(value: string) => void", description: "Enter in the field." },
 	{ name: "@clear / @filter", type: "() => void", description: "Clear button (or Escape) / filter button." },
-	{ name: "#filter", type: "slot", description: "Replace the filter button, e.g. with a menu trigger." },
+	{ name: "#filter", type: "slot", description: "Replace the filter button, e.g. with a menu trigger.", react: { name: "filterButton", type: "ReactNode" } },
 ];
 </script>
 
@@ -42,7 +53,7 @@ const rows = [
 		<DemoBlock
 			title="Page search"
 			description="Type and press Enter; Escape or the clear button empties it."
-			:code="page"
+			:code="page" :react="pageReact"
 			column
 		>
 			<EcoSearchField
@@ -54,7 +65,7 @@ const rows = [
 			<p class="caption">Last search: <code class="doc-code-inline">{{ JSON.stringify(searched) }}</code></p>
 		</DemoBlock>
 
-		<DemoBlock title="Finder" description="Sits inside a toolbar and carries its own filter button." :code="finder" column>
+		<DemoBlock title="Finder" description="Sits inside a toolbar and carries its own filter button." :code="finder" :react="finderReact" column>
 			<div style="width: 243px; max-width: 100%; display: flex">
 				<EcoSearchField
 					v-model="f"

@@ -78,18 +78,37 @@ const values = ref({ status: ["Pending", "Blocked", "In review", "Approved"], se
 <` + `/script>
 
 <EcoFilterChips v-model="values" :filters="filters" label="Filter requests" />`;
+const rowCodeReact = `const filters: EcoFilter[] = [
+  { key: "status", label: "Status", options: [{ label: "Pending", value: "Pending" }, …] },
+  { key: "destination", label: "Destination", options: […], noun: "destinations" },
+  { key: "seats", label: "Seats", kind: "range" },
+  { key: "owner", label: "Owner", options: owners, noun: "owners" },  // > 10 → search
+  { key: "reference", label: "Reference", kind: "exact", hint: "Enter one exact value. Case and spaces count." },
+  { key: "age", label: "Age (days)", kind: "range" },
+];
+const [values, setValues] = useState<EcoFilterValues>({ status: ["Pending", "Blocked", "In review", "Approved"], seats: { min: 10, max: 50 } });
+
+<EcoFilterChips value={values} onChange={setValues} filters={filters} label="Filter requests" />`;
 
 const applyCode = `<EcoFilterChips v-model="values" :filters="[
   { key: 'status', label: 'Status', apply: true, options: [...] },
   { key: 'owner', label: 'Owner', options: owners, noun: 'owners' },
 ]" />`;
+const applyCodeReact = `<EcoFilterChips
+  value={values}
+  onChange={setValues}
+  filters={[
+    { key: "status", label: "Status", apply: true, options: [...] },
+    { key: "owner", label: "Owner", options: owners, noun: "owners" },
+  ]}
+/>`;
 
 const rows = [
 	{ name: "filters", type: "EcoFilter[]", description: "{ key, label, kind?: 'options' | 'range' | 'exact', options?, noun?, apply?, hint? }, in the table's column order." },
 	{ name: "v-model", type: "Record<string, (string|number)[] | { min, max } | string>", default: "{}", description: "Current values by filter key; a cleared filter is removed." },
 	{ name: "label", type: "string", default: '"Filters"', description: "Accessible name of the row (role=group)." },
 	{ name: "clearAllLabel", type: "string", default: '"Clear filters"', description: "The link after the last chip, shown only while something is filtered." },
-	{ name: "@change", type: "(key, value) => void", description: "One filter changed." },
+	{ name: "@change", type: "(key, value) => void", description: "One filter changed.", react: { name: "onFilterChange", description: "One filter changed (onChange carries every value)." } },
 ];
 </script>
 
@@ -104,6 +123,7 @@ const rows = [
 			title="Filter row"
 			description="Open a chip: Status and Destination apply as each box is ticked; Owner has more than ten options, so it searches; Seats and Age take a range (try a minimum above the maximum); Reference takes one exact value."
 			:code="rowCode"
+			:react="rowCodeReact"
 			column
 		>
 			<div style="min-height: 520px">
@@ -116,6 +136,7 @@ const rows = [
 			title="Multi-select with Apply"
 			description="Add Apply only where each change costs a slow reload, and keep Clear all beside it."
 			:code="applyCode"
+			:react="applyCodeReact"
 			column
 		>
 			<div style="min-height: 380px">

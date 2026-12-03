@@ -11,11 +11,25 @@ const timeout = ref<number | null>(30);
 const retries = ref<number | null>(14);
 
 const plain = `<EcoNumberField v-model="qty" label="Quantity" hint="Whole units only." first />`;
+const plainReact = `const [qty, setQty] = useState<number | null>(12);
+
+<EcoNumberField value={qty} onChange={setQty} label="Quantity" hint="Whole units only." first />`;
 const stepper = `<EcoNumberField v-model="seats" label="Seats" stepper :min="1" first />`;
+const stepperReact = `const [seats, setSeats] = useState<number | null>(8);
+
+<EcoNumberField value={seats} onChange={setSeats} label="Seats" stepper min={1} first />`;
 const unit = `<EcoNumberField v-model="timeout" label="Timeout" stepper unit="sec"
   :min="5" :max="300" :step="5" hint="Between 5 and 300 seconds." first />`;
+const unitReact = `const [timeout, setTimeout] = useState<number | null>(30);
+
+<EcoNumberField value={timeout} onChange={setTimeout} label="Timeout" stepper unit="sec"
+  min={5} max={300} step={5} hint="Between 5 and 300 seconds." first />`;
 const range = `<EcoNumberField v-model="retries" label="Retries" stepper :min="0"
   :error="(retries ?? 0) > 10 ? 'Ten retries is the most this plan allows.' : undefined" first />`;
+const rangeReact = `const [retries, setRetries] = useState<number | null>(14);
+
+<EcoNumberField value={retries} onChange={setRetries} label="Retries" stepper min={0}
+  error={(retries ?? 0) > 10 ? "Ten retries is the most this plan allows." : undefined} first />`;
 
 const rows = [
 	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty." },
@@ -35,15 +49,15 @@ const rows = [
 		summary="An editable figure in tabular figures, with optional steppers and a unit inside the box."
 		:components="['EcoNumberField']"
 	>
-		<DemoBlock title="Number" description="A text input with inputmode=numeric, never type=number." :code="plain" column>
+		<DemoBlock title="Number" description="A text input with inputmode=numeric, never type=number." :code="plain" :react="plainReact" column>
 			<div style="max-width: 240px"><EcoNumberField v-model="qty" label="Quantity" hint="Whole units only." first /></div>
 			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(qty) }}</code></p>
 		</DemoBlock>
-		<DemoBlock title="Stepper" :code="stepper" column>
+		<DemoBlock title="Stepper" :code="stepper" :react="stepperReact" column>
 			<div style="max-width: 240px"><EcoNumberField v-model="seats" label="Seats" stepper :min="1" first /></div>
 			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(seats) }}</code></p>
 		</DemoBlock>
-		<DemoBlock title="With a unit" description="Step down to 5 and the down button disables." :code="unit" column>
+		<DemoBlock title="With a unit" description="Step down to 5 and the down button disables." :code="unit" :react="unitReact" column>
 			<div style="max-width: 240px">
 				<EcoNumberField
 					v-model="timeout"
@@ -58,7 +72,7 @@ const rows = [
 				/>
 			</div>
 		</DemoBlock>
-		<DemoBlock title="Out of range" description="Step below 11 to clear the error." :code="range" column>
+		<DemoBlock title="Out of range" description="Step below 11 to clear the error." :code="range" :react="rangeReact" column>
 			<div style="max-width: 240px">
 				<EcoNumberField
 					v-model="retries"

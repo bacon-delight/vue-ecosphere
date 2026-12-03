@@ -15,18 +15,28 @@ const reason = ref(
 );
 
 const basic = `<EcoTextarea v-model="notes" label="Notes" placeholder="What should the next person know?" first />`;
+const basicReact = `const [notes, setNotes] = useState("");
+
+<EcoTextarea value={notes} onChange={setNotes} label="Notes" placeholder="What should the next person know?" first />`;
 const counter = `<EcoTextarea v-model="summary" label="Summary" size="sm" :maxlength="140"
   hint="Shown at the top of the request." first />`;
+const counterReact = `const [summary, setSummary] = useState("Two checks are still running; the release is otherwise ready.");
+
+<EcoTextarea value={summary} onChange={setSummary} label="Summary" size="sm" maxLength={140}
+  hint="Shown at the top of the request." first />`;
 const long = `<EcoTextarea v-model="handover" label="Handover" size="lg" first />`;
+const longReact = `<EcoTextarea value={handover} onChange={setHandover} label="Handover" size="lg" first />`;
 const over = `<EcoTextarea v-model="reason" label="Reason" size="sm" :maxlength="120"
   :error="reason.length > 120 ? 'Trim it to 120 characters.' : undefined" first />`;
+const overReact = `<EcoTextarea value={reason} onChange={setReason} label="Reason" size="sm" maxLength={120}
+  error={reason.length > 120 ? "Trim it to 120 characters." : undefined} first />`;
 
 const rows = [
 	{ name: "v-model", type: "string", default: '""', description: "The text." },
 	{ name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "A sentence, a paragraph, a handover note." },
-	{ name: "maxlength", type: "number", description: "Shows the charcount, is-over past the limit. Not enforced natively." },
+	{ name: "maxlength", type: "number", description: "Shows the charcount, is-over past the limit. Not enforced natively.", react: { name: "maxLength", description: "Shows the charcount, is-over past the limit. Not enforced natively (never set on the <textarea>)." } },
 	{ name: "label / required / hint / error / invalid / first", type: "—", description: "Field props; the error replaces the hint." },
-	{ name: "placeholder / disabled / readonly / id", type: "—", description: "Native textarea attributes." },
+	{ name: "placeholder / disabled / readonly / id", type: "—", description: "Native textarea attributes.", react: { name: "placeholder / disabled / readOnly / id", description: "Native textarea attributes; other textarea props and the ref go to the <textarea>." } },
 ];
 </script>
 
@@ -37,7 +47,7 @@ const rows = [
 		summary="The multi-line field in three heights, with an optional counter."
 		:components="['EcoTextarea']"
 	>
-		<DemoBlock title="Textarea" :code="basic" column>
+		<DemoBlock title="Textarea" :code="basic" :react="basicReact" column>
 			<div style="max-width: 420px">
 				<EcoTextarea v-model="notes" label="Notes" placeholder="What should the next person know?" first />
 			</div>
@@ -45,20 +55,20 @@ const rows = [
 		<DemoBlock
 			title="With a counter"
 			description="Only where a real limit exists. Type to watch the count."
-			:code="counter"
+			:code="counter" :react="counterReact"
 			column
 		>
 			<div style="max-width: 420px">
 				<EcoTextarea v-model="summary" label="Summary" size="sm" :maxlength="140" hint="Shown at the top of the request." first />
 			</div>
 		</DemoBlock>
-		<DemoBlock title="Filled, long" :code="long" column>
+		<DemoBlock title="Filled, long" :code="long" :react="longReact" column>
 			<div style="max-width: 420px"><EcoTextarea v-model="handover" label="Handover" size="lg" first /></div>
 		</DemoBlock>
 		<DemoBlock
 			title="Over the limit"
 			description="The counter turns is-over and the fix goes in the error beside it. Trim the text to clear it."
-			:code="over"
+			:code="over" :react="overReact"
 			column
 		>
 			<div style="max-width: 420px">

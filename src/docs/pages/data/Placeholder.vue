@@ -9,8 +9,14 @@ const sizes = `<div class="crow">
   <EcoPlaceholder width="120px" height="80px" radius="var(--r-md)" />
   <EcoPlaceholder height="80px" radius="var(--r-md)" style="flex:1" />
 </div>`;
+const sizesReact = `<div className="crow">
+  <EcoPlaceholder width="30px" height="38px" radius="4px" />
+  <EcoPlaceholder width="120px" height="80px" radius="var(--r-md)" />
+  <EcoPlaceholder height="80px" radius="var(--r-md)" style={{ flex: 1 }} />
+</div>`;
 
 const scan = `<EcoPlaceholder caption="Scanned sheet · page 2 of 4 · question 3 and 4" />`;
+const scanReact = `<EcoPlaceholder caption="Scanned sheet · page 2 of 4 · question 3 and 4" />`;
 
 const rows = [
 	{ name: "width / height", type: "string", description: "CSS size. Omit to let the layout size it." },
@@ -30,6 +36,7 @@ const rows = [
 			title="ph — at three sizes"
 			description="A hatch reads as “nothing is here”; a grey box reads as “something is loading”. Use Skeleton for the second."
 			:code="sizes"
+			:react="sizesReact"
 			column
 		>
 			<div class="crow">
@@ -43,6 +50,7 @@ const rows = [
 			title="scan — a viewport with its caption plate"
 			description="The caption sits on an ink plate so white text clears 4.5:1 over a photographed page."
 			:code="scan"
+			:react="scanReact"
 			column
 		>
 			<EcoPlaceholder caption="Scanned sheet · page 2 of 4 · question 3 and 4" />

@@ -81,14 +81,36 @@ const liveCode = `<EcoProgressSteps
   ]"
   foot="Counts describe the current step. Earlier steps are inferred from the recorded stage, and no finish time is estimated."
 />`;
+const liveCodeReact = `<EcoProgressSteps
+  label="Catalogue import progress"
+  current={2}
+  steps={[
+    { title: "Upload the file" },
+    { title: "Read the pages" },
+    { title: "Extract prices",
+      description: "Find each product's price, unit and pack size, with the wording it came from.",
+      count: "312 of 480 rows read", done: 312, total: 480,
+      details: ["120 restored from saved progress", "Working on: pages 19–24"] },
+    { title: "Review changes" },
+    { title: "Publish the price list" },
+  ]}
+  foot="Counts describe the current step. Earlier steps are inferred from the recorded stage, and no finish time is estimated."
+/>`;
 
 const stateCode = `<!-- Stopped, waiting to retry and last reported are still the current step -->
 { title: 'Extract prices', state: 'error', count: '312 of 480 rows read', done: 312, total: 480,
   details: ['Page 21 could not be read. The rows read so far are saved.'] }
 { title: 'Extract prices', state: 'retry', … }   // with note="Waiting to retry from the last recorded step…"
 { title: 'Extract prices', state: 'stale', … }`;
+const stateCodeReact = `// Stopped, waiting to retry and last reported are still the current step
+{ title: "Extract prices", state: "error", count: "312 of 480 rows read", done: 312, total: 480,
+  details: ["Page 21 could not be read. The rows read so far are saved."] }
+{ title: "Extract prices", state: "retry", … }   // with note="Waiting to retry from the last recorded step…"
+{ title: "Extract prices", state: "stale", … }`;
 
 const queuedCode = `<EcoProgressSteps :steps="steps" note-icon="hourglass-line"
+  note="Waiting for a worker to start. Nothing has been read yet." />`;
+const queuedCodeReact = `<EcoProgressSteps steps={steps} noteIcon="hourglass-line"
   note="Waiting for a worker to start. Nothing has been read yet." />`;
 
 const hCode = `<EcoProgressSteps horizontal label="New price list" :current="step" :steps="[
@@ -98,6 +120,13 @@ const hCode = `<EcoProgressSteps horizontal label="New price list" :current="ste
   { title: 'Check prices' },
   { title: 'Publish' },
 ]" />`;
+const hCodeReact = `<EcoProgressSteps horizontal label="New price list" current={step} steps={[
+  { title: "Choose a supplier", href: "/price-lists/new/supplier" },
+  { title: "Upload the catalogue", href: "/price-lists/new/upload" },
+  { title: "Map the columns" },
+  { title: "Check prices" },
+  { title: "Publish" },
+]} />`;
 
 const rows = [
 	{ name: "steps", type: "EcoStep[]", description: "{ title, state?, description?, count?, done?, total?, details?, badge?, href? }. Only the current step shows description, count, bar and details." },
@@ -105,8 +134,8 @@ const rows = [
 	{ name: "step.state", type: '"done" | "current" | "upcoming" | "error" | "retry" | "stale" | "unknown"', description: "Explicit state. error = Stopped here, retry = Waiting to retry, stale = Last reported, unknown = Not recorded." },
 	{ name: "label", type: "string", description: "Accessible name of the list." },
 	{ name: "horizontal", type: "boolean", default: "false", description: "Numbered row for a multi-step form (steps--h in a nav). Complete steps with href become links." },
-	{ name: "note / noteIcon", type: "string", default: '— / "information-line"', description: "Explanation above the list when the markers cannot say it (#note slot)." },
-	{ name: "foot", type: "string", description: "What the counts cover, or when it finished (#foot slot)." },
+	{ name: "note / noteIcon", type: "string", default: '— / "information-line"', description: "Explanation above the list when the markers cannot say it (#note slot).", react: { type: "ReactNode / string", description: "Explanation above the list when the markers cannot say it: text or a node." } },
+	{ name: "foot", type: "string", description: "What the counts cover, or when it finished (#foot slot).", react: { type: "ReactNode", description: "What the counts cover, or when it finished: text or a node." } },
 ];
 </script>
 
@@ -121,6 +150,7 @@ const rows = [
 			title="Running: the current step, with live counts"
 			description="The live block stays in the DOM and changes its text, so screen readers announce it. The bar is drawn only from a real count."
 			:code="liveCode"
+			:react="liveCodeReact"
 			column
 		>
 			<div style="display: flex; gap: 8px; margin-bottom: 8px">
@@ -137,7 +167,7 @@ const rows = [
 			/>
 		</DemoBlock>
 
-		<DemoBlock title="Stopped at a step" :code="stateCode" column>
+		<DemoBlock title="Stopped at a step" :code="stateCode" :react="stateCodeReact" column>
 			<EcoProgressSteps style="max-width: 400px" label="Catalogue import progress" :current="2" :steps="stopped" />
 		</DemoBlock>
 
@@ -156,7 +186,7 @@ const rows = [
 			<EcoProgressSteps style="max-width: 400px" label="Catalogue import progress" :current="2" :steps="stale" />
 		</DemoBlock>
 
-		<DemoBlock title="Queued: not started yet" description="Every step is upcoming and none carries aria-current." :code="queuedCode" column>
+		<DemoBlock title="Queued: not started yet" description="Every step is upcoming and none carries aria-current." :code="queuedCode" :react="queuedCodeReact" column>
 			<EcoProgressSteps
 				style="max-width: 400px"
 				label="Catalogue import progress"
@@ -180,6 +210,7 @@ const rows = [
 			title="Horizontal: a five-step form"
 			description="Complete steps link back to their own URL. Below 640px only the current title shows."
 			:code="hCode"
+			:react="hCodeReact"
 			column
 		>
 			<EcoProgressSteps horizontal label="New price list" :current="formStep" :steps="formSteps" />

@@ -8,11 +8,19 @@ const bars = `<EcoMeter :value="82" />
 <EcoMeter :value="94" state="ok" />
 <EcoMeter :value="61" state="warn" />
 <EcoMeter :value="28" state="bad" />`;
+const barsReact = `<EcoMeter value={82} />
+<EcoMeter value={94} state="ok" />
+<EcoMeter value={61} state="warn" />
+<EcoMeter value={28} state="bad" />`;
 
 const rings = `<EcoMeter form="ring" :value="91" label="Attendance" />
 <EcoMeter form="ring" :value="96" state="ok" label="Fees cleared" />
 <EcoMeter form="ring" :value="64" state="warn" label="Papers set" />
 <EcoMeter form="ring" :value="31" state="bad" label="Rooms mapped" />`;
+const ringsReact = `<EcoMeter form="ring" value={91} label="Attendance" />
+<EcoMeter form="ring" value={96} state="ok" label="Fees cleared" />
+<EcoMeter form="ring" value={64} state="warn" label="Papers set" />
+<EcoMeter form="ring" value={31} state="bad" label="Rooms mapped" />`;
 
 const row = `<div class="lbr">
   <span class="lbr__b">
@@ -20,6 +28,13 @@ const row = `<div class="lbr">
     <span class="lbr__h">38 of 42 seats</span>
   </span>
   <EcoMeter :value="90" />
+</div>`;
+const rowReact = `<div className="lbr">
+  <span className="lbr__b">
+    <span className="lbr__n">Grade 9 · section D</span>
+    <span className="lbr__h">38 of 42 seats</span>
+  </span>
+  <EcoMeter value={90} />
 </div>`;
 
 const rows = [
@@ -42,6 +57,7 @@ const rows = [
 			title="Bar — in a row, beside its figure"
 			description="Attendance at 61% is a warning; 61% of the syllabus covered in October is not. Use state only where it means something."
 			:code="bars"
+			:react="barsReact"
 			column
 		>
 			<div style="display: flex; flex-direction: column; gap: 14px; max-width: 320px">
@@ -52,7 +68,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Ring — leading a card" description="The ring is self-labelling: the figure sits in the middle." :code="rings">
+		<DemoBlock title="Ring — leading a card" description="The ring is self-labelling: the figure sits in the middle." :code="rings" :react="ringsReact">
 			<div class="crow" style="gap: 24px">
 				<EcoMeter form="ring" :value="91" label="Attendance" />
 				<EcoMeter form="ring" :value="96" state="ok" label="Fees cleared" />
@@ -61,7 +77,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Bar inside a list row" description="Down a list, the bar keeps a fixed share of the row so every bar lines up." :code="row" column>
+		<DemoBlock title="Bar inside a list row" description="Down a list, the bar keeps a fixed share of the row so every bar lines up." :code="row" :react="rowReact" column>
 			<div style="max-width: 520px">
 				<div class="lbr">
 					<span class="lbr__b"><span class="lbr__n">Grade 9 · section D</span><span class="lbr__h">38 of 42 seats</span></span>

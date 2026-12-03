@@ -20,15 +20,27 @@ const footCode = `<div class="dtable">
       :page-sizes="[10, 25, 50, 100]" form="bar" prefix="Showing" />
   </div>
 </div>`;
+const footCodeReact = `<div className="dtable">
+  …table…
+  <div className="dtable__foot">
+    <EcoPagination page={page} onPageChange={setPage} pageSize={size} onPageSizeChange={setSize} total={187}
+      pageSizes={[10, 25, 50, 100]} form="bar" prefix="Showing" />
+  </div>
+</div>`;
 
 const barCode = `<EcoPagination v-model:page="page" v-model:page-size="size" :total="187"
   :page-sizes="[10, 25, 50, 100]" form="bar" />`;
+const barCodeReact = `<EcoPagination page={page} onPageChange={setPage} pageSize={size} onPageSizeChange={setSize} total={187}
+  pageSizes={[10, 25, 50, 100]} form="bar" />`;
 
 const listCode = `<EcoPagination v-model:page="page" :page-size="12" :total="44" />`;
+const listCodeReact = `<EcoPagination page={page} onPageChange={setPage} pageSize={12} total={44} />`;
 
 const compactCode = `<EcoPagination v-model:page="page" :page-size="25" :total="187" form="compact" />`;
+const compactCodeReact = `<EcoPagination page={page} onPageChange={setPage} pageSize={25} total={187} form="compact" />`;
 
 const jumpCode = `<EcoPagination v-model:page="page" :page-size="25" :total="187" form="bar" jump />`;
+const jumpCodeReact = `<EcoPagination page={page} onPageChange={setPage} pageSize={25} total={187} form="bar" jump />`;
 
 const rows = [
 	{ name: "total", type: "number", description: "Total number of items." },
@@ -39,7 +51,7 @@ const rows = [
 	{ name: "jump", type: "boolean", default: "false", description: "Shows the go-to-page field (pager__jump)." },
 	{ name: "prefix", type: "string", description: 'Text before the range, e.g. "Showing".' },
 	{ name: "sizeLabel / jumpLabel", type: "string", default: '"Rows" / "Go to"', description: "Labels of the two controls." },
-	{ name: "#count", type: "slot { from, to, total, page, pages }", description: "Replace the range text in pager__c." },
+	{ name: "#count", type: "slot { from, to, total, page, pages }", description: "Replace the range text in pager__c.", react: { type: "(scope: { from, to, total, page, pages }) => ReactNode" } },
 ];
 </script>
 
@@ -54,6 +66,7 @@ const rows = [
 			title="In a table footer"
 			description="Say the range and the total, not just the page number. At most seven page buttons; the rest elide with a gap."
 			:code="footCode"
+			:react="footCodeReact"
 		>
 			<div style="width: 760px; max-width: 100%">
 				<div class="dtable" style="border-radius: var(--r-lg)">
@@ -72,25 +85,25 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Full row" description="Change the rows per page: the reader stays on the rows they were reading." :code="barCode">
+		<DemoBlock title="Full row" description="Change the rows per page: the reader stays on the rows they were reading." :code="barCode" :react="barCodeReact">
 			<div style="width: 760px; max-width: 100%">
 				<EcoPagination v-model:page="barPage" v-model:page-size="barSize" :total="187" :page-sizes="[10, 25, 50, 100]" form="bar" />
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Under a list" description="Prev and next disable at the ends rather than disappearing, so the row keeps its width." :code="listCode">
+		<DemoBlock title="Under a list" description="Prev and next disable at the ends rather than disappearing, so the row keeps its width." :code="listCode" :react="listCodeReact">
 			<div style="width: 560px; max-width: 100%">
 				<EcoPagination v-model:page="listPage" :page-size="12" :total="44" />
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Compact" description="For a list with no numbers worth showing." :code="compactCode">
+		<DemoBlock title="Compact" description="For a list with no numbers worth showing." :code="compactCode" :react="compactCodeReact">
 			<div style="width: 300px">
 				<EcoPagination v-model:page="compactPage" :page-size="25" :total="187" form="compact" />
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="With go-to-page" description="Type a page and press Enter." :code="jumpCode">
+		<DemoBlock title="With go-to-page" description="Type a page and press Enter." :code="jumpCode" :react="jumpCodeReact">
 			<div style="width: 760px; max-width: 100%">
 				<EcoPagination v-model:page="jumpPage" :page-size="25" :total="187" form="bar" jump />
 			</div>

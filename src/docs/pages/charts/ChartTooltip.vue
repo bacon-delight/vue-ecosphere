@@ -54,6 +54,31 @@ const alone = `<EcoChartTooltip inline title="October 2026" total="$74,900" unit
 <!-- In your own chart: inside chart__fig, after the svg -->
 <EcoChartTooltip :open="active !== null" :anchor="{ x, y, half }" v-bind="card" @close="active = null" />`;
 
+const inChartReact = `// Every chart opens its own card on hover and focus; Escape closes it.
+<EcoBarChart
+  labels={year}
+  titles={yearTitles}
+  series={revenue}
+  valueFormat={(v) => "$" + v.toLocaleString("en-US")}
+  height={270}
+  title="Revenue by product family"
+/>`;
+
+const aloneReact = `<EcoChartTooltip inline title="October 2026" total="$74,900" unit="total" rows={[
+  { label: "Support", value: "$11,600", slot: 3 },
+  { label: "Services", value: "$22,100", slot: 2 },
+  { label: "Hardware", value: "$41,200", slot: 1 },
+]} />
+<EcoChartTooltip inline title="Week of 12 October" total="1,284" unit="requests" rows={lineRows /* key: "key" */} />
+<EcoChartTooltip inline title="December 2025" rows={signedRows} />
+<EcoChartTooltip inline title="From 1 November 2023" total="$11.60" unit="per unit"
+  rows={[{ label: "Change", value: "−$0.50 (−4.1%)" }]} note="Held until 1 July 2024" />
+<EcoChartTooltip inline title="September 2026" total="—"
+  note="Nothing recorded for this month. Figures post after the month closes." />
+
+// In your own chart: inside chart__fig, after the svg
+<EcoChartTooltip open={active !== null} anchor={{ x, y, half }} {...card} onClose={() => setActive(null)} />`;
+
 const rows = [
 	{ name: "title", type: "string", description: "The period: “October 2026”, “Version 3”." },
 	{ name: "total / unit", type: "string", description: "The headline figure and its unit. Leave out when the rows do not add up; “—” for a gap." },
@@ -76,7 +101,7 @@ const rows = [
 		<DemoBlock
 			title="Open on a column"
 			description="Hover or focus any column: the others dim to 45% and the card lists every family, top segment first. It is aria-hidden; the hit area's label says everything. Escape closes it without moving focus."
-			:code="inChart"
+			:code="inChart" :react="inChartReact"
 			column
 		>
 			<EcoBarChart :labels="year" :titles="yearTitles" :series="revenue" :value-format="usd" :cap-format="usdK" :height="270" title="Revenue by product family" subtitle="Before tax, November 2025 – October 2026" />
@@ -84,7 +109,7 @@ const rows = [
 		<DemoBlock
 			title="The card on its own"
 			description="Keys use the chart's own marks: swatches for bars and areas, line keys for lines. No total when the figures do not add up to one amount."
-			:code="alone"
+			:code="alone" :react="aloneReact"
 			column
 		>
 			<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 20px 16px; align-items: start">
