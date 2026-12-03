@@ -23,8 +23,11 @@ function act(id: number, fn?: () => void) {
 
 <template>
 	<Teleport :to="to">
-		<div class="toasts">
+		<!-- The list is the live region: it is always in the page, so screen readers read each
+		     toast added to it. The toasts themselves are not live regions too. -->
+		<div class="toasts" aria-live="polite" aria-relevant="additions text" aria-atomic="false">
 			<EcoToast
+				:live="false"
 				v-for="t in ordered"
 				:key="t.id"
 				:title="t.title"

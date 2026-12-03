@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `EcoToaster`: toasts from `useToast()` are now read out reliably. The always-present `.toasts`
+  list is the `aria-live="polite"` region. Before, each toast was a `role="status"` region inserted
+  together with its text, which screen readers often skip. New `EcoToast` prop `live` (default
+  `true`, so a standalone toast is still a status); the toaster sets it to `false`.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive
