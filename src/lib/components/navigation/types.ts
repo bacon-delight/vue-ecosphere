@@ -1,4 +1,5 @@
 import type { IconName } from "../../types";
+import type { NavTarget } from "../layout/types";
 
 /** One tab in `EcoTabs`. */
 export interface EcoTabItem {
@@ -12,6 +13,12 @@ export interface EcoTabItem {
 	icon?: IconName;
 	/** Render the tab as a link to its own view (`nav.tabs` + `a.tab` + `aria-current`). */
 	href?: string;
+	/**
+	 * The tab's route, rendered through vue-router's RouterLink when the app has it installed:
+	 * client-side navigation, and the tab is current while its route is active. A string falls back
+	 * to a plain link without the router. Takes precedence over `href`.
+	 */
+	to?: NavTarget;
 	disabled?: boolean;
 }
 

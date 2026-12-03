@@ -35,6 +35,20 @@ const record: EcoTabItem[] = [
 ];
 const recordTab = ref("summary");
 
+const routedTabs: EcoTabItem[] = [
+	{ key: "tabs", label: "Tabs", to: "/docs/navigation/tabs" },
+	{ key: "pagination", label: "Pagination", to: "/docs/navigation/pagination" },
+	{ key: "disclosure", label: "Disclosure", to: "/docs/navigation/disclosure" },
+];
+
+const routedCode = `<!-- Each tab is a RouterLink: no page load, and the tab of the current route is current -->
+<EcoTabs size="page" label="Account" :items="[
+  { key: 'summary', label: 'Summary', to: { name: 'account-summary', params: { id } } },
+  { key: 'vehicles', label: 'Vehicles', to: { name: 'account-vehicles', params: { id } } },
+  { key: 'billing', label: 'Billing', to: { name: 'account-billing', params: { id } } },
+]" />
+<div class="tabpanel"><RouterView /></div>`;
+
 const pageCode = `<script setup lang="ts">
 const view = ref("open");
 const views = [
@@ -76,7 +90,7 @@ const linkCode = `<!-- Every item has an href: renders nav.tabs with a.tab and a
 </EcoTabs>`;
 
 const rows = [
-	{ name: "items", type: "EcoTabItem[]", description: "{ key, label, count?, notify?, icon?, href?, disabled? }. notify renders the count as badge--notification (one tab per row at most)." },
+	{ name: "items", type: "EcoTabItem[]", description: "{ key, label, count?, notify?, icon?, href?, to?, disabled? }. notify renders the count as badge--notification (one tab per row at most). to is a vue-router destination: the tab renders through RouterLink and is current while its route is active (a nested view below it included); a string falls back to a plain link without the router." },
 	{ name: "v-model", type: "string", default: "first tab", description: "Key of the active tab." },
 	{ name: "size", type: '"page" | "section"', default: '"section"', description: "page → tabs--page for the screen's main views; section tabs share the width equally." },
 	{ name: "label", type: "string", description: "Accessible name of the row." },
@@ -146,6 +160,15 @@ const rows = [
 					<template #panel-billing><p class="body-sm" style="margin: 0">Invoiced monthly in USD.</p></template>
 				</EcoTabs>
 			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Through the router"
+			description="With vue-router installed, give every tab a `to`: each renders an anchor with the resolved href and navigates without a page load, and the tab of the current route is current, through back and forward too. Modifier-clicks still open a new tab. Render the view with RouterView under the row."
+			:code="routedCode"
+			column
+		>
+			<EcoTabs :items="routedTabs" size="page" label="Navigation components" />
 		</DemoBlock>
 
 		<PropsTable :rows="rows" />
