@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { mount } from "@vue/test-utils";
-import { nextTick } from "vue";
+import { mount, type VueWrapper } from "@vue/test-utils";
+import { h, nextTick } from "vue";
 import EcoTable from "../src/lib/components/data/EcoTable.vue";
+import EcoDataTable from "../src/lib/components/data/EcoDataTable.vue";
 import EcoListRow from "../src/lib/components/data/EcoListRow.vue";
 import EcoTreeView from "../src/lib/components/data/EcoTreeView.vue";
-import type { EcoTableColumn, EcoTableSort, EcoTreeNode } from "../src/lib/components/data/types";
+import type { EcoRowKey, EcoTableColumn, EcoTableRow, EcoTableSort, EcoTreeNode } from "../src/lib/components/data/types";
 
 const columns: EcoTableColumn[] = [
 	{ key: "name", label: "Request", sortable: true },
@@ -70,6 +71,153 @@ describe("EcoTable", () => {
 		await w.find("thead input.cbox").setValue(false);
 		expect(w.props("selected")).toEqual([]);
 		expect(boxes()[0].attributes("aria-label")).toBe("Select Deploy request");
+	});
+});
+
+describe("EcoTable expandable rows", () => {
+	const detail = (p: { row: EcoTableRow; index: number }) => h("p", { class: "detail" }, `${p.row.name} #${p.index}`);
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	function mountExpandable(props: Record<string, unknown> = {}, component: any = EcoTable): VueWrapper<any> {
+		// eslint-disable-next-line prefer-const, @typescript-eslint/no-explicit-any
+		let w: VueWrapper<any>;
+		w = mount(component, {
+			props: {
+				columns,
+				rows,
+				expandable: true,
+				expanded: [] as EcoRowKey[],
+				"onUpdate:expanded": (v: EcoRowKey[]) => w.setProps({ expanded: v }),
+				...props,
+			},
+			slots: { expanded: detail },
+		});
+		return w;
+	}
+	const bodyRows = (w: VueWrapper) => w.findAll("tbody > tr");
+
+	it("toggles a full-width detail row under its row, with v-model:expanded, events and ARIA", async () => {
+		const w = mountExpandable();
+		const head = w.findAll("thead th");
+		expect(head).toHaveLength(columns.length + 1);
+		expect(head[0].classes()).toContain("col-exp");
+		expect(head[0].find(".sr").text()).toBe("Details");
+
+		const tog = () => w.findAll("button.table__tog");
+		expect(tog()).toHaveLength(3);
+		expect(tog()[1].attributes("aria-expanded")).toBe("false");
+		expect(tog()[1].attributes("aria-controls")).toBeUndefined();
+		expect(tog()[1].attributes("aria-label")).toBe("Show details for Access review");
+
+		await tog()[1].trigger("click");
+		expect(w.emitted("update:expanded")?.[0]).toEqual([["b"]]);
+		expect(w.emitted("expand")?.[0]).toEqual([rows[1]]);
+		const trs = bodyRows(w);
+		expect(trs).toHaveLength(4);
+		expect(trs[1].classes()).toContain("is-open");
+		const det = trs[2];
+		expect(det.classes()).toContain("table__detail");
+		expect(det.findAll("td")).toHaveLength(1);
+		expect(det.get("td").attributes("colspan")).toBe(String(columns.length + 1));
+		expect(det.get(".detail").text()).toBe("Access review #1");
+		expect(tog()[1].attributes("aria-expanded")).toBe("true");
+		expect(tog()[1].attributes("aria-controls")).toBe(det.attributes("id"));
+		expect(tog()[1].attributes("aria-label")).toBe("Hide details for Access review");
+
+		await tog()[1].trigger("click");
+		expect(w.emitted("collapse")?.[0]).toEqual([rows[1]]);
+		expect(w.props("expanded")).toEqual([]);
+		expect(bodyRows(w)).toHaveLength(3);
+
+		await w.setProps({ expanded: ["a", "c"] });
+		expect(w.findAll("tr.table__detail").map((tr) => tr.text())).toEqual(["Deploy request #0", "Key rotation #2"]);
+	});
+
+	it("only rows the expandable function accepts get a toggle; label props take prefixes or functions", async () => {
+		const w = mountExpandable({
+			expandable: (r: EcoTableRow) => r.age > 4,
+			expanded: ["a", "b"],
+			expandLabel: "Details zu",
+			collapseLabel: (r: EcoTableRow) => `${r.name} schließen`,
+			expandColumnLabel: "Mehr",
+		});
+		const cells = bodyRows(w)
+			.filter((tr) => !tr.classes().includes("table__detail"))
+			.map((tr) => tr.get("td.col-exp"));
+		expect(cells.map((c) => c.find("button").exists())).toEqual([false, true, true]);
+		// "a" is listed as expanded but cannot expand, so only "b" opens.
+		expect(w.findAll("tr.table__detail")).toHaveLength(1);
+		expect(cells[1].get("button").attributes("aria-label")).toBe("Access review schließen");
+		expect(cells[2].get("button").attributes("aria-label")).toBe("Details zu Key rotation");
+		expect(w.get("thead th.col-exp").text()).toBe("Mehr");
+	});
+
+	it("keeps the detail row under its row when sorting", async () => {
+		const w = mountExpandable({ expanded: ["b"], sort: { key: "age", dir: "asc" } });
+		const trs = bodyRows(w);
+		expect(trs.map((tr) => tr.classes().includes("table__detail"))).toEqual([false, false, false, true]);
+		expect(trs[2].text()).toContain("Access review");
+		expect(trs[3].text()).toBe("Access review #2");
+	});
+
+	it("sits after the selection column, keeps pinned offsets and widens loading and empty colspans", async () => {
+		const w = mountExpandable({
+			selectable: true,
+			pinFirst: true,
+			expanded: ["a"],
+			selected: [] as EcoRowKey[],
+			"onUpdate:selected": (v: EcoRowKey[]) => w.setProps({ selected: v }),
+		});
+		const head = w.findAll("thead th");
+		expect(head).toHaveLength(columns.length + 2);
+		expect(head[0].classes()).toEqual(expect.arrayContaining(["col-sel", "is-pin"]));
+		expect(head[1].classes()).toEqual(expect.arrayContaining(["col-exp", "is-pin", "is-pin--next"]));
+		expect(head[2].classes()).toEqual(expect.arrayContaining(["is-pin", "is-pin--next", "is-pin--exp"]));
+
+		const row = bodyRows(w)[0];
+		const tds = row.findAll("td");
+		expect(tds[0].classes()).toContain("col-sel");
+		expect(tds[1].classes()).toContain("col-exp");
+		const det = bodyRows(w)[1];
+		expect(det.classes()).toContain("table__detail--sel");
+		expect(det.get("td").attributes("colspan")).toBe(String(columns.length + 2));
+
+		// Selecting a row leaves its expansion alone, and toggling leaves the selection alone.
+		await row.get("input.cbox").setValue(true);
+		expect(w.props("selected")).toEqual(["a"]);
+		expect(w.props("expanded")).toEqual(["a"]);
+		await row.get("button.table__tog").trigger("click");
+		expect(w.props("expanded")).toEqual([]);
+		expect(w.props("selected")).toEqual(["a"]);
+
+		await w.setProps({ loading: true });
+		expect(w.findAll("tbody td").every((td) => td.attributes("colspan") === String(columns.length + 2))).toBe(true);
+		expect(w.find("button.table__tog").exists()).toBe(false);
+	});
+
+	it("EcoDataTable forwards expandable, v-model:expanded, #expanded and the events", async () => {
+		const w = mountExpandable({ title: "Open requests", compact: true, selectable: true }, EcoDataTable);
+		expect(w.find("table.table--compact").exists()).toBe(true);
+		await w.findAll("button.table__tog")[2].trigger("click");
+		expect(w.emitted("update:expanded")?.[0]).toEqual([["c"]]);
+		expect(w.emitted("expand")?.[0]).toEqual([rows[2]]);
+		expect(w.get("tr.table__detail .detail").text()).toBe("Key rotation #2");
+		expect(w.get("tr.table__detail td").attributes("colspan")).toBe(String(columns.length + 2));
+		await w.findAll("button.table__tog")[2].trigger("click");
+		expect(w.emitted("collapse")?.[0]).toEqual([rows[2]]);
+
+		// The error state replaces the table.
+		await w.setProps({ error: "Timed out." });
+		expect(w.find("table").exists()).toBe(false);
+		expect(w.get("[role='alert']").text()).toContain("Timed out.");
+	});
+
+	it("EcoDataTable shows its #empty slot with no rows", () => {
+		const w = mount(EcoDataTable, {
+			props: { columns, rows: [], expandable: true },
+			slots: { empty: () => h("div", { class: "empty" }, "No requests"), expanded: detail },
+		});
+		expect(w.find("table").exists()).toBe(false);
+		expect(w.get(".empty").text()).toBe("No requests");
 	});
 });
 
