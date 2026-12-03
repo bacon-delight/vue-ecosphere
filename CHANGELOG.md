@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `EcoDialog`: `alert` (default `false`) renders `role="alertdialog"`, for a dialog that interrupts to
+  ask for a decision.
+
+### Fixed
+
+- `EcoDialog`: the subtitle now describes the dialog (`aria-describedby`), so screen readers read it
+  with the title when the dialog opens. Before, focus went straight to a button and what a destructive
+  dialog would lose was read only if someone went looking for it.
+- `useConfirm()` / `EcoConfirmHost`: a confirmation is an `alertdialog` described by its `text`, so
+  "Delete this report?" is announced together with "This cannot be undone." Before, it was a plain
+  dialog and the consequence went unread.
+
 ## 1.2.0 — 2026-12-03
 
 Fixes and additions found while moving the Logiforma apps onto Ecosphere.
