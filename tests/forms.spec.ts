@@ -247,6 +247,24 @@ describe("EcoTextarea", () => {
 });
 
 describe("EcoCheckbox / EcoCheckboxGroup", () => {
+	// The body is a flex column (label over hint). Slot content placed straight in it made every
+	// inline child a row of its own: "I agree to the / Terms / and / Privacy Policy".
+	it.each([
+		["EcoCheckbox", EcoCheckbox, ".checkbox__b"],
+		["EcoSwitch", EcoSwitch, ".switch__b"],
+	])("%s keeps a label with inline links in one flow", (_name, component, body) => {
+		const w = track(
+			mount(component as typeof EcoCheckbox, {
+				slots: { default: 'I agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>' },
+			}),
+		);
+		const b = w.get(body).element;
+		expect(b.children).toHaveLength(1);
+		expect(b.children[0].tagName).toBe("SPAN");
+		expect(b.children[0].querySelectorAll("a")).toHaveLength(2);
+		expect(b.textContent).toBe("I agree to the Terms and Privacy Policy");
+	});
+
 	it("sets indeterminate as a property", async () => {
 		const w = track(
 			mount(EcoCheckbox, {

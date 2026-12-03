@@ -200,13 +200,16 @@ button.link{line-height:1.3;text-align:start}
 .check [class*="ri-"]{font-size:12px;line-height:1}
 .menu__opt.on .check{background:var(--accent);border-color:var(--accent)}
 .menu__opt.on .check :is(svg,i[class*="ri-"]){opacity:1}
-.tabs{display:flex;gap:0;margin-top:22px;border-bottom:1px solid var(--border)}
+.tabs{display:flex;gap:0;margin-top:22px;box-shadow:inset 0 -1px 0 var(--border);
+      min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
 .tab{flex:1;height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
      border:0;background:none;cursor:pointer;
      font:400 14px/1 var(--font-ui);color:var(--text-muted);
-     border-bottom:2px solid transparent;margin-bottom:-1px;
+     border-bottom:2px solid transparent;white-space:nowrap;
      transition:color var(--dur-hover) var(--ease-ui),border-color var(--dur-state) var(--ease-ui)}
 .tab:hover{color:var(--text-primary)}
+.tab:focus-visible{outline-offset:-2px}
 .tab.is-active{color:var(--text-primary);font-weight:500;border-bottom-color:var(--accent)}
 .tabs--page{margin-top:0}
 .tabs--page .tab{flex:0 0 auto;height:40px;justify-content:flex-start;padding:0 16px}
@@ -468,7 +471,7 @@ body[data-rail] .nav-item:hover::after{opacity:1;transform:translateY(-50%) scal
 .work__top{flex:0 0 auto;padding:22px var(--page-x) 0 0}
 .hdr{display:flex;align-items:stretch;gap:24px;min-height:52px;
      border-bottom:1px solid var(--border)}
-.hdr .tabs{display:flex;align-items:stretch;gap:0;margin:0 0 -1px;border-bottom:0;
+.hdr .tabs{display:flex;align-items:stretch;gap:0;margin:0 0 -1px;box-shadow:none;
            min-width:0;overflow-x:auto;scrollbar-width:none}
 .hdr .tabs::-webkit-scrollbar{display:none}
 .hdr .tab{height:auto;align-self:stretch}

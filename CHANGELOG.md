@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.2.2 — 2026-12-03
+
+### Added
+
+- `EcoDialog`: `alert` (default `false`) renders `role="alertdialog"`, for a dialog that interrupts to
+  ask for a decision.
+
+### Fixed
+
+- `EcoTabs` (and the notification tabs): a row of tabs wider than its container now scrolls
+  sideways inside it. Before, it ran past the card or screen edge, and on a phone the whole page
+  became wider than the screen. The baseline is now an inset shadow instead of a border, so the
+  active tab's 2px underline still shows in full inside the scrolling row. Tab labels no longer wrap.
+  The focus ring sits inside the tab, so the row does not clip it (header tabs clipped it before).
+- `EcoDialog`: the subtitle now describes the dialog (`aria-describedby`), so screen readers read it
+  with the title when the dialog opens. Before, focus went straight to a button and what a destructive
+  dialog would lose was read only if someone went looking for it.
+- `useConfirm()` / `EcoConfirmHost`: a confirmation is an `alertdialog` described by its `text`, so
+  "Delete this report?" is announced together with "This cannot be undone." Before, it was a plain
+  dialog and the consequence went unread.
+- `EcoCheckbox` and `EcoSwitch`: a label passed in the default slot without a hint is wrapped in a
+  `<span>`, as it already was with a hint. The body is a flex column (label over hint), so before,
+  every inline child became a line of its own: "I agree to the" / "Terms" / "and" / "Privacy Policy".
+
 ## 1.2.1 — 2026-12-03
 
 Bug fixes, each mirrored in react-ecosphere 1.2.1.

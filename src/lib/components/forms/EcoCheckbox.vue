@@ -49,6 +49,6 @@ watchEffect(() => {
 			><span><slot>{{ label }}</slot></span
 			><span :id="hintId" class="checkbox__h"><slot name="hint">{{ hint }}</slot></span></span
 		>
-		<span v-else class="checkbox__b"><slot>{{ label }}</slot></span>
+		<span v-else class="checkbox__b"><span><slot>{{ label }}</slot></span></span>
 	</label>
 </template>

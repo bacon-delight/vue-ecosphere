@@ -44,6 +44,11 @@ const props = withDefaults(
 		 * a dialog that must be answered; only the footer's buttons (Cancel, `close` from `#footer`) close it.
 		 */
 		closable?: boolean;
+		/**
+		 * The dialog interrupts to ask for a decision, like a confirmation (`role="alertdialog"`).
+		 * Screen readers then read the subtitle with the title as soon as it opens.
+		 */
+		alert?: boolean;
 		closeLabel?: string;
 	}>(),
 	{
@@ -54,6 +59,7 @@ const props = withDefaults(
 		confirmLoading: false,
 		dismissible: true,
 		closable: true,
+		alert: false,
 		closeLabel: "Close",
 	},
 );
@@ -64,6 +70,7 @@ const slots = useSlots();
 
 const panel = ref<HTMLElement | null>(null);
 const titleId = useEcoId("dlg-t");
+const subtitleId = useEcoId("dlg-s");
 
 /* Every user route out (×, Escape, scrim, Cancel) is held while the commit runs. */
 function close() {
@@ -87,6 +94,8 @@ function confirm() {
 
 const { rendered, shown } = useModalOverlay(open, panel, { onEscape: dismiss, skipInitial: ".dlg__x" });
 
+/* The subtitle describes the dialog, so it is read with the title rather than only when reached. */
+const hasSubtitle = computed(() => !!props.subtitle || !!slots.subtitle);
 const hasNote = computed(() => !!props.note || !!slots.note);
 const hasFooter = computed(() => !!slots.footer || !!props.confirmLabel);
 </script>
@@ -99,14 +108,15 @@ const hasFooter = computed(() => !!slots.footer || !!props.confirmLabel);
 				ref="panel"
 				class="dlg"
 				:class="{ 'is-open': shown, 'dlg--wide': wide }"
-				role="dialog"
+				:role="alert ? 'alertdialog' : 'dialog'"
 				aria-modal="true"
 				:aria-labelledby="titleId"
+				:aria-describedby="hasSubtitle ? subtitleId : undefined"
 				tabindex="-1"
 			>
 				<div class="dlg__h">
 					<h2 :id="titleId" class="dlg__t"><slot name="title">{{ title }}</slot></h2>
-					<p v-if="subtitle || $slots.subtitle" class="dlg__s"><slot name="subtitle">{{ subtitle }}</slot></p>
+					<p v-if="hasSubtitle" :id="subtitleId" class="dlg__s"><slot name="subtitle">{{ subtitle }}</slot></p>
 					<button
 						v-if="closable"
 						class="iconbtn iconbtn--sm dlg__x"

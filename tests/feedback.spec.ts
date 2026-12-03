@@ -265,6 +265,11 @@ describe("EcoDialog", () => {
 			document.getElementById(dlg.getAttribute("aria-labelledby")!)!
 				.textContent,
 		).toBe("Delete “Cold storage”?");
+		// The subtitle (what is lost) is read with the title, not only when reached.
+		expect(
+			document.getElementById(dlg.getAttribute("aria-describedby")!)!
+				.textContent,
+		).toBe("Everything routed here stops on save.");
 		expect(
 			dlg
 				.querySelector(".dlg__f.dlg__f--end .btn--danger")!
@@ -279,6 +284,18 @@ describe("EcoDialog", () => {
 		expect(w.props("open")).toBe(false);
 		expect(dlg.classList.contains("is-open")).toBe(false);
 		expect(document.body.style.overflow).toBe("");
+		w.unmount();
+	});
+
+	it("is an alertdialog with alert, and has no description without a subtitle", async () => {
+		const w = mount(EcoDialog, {
+			props: { open: true, title: "Leave without saving?", alert: true, confirmLabel: "Leave" },
+			attachTo: document.body,
+		});
+		await flush();
+		const dlg = document.querySelector(".dlg") as HTMLElement;
+		expect(dlg.getAttribute("role")).toBe("alertdialog");
+		expect(dlg.hasAttribute("aria-describedby")).toBe(false);
 		w.unmount();
 	});
 
@@ -493,6 +510,11 @@ describe("useConfirm", () => {
 		expect(dlg.querySelector(".dlg__t")!.textContent).toBe("Delete this report?");
 		expect(dlg.querySelector(".dlg__s")!.textContent).toBe("It disappears for everyone. This cannot be undone.");
 		expect(dlg.querySelector(".dlg__body")).toBeNull();
+		// A confirmation interrupts for a decision, and its consequence is read out as it opens.
+		expect(dlg.getAttribute("role")).toBe("alertdialog");
+		expect(document.getElementById(dlg.getAttribute("aria-describedby")!)!.textContent).toBe(
+			"It disappears for everyone. This cannot be undone.",
+		);
 		const buttons = dlg.querySelectorAll<HTMLButtonElement>(".dlg__f .btn");
 		expect(buttons[0].textContent!.trim()).toBe("Keep it");
 		expect(buttons[1].classList.contains("btn--danger")).toBe(true);
