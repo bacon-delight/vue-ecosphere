@@ -9,6 +9,7 @@ const qty = ref<number | null>(12);
 const seats = ref<number | null>(8);
 const timeout = ref<number | null>(30);
 const retries = ref<number | null>(14);
+const mark = ref<number | null>(37.5);
 
 const plain = `<EcoNumberField v-model="qty" label="Quantity" hint="Whole units only." first />`;
 const plainReact = `const [qty, setQty] = useState<number | null>(12);
@@ -21,9 +22,10 @@ const stepperReact = `const [seats, setSeats] = useState<number | null>(8);
 const unit = `<EcoNumberField v-model="timeout" label="Timeout" stepper unit="sec"
   :min="5" :max="300" :step="5" hint="Between 5 and 300 seconds." first />`;
 const unitReact = `const [timeout, setTimeout] = useState<number | null>(30);
-
 <EcoNumberField value={timeout} onChange={setTimeout} label="Timeout" stepper unit="sec"
   min={5} max={300} step={5} hint="Between 5 and 300 seconds." first />`;
+const decimal = `<EcoNumberField v-model="mark" label="Mark" unit="/ 50" :step="0.5"
+  :min="0" :max="50" hint="Half marks allowed." first />`;
 const range = `<EcoNumberField v-model="retries" label="Retries" stepper :min="0"
   :error="(retries ?? 0) > 10 ? 'Ten retries is the most this plan allows.' : undefined" first />`;
 const rangeReact = `const [retries, setRetries] = useState<number | null>(14);
@@ -35,7 +37,7 @@ const rows = [
 	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty." },
 	{ name: "stepper", type: "boolean", default: "false", description: "Up/down buttons, only where a person nudges the value. ArrowUp/ArrowDown step too." },
 	{ name: "min / max", type: "number", description: "Bounds for stepping; a stepper disables at the end of its range." },
-	{ name: "step", type: "number", default: "1", description: "Stepper increment." },
+	{ name: "step", type: "number", default: "1", description: "Stepper increment. A fractional step (0.5, 0.1) sets inputmode=decimal so touch keypads offer the decimal point." },
 	{ name: "unit", type: "string", description: "Unit inside the box (input__unit), never in the label." },
 	{ name: "label / required / hint / error / invalid / first", type: "—", description: "Field props. Say the range in the hint." },
 	{ name: "increaseLabel / decreaseLabel", type: "string", default: '"Increase" / "Decrease"', description: "Stepper button names." },
@@ -71,6 +73,17 @@ const rows = [
 					first
 				/>
 			</div>
+		</DemoBlock>
+		<DemoBlock
+			title="Decimal"
+			description="A fractional step switches the touch keypad to inputmode=decimal, so the point can be typed."
+			:code="decimal"
+			column
+		>
+			<div style="max-width: 240px">
+				<EcoNumberField v-model="mark" label="Mark" unit="/ 50" :step="0.5" :min="0" :max="50" hint="Half marks allowed." first />
+			</div>
+			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(mark) }}</code></p>
 		</DemoBlock>
 		<DemoBlock title="Out of range" description="Step below 11 to clear the error." :code="range" :react="rangeReact" column>
 			<div style="max-width: 240px">

@@ -732,4 +732,13 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(w.get(".stepper__b--up").attributes("disabled")).toBeDefined();
 		expect(w.get(".input__unit").text()).toBe("sec");
 	});
+
+	it("offers the decimal keypad only for a fractional step", async () => {
+		const whole = track(mount(EcoNumberField, { props: { label: "Seats" } }));
+		expect(whole.get("input").attributes("inputmode")).toBe("numeric");
+		const half = withModel(EcoNumberField, { modelValue: 2, step: 0.5, stepper: true });
+		expect(half.get("input").attributes("inputmode")).toBe("decimal");
+		await half.get(".stepper__b--up").trigger("click");
+		expect(half.props("modelValue")).toBe(2.5);
+	});
 });

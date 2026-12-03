@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * NumberField — a figure you can edit (`input--num`, tabular figures), with optional steppers
- * and a unit inside the box. A text input with `inputmode="numeric"`, never `type="number"`.
+ * and a unit inside the box. A text input, never `type="number"`: `inputmode="numeric"` for whole
+ * steps, `inputmode="decimal"` when `step` has a fractional part so touch keypads offer the point.
  * Use the steppers only where a person nudges the value; they disable at the end of the range.
  * Say the range in the hint so the limit is known before the field refuses it.
  */
@@ -59,6 +60,8 @@ const decimals = computed(() => (String(props.step).split(".")[1] ?? "").length)
 function round(n: number) {
 	return Number(n.toFixed(decimals.value));
 }
+/** Touch keypad: the numeric pad has no decimal point, so a fractional step needs `decimal`. */
+const inputMode = computed(() => (decimals.value > 0 ? "decimal" : "numeric"));
 
 function onInput(e: Event) {
 	text.value = (e.target as HTMLInputElement).value;
@@ -109,7 +112,7 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 				:id="inputId"
 				class="input input--num"
 				type="text"
-				inputmode="numeric"
+				:inputmode="inputMode"
 				autocomplete="off"
 				:value="text"
 				:placeholder="placeholder"
@@ -150,7 +153,7 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 			:id="inputId"
 			class="input input--num"
 			type="text"
-			inputmode="numeric"
+			:inputmode="inputMode"
 			autocomplete="off"
 			:value="text"
 			:placeholder="placeholder"
