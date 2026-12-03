@@ -25,6 +25,7 @@
 - `EcoTextField`, `EcoEmailField`, `EcoNumberField`, `EcoTextarea` and `EcoSwitch` keep an `aria-describedby`
   passed by the app: it is merged after the field's own hint or error id instead of being replaced (or
   dropped when the field had neither).
+- `EcoTimeline` (trail): a stage status shows its badge dot by default, as its `EcoDataBadge` type documents and every other data component does. `dot: false` still hides it.
 
 ## 1.1.0 — 2026-12-03
 
