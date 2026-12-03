@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `EcoMeter` is a `role="meter"` with `aria-valuenow` (rounded), `aria-valuemin="0"`, `aria-valuemax="100"`
+  and `aria-valuetext` on the bar or ring itself. A ring is named by its `label`; an `aria-label` or
+  `aria-labelledby` passed by the app names a bar (or an unlabelled ring). Before, assistive tech got a
+  bare `span`/`div` with no value.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive
