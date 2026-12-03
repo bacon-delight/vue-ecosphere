@@ -3,11 +3,18 @@ import { defineComponent, h, nextTick, ref } from "vue";
 import { mount } from "@vue/test-utils";
 import {
 	type EcoMenuItem,
+	EcoComposeModal,
+	EcoConfirmHost,
 	EcoDialog,
+	EcoDrawer,
 	EcoMenu,
+	EcoNotice,
+	EcoTooltip,
 	EcoPagination,
+	EcoSpinner,
 	EcoTabs,
 	EcoToaster,
+	useConfirm,
 	useToast,
 } from "../src/lib";
 
@@ -294,6 +301,288 @@ describe("EcoDialog", () => {
 		expect(onConfirm).toHaveBeenCalledOnce();
 		w.unmount();
 	});
+
+	it("confirmLoading: the commit is busy and every way out is held", async () => {
+		const onConfirm = vi.fn();
+		const onClose = vi.fn();
+		const w = mount(EcoDialog, {
+			props: {
+				open: true,
+				title: "Delete “Cold storage”?",
+				danger: true,
+				confirmLabel: "Delete destination",
+				confirmLoading: true,
+				onConfirm,
+				onClose,
+				"onUpdate:open": (v: boolean) => w.setProps({ open: v }),
+			},
+			attachTo: document.body,
+		});
+		await flush();
+		const commit = document.querySelector<HTMLButtonElement>(".dlg__f .btn--danger")!;
+		expect(commit.classList.contains("is-loading")).toBe(true);
+		expect(commit.getAttribute("aria-busy")).toBe("true");
+		expect(commit.querySelector(".spinner")).not.toBeNull();
+		expect(commit.textContent!.trim()).toBe("Delete destination");
+		commit.click();
+		expect(onConfirm).not.toHaveBeenCalled();
+
+		expect(document.querySelector<HTMLButtonElement>(".dlg__f .btn--tertiary")!.disabled).toBe(true);
+		expect(document.querySelector<HTMLButtonElement>(".dlg__x")!.disabled).toBe(true);
+		document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		document.querySelector<HTMLElement>(".dlgscrim")!.click();
+		await flush();
+		expect(w.props("open")).toBe(true);
+		expect(onClose).not.toHaveBeenCalled();
+
+		await w.setProps({ confirmLoading: false });
+		expect(commit.classList.contains("is-loading")).toBe(false);
+		commit.click();
+		expect(onConfirm).toHaveBeenCalledOnce();
+		w.unmount();
+	});
+});
+
+describe("EcoComposeModal", () => {
+	afterEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	it("sendLoading: Send is busy and the window cannot be closed", async () => {
+		const onSend = vi.fn();
+		const w = mount(EcoComposeModal, {
+			props: {
+				open: true,
+				to: "grace.kim@example.com",
+				body: "Thanks for the update.",
+				sendLoading: true,
+				onSend,
+				"onUpdate:open": (v: boolean) => w.setProps({ open: v }),
+			},
+			attachTo: document.body,
+		});
+		await flush();
+		const send = document.querySelector<HTMLButtonElement>(".cfoot .btn--primary")!;
+		expect(send.classList.contains("is-loading")).toBe(true);
+		expect(send.getAttribute("aria-busy")).toBe("true");
+		expect(send.querySelector(".spinner")).not.toBeNull();
+		expect(send.querySelector(".ri-send-plane-line")).toBeNull();
+		send.click();
+		expect(onSend).not.toHaveBeenCalled();
+		expect(document.querySelector<HTMLButtonElement>(".cmodal__x")!.disabled).toBe(true);
+		document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		await flush();
+		expect(w.props("open")).toBe(true);
+
+		await w.setProps({ sendLoading: false });
+		send.click();
+		expect(onSend).toHaveBeenCalledOnce();
+		w.unmount();
+	});
+});
+
+describe("EcoSpinner", () => {
+	it("is a status named by a hidden label, with a size and an optional caption", () => {
+		const w = mount(EcoSpinner, {
+			props: { size: "lg", caption: "Recalculating totals…" },
+		});
+		expect(w.attributes("role")).toBe("status");
+		expect(w.classes()).toEqual(expect.arrayContaining(["spinner", "spinner--lg"]));
+		expect(w.get(".spinner__ring").attributes("aria-hidden")).toBe("true");
+		expect(w.get(".sr").text()).toBe("Loading");
+		expect(w.get(".spinner__cap").text()).toBe("Recalculating totals…");
+		expect(mount(EcoSpinner).classes()).toContain("spinner--md");
+	});
+
+	it("renders nothing when not spinning, and decoratively with an empty label", () => {
+		expect(mount(EcoSpinner, { props: { spinning: false } }).find(".spinner").exists()).toBe(false);
+		const d = mount(EcoSpinner, { props: { label: "" } });
+		expect(d.attributes("aria-hidden")).toBe("true");
+		expect(d.attributes("role")).toBeUndefined();
+		expect(d.find(".sr").exists()).toBe(false);
+	});
+
+	it("wraps content: it stays rendered, busy and inert under a mask with the spinner", async () => {
+		const w = mount(EcoSpinner, {
+			props: { label: "Loading invoices" },
+			slots: { default: () => h("button", { class: "inner", type: "button" }, "Pay invoice") },
+		});
+		expect(w.classes()).toEqual(expect.arrayContaining(["spinwrap", "is-spinning"]));
+		const content = w.get(".spinwrap__c");
+		expect(content.attributes("aria-busy")).toBe("true");
+		expect(content.attributes("inert")).toBeDefined();
+		expect(content.find("button.inner").exists()).toBe(true);
+		const status = w.get('.spinwrap__mask [role="status"]');
+		expect(status.classes()).toContain("spinner");
+		expect(status.text()).toBe("Loading invoices");
+
+		await w.setProps({ spinning: false });
+		expect(w.classes()).not.toContain("is-spinning");
+		expect(w.find(".spinwrap__mask").exists()).toBe(false);
+		expect(w.get(".spinwrap__c").attributes("aria-busy")).toBeUndefined();
+		expect(w.get(".spinwrap__c").attributes("inert")).toBeUndefined();
+		expect(w.find("button.inner").exists()).toBe(true);
+	});
+});
+
+describe("useConfirm", () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+		document.body.innerHTML = "";
+	});
+
+	const host = () => mount(EcoConfirmHost, { attachTo: document.body });
+	const q = <T extends Element = HTMLButtonElement>(sel: string) => document.querySelector<T>(sel)!;
+	const escape = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+
+	it("asks with a body-less dialog and resolves true on confirm", async () => {
+		const w = host();
+		const ok = useConfirm()({
+			title: "Delete this report?",
+			text: "It disappears for everyone. This cannot be undone.",
+			confirmLabel: "Delete report",
+			cancelLabel: "Keep it",
+			danger: true,
+		});
+		await flush();
+		const dlg = q<HTMLElement>(".dlg.is-open");
+		expect(dlg.querySelector(".dlg__t")!.textContent).toBe("Delete this report?");
+		expect(dlg.querySelector(".dlg__s")!.textContent).toBe("It disappears for everyone. This cannot be undone.");
+		expect(dlg.querySelector(".dlg__body")).toBeNull();
+		const buttons = dlg.querySelectorAll<HTMLButtonElement>(".dlg__f .btn");
+		expect(buttons[0].textContent!.trim()).toBe("Keep it");
+		expect(buttons[1].classList.contains("btn--danger")).toBe(true);
+		expect(buttons[1].textContent!.trim()).toBe("Delete report");
+		buttons[1].click();
+		await expect(ok).resolves.toBe(true);
+		await flush();
+		expect(document.querySelector(".dlg.is-open")).toBeNull();
+		w.unmount();
+	});
+
+	it.each([
+		["Cancel", () => q(".dlg__f .btn--tertiary").click()],
+		["×", () => q(".dlg__x").click()],
+		["Escape", escape],
+		["the scrim", () => q<HTMLElement>(".dlgscrim").click()],
+	])("resolves false on %s", async (_route, act) => {
+		const w = host();
+		const ok = useConfirm()({ title: "Archive 12 requests?", confirmLabel: "Archive requests" });
+		await flush();
+		expect(q(".dlg__f .btn--tertiary").textContent!.trim()).toBe("Cancel");
+		act();
+		await expect(ok).resolves.toBe(false);
+		w.unmount();
+	});
+
+	it("runs an async onConfirm with the commit loading and the dialog held, then resolves true", async () => {
+		const w = host();
+		let done!: () => void;
+		const onConfirm = vi.fn(() => new Promise<void>((r) => (done = r)));
+		let result: boolean | undefined;
+		void useConfirm()({ title: "Delete this report?", confirmLabel: "Delete report", danger: true, onConfirm }).then(
+			(v) => (result = v),
+		);
+		await flush();
+		const commit = q(".dlg__f .btn--danger");
+		commit.click();
+		await flush();
+		expect(onConfirm).toHaveBeenCalledOnce();
+		expect(commit.classList.contains("is-loading")).toBe(true);
+		expect(commit.getAttribute("aria-busy")).toBe("true");
+
+		commit.click();
+		escape();
+		q<HTMLElement>(".dlgscrim").click();
+		await flush();
+		expect(onConfirm).toHaveBeenCalledOnce();
+		expect(result).toBeUndefined();
+		expect(document.querySelector(".dlg.is-open")).not.toBeNull();
+
+		done();
+		await flush();
+		expect(result).toBe(true);
+		expect(document.querySelector(".dlg.is-open")).toBeNull();
+		w.unmount();
+	});
+
+	it("keeps the dialog open when onConfirm throws, so the user can retry", async () => {
+		const w = host();
+		const onConfirm = vi.fn().mockRejectedValueOnce(new Error("503")).mockResolvedValueOnce(undefined);
+		const ok = useConfirm()({ title: "Revoke access?", confirmLabel: "Revoke access", onConfirm });
+		await flush();
+		const commit = q(".dlg__f .btn--primary");
+		commit.click();
+		await flush();
+		expect(onConfirm).toHaveBeenCalledTimes(1);
+		expect(commit.classList.contains("is-loading")).toBe(false);
+		expect(document.querySelector(".dlg.is-open")).not.toBeNull();
+
+		commit.click();
+		await expect(ok).resolves.toBe(true);
+		expect(onConfirm).toHaveBeenCalledTimes(2);
+		w.unmount();
+	});
+
+	it("after a failed onConfirm, Cancel resolves false", async () => {
+		const w = host();
+		const onConfirm = vi.fn().mockRejectedValue(new Error("503"));
+		const ok = useConfirm()({ title: "Revoke access?", confirmLabel: "Revoke access", onConfirm });
+		await flush();
+		q(".dlg__f .btn--primary").click();
+		await flush();
+		expect(q(".dlg__f .btn--tertiary").disabled).toBe(false);
+		q(".dlg__f .btn--tertiary").click();
+		await expect(ok).resolves.toBe(false);
+		w.unmount();
+	});
+
+	it("shows queued questions one at a time", async () => {
+		const w = host();
+		const confirm = useConfirm();
+		const first = confirm({ title: "Archive 12 requests?", confirmLabel: "Archive requests" });
+		const second = confirm({ title: "Notify the requesters?", confirmLabel: "Send 12 emails" });
+		await flush();
+		expect(document.querySelectorAll(".dlg")).toHaveLength(1);
+		expect(q(".dlg__t").textContent).toBe("Archive 12 requests?");
+		q(".dlg__f .btn--primary").click();
+		await expect(first).resolves.toBe(true);
+		await new Promise((r) => setTimeout(r, 400));
+		await flush();
+		expect(q(".dlg.is-open .dlg__t").textContent).toBe("Notify the requesters?");
+		q(".dlg__f .btn--tertiary").click();
+		await expect(second).resolves.toBe(false);
+		w.unmount();
+	});
+
+	it("resolves what is still pending false when the host unmounts", async () => {
+		const w = host();
+		const ok = useConfirm()({ title: "Archive 12 requests?", confirmLabel: "Archive requests" });
+		await flush();
+		w.unmount();
+		await expect(ok).resolves.toBe(false);
+	});
+
+	it("without a host, logs one console error and resolves false", async () => {
+		vi.resetModules();
+		const { useConfirm: fresh } = await import("../src/lib/components/feedback/useConfirm");
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		await expect(fresh()({ title: "Delete this report?", confirmLabel: "Delete report" })).resolves.toBe(false);
+		await expect(fresh()({ title: "Delete this report?", confirmLabel: "Delete report" })).resolves.toBe(false);
+		expect(error).toHaveBeenCalledOnce();
+		expect(String(error.mock.calls[0][0])).toContain("Mount <EcoConfirmHost /> once near the app root");
+	});
+
+	it("resolves false on the server, without asking", async () => {
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		const confirm = useConfirm();
+		vi.stubGlobal("document", undefined);
+		const ok = confirm({ title: "Delete this report?", confirmLabel: "Delete report" });
+		vi.unstubAllGlobals();
+		await expect(ok).resolves.toBe(false);
+		expect(error).not.toHaveBeenCalled();
+	});
 });
 
 describe("useToast", () => {
@@ -352,5 +641,168 @@ describe("useToast", () => {
 		expect(toast.toasts[0].leaving).toBe(true);
 		vi.advanceTimersByTime(400);
 		expect(toast.toasts).toHaveLength(0);
+	});
+});
+
+describe("EcoTooltip", () => {
+	afterEach(() => {
+		vi.useRealTimers();
+		document.body.innerHTML = "";
+	});
+
+	const mountTip = (props: Record<string, unknown> = {}) =>
+		mount(EcoTooltip, {
+			props: { text: "Copy link", ...props },
+			slots: {
+				default: () =>
+					h("button", { type: "button", class: "iconbtn", "aria-label": "Copy", "aria-describedby": "own-hint" }),
+			},
+			attachTo: document.body,
+		});
+
+	it("renders a role=tooltip bubble and points the trigger's aria-describedby at it", async () => {
+		const w = mountTip({ placement: "bottom" });
+		await nextTick();
+		const bubble = w.get('[role="tooltip"]');
+		expect(bubble.classes()).toEqual(expect.arrayContaining(["tip__b", "tip__b--bottom"]));
+		expect(bubble.text()).toBe("Copy link");
+		const id = bubble.attributes("id")!;
+		expect(id).toBeTruthy();
+		const btn = w.get("button");
+		expect(btn.attributes("aria-describedby")!.split(" ")).toEqual(["own-hint", id]);
+
+		await w.setProps({ disabled: true });
+		await nextTick();
+		expect(w.find('[role="tooltip"]').exists()).toBe(false);
+		expect(btn.attributes("aria-describedby")).toBe("own-hint");
+
+		await w.setProps({ disabled: false });
+		await nextTick();
+		expect(btn.attributes("aria-describedby")).toContain(id);
+		w.unmount();
+	});
+
+	it("opens on hover after the delay and closes on mouseleave", async () => {
+		vi.useFakeTimers();
+		const w = mountTip();
+		await nextTick();
+		await w.trigger("mouseenter");
+		vi.advanceTimersByTime(399);
+		await nextTick();
+		expect(w.classes()).not.toContain("is-open");
+		vi.advanceTimersByTime(1);
+		await nextTick();
+		expect(w.classes()).toContain("is-open");
+		await w.trigger("mouseleave");
+		expect(w.classes()).not.toContain("is-open");
+
+		// Leaving before the delay cancels it.
+		await w.trigger("mouseenter");
+		vi.advanceTimersByTime(200);
+		await w.trigger("mouseleave");
+		vi.advanceTimersByTime(400);
+		await nextTick();
+		expect(w.classes()).not.toContain("is-open");
+		w.unmount();
+	});
+
+	it("opens at once on keyboard focus, and Escape and blur close it", async () => {
+		const outside = document.createElement("button");
+		document.body.appendChild(outside);
+		const w = mountTip();
+		await nextTick();
+		const btn = w.get("button").element as HTMLButtonElement;
+		btn.focus();
+		await nextTick();
+		expect(w.classes()).toContain("is-open");
+
+		const onDocKey = vi.fn();
+		document.addEventListener("keydown", onDocKey);
+		btn.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		await nextTick();
+		expect(w.classes()).not.toContain("is-open");
+		// Consumed: a surrounding dialog does not also close.
+		expect(onDocKey).not.toHaveBeenCalled();
+		document.removeEventListener("keydown", onDocKey);
+
+		btn.blur();
+		btn.focus();
+		await nextTick();
+		expect(w.classes()).toContain("is-open");
+		outside.focus();
+		await nextTick();
+		expect(w.classes()).not.toContain("is-open");
+		w.unmount();
+	});
+
+	it("takes rich content from the content slot", async () => {
+		const w = mount(EcoTooltip, {
+			slots: {
+				default: () => h("button", { type: "button" }, "Save"),
+				content: () => h("span", ["Save ", h("kbd", "⌘S")]),
+			},
+			attachTo: document.body,
+		});
+		await nextTick();
+		expect(w.get(".tip__b kbd").text()).toBe("⌘S");
+		expect(w.get(".tip__b").classes()).toContain("tip__b--top");
+		w.unmount();
+	});
+});
+
+describe("EcoNotice", () => {
+	it("keeps the warning look by default and colours other tones with their own icon", async () => {
+		const w = mount(EcoNotice, { props: { title: "Limit reached.", text: "Resets at 9:00." } });
+		expect(w.classes()).toEqual(["notice"]);
+		expect(w.attributes("role")).toBe("status");
+		expect(w.find("i.notice__i").classes()).toContain("ri-information-line");
+		expect(w.find(".notice__x").exists()).toBe(false);
+
+		await w.setProps({ tone: "success" });
+		expect(w.classes()).toContain("notice--success");
+		expect(w.find("i.notice__i").classes()).toContain("ri-checkbox-circle-line");
+		await w.setProps({ tone: "danger" });
+		expect(w.classes()).toContain("notice--danger");
+		expect(w.find("i.notice__i").classes()).toContain("ri-close-circle-line");
+		await w.setProps({ tone: "info", icon: "lightbulb-line" });
+		expect(w.classes()).toContain("notice--info");
+		expect(w.find("i.notice__i").classes()).toContain("ri-lightbulb-line");
+	});
+
+	it("emits dismiss from its × button and action from its link", async () => {
+		const w = mount(EcoNotice, {
+			props: { text: "Imported 120 students.", tone: "success", action: "Undo", dismissible: true, dismissLabel: "Hide" },
+		});
+		const x = w.get("button.notice__x");
+		expect(x.classes()).toEqual(expect.arrayContaining(["iconbtn", "iconbtn--sm"]));
+		expect(x.attributes("aria-label")).toBe("Hide");
+		expect(x.attributes("type")).toBe("button");
+		await x.trigger("click");
+		expect(w.emitted("dismiss")).toHaveLength(1);
+		await w.get(".notice__a .link").trigger("click");
+		expect(w.emitted("action")).toHaveLength(1);
+		expect(w.emitted("dismiss")).toHaveLength(1);
+		expect(mount(EcoNotice, { props: { dismissible: true } }).get(".notice__x").attributes("aria-label")).toBe("Dismiss");
+	});
+});
+
+describe("EcoDrawer", () => {
+	afterEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	it("sets --drawer-w from width (px for numbers) and leaves the default alone", async () => {
+		const w = mount(EcoDrawer, {
+			props: { open: true, title: "Student", width: 560 },
+			attachTo: document.body,
+		});
+		await flush();
+		const drawer = document.querySelector(".drawer") as HTMLElement;
+		expect(drawer.style.getPropertyValue("--drawer-w")).toBe("560px");
+		await w.setProps({ width: "40rem" });
+		expect(drawer.style.getPropertyValue("--drawer-w")).toBe("40rem");
+		await w.setProps({ width: undefined });
+		expect(drawer.style.getPropertyValue("--drawer-w")).toBe("");
+		w.unmount();
 	});
 });

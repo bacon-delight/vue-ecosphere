@@ -11,6 +11,7 @@ import {
 	EcoTextarea,
 	EcoSearchField,
 	EcoNumberField,
+	EcoSwitch,
 } from "../src/lib/components/forms";
 
 const mounted: VueWrapper[] = [];
@@ -97,6 +98,137 @@ describe("EcoTextField", () => {
 		);
 		expect(w.find("i.req").exists()).toBe(true);
 		expect(w.find(".ifield .ifield__ico.ri-mail-line").exists()).toBe(true);
+	});
+
+	it("reveals a password with a pressed toggle that takes the end over iconEnd", async () => {
+		const w = track(
+			mount(EcoTextField, {
+				props: {
+					label: "Password",
+					type: "password",
+					reveal: true,
+					iconEnd: "lock-line",
+					hideLabel: "Hide it",
+				},
+				attrs: { autocomplete: "current-password", class: "login" },
+			}),
+		);
+		const input = w.get("input.input");
+		expect(input.attributes("type")).toBe("password");
+		expect(input.attributes("autocomplete")).toBe("current-password");
+		expect(w.classes()).toContain("login");
+		expect(w.find(".ri-lock-line").exists()).toBe(false);
+		expect(w.get(".ifield").classes()).toContain("ifield--reveal");
+		expect(w.get(".ifield").classes()).not.toContain("ifield--end");
+		const btn = w.get("button.ifield__btn");
+		expect(btn.attributes("type")).toBe("button");
+		expect(btn.attributes("aria-pressed")).toBe("false");
+		expect(btn.attributes("aria-label")).toBe("Show password");
+		expect(btn.attributes("aria-controls")).toBe(input.attributes("id"));
+		expect(btn.find(".ri-eye-line").exists()).toBe(true);
+
+		await btn.trigger("click");
+		expect(input.attributes("type")).toBe("text");
+		expect(btn.attributes("aria-pressed")).toBe("true");
+		expect(btn.attributes("aria-label")).toBe("Hide it");
+		expect(btn.find(".ri-eye-off-line").exists()).toBe(true);
+
+		await btn.trigger("click");
+		expect(input.attributes("type")).toBe("password");
+	});
+
+	it("ignores reveal on other types and keeps a leading icon beside it", async () => {
+		const w = track(
+			mount(EcoTextField, {
+				props: { label: "Email", type: "email", reveal: true, iconEnd: "mail-line" },
+			}),
+		);
+		expect(w.find(".ifield__btn").exists()).toBe(false);
+		expect(w.get(".ifield").classes()).toContain("ifield--end");
+		await w.setProps({ type: "password", icon: "lock-line", disabled: true });
+		expect(w.find(".ifield__ico.ri-lock-line").exists()).toBe(true);
+		expect(w.get(".ifield__btn").attributes("disabled")).toBeDefined();
+	});
+});
+
+describe("EcoSwitch", () => {
+	it("is a native checkbox with role=switch whose label toggles it", async () => {
+		const w = withModel(EcoSwitch, {
+			label: "Email me when a request is assigned",
+			name: "assign_mail",
+			modelValue: false,
+		}, { attachTo: document.body });
+		expect(w.element.tagName).toBe("LABEL");
+		expect(w.classes()).toContain("switch");
+		const input = w.get("input");
+		const el = input.element as HTMLInputElement;
+		expect(el.type).toBe("checkbox");
+		expect(input.attributes("role")).toBe("switch");
+		expect(input.attributes("name")).toBe("assign_mail");
+		expect(input.attributes("aria-checked")).toBe("false");
+		expect(w.get(".switch__b").text()).toBe("Email me when a request is assigned");
+
+		await w.get(".switch__b").trigger("click");
+		expect(w.props("modelValue")).toBe(true);
+		expect(el.checked).toBe(true);
+		expect(input.attributes("aria-checked")).toBe("true");
+		expect(w.get(".switch__track").attributes("aria-hidden")).toBe("true");
+	});
+
+	it("toggles from the keyboard: focusable, and Space's click flips it", async () => {
+		const w = withModel(EcoSwitch, { label: "Dark mode", modelValue: true }, { attachTo: document.body });
+		const el = w.get("input").element as HTMLInputElement;
+		el.focus();
+		expect(document.activeElement).toBe(el);
+		expect(el.tabIndex).toBe(0);
+		// A browser turns Space on a focused checkbox into a click on it.
+		el.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+		el.click();
+		await nextTick();
+		expect(w.props("modelValue")).toBe(false);
+		expect(w.get("input").attributes("aria-checked")).toBe("false");
+	});
+
+	it("is busy and ignores input while loading, and wires the hint", async () => {
+		const w = withModel(EcoSwitch, {
+			label: "Auto-renew",
+			hint: "Renews on the 1st of each month.",
+			loading: true,
+			modelValue: false,
+			size: "sm",
+		}, { attachTo: document.body });
+		expect(w.classes()).toEqual(expect.arrayContaining(["switch--sm", "is-busy"]));
+		const input = w.get("input");
+		const el = input.element as HTMLInputElement;
+		expect(input.attributes("aria-busy")).toBe("true");
+		expect(input.attributes("disabled")).toBeUndefined();
+		el.click();
+		await w.get(".switch__b").trigger("click");
+		expect(el.checked).toBe(false);
+		expect(w.emitted("update:modelValue")).toBeUndefined();
+		expect(input.attributes("aria-describedby")).toBe(w.get(".switch__h").attributes("id"));
+
+		await w.setProps({ loading: false });
+		expect(input.attributes("aria-busy")).toBeUndefined();
+		el.click();
+		await nextTick();
+		expect(w.props("modelValue")).toBe(true);
+	});
+
+	it("passes attributes to the input and honours disabled and id", async () => {
+		const w = track(
+			mount(EcoSwitch, {
+				props: { id: "sw-x", disabled: true },
+				attrs: { "aria-label": "Notifications", class: "row-switch" },
+			}),
+		);
+		expect(w.classes()).toEqual(expect.arrayContaining(["row-switch", "is-disabled"]));
+		expect(w.attributes("aria-label")).toBeUndefined();
+		const input = w.get("input");
+		expect(input.attributes("aria-label")).toBe("Notifications");
+		expect(input.attributes("id")).toBe("sw-x");
+		expect(input.attributes("disabled")).toBeDefined();
+		expect(w.find(".switch__b").exists()).toBe(false);
 	});
 });
 
@@ -286,6 +418,224 @@ describe("EcoSelect", () => {
 		);
 		await nextTick();
 		expect(btn.attributes("aria-expanded")).toBe("false");
+	});
+
+	function mountSearch(props: Record<string, unknown> = {}) {
+		return withModel(
+			EcoSelect,
+			{
+				label: "Site",
+				options,
+				modelValue: null,
+				searchable: true,
+				...props,
+			},
+			{ attachTo: document.body },
+		);
+	}
+	const shown = (w: VueWrapper) =>
+		w.findAll(".menu__opt").map((o) => o.find(".lbl").text());
+
+	it("searchable: the search box is the combobox, takes focus and filters on label and hint", async () => {
+		const w = mountSearch();
+		const btn = w.get("button.selbtn");
+		const find = w.get(".menu__find input");
+		const list = w.get("[role='listbox']");
+		// The trigger stays a plain button that opens a listbox.
+		expect(btn.attributes("role")).toBeUndefined();
+		expect(btn.attributes("aria-haspopup")).toBe("listbox");
+		expect(find.attributes("role")).toBe("combobox");
+		expect(find.attributes("aria-autocomplete")).toBe("list");
+		expect(find.attributes("aria-controls")).toBe(list.attributes("id"));
+		expect(find.attributes("aria-labelledby")).toBe(
+			list.attributes("aria-labelledby"),
+		);
+		expect(find.attributes("aria-expanded")).toBe("false");
+		expect(find.attributes("placeholder")).toBe("Search");
+
+		await btn.trigger("click");
+		await nextTick();
+		expect(document.activeElement).toBe(find.element);
+		expect(find.attributes("aria-expanded")).toBe("true");
+		expect(btn.attributes("aria-activedescendant")).toBeUndefined();
+
+		await find.setValue("AM");
+		expect(shown(w)).toEqual(["Amsterdam · 6 bays", "Rotterdam · 8 bays"]);
+		await find.setValue("refit"); // matches Lyon's hint
+		expect(shown(w)).toEqual(["Lyon"]);
+		await find.setValue("  ");
+		expect(shown(w)).toHaveLength(options.length);
+	});
+
+	it("searchable: arrows, Home and End move the highlight from the search box; Enter chooses", async () => {
+		const w = mountSearch();
+		await w.get("button.selbtn").trigger("click");
+		const find = w.get(".menu__find input");
+		await find.setValue("bays"); // every site but Lyon
+		const hi = () => w.get(".menu__opt.is-hi");
+		expect(hi().text()).toContain("Amsterdam");
+		expect(find.attributes("aria-activedescendant")).toBe(
+			hi().attributes("id"),
+		);
+		await find.trigger("keydown", { key: "End" });
+		expect(hi().text()).toContain("Rotterdam");
+		await find.trigger("keydown", { key: "ArrowUp" });
+		expect(hi().text()).toContain("Leeds");
+		await find.trigger("keydown", { key: "Home" });
+		expect(hi().text()).toContain("Amsterdam");
+		await find.trigger("keydown", { key: "ArrowDown" });
+		expect(hi().text()).toContain("Dublin");
+		expect(find.attributes("aria-activedescendant")).toBe(
+			hi().attributes("id"),
+		);
+		await find.trigger("keydown", { key: "Enter" });
+		expect(w.props("modelValue")).toBe("dub");
+		await nextTick();
+		expect(w.get("button.selbtn").attributes("aria-expanded")).toBe(
+			"false",
+		);
+		expect(document.activeElement).toBe(w.get("button.selbtn").element);
+		// The query resets once the list closes.
+		expect((find.element as HTMLInputElement).value).toBe("");
+		expect(shown(w)).toHaveLength(options.length);
+	});
+
+	it("searchable: Escape closes and returns focus to the trigger, Tab closes", async () => {
+		const w = mountSearch();
+		const btn = w.get("button.selbtn");
+		await btn.trigger("click");
+		const find = w.get(".menu__find input");
+		await find.setValue("dub");
+		await find.trigger("keydown", { key: "Escape" });
+		await nextTick();
+		expect(btn.attributes("aria-expanded")).toBe("false");
+		expect(document.activeElement).toBe(btn.element);
+		expect(w.props("modelValue")).toBeNull();
+
+		await btn.trigger("click");
+		await find.trigger("keydown", { key: "Tab" });
+		expect(btn.attributes("aria-expanded")).toBe("false");
+	});
+
+	it("searchable: typing on the closed trigger opens the list with the character in the box", async () => {
+		const w = mountSearch();
+		const btn = w.get("button.selbtn");
+		await btn.trigger("keydown", { key: "r" });
+		await nextTick();
+		const find = w.get(".menu__find input");
+		expect(btn.attributes("aria-expanded")).toBe("true");
+		expect((find.element as HTMLInputElement).value).toBe("r");
+		expect(document.activeElement).toBe(find.element);
+		expect(w.get(".menu__opt.is-hi").text()).toContain("Amsterdam");
+	});
+
+	it("filter accepts a function", async () => {
+		const w = mountSearch({
+			filter: (o: { label: string }, q: string) => o.label.startsWith(q),
+		});
+		await w.get("button.selbtn").trigger("click");
+		await w.get(".menu__find input").setValue("L");
+		expect(shown(w)).toEqual(["Leeds · 5 bays", "Lyon"]);
+	});
+
+	it("filter=false leaves options to the parent and emits search as the query changes", async () => {
+		const w = mountSearch({ filter: false, modelValue: "ams" });
+		const btn = w.get("button.selbtn");
+		await btn.trigger("click");
+		const find = w.get(".menu__find input");
+		await find.setValue("dub");
+		expect(w.emitted("search")).toEqual([["dub"]]);
+		expect(shown(w)).toHaveLength(options.length); // not filtered locally
+
+		// The parent loads, then answers with results that leave out the chosen option.
+		await w.setProps({ loading: true });
+		expect(w.get("[role='status']").text()).toBe("Loading options…");
+		await w.setProps({ loading: false, options: [options[1]] });
+		expect(shown(w)).toEqual(["Dublin · 3 bays"]);
+		expect(w.get(".menu__opt.is-hi").text()).toContain("Dublin");
+		// The trigger keeps the chosen label.
+		expect(w.get(".selbtn__v").text()).toBe("Amsterdam · 6 bays");
+
+		await find.trigger("keydown", { key: "Escape" });
+		expect(w.emitted("search")).toEqual([["dub"], [""]]);
+	});
+
+	it("loading shows a status row instead of the options and marks the listbox busy", async () => {
+		const w = mountSearch({ loading: true, loadingText: "Finding sites…" });
+		const list = w.get("[role='listbox']");
+		expect(list.attributes("aria-busy")).toBe("true");
+		await w.get("button.selbtn").trigger("click");
+		const status = w.get("[role='status']");
+		expect(status.text()).toBe("Finding sites…");
+		expect(status.classes()).toContain("menu__empty");
+		expect(w.findAll(".menu__opt")).toHaveLength(0);
+		await w.get(".menu__find input").trigger("keydown", { key: "Enter" });
+		expect(w.props("modelValue")).toBeNull();
+	});
+
+	it("empty: says No options, No matches, or emptyText", async () => {
+		const w = mountSearch({ options: [] });
+		await w.get("button.selbtn").trigger("click");
+		expect(w.get(".menu__empty").text()).toBe("No options");
+		await w.setProps({ options });
+		expect(w.find(".menu__empty").exists()).toBe(false);
+		expect(w.get("[role='status']").text()).toBe("");
+		await w.get(".menu__find input").setValue("zzz");
+		expect(w.get(".menu__empty").text()).toBe("No matches");
+		await w.setProps({ emptyText: "No site by that name" });
+		expect(w.get(".menu__empty").text()).toBe("No site by that name");
+	});
+
+	it("clearable: the × clears without opening and returns focus to the trigger", async () => {
+		const w = withModel(
+			EcoSelect,
+			{
+				label: "Site",
+				options,
+				modelValue: "dub",
+				clearable: true,
+				clearLabel: "Clear site",
+			},
+			{ attachTo: document.body },
+		);
+		const btn = w.get("button.selbtn");
+		const x = w.get("button.select__x");
+		expect(x.attributes("aria-label")).toBe("Clear site");
+		expect(x.element.parentElement).toBe(btn.element.parentElement);
+		expect(w.get(".select").classes()).toContain("has-clear");
+		await x.trigger("click");
+		expect(w.props("modelValue")).toBeNull();
+		expect(w.emitted("clear")).toHaveLength(1);
+		expect(btn.attributes("aria-expanded")).toBe("false");
+		expect(document.activeElement).toBe(btn.element);
+		expect(w.find("button.select__x").exists()).toBe(false);
+		expect(btn.attributes("data-placeholder")).toBe("");
+	});
+
+	it("clearable: Delete and Backspace on the closed trigger clear; not when disabled", async () => {
+		const w = withModel(
+			EcoSelect,
+			{ label: "Site", options, modelValue: "dub", clearable: true },
+			{ attachTo: document.body },
+		);
+		const btn = w.get("button.selbtn");
+		await btn.trigger("keydown", { key: "Delete" });
+		expect(w.props("modelValue")).toBeNull();
+		await w.setProps({ modelValue: "lds" });
+		await btn.trigger("keydown", { key: "Backspace" });
+		expect(w.props("modelValue")).toBeNull();
+		expect(w.emitted("clear")).toHaveLength(2);
+		expect(btn.attributes("aria-expanded")).toBe("false");
+
+		await w.setProps({ modelValue: "lds", disabled: true });
+		expect(w.find("button.select__x").exists()).toBe(false);
+		await btn.trigger("keydown", { key: "Delete" });
+		expect(w.props("modelValue")).toBe("lds");
+
+		// Without clearable, Delete does nothing.
+		await w.setProps({ disabled: false, clearable: false });
+		await btn.trigger("keydown", { key: "Delete" });
+		expect(w.props("modelValue")).toBe("lds");
 	});
 });
 

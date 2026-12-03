@@ -13,7 +13,7 @@ blue on cool slate, quiet surfaces, and figures that never shift.
 [![Downloads](https://img.shields.io/npm/dm/vue-ecosphere?style=flat-square&color=4b6584)](https://www.npmjs.com/package/vue-ecosphere)
 [![License](https://img.shields.io/npm/l/vue-ecosphere?style=flat-square&color=4b6584)](LICENSE)
 
-[**Documentation**](https://ecosphere.dev) · [Components](#components) · [Getting started](#quick-start) · [Changelog](CHANGELOG.md)
+[**Documentation**](https://ecosphere.dev) · [Components](#components) · [Getting started](#quick-start) · [AI agents](#use-with-ai-agents) · [Changelog](CHANGELOG.md)
 
 <br />
 
@@ -23,7 +23,7 @@ blue on cool slate, quiet surfaces, and figures that never shift.
 
 ## Why Ecosphere
 
-- **Made for dense screens.** Tables with sorting, selection and frozen columns; tree views; timelines; nine data-driven SVG charts; forms down to OTP, phone and date-time pickers. 93 components in all.
+- **Made for dense screens.** Tables with sorting, selection and frozen columns; tree views; timelines; nine data-driven SVG charts; forms down to OTP, phone and date-time pickers. 97 components in all.
 - **Quiet by default.** One accent family, slate grounds, and status colour only where it means something. Numbers stay in the UI face with tabular figures, so a changing value never shifts its neighbours.
 - **Accessible.** WAI-ARIA keyboard patterns for tabs, menus, listboxes, dialogs, trees and grids. Focus is managed and restored, and every decorative icon is hidden from assistive tech.
 - **Typed and Vue-native.** Written in TypeScript with `<script setup>`, `v-model` on every value component, and slots wherever you'd want to take over.
@@ -106,6 +106,21 @@ Each component's page on [ecosphere.dev](https://ecosphere.dev) documents its cl
 
 </details>
 
+## Use with AI agents
+
+The [Ecosphere skill](https://github.com/bacon-delight/ecosphere-skill) teaches coding agents the system: which component fits each need, the real props of the release you run, the tokens and the rules. Agents with it build Ecosphere screens instead of hand-rolling components or adding another UI kit, and a second skill moves existing apps over from Ant Design Vue.
+
+```bash
+# Claude Code
+/plugin marketplace add bacon-delight/ecosphere-skill
+/plugin install ecosphere@ecosphere
+
+# Codex CLI and the ChatGPT desktop app
+codex plugin marketplace add bacon-delight/ecosphere-skill
+```
+
+For claude.ai or a ChatGPT skill upload, download `ecosphere-skill.zip` from the [latest release](https://github.com/bacon-delight/ecosphere-skill/releases/latest). The skill is regenerated from every vue-ecosphere release. See [Build with AI agents](https://ecosphere.dev/docs/guide/ai-agents).
+
 ## Components
 
 Every component has a live page with demos, code and an API table.
@@ -116,14 +131,14 @@ Every component has a live page with demos, code and an API table.
 | --- | --- |
 | **Foundations** | [Colors](https://ecosphere.dev/docs/foundations/colors) · [Icons](https://ecosphere.dev/docs/foundations/icons) · [Spacing](https://ecosphere.dev/docs/foundations/spacing) · [Typography](https://ecosphere.dev/docs/foundations/typography) |
 | **Actions** | [Button](https://ecosphere.dev/docs/actions/button) · [Icon button](https://ecosphere.dev/docs/actions/icon-button) · [Link](https://ecosphere.dev/docs/actions/link) · [Split button](https://ecosphere.dev/docs/actions/split-button) |
-| **Forms** | [Checkbox](https://ecosphere.dev/docs/forms/checkbox) · [Choice pills](https://ecosphere.dev/docs/forms/choice-pills) · [Composer](https://ecosphere.dev/docs/forms/composer) · [Cycle select](https://ecosphere.dev/docs/forms/cycle-select) · [Date picker](https://ecosphere.dev/docs/forms/date-picker) · [Email field](https://ecosphere.dev/docs/forms/email-field) · [File upload](https://ecosphere.dev/docs/forms/file-upload) · [Number field](https://ecosphere.dev/docs/forms/number-field) · [OTP field](https://ecosphere.dev/docs/forms/otp-field) · [Phone field](https://ecosphere.dev/docs/forms/phone-field) · [Search field](https://ecosphere.dev/docs/forms/search-field) · [Segmented](https://ecosphere.dev/docs/forms/segmented) · [Select](https://ecosphere.dev/docs/forms/select) · [Select button](https://ecosphere.dev/docs/forms/select-button) · [Text field](https://ecosphere.dev/docs/forms/text-field) · [Textarea](https://ecosphere.dev/docs/forms/textarea) · [Time picker](https://ecosphere.dev/docs/forms/time-picker) |
+| **Forms** | [Checkbox](https://ecosphere.dev/docs/forms/checkbox) · [Choice pills](https://ecosphere.dev/docs/forms/choice-pills) · [Composer](https://ecosphere.dev/docs/forms/composer) · [Cycle select](https://ecosphere.dev/docs/forms/cycle-select) · [Date picker](https://ecosphere.dev/docs/forms/date-picker) · [Email field](https://ecosphere.dev/docs/forms/email-field) · [File upload](https://ecosphere.dev/docs/forms/file-upload) · [Number field](https://ecosphere.dev/docs/forms/number-field) · [OTP field](https://ecosphere.dev/docs/forms/otp-field) · [Phone field](https://ecosphere.dev/docs/forms/phone-field) · [Search field](https://ecosphere.dev/docs/forms/search-field) · [Segmented](https://ecosphere.dev/docs/forms/segmented) · [Select](https://ecosphere.dev/docs/forms/select) · [Select button](https://ecosphere.dev/docs/forms/select-button) · [Switch](https://ecosphere.dev/docs/forms/switch) · [Text field](https://ecosphere.dev/docs/forms/text-field) · [Textarea](https://ecosphere.dev/docs/forms/textarea) · [Time picker](https://ecosphere.dev/docs/forms/time-picker) |
 | **Navigation** | [Disclosure](https://ecosphere.dev/docs/navigation/disclosure) · [Filter chips](https://ecosphere.dev/docs/navigation/filter-chips) · [Pagination](https://ecosphere.dev/docs/navigation/pagination) · [Progress steps](https://ecosphere.dev/docs/navigation/progress-steps) · [Tabs](https://ecosphere.dev/docs/navigation/tabs) |
-| **Layout** | [App shell](https://ecosphere.dev/docs/layout/app-shell) · [Card](https://ecosphere.dev/docs/layout/card) · [Hero](https://ecosphere.dev/docs/layout/hero) · [Masthead](https://ecosphere.dev/docs/layout/masthead) · [Page grid](https://ecosphere.dev/docs/layout/page-grid) · [Page header](https://ecosphere.dev/docs/layout/page-header) · [Plan card](https://ecosphere.dev/docs/layout/plan-card) · [Thread](https://ecosphere.dev/docs/layout/thread) · [Timetable](https://ecosphere.dev/docs/layout/timetable) |
+| **Layout** | [App shell](https://ecosphere.dev/docs/layout/app-shell) · [Card](https://ecosphere.dev/docs/layout/card) · [Divider](https://ecosphere.dev/docs/layout/divider) · [Hero](https://ecosphere.dev/docs/layout/hero) · [Masthead](https://ecosphere.dev/docs/layout/masthead) · [Page grid](https://ecosphere.dev/docs/layout/page-grid) · [Page header](https://ecosphere.dev/docs/layout/page-header) · [Plan card](https://ecosphere.dev/docs/layout/plan-card) · [Thread](https://ecosphere.dev/docs/layout/thread) · [Timetable](https://ecosphere.dev/docs/layout/timetable) |
 | **Data display** | [Avatar](https://ecosphere.dev/docs/data/avatar) · [Badge](https://ecosphere.dev/docs/data/badge) · [Checklist](https://ecosphere.dev/docs/data/checklist) · [Data table](https://ecosphere.dev/docs/data/data-table) · [Empty state](https://ecosphere.dev/docs/data/empty-state) · [Findings](https://ecosphere.dev/docs/data/findings) · [Key–value](https://ecosphere.dev/docs/data/key-value) · [Leader row](https://ecosphere.dev/docs/data/leader-row) · [List row](https://ecosphere.dev/docs/data/list-row) · [Meter](https://ecosphere.dev/docs/data/meter) · [Placeholder](https://ecosphere.dev/docs/data/placeholder) · [Question item](https://ecosphere.dev/docs/data/question-item) · [Row group](https://ecosphere.dev/docs/data/row-group) · [Score](https://ecosphere.dev/docs/data/score) · [Skeleton](https://ecosphere.dev/docs/data/skeleton) · [Source row](https://ecosphere.dev/docs/data/source-row) · [Statistics](https://ecosphere.dev/docs/data/statistics) · [Table](https://ecosphere.dev/docs/data/table) · [Tags](https://ecosphere.dev/docs/data/tags) · [Task row](https://ecosphere.dev/docs/data/task-row) · [Timeline](https://ecosphere.dev/docs/data/timeline) · [Tree table](https://ecosphere.dev/docs/data/tree-table) · [Tree view](https://ecosphere.dev/docs/data/tree-view) |
 | **Charts** | [Area chart](https://ecosphere.dev/docs/charts/area-chart) · [Bar chart](https://ecosphere.dev/docs/charts/bar-chart) · [Bar list](https://ecosphere.dev/docs/charts/bar-list) · [Chart tooltip](https://ecosphere.dev/docs/charts/chart-tooltip) · [Diverging bar chart](https://ecosphere.dev/docs/charts/diverging-bar-chart) · [Donut chart](https://ecosphere.dev/docs/charts/donut-chart) · [Line chart](https://ecosphere.dev/docs/charts/line-chart) · [Pie chart](https://ecosphere.dev/docs/charts/pie-chart) · [Radar chart](https://ecosphere.dev/docs/charts/radar-chart) · [Step line chart](https://ecosphere.dev/docs/charts/step-line-chart) |
-| **Feedback & overlays** | [Compose modal](https://ecosphere.dev/docs/feedback/compose-modal) · [Dialog](https://ecosphere.dev/docs/feedback/dialog) · [Drawer](https://ecosphere.dev/docs/feedback/drawer) · [Menu](https://ecosphere.dev/docs/feedback/menu) · [Notice](https://ecosphere.dev/docs/feedback/notice) · [Notifications](https://ecosphere.dev/docs/feedback/notifications) · [Toast](https://ecosphere.dev/docs/feedback/toast) |
+| **Feedback & overlays** | [Compose modal](https://ecosphere.dev/docs/feedback/compose-modal) · [Confirm](https://ecosphere.dev/docs/feedback/confirm) · [Dialog](https://ecosphere.dev/docs/feedback/dialog) · [Drawer](https://ecosphere.dev/docs/feedback/drawer) · [Menu](https://ecosphere.dev/docs/feedback/menu) · [Notice](https://ecosphere.dev/docs/feedback/notice) · [Notifications](https://ecosphere.dev/docs/feedback/notifications) · [Spinner](https://ecosphere.dev/docs/feedback/spinner) · [Toast](https://ecosphere.dev/docs/feedback/toast) · [Tooltip](https://ecosphere.dev/docs/feedback/tooltip) |
 
-Also exported: `EcoIcon` (any of RemixIcon's 3,000+ glyphs), `EcoAuroraBackground` (the animated background on the landing page), and the `useToast()` composable.
+Also exported: `EcoIcon` (any of RemixIcon's 3,000+ glyphs), `EcoAuroraBackground` (the animated background on the landing page), and the `useToast()` and `useConfirm()` composables.
 
 ## Theming
 

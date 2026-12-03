@@ -7,11 +7,20 @@
  * states, never a second bar. Keep one filled button there; a destructive action names the
  * count ("Delete 2 requests"). Loading keeps the header with skeleton rows; no rows shows the
  * `#empty` slot inside the frame; a failed load shows a notice with Retry, never an empty table.
+ * An `expandable` row opens its `#expanded` detail in a full-width row under it; keep that for
+ * a row's secondary facts, and nest rows with `EcoTreeTable` instead.
  * Put any other table (e.g. `EcoTreeTable`) in the default slot to frame it instead.
  */
 import { computed, useSlots } from "vue";
 import EcoTable from "./EcoTable.vue";
-import type { EcoRowKey, EcoTableColumn, EcoTableRow, EcoTableSort } from "./types";
+import type {
+	EcoRowExpandable,
+	EcoRowKey,
+	EcoRowToggleLabel,
+	EcoTableColumn,
+	EcoTableRow,
+	EcoTableSort,
+} from "./types";
 
 defineOptions({ name: "EcoDataTable" });
 
@@ -43,6 +52,18 @@ const props = withDefaults(
 		error?: string;
 		errorTitle?: string;
 		clearLabel?: string;
+		/**
+		 * Rows that open a detail row (`#expanded="{ row, index }"`) under them: `true` for every
+		 * row, or a function picking them. Adds a toggle column after the selection column; bind
+		 * `v-model:expanded`.
+		 */
+		expandable?: EcoRowExpandable;
+		/** Name of a closed row's toggle: a prefix before `rowLabel(row)` ("Show details for"), or a function of the row. */
+		expandLabel?: EcoRowToggleLabel;
+		/** Name of an open row's toggle: a prefix before `rowLabel(row)` ("Hide details for"), or a function of the row. */
+		collapseLabel?: EcoRowToggleLabel;
+		/** Visually hidden header of the toggle column (default "Details"). */
+		expandColumnLabel?: string;
 	}>(),
 	{
 		columns: () => [],
@@ -53,16 +74,29 @@ const props = withDefaults(
 		rowHeader: true,
 		errorTitle: "Rows did not load.",
 		clearLabel: "Clear selection",
+		expandLabel: "Show details for",
+		collapseLabel: "Hide details for",
+		expandColumnLabel: "Details",
 	},
 );
 
 const selected = defineModel<EcoRowKey[]>("selected", { default: () => [] });
 const sort = defineModel<EcoTableSort | null>("sort", { default: null });
+/** Keys of the rows whose detail row is open. */
+const expanded = defineModel<EcoRowKey[]>("expanded", { default: () => [] });
 
-const emit = defineEmits<{ retry: [] }>();
+const emit = defineEmits<{
+	retry: [];
+	/** A row's detail row opened. */
+	expand: [row: EcoTableRow];
+	/** A row's detail row closed. */
+	collapse: [row: EcoTableRow];
+}>();
 
 const slots = useSlots();
-const forwarded = computed(() => Object.keys(slots).filter((n) => n.startsWith("cell-") || n.startsWith("head-")));
+const forwarded = computed(() =>
+	Object.keys(slots).filter((n) => n.startsWith("cell-") || n.startsWith("head-") || n === "expanded"),
+);
 
 function clear() {
 	selected.value = [];
@@ -101,6 +135,7 @@ const isEmpty = computed(() => !props.loading && !props.rows.length && !!slots.e
 			v-else
 			v-model:selected="selected"
 			v-model:sort="sort"
+			v-model:expanded="expanded"
 			wrap-class="dtable__scroll"
 			:style="scrollStyle"
 			:columns="columns"
@@ -117,6 +152,12 @@ const isEmpty = computed(() => !props.loading && !props.rows.length && !!slots.e
 			:manual-sort="manualSort"
 			:loading="loading"
 			:row-label="rowLabel"
+			:expandable="expandable"
+			:expand-label="expandLabel"
+			:collapse-label="collapseLabel"
+			:expand-column-label="expandColumnLabel"
+			@expand="emit('expand', $event)"
+			@collapse="emit('collapse', $event)"
 		>
 			<template v-for="name in forwarded" :key="name" #[name]="scope"><slot :name="name" v-bind="scope ?? {}" /></template>
 		</EcoTable>

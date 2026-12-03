@@ -19,6 +19,15 @@ export interface EcoFieldProps {
 	id?: string;
 }
 
+/**
+ * EcoSelect's `filter` as a function: whether an option stays listed for the typed query.
+ * The query arrives trimmed and is never empty (an empty query lists every option).
+ */
+export type EcoSelectFilter<V = string | number> = (
+	option: EcoOption<V>,
+	query: string,
+) => boolean;
+
 /** Option for EcoSegmented: `mark` colours the selected option in a register (`on--p` `on--a` `on--l`). */
 export interface EcoSegmentedOption<V = string | number> extends EcoOption<V> {
 	mark?: "p" | "a" | "l";

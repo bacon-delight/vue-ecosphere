@@ -23,6 +23,16 @@ function addDestination() {
 const delOpen = ref(false);
 const deleted = ref(false);
 
+const rotOpen = ref(false);
+const rotating = ref(false);
+function rotate() {
+	rotating.value = true;
+	setTimeout(() => {
+		rotating.value = false;
+		rotOpen.value = false;
+	}, 1800);
+}
+
 const wideOpen = ref(false);
 const sections = ref(["A", "B", "C"]);
 function toggleSection(s: string) {
@@ -49,6 +59,23 @@ const delCode = `<EcoDialog v-model:open="open" danger title="Delete “Cold sto
   subtitle="Everything routed here stops on save. Ninety days of retained objects are deleted with it, and this cannot be undone."
   confirm-label="Delete destination" @confirm="remove" />`;
 
+const loadingCode = `<EcoDialog v-model:open="open" title="Rotate the API key?"
+  subtitle="Services using the current key keep working for 24 hours, then need the new one."
+  confirm-label="Rotate key" :confirm-loading="rotating" @confirm="rotate" />
+
+<script setup lang="ts">
+const rotating = ref(false);
+async function rotate() {
+  rotating.value = true;
+  try {
+    await api.rotateKey();
+    open.value = false;
+  } finally {
+    rotating.value = false;
+  }
+}
+<` + `/script>`;
+
 const wideCode = `<EcoDialog v-model:open="open" wide title="New class"
   subtitle="A class is a grade level. Its sections are created with it, and each one gets a register the moment it has a teacher and a room.">
   <div class="fgrid">…</div>
@@ -71,6 +98,7 @@ const rows = [
 	{ name: "wide", type: "boolean", default: "false", description: "dlg--wide (720px) for a two-column form." },
 	{ name: "note", type: "string", description: "Left footer note (dlg__n). Without it the footer is dlg__f--end." },
 	{ name: "confirmDisabled", type: "boolean", default: "false", description: "Disable the commit until the dialog is complete." },
+	{ name: "confirmLoading", type: "boolean", default: "false", description: "The commit is running: the commit button shows loading, Cancel and × are disabled, and Escape and the scrim do nothing. Close it yourself on success; clear it on failure." },
 	{ name: "dismissible", type: "boolean", default: "true", description: "Close on a scrim click." },
 	{ name: "#default / #footer", type: "slot", description: "Body (dlg__body) and a replacement footer ({ close, cancel })." },
 	{ name: "@confirm / @cancel / @close", type: "() => void", description: "Commit clicked; Cancel clicked; closed by any route." },
@@ -137,6 +165,22 @@ const rows = [
 				subtitle="Everything routed here stops on save. Ninety days of retained objects are deleted with it, and this cannot be undone."
 				confirm-label="Delete destination"
 				@confirm="(deleted = true), (delOpen = false)"
+			/>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Loading"
+			description="confirm-loading while the commit runs: the button shows its spinner and the dialog holds until you close it. For a plain yes-or-no question, useConfirm does this for you."
+			:code="loadingCode"
+		>
+			<EcoButton icon="key-2-line" @click="rotOpen = true">Rotate API key</EcoButton>
+			<EcoDialog
+				v-model:open="rotOpen"
+				title="Rotate the API key?"
+				subtitle="Services using the current key keep working for 24 hours, then need the new one."
+				confirm-label="Rotate key"
+				:confirm-loading="rotating"
+				@confirm="rotate"
 			/>
 		</DemoBlock>
 

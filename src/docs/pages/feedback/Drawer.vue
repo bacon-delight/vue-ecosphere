@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { EcoButton, EcoDrawer } from "vue-ecosphere";
+import { EcoButton, EcoDrawer, EcoTextField } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
 
 const open = ref(false);
+const narrow = ref(false);
+const guardian = ref("Hannah Cole");
+const phone = ref("+44 20 7946 0958");
 const ALL = [
 	{ i: "AW", n: "Adam Woods", s: "api.internal expires in 6 days", p: "Auto-renewal is off for this domain, so it needs a manual rotation before the expiry date.", d: "Jul 24" },
 	{ i: "EP", n: "Elena Petrova", s: "Following up on finding a time", p: "Hi Elena, thanks again for offering to find a slot. I know things get busy, so I wanted to put a few options in front of you.", d: "Jul 22" },
@@ -41,11 +44,19 @@ const code = `<EcoButton variant="primary" @click="open = true">Reminders due</E
   </article>
 </EcoDrawer>`;
 
+const widthCode = `<EcoDrawer v-model:open="narrow" title="Edit guardian" :width="520">
+  <div style="padding: 8px 10px">
+    <EcoTextField v-model="guardian" label="Name" first />
+    <EcoTextField v-model="phone" label="Phone" type="tel" />
+  </div>
+</EcoDrawer>`;
+
 const rows = [
 	{ name: "v-model:open", type: "boolean", default: "false", description: "Slides the drawer in (drawer.is-open) over a soft scrim, teleported to body. Escape, × and the scrim close it; focus is trapped and returns to the opener." },
 	{ name: "title", type: "string", description: "drawer__t; labels the dialog (#title slot)." },
 	{ name: "note", type: "string", description: "Short figure beside the title (#note slot)." },
 	{ name: "dismissible", type: "boolean", default: "true", description: "Close on a scrim click." },
+	{ name: "width", type: "number | string", default: "min(64vw, 900px)", description: "Panel width in px or any CSS length, set through --drawer-w and capped at the viewport. Below 1024px the drawer spans the screen regardless." },
 	{ name: "#default", type: "slot { close }", description: "drawer__body content, e.g. taskrow articles." },
 	{ name: "#actions", type: "slot", description: "Extra head controls before the × button." },
 	{ name: "@close", type: "() => void", description: "Closed by any route." },
@@ -81,6 +92,20 @@ const rows = [
 					</div>
 				</article>
 				<p v-if="!people.length" class="body-sm" style="padding: 24px 12px; color: var(--text-secondary)">No reminders due.</p>
+			</EcoDrawer>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Width"
+			description="A form has a natural width: set width (px or a CSS length) instead of leaving it at the default. Narrow the window below 1024px and the drawer spans the screen again."
+			:code="widthCode"
+		>
+			<EcoButton variant="secondary" icon="edit-line" @click="narrow = true">Edit guardian</EcoButton>
+			<EcoDrawer v-model:open="narrow" title="Edit guardian" :width="520">
+				<div style="padding: 8px 10px">
+					<EcoTextField v-model="guardian" label="Name" first />
+					<EcoTextField v-model="phone" label="Phone" type="tel" />
+				</div>
 			</EcoDrawer>
 		</DemoBlock>
 

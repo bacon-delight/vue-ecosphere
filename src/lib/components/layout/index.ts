@@ -7,6 +7,7 @@ export { default as EcoPageHeader } from "./EcoPageHeader.vue";
 export { default as EcoPageGrid } from "./EcoPageGrid.vue";
 export { default as EcoSection } from "./EcoSection.vue";
 export { default as EcoCard } from "./EcoCard.vue";
+export { default as EcoDivider } from "./EcoDivider.vue";
 export { default as EcoHero } from "./EcoHero.vue";
 export { default as EcoHeroPanelRow } from "./EcoHeroPanelRow.vue";
 export { default as EcoThread } from "./EcoThread.vue";

@@ -1,7 +1,7 @@
 import { describe, expect, it, afterEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, ref } from "vue";
-import { EcoAppShell, EcoHero, EcoNavItem, EcoThread, EcoTimetable } from "../src/lib/components/layout";
+import { EcoAppShell, EcoDivider, EcoHero, EcoNavItem, EcoThread, EcoTimetable } from "../src/lib/components/layout";
 
 afterEach(() => {
 	document.body.removeAttribute("data-rail");
@@ -135,5 +135,33 @@ describe("EcoTimetable", () => {
 		expect(evts[1].attributes("style")).toContain("height: 108px");
 		expect(w.find(".ttbreak").attributes("style")).toContain("top: 114px");
 		expect(w.find(".tt__now").attributes("style")).toContain("top: 28px");
+	});
+});
+
+describe("EcoDivider", () => {
+	it("is a plain hr without a label", () => {
+		const w = mount(EcoDivider);
+		expect(w.element.tagName).toBe("HR");
+		expect(w.classes()).toEqual(["divider"]);
+		expect(mount(EcoDivider, { props: { first: true } }).classes()).toContain("divider--first");
+	});
+
+	it("labels a separator rule, at the start by default or centred", async () => {
+		const w = mount(EcoDivider, { props: { label: "Guardian details" } });
+		expect(w.element.tagName).toBe("DIV");
+		expect(w.attributes("role")).toBe("separator");
+		expect(w.classes()).toEqual(expect.arrayContaining(["divider", "divider--label", "divider--start"]));
+		const t = w.get(".divider__t");
+		expect(t.text()).toBe("Guardian details");
+		expect(w.attributes("aria-labelledby")).toBe(t.attributes("id"));
+		await w.setProps({ align: "center", first: true });
+		expect(w.classes()).toEqual(expect.arrayContaining(["divider--center", "divider--first"]));
+		expect(w.classes()).not.toContain("divider--start");
+	});
+
+	it("takes the label from the default slot", () => {
+		const w = mount(EcoDivider, { slots: { default: () => h("span", "Fees") } });
+		expect(w.attributes("role")).toBe("separator");
+		expect(w.get(".divider__t span").text()).toBe("Fees");
 	});
 });
