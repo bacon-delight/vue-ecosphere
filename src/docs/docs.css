@@ -101,4 +101,4 @@
 	.landing__cmd { flex-wrap: wrap; }
 	.landing__cmd-l { flex-basis: 100%; }
 }
-.landing__foot { position: relative; z-index: 1; padding: 16px var(--page-x); display: flex; justify-content: space-between; color: var(--text-secondary); }
+.landing__foot { position: relative; z-index: 1; padding: 16px var(--page-x); display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; color: var(--text-secondary); }

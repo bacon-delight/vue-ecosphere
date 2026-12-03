@@ -31,7 +31,7 @@ async function copy(key: string, text: string) {
 			</span>
 			<nav class="landing__nav" aria-label="Site">
 				<RouterLink class="btn btn--tertiary btn--sm" to="/docs/guide/getting-started">Docs</RouterLink>
-				<RouterLink class="btn btn--tertiary btn--sm" to="/docs/actions/button">Components</RouterLink>
+				<RouterLink class="btn btn--tertiary btn--sm landing__nav-wide" to="/docs/actions/button">Components</RouterLink>
 				<RouterLink class="btn btn--tertiary btn--sm" to="/docs/guide/ai-agents">AI agents</RouterLink>
 				<a class="btn btn--tertiary btn--sm" href="https://github.com/bacon-delight/vue-ecosphere">GitHub</a>
 			</nav>
@@ -108,7 +108,22 @@ async function copy(key: string, text: string) {
 <style scoped>
 /* Tertiary buttons carry 14px of side padding: pull the nav out by that much so "GitHub" lines up
    with the page gutter on the right, as the logo does on the left. */
-.landing__nav { margin-right: -14px; }
+.landing__nav { margin-right: -14px; flex: 0 0 auto; }
+.landing__top { gap: 16px; }
+.landing__top .brand { flex: 0 1 auto; }
+/* Narrow screens: the wordmark and four links cannot share one row, so shed in steps. */
+@media (max-width: 720px) {
+	.landing__top { padding-left: 20px; padding-right: 20px; }
+	.landing__top .brand__w em { display: none; }
+	.landing__nav { gap: 0; margin-right: -10px; }
+	.landing__nav .btn { padding: 0 10px; }
+}
+@media (max-width: 560px) {
+	.landing__nav-wide { display: none; }
+}
+@media (max-width: 359px) {
+	.landing__top .brand__w { display: none; }
+}
 /* The italic y overhangs its advance width and closes up the word space before "work". */
 .landing__hero .display-1 em { padding-right: 0.08em; }
 </style>
