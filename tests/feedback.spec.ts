@@ -651,6 +651,9 @@ describe("useToast", () => {
 		expect(toast.toasts).toHaveLength(2);
 		const els = document.querySelectorAll(".toasts .toast");
 		expect(els).toHaveLength(2);
+		// The persistent list announces; the toasts inside it are not nested live regions.
+		expect(document.querySelector(".toasts")!.getAttribute("aria-live")).toBe("polite");
+		els.forEach((el) => expect(el.hasAttribute("role")).toBe(false));
 		const ok = document.querySelector(".toast--success")!;
 		expect(
 			ok
