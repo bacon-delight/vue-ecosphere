@@ -13,6 +13,7 @@ const prompts = [
 	"Build a settings page with Ecosphere: profile fields, a notifications switch and a save button.",
 	"Add an invoices table with sorting, pagination, a loading state and an empty state.",
 	"Migrate src/views/UsersView.vue from Ant Design Vue to Ecosphere.",
+	"In this Next.js app, replace the MUI dialogs and snackbars with react-ecosphere.",
 	"Review this screen against the Ecosphere rules and fix what breaks them.",
 ];
 
@@ -32,7 +33,7 @@ async function copy(key: "claude" | "codex") {
 	<DocPage
 		group="Get started"
 		title="Build with AI agents"
-		summary="The Ecosphere skill teaches coding agents the system: which component fits each need, the real props of the release you run, the tokens and the rules. Install it once, and your agent builds Ecosphere screens instead of hand-rolling them or reaching for another kit."
+		summary="The Ecosphere skill teaches coding agents the system: which component fits each need, the real props of the release you run, the tokens and the rules, in Vue or in React. Install it once, and your agent builds Ecosphere screens instead of hand-rolling them or reaching for another kit."
 	>
 		<div class="doc-prose">
 			<h2>What your agent learns</h2>
@@ -40,11 +41,12 @@ async function copy(key: "claude" | "codex") {
 				<li>
 					<strong>ecosphere</strong>: setup, a component for every need, recipes for shells, forms, tables,
 					dialogs, toasts and charts, and a reference for every component with its examples, props, events,
-					slots and <code>v-model</code>s, plus the tokens, the icons and the design guide.
+					slots and <code>v-model</code>s, plus the tokens, the icons and the design guide. It detects whether the
+					project uses Vue or React and writes for that package.
 				</li>
 				<li>
-					<strong>ecosphere-migrate</strong>: a playbook for moving an app from Ant Design Vue or hand-rolled
-					components onto Ecosphere, with component and icon mappings, theme removal, CSS clean-up and a
+					<strong>ecosphere-migrate</strong>: a playbook for moving an app from Ant Design (Vue or React), another
+					kit or hand-rolled components onto Ecosphere, with component and icon mappings, theme removal, CSS clean-up and a
 					checklist.
 				</li>
 			</ul>
@@ -98,9 +100,10 @@ async function copy(key: "claude" | "codex") {
 
 			<h2>How it stays current</h2>
 			<p>
-				The references are generated from the vue-ecosphere source at each release tag: the component metadata,
-				these docs pages, the design notes and the tokens. Publishing a new version of the package triggers the
-				skill to regenerate, take a version of its own and publish it within minutes. The skill names the
+				The references are generated at each release tag from the vue-ecosphere source (the component metadata,
+				these docs pages, the design notes and the tokens) and from react-ecosphere's type declarations.
+				Publishing a new version of either package triggers the skill to regenerate, take a version of its own
+				and publish it within minutes. The skill names the
 				release it matches and tells the agent to check the version your project has installed.
 			</p>
 		</div>

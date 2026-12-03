@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { EcoAuroraBackground, EcoButton } from "vue-ecosphere";
+import { computed, ref } from "vue";
+import { EcoAuroraBackground, EcoButton, EcoSegmented } from "vue-ecosphere";
 import BirdLogo from "./components/BirdLogo.vue";
+import { FRAMEWORKS, framework, pkgName } from "./framework";
 
-const INSTALL = "npm install vue-ecosphere";
+const INSTALL = computed(() => `npm install ${pkgName(framework.value)}`);
+const repo = computed(() => FRAMEWORKS.find((f) => f.value === framework.value)!.repo);
 const AGENTS = [
 	{ key: "claude", label: "Claude Code", command: "/plugin marketplace add bacon-delight/ecosphere-skill" },
 	{ key: "codex", label: "Codex · ChatGPT", command: "codex plugin marketplace add bacon-delight/ecosphere-skill" },
@@ -33,17 +35,18 @@ async function copy(key: string, text: string) {
 				<RouterLink class="btn btn--tertiary btn--sm" to="/docs/guide/getting-started">Docs</RouterLink>
 				<RouterLink class="btn btn--tertiary btn--sm landing__nav-wide" to="/docs/actions/button">Components</RouterLink>
 				<RouterLink class="btn btn--tertiary btn--sm" to="/docs/guide/ai-agents">AI agents</RouterLink>
-				<a class="btn btn--tertiary btn--sm" href="https://github.com/bacon-delight/vue-ecosphere">GitHub</a>
+				<a class="btn btn--tertiary btn--sm" :href="repo">GitHub</a>
 			</nav>
 		</header>
 
 		<main class="landing__hero">
 			<BirdLogo :size="112" class="landing__bird" />
-			<p class="eyebrow">Vue 3 · Version 1.1</p>
+			<p class="eyebrow">Vue 3 and React · Version 1.1</p>
 			<h1 class="display-1">Calm interfaces for <em>data-heavy</em> work</h1>
 			<p class="subhead">
 				A modern, lightweight design system built on minimalism and inspired by Scandinavian architecture.
-				Blue on cool slate, with components for the tables, charts and forms that busy applications live in.
+				Blue on cool slate, with components for the tables, charts and forms that busy applications live in,
+				for Vue and for React.
 			</p>
 			<div class="landing__cta">
 				<EcoButton variant="primary" icon-end="arrow-right-line" @click="$router.push('/docs/guide/getting-started')">
@@ -51,16 +54,24 @@ async function copy(key: string, text: string) {
 				</EcoButton>
 				<EcoButton @click="$router.push('/docs/actions/button')">Browse components</EcoButton>
 			</div>
-			<div class="landing__install">
-				<span>{{ INSTALL }}</span>
-				<button
-					class="iconbtn iconbtn--sm"
-					type="button"
-					:aria-label="copied === 'npm' ? 'Copied' : 'Copy install command'"
-					@click="copy('npm', INSTALL)"
-				>
-					<i :class="copied === 'npm' ? 'ri-check-line' : 'ri-file-copy-line'" aria-hidden="true"></i>
-				</button>
+			<div class="landing__get">
+				<EcoSegmented
+					v-model="framework"
+					:options="FRAMEWORKS.map((f) => ({ label: f.label, value: f.value }))"
+					label="Framework"
+					tight
+				/>
+				<div class="landing__install">
+					<span>{{ INSTALL }}</span>
+					<button
+						class="iconbtn iconbtn--sm"
+						type="button"
+						:aria-label="copied === 'npm' ? 'Copied' : 'Copy install command'"
+						@click="copy('npm', INSTALL)"
+					>
+						<i :class="copied === 'npm' ? 'ri-check-line' : 'ri-file-copy-line'" aria-hidden="true"></i>
+					</button>
+				</div>
 			</div>
 			<a class="landing__agents-link caption" href="#agents">
 				<i class="ri-sparkling-2-line" aria-hidden="true"></i>New: the Ecosphere skill for AI coding agents
@@ -73,8 +84,8 @@ async function copy(key: string, text: string) {
 			<h2 id="agents-t" class="display-2">Your agent speaks <em>Ecosphere</em></h2>
 			<p class="subhead">
 				Install the Ecosphere skill in Claude Code, Codex or ChatGPT. Your agent picks the right component,
-				writes the real props of the release you run, and keeps to the tokens and the rules. A second skill
-				moves existing apps over from Ant Design Vue.
+				writes the real props of the release you run, in Vue or React, and keeps to the tokens and the rules.
+				A second skill moves existing apps over from Ant Design or another kit.
 			</p>
 			<div class="landing__cmds">
 				<div v-for="a in AGENTS" :key="a.key" class="landing__cmd">

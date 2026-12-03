@@ -5,7 +5,7 @@
 # Ecosphere
 
 **Calm interfaces for data-heavy work.**<br />
-A Vue 3 design system built on minimalism and inspired by Scandinavian architecture:<br />
+A design system for Vue 3 and React, built on minimalism and inspired by Scandinavian architecture:<br />
 blue on cool slate, quiet surfaces, and figures that never shift.
 
 [![npm](https://img.shields.io/npm/v/vue-ecosphere?style=flat-square&color=1d57a6&label=npm)](https://www.npmjs.com/package/vue-ecosphere)
@@ -28,13 +28,20 @@ blue on cool slate, quiet surfaces, and figures that never shift.
 - **Accessible.** WAI-ARIA keyboard patterns for tabs, menus, listboxes, dialogs, trees and grids. Focus is managed and restored, and every decorative icon is hidden from assistive tech.
 - **Typed and Vue-native.** Written in TypeScript with `<script setup>`, `v-model` on every value component, and slots wherever you'd want to take over.
 - **Self-contained.** Google Sans, Fraunces and the RemixIcon set ship inside the package. No CDN links, no runtime dependencies besides Vue.
-- **Not only for Vue.** Every component is plain HTML with BEM classes on design tokens, so the stylesheet works in any stack.
+- **Vue or React.** The same 97 components ship for React 18.2 and 19 as [`react-ecosphere`](https://github.com/bacon-delight/react-ecosphere), with the same props, markup and stylesheet. And since every component is plain HTML with BEM classes on design tokens, the stylesheet works in any stack.
+
+| | Package | Repository |
+|---|---|---|
+| Vue 3.5+ | [`vue-ecosphere`](https://www.npmjs.com/package/vue-ecosphere) | this repository, and the docs at [ecosphere.dev](https://ecosphere.dev) |
+| React 18.2+ / 19 | [`react-ecosphere`](https://www.npmjs.com/package/react-ecosphere) | [bacon-delight/react-ecosphere](https://github.com/bacon-delight/react-ecosphere) |
 
 ## Quick start
 
 ```sh
 npm install vue-ecosphere
 ```
+
+Using React? Install `react-ecosphere` instead and follow [its quick start](https://github.com/bacon-delight/react-ecosphere#quick-start). The docs show React code and APIs when you pick React at the top of any page.
 
 Register the plugin and import the stylesheet once:
 
@@ -108,7 +115,7 @@ Each component's page on [ecosphere.dev](https://ecosphere.dev) documents its cl
 
 ## Use with AI agents
 
-The [Ecosphere skill](https://github.com/bacon-delight/ecosphere-skill) teaches coding agents the system: which component fits each need, the real props of the release you run, the tokens and the rules. Agents with it build Ecosphere screens instead of hand-rolling components or adding another UI kit, and a second skill moves existing apps over from Ant Design Vue.
+The [Ecosphere skill](https://github.com/bacon-delight/ecosphere-skill) teaches coding agents the system: which component fits each need, the real props of the release you run, the tokens and the rules. Agents with it build Ecosphere screens instead of hand-rolling components or adding another UI kit, in Vue or React, and a second skill moves existing apps over from Ant Design or another kit.
 
 ```bash
 # Claude Code
@@ -119,7 +126,7 @@ The [Ecosphere skill](https://github.com/bacon-delight/ecosphere-skill) teaches 
 codex plugin marketplace add bacon-delight/ecosphere-skill
 ```
 
-For claude.ai or a ChatGPT skill upload, download `ecosphere-skill.zip` from the [latest release](https://github.com/bacon-delight/ecosphere-skill/releases/latest). The skill is regenerated from every vue-ecosphere release. See [Build with AI agents](https://ecosphere.dev/docs/guide/ai-agents).
+For claude.ai or a ChatGPT skill upload, download `ecosphere-skill.zip` from the [latest release](https://github.com/bacon-delight/ecosphere-skill/releases/latest). The skill is regenerated from every vue-ecosphere and react-ecosphere release. See [Build with AI agents](https://ecosphere.dev/docs/guide/ai-agents).
 
 ## Components
 
