@@ -20,7 +20,7 @@ const range = `<EcoNumberField v-model="retries" label="Retries" stepper :min="0
 const rows = [
 	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty." },
 	{ name: "stepper", type: "boolean", default: "false", description: "Up/down buttons, only where a person nudges the value. ArrowUp/ArrowDown step too." },
-	{ name: "min / max", type: "number", description: "Bounds for stepping; a stepper disables at the end of its range." },
+	{ name: "min / max", type: "number", description: "Bounds. A stepper disables at the end of its range, and a typed figure outside them is pulled back to the nearest bound when the field is left." },
 	{ name: "step", type: "number", default: "1", description: "Stepper increment." },
 	{ name: "unit", type: "string", description: "Unit inside the box (input__unit), never in the label." },
 	{ name: "label / required / hint / error / invalid / first", type: "—", description: "Field props. Say the range in the hint." },
@@ -43,7 +43,7 @@ const rows = [
 			<div style="max-width: 240px"><EcoNumberField v-model="seats" label="Seats" stepper :min="1" first /></div>
 			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(seats) }}</code></p>
 		</DemoBlock>
-		<DemoBlock title="With a unit" description="Step down to 5 and the down button disables." :code="unit" column>
+		<DemoBlock title="With a unit" description="Step down to 5 and the down button disables. Type 900 and leave the field: it becomes 300." :code="unit" column>
 			<div style="max-width: 240px">
 				<EcoNumberField
 					v-model="timeout"

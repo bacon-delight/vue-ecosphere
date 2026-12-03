@@ -3,6 +3,7 @@
  * NumberField — a figure you can edit (`input--num`, tabular figures), with optional steppers
  * and a unit inside the box. A text input with `inputmode="numeric"`, never `type="number"`.
  * Use the steppers only where a person nudges the value; they disable at the end of the range.
+ * A typed figure outside `min`/`max` is pulled back to the nearest bound when the field is left.
  * Say the range in the hint so the limit is known before the field refuses it.
  */
 import { computed, ref, watch } from "vue";
@@ -66,12 +67,26 @@ function onInput(e: Event) {
 	if (n != null || text.value.trim() === "") model.value = n;
 }
 
+function clamp(n: number) {
+	if (props.min != null) n = Math.max(props.min, n);
+	if (props.max != null) n = Math.min(props.max, n);
+	return n;
+}
+
 function nudge(dir: 1 | -1) {
 	if (props.disabled) return;
 	const base = model.value ?? props.min ?? 0;
-	let next = round(base + dir * props.step);
-	if (props.min != null) next = Math.max(props.min, next);
-	if (props.max != null) next = Math.min(props.max, next);
+	const next = clamp(round(base + dir * props.step));
+	model.value = next;
+	text.value = String(next);
+}
+
+// Typing is left alone mid-entry ("1" on the way to "12" may sit below min); the bound applies
+// once the person leaves the field, the way the steppers already respect it.
+function onBlur() {
+	if (model.value == null) return;
+	const next = clamp(model.value);
+	if (next === model.value) return;
 	model.value = next;
 	text.value = String(next);
 }
@@ -119,6 +134,7 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 				:aria-describedby="error || hint ? describedId : undefined"
 				@input="onInput"
 				@keydown="onKey"
+				@blur="onBlur"
 			/>
 			<span v-if="unit" class="input__unit" :style="stepper ? undefined : { right: '14px' }">{{ unit }}</span>
 			<template v-if="stepper">
@@ -160,6 +176,7 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 			:aria-describedby="error || hint ? describedId : undefined"
 			@input="onInput"
 			@keydown="onKey"
+			@blur="onBlur"
 		/>
 	</EcoField>
 </template>

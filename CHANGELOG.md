@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `EcoNumberField`: a typed figure outside `min`/`max` is now pulled back to the nearest bound when
+  the field loses focus. Before, only the steppers and arrow keys respected the bounds, so a typed
+  `400` in a field with `:max="40"` reached the model unchanged. Typing itself is not interrupted.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive
