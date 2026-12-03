@@ -38,7 +38,7 @@ const describedId = `${autoId}-d`;
 const count = computed(() => model.value.length);
 const over = computed(() => props.maxlength != null && count.value > props.maxlength);
 const isInvalid = computed(() => props.invalid || !!props.error);
-const { rootAttrs, controlAttrs } = useFieldAttrs();
+const { rootAttrs, controlAttrs, describedBy } = useFieldAttrs();
 </script>
 
 <template>
@@ -63,7 +63,7 @@ const { rootAttrs, controlAttrs } = useFieldAttrs();
 			:disabled="disabled"
 			:readonly="readonly"
 			:aria-invalid="isInvalid ? 'true' : undefined"
-			:aria-describedby="error || hint ? describedId : undefined"
+			:aria-describedby="describedBy(error || hint ? describedId : undefined)"
 		></textarea>
 		<template v-if="maxlength != null" #foot>
 			<div class="field__foot">

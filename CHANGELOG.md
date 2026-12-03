@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `EcoTextField`, `EcoEmailField`, `EcoNumberField`, `EcoTextarea` and `EcoSwitch` keep an `aria-describedby`
+  passed by the app: it is merged after the field's own hint or error id instead of being replaced (or
+  dropped when the field had neither).
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive
