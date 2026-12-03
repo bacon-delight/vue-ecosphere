@@ -2,6 +2,11 @@
 import { computed, ref } from "vue";
 import { EcoAuroraBackground, EcoButton, EcoSegmented } from "vue-ecosphere";
 import BirdLogo from "./components/BirdLogo.vue";
+import ThemeSwitch from "./components/ThemeSwitch.vue";
+import { version } from "../../package.json";
+
+const minor = version.split(".").slice(0, 2).join(".");
+import DocsSearch from "./components/DocsSearch.vue";
 import { FRAMEWORKS, framework, pkgName } from "./framework";
 
 const INSTALL = computed(() => `npm install ${pkgName(framework.value)}`);
@@ -36,12 +41,14 @@ async function copy(key: string, text: string) {
 				<RouterLink class="btn btn--tertiary btn--sm landing__nav-wide" to="/docs/actions/button">Components</RouterLink>
 				<RouterLink class="btn btn--tertiary btn--sm" to="/docs/guide/ai-agents">AI agents</RouterLink>
 				<a class="btn btn--tertiary btn--sm" :href="repo">GitHub</a>
+				<DocsSearch compact />
+				<ThemeSwitch />
 			</nav>
 		</header>
 
 		<main class="landing__hero">
 			<BirdLogo :size="112" class="landing__bird" />
-			<p class="eyebrow">Vue 3 and React · Version 1.2</p>
+			<p class="eyebrow">Vue 3 and React · Version {{ minor }}</p>
 			<h1 class="display-1">Calm interfaces for <em>data-heavy</em> work</h1>
 			<p class="subhead">
 				A modern, lightweight design system built on minimalism and inspired by Scandinavian architecture.
@@ -120,7 +127,7 @@ async function copy(key: string, text: string) {
 <style scoped>
 /* Tertiary buttons carry 14px of side padding: pull the nav out by that much so "GitHub" lines up
    with the page gutter on the right, as the logo does on the left. */
-.landing__nav { margin-right: -14px; flex: 0 0 auto; }
+.landing__nav { margin-right: -6px; flex: 0 0 auto; align-items: center; }
 .landing__top { gap: 16px; }
 .landing__top .brand { flex: 0 1 auto; }
 /* Narrow screens: the wordmark and four links cannot share one row, so shed in steps. */

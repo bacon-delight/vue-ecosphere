@@ -5,6 +5,11 @@ import { EcoAppShell, EcoNavItem, EcoNavSection, EcoSegmented } from "vue-ecosph
 import { DOCS, GROUPS } from "../nav";
 import { FRAMEWORKS, framework } from "../framework";
 import BirdLogo from "./BirdLogo.vue";
+import ThemeSwitch from "./ThemeSwitch.vue";
+import DocsSearch from "./DocsSearch.vue";
+import { version } from "../../../package.json";
+
+const minor = version.split(".").slice(0, 2).join(".");
 
 // The docs site runs in the system's own frame: EcoAppShell with a collapsible rail.
 const route = useRoute();
@@ -30,7 +35,7 @@ const fw = computed(() => FRAMEWORKS.find((f) => f.value === framework.value) ??
 		<template #brand>
 			<RouterLink to="/" class="brand" style="text-decoration: none" aria-label="Ecosphere home">
 				<BirdLogo :size="26" />
-				<span class="brand__w">Ecosphere <em>1.1</em></span>
+				<span class="brand__w">Ecosphere <em>{{ minor }}</em></span>
 			</RouterLink>
 		</template>
 
@@ -55,6 +60,7 @@ const fw = computed(() => FRAMEWORKS.find((f) => f.value === framework.value) ??
 		</template>
 
 		<template #topbar-end>
+			<DocsSearch />
 			<EcoSegmented
 				v-model="framework"
 				class="docs-fw"
@@ -62,6 +68,7 @@ const fw = computed(() => FRAMEWORKS.find((f) => f.value === framework.value) ??
 				label="Framework"
 				tight
 			/>
+			<ThemeSwitch />
 			<a class="iconbtn" :href="fw.repo" :aria-label="`${fw.pkg} on GitHub`">
 				<i class="ri-github-line" aria-hidden="true"></i>
 			</a>

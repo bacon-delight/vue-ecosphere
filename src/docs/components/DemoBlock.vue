@@ -7,6 +7,7 @@
  */
 import { computed, ref } from "vue";
 import { framework } from "../framework";
+import { reportBlock } from "../ssr";
 
 const props = withDefaults(
 	defineProps<{
@@ -25,6 +26,8 @@ const props = withDefaults(
 	}>(),
 	{ column: false, canvas: false, flush: false },
 );
+
+reportBlock({ kind: "demo", title: props.title, description: props.description, code: props.code, react: props.react });
 
 const open = ref(false);
 const copied = ref(false);

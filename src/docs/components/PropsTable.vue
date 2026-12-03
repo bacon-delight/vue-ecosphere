@@ -6,11 +6,14 @@
  */
 import { computed } from "vue";
 import { framework, toReact, type ApiRow } from "../framework";
+import { reportBlock } from "../ssr";
 
 const props = defineProps<{
 	title?: string;
 	rows: ApiRow[];
 }>();
+
+reportBlock({ kind: "api", title: props.title ?? "API", rows: props.rows });
 
 const shown = computed(() =>
 	framework.value === "react" ? props.rows.map(toReact).filter((r): r is ApiRow => r !== null) : props.rows,

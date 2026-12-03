@@ -105,3 +105,19 @@
 	.landing__cmd-l { flex-basis: 100%; }
 }
 .landing__foot { position: relative; z-index: 1; padding: 16px var(--page-x); display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; color: var(--text-secondary); }
+
+/* The hero fills the first screen and no more: on short windows the bird and the gaps shrink so the
+   agents link stays above the fold instead of being cut by it. */
+.landing__hero { min-height: calc(100svh - 80px); box-sizing: border-box; padding-bottom: 40px; }
+@media (max-height: 940px) {
+	.landing__hero { gap: 10px; padding-top: 16px; padding-bottom: 28px; }
+	.landing__bird { width: 80px !important; height: 80px !important; }
+	.landing__hero .display-1 { font-size: clamp(36px, 5vw, 54px); }
+	.landing__get { margin-top: 10px; }
+}
+@media (max-height: 760px) {
+	.landing__bird { display: none; }
+}
+/* In-page links (#agents) slide instead of jumping. */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

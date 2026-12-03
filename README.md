@@ -162,6 +162,15 @@ Every colour, size and duration is a CSS custom property. Override tokens after 
 }
 ```
 
+### Dark theme
+
+Every colour token has a dark value. Set `data-theme` on the root element, and components follow:
+
+```html
+<html data-theme="dark">   <!-- always dark -->
+<html data-theme="auto">   <!-- follow the system setting -->
+```
+
 The full set, with what each token is for, is on [Colors](https://ecosphere.dev/docs/foundations/colors) and [Spacing](https://ecosphere.dev/docs/foundations/spacing). Tokens are also published as JSON for design tools and scripts:
 
 ```ts
@@ -188,7 +197,7 @@ The system works best when a few rules hold:
 
 ## Upgrading from 0.x
 
-1.0 is a clean break: `v-eco-*` tags became `Eco*` components with new props, the stylesheet is a separate import, and there is one theme. The [migration guide](https://ecosphere.dev/docs/guide/migration) maps every 0.x component to its replacement, and the [changelog](CHANGELOG.md) lists what was removed.
+1.0 is a clean break: `v-eco-*` tags became `Eco*` components with new props, and the stylesheet is a separate import. The [migration guide](https://ecosphere.dev/docs/guide/migration) maps every 0.x component to its replacement, and the [changelog](CHANGELOG.md) lists what was removed.
 
 ## Contributing
 

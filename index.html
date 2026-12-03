@@ -1,11 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 	<head>
 		<meta charset="UTF-8" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="description" content="Ecosphere: a blue-on-slate design system for data-heavy Vue 3 applications." />
-		<title>Ecosphere Design System</title>
+		<meta name="description" content="Ecosphere is an open-source design system and UI component library for Vue 3 and React." />
+		<script>
+			try {
+				var t = localStorage.getItem("ecosphere-theme");
+				if (t === "dark") document.documentElement.dataset.theme = "dark";
+				else if (t === "light") document.documentElement.dataset.theme = "default";
+			} catch (e) {}
+		</script>
+		<title>Ecosphere Design System for Vue and React</title>
 	</head>
 	<body>
 		<div id="app"></div>

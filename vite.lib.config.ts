@@ -75,6 +75,7 @@ function stylesheet(): Plugin {
 					[
 						fraunces,
 						local("tokens.css"),
+						local("theme-dark.css"),
 						local("ecosphere.css"),
 						local("extras.css"),
 						...emitted,

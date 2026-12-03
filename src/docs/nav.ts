@@ -15,6 +15,7 @@ export const GROUPS: { id: string; label: string; icon: string }[] = [
 	{ id: "charts", label: "Charts", icon: "bar-chart-2-line" },
 	{ id: "forms", label: "Forms", icon: "input-field" },
 	{ id: "feedback", label: "Feedback & overlays", icon: "chat-1-line" },
+	{ id: "compare", label: "Compare", icon: "scales-3-line" },
 ];
 
 /** Pages that should lead their group, by file name. */
@@ -45,6 +46,8 @@ const TITLE_OVERRIDES: Record<string, string> = {
 	React: "Using React",
 	OtpField: "OTP field",
 	KeyValue: "Key–value",
+	AntDesign: "Ant Design alternative",
+	Mui: "MUI alternative",
 };
 
 export const DOCS: DocEntry[] = Object.entries(modules)

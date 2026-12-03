@@ -1,12 +1,23 @@
 <script setup lang="ts">
 import tokens from "../../../lib/tokens.json";
 import DocPage from "../../components/DocPage.vue";
+import DemoBlock from "../../components/DemoBlock.vue";
 
 interface Token {
 	name: string;
 	value: string;
 	usage: string;
+	dark?: string;
 }
+
+const darkSetup = `<!-- Always dark -->
+<html data-theme="dark">
+
+<!-- Follow the reader's system setting -->
+<html data-theme="auto">
+
+// A switch: flip the attribute and remember the choice
+document.documentElement.dataset.theme = dark ? "dark" : "default";`;
 
 const GROUPS: { id: string; title: string; note: string; test: (n: string) => boolean }[] = [
 	{
@@ -82,7 +93,7 @@ const parts = (s: string) => s.split("`").map((text, i) => ({ text, code: i % 2 
 					<span class="sw__chip" :style="{ background: `var(--${t.name})` }" aria-hidden="true"></span>
 					<div class="sw__b">
 						<p class="sw__n"><code class="doc-code-inline">--{{ t.name }}</code></p>
-						<p class="sw__v num">{{ t.value }}</p>
+						<p class="sw__v num">{{ t.value }}<template v-if="t.dark"> · dark {{ t.dark }}</template></p>
 						<p class="sw__u caption">
 							<template v-for="(p, i) in parts(t.usage)" :key="i"
 								><code v-if="p.code" class="doc-code-inline">{{ p.text }}</code><template v-else>{{ p.text }}</template></template
@@ -92,6 +103,17 @@ const parts = (s: string) => s.split("`").map((text, i) => ({ text, code: i % 2 
 				</div>
 			</div>
 		</section>
+
+		<DemoBlock
+			title="Dark theme"
+			description="Every colour token has a dark value. Set data-theme on the root element: dark always, or auto to follow the reader's system setting. Components need nothing else, because they paint only with tokens. The switch in this site's top bar does exactly this."
+			:code="darkSetup"
+			:react="darkSetup"
+		>
+			<p class="body" style="margin: 0">
+				Leave data-theme off (or set it to default) for the light theme. The chips above show each token in the theme you are viewing.
+			</p>
+		</DemoBlock>
 	</DocPage>
 </template>
 

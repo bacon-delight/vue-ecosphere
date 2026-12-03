@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.3.0 — 2026-12-04
+
+### Added
+
+- **Dark theme.** Every colour and elevation token has a dark value (`dark` in `tokens.json`). Set
+  `data-theme="dark"` on the root element for dark, or `data-theme="auto"` to follow the reader's
+  system setting; no attribute (or `default`) stays light. Native controls follow through
+  `color-scheme`. Nothing changes for apps that don't set the attribute.
+- Tokens `--border-hover` (input hover border), `--scrollbar` (scrollbar thumb), `--veil-surface`
+  (behind the sticky masthead) and `--scrim-blur` (the frosted glass behind overlays). They replace
+  colours that were written into component rules, so both themes can set them.
+
+### Changed
+
+- Overlays: the scrims behind `EcoDialog`, `EcoDrawer`, `EcoComposeModal` and `useConfirm` blur the
+  page behind them (`backdrop-filter`, `--scrim-blur`; off under `prefers-reduced-transparency`).
+  `EcoDrawer`'s scrim now covers the whole page, the app shell's sidebar included. Before, it sat
+  under the sidebar, which stayed bright and clickable.
+
+### Fixed
+
+- Avatars used as buttons or links (`<button class="avatar">`, an account-menu trigger) no longer
+  show the browser's two-tone button border; every avatar has a faint `--border` hairline instead.
+- `EcoPhoneField`, `EcoOtpField` and the search field read as disabled like a plain input: grey
+  ground, muted text, no hover border. Before, the phone field's box stayed white when disabled.
+- `EcoDialog` without a body (a title, a subtitle and the footer, as in a confirmation) leaves the
+  same space under the subtitle as a body would. Before, the text sat almost on the footer's edge.
+
 ## 1.2.2 — 2026-12-03
 
 ### Added

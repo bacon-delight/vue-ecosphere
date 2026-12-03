@@ -1,14 +1,17 @@
 <script setup lang="ts">
 /** Page frame for one docs entry: eyebrow (group), display title, one-line summary, then content. */
 import { framework, pkgName } from "../framework";
+import { reportPage } from "../ssr";
 
-defineProps<{
+const props = defineProps<{
 	title: string;
 	summary?: string;
 	group?: string;
 	/** Components this page documents, shown as import hints, e.g. ["EcoButton", "EcoSplitButton"]. */
 	components?: string[];
 }>();
+
+reportPage({ title: props.title, summary: props.summary, components: props.components });
 </script>
 
 <template>

@@ -7,6 +7,10 @@
   --border: #e4e8ee;
   --border-strong: #d3d9e2;
   --border-focus: #2c6fc8;
+  --border-hover: #c4cbd6;
+  --scrollbar: #ccd3dd;
+  --veil-surface: rgba(251,252,254,.86);
+  --scrim-blur: 6px;
   --text-primary: #12202f;
   --text-secondary: #5a6069;
   --text-muted: #727578;
