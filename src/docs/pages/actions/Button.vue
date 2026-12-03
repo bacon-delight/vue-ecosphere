@@ -46,6 +46,9 @@ const onfillReact = `<div className="hero__cta">
   <EcoButton variant="ghostfill">Browse all records</EcoButton>
 </div>`;
 
+const routed = `<EcoButton variant="primary" to="/docs/actions/link" icon-end="arrow-right-line">See links</EcoButton>
+<EcoButton :to="{ name: 'request', params: { id } }">Open request</EcoButton>`;
+
 const rows = [
 	{ name: "variant", type: '"primary" | "secondary" | "tertiary" | "danger" | "onfill" | "ghostfill"', default: '"secondary"', description: "Visual weight. One primary (or danger) per region." },
 	{ name: "size", type: '"md" | "sm"', default: '"md"', description: "Small buttons sit inside rows and cards." },
@@ -54,6 +57,7 @@ const rows = [
 	{ name: "label", type: "string", description: "Text when you don't use the default slot.", react: { description: "Text when you don't pass children." } },
 	{ name: "wide", type: "boolean", default: "false", description: "Stretch to the container width." },
 	{ name: "href", type: "string", description: "Render as an anchor.", react: { description: "Render as an anchor. Other anchor attributes (target, rel) pass through." } },
+	{ name: "to", type: "string | RouteLocationRaw", description: "Navigate through vue-router's RouterLink (an anchor with the resolved href) when the app has it installed; a string falls back to a plain link. Disabled or loading renders a button." },
 	{ name: "type", type: '"button" | "submit" | "reset"', default: '"button"', description: "Native button type." },
 	{ name: "disabled", type: "boolean", default: "false", description: "Pair with text that explains why." },
 	{ name: "loading", type: "boolean", default: "false", description: "The action is running: a spinner replaces the leading icon, the label stays, aria-busy is set and clicks (and form submits) are ignored. Keeps the variant colour and focus; an href button renders as a button meanwhile." },
@@ -97,6 +101,14 @@ const rows = [
 			<EcoButton variant="primary" icon="save-line" :loading="saving" @click="save">Save changes</EcoButton>
 			<EcoButton variant="danger" size="sm" loading>Revoke access</EcoButton>
 			<EcoButton loading>Export</EcoButton>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Through the router"
+			description="With vue-router installed, `to` renders an anchor with the resolved href and navigates without a page load. Middle-click and modifier-clicks still open a new tab."
+			:code="routed"
+		>
+			<EcoButton variant="primary" to="/docs/actions/link" icon-end="arrow-right-line">See links</EcoButton>
 		</DemoBlock>
 
 		<DemoBlock title="On fill" description="Only on the hero wash: a white button and a glass ghost." :code="onfill" :react="onfillReact">
