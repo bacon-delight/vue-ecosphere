@@ -5,7 +5,15 @@
  * rendered with `renderToString` in a Node environment, its required props filled from their
  * declared types, plus a few richer fixtures. A new export is covered without editing this file.
  */
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
+import {
+	afterEach,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+	type MockInstance,
+} from "vitest";
 import { createSSRApp, h, type Component } from "vue";
 import { renderToString } from "vue/server-renderer";
 import * as lib from "../src/lib";
@@ -22,10 +30,19 @@ const FIXTURES: Record<string, Props> = {
 		],
 		modelValue: "ap-south-1",
 	},
-	EcoTabs: { items: [{ key: "a", label: "Open" }, { key: "b", label: "Closed" }], modelValue: "a" },
+	EcoTabs: {
+		items: [
+			{ key: "a", label: "Open" },
+			{ key: "b", label: "Closed" },
+		],
+		modelValue: "a",
+	},
 	EcoDataTable: {
 		title: "Requests",
-		columns: [{ key: "name", label: "Name" }, { key: "n", label: "Count", numeric: true }],
+		columns: [
+			{ key: "name", label: "Name" },
+			{ key: "n", label: "Count", numeric: true },
+		],
 		rows: [{ id: 1, name: "Alpha", n: 3 }],
 	},
 	EcoMeter: { value: 42 },
@@ -53,10 +70,16 @@ function sample(name: string, type: unknown): unknown {
 }
 
 function propsFor(name: string, comp: Component): Props {
-	const declared = (comp as { props?: Record<string, { type?: unknown; required?: boolean }> }).props ?? {};
+	const declared =
+		(
+			comp as {
+				props?: Record<string, { type?: unknown; required?: boolean }>;
+			}
+		).props ?? {};
 	const props: Props = {};
 	for (const [key, def] of Object.entries(declared)) {
-		if (def && typeof def === "object" && def.required) props[key] = sample(key, def.type);
+		if (def && typeof def === "object" && def.required)
+			props[key] = sample(key, def.type);
 	}
 	return { ...props, ...FIXTURES[name] };
 }
@@ -64,7 +87,10 @@ function propsFor(name: string, comp: Component): Props {
 /* Components only: the `Ecosphere` plugin object also starts with "Eco". */
 const components = Object.entries(lib).filter(
 	([name, value]) =>
-		name.startsWith("Eco") && !!value && typeof value === "object" && !("install" in value),
+		name.startsWith("Eco") &&
+		!!value &&
+		typeof value === "object" &&
+		!("install" in value),
 ) as [string, Component][];
 
 describe("server rendering", () => {
@@ -81,11 +107,14 @@ describe("server rendering", () => {
 
 	it.each(components)("%s renders to a string", async (name, comp) => {
 		const app = createSSRApp({
-			render: () => h(comp, propsFor(name, comp), { default: () => "Content" }),
+			render: () =>
+				h(comp, propsFor(name, comp), { default: () => "Content" }),
 		});
 		const html = await renderToString(app, {});
 		expect(typeof html).toBe("string");
-		const vueWarnings = warn.mock.calls.map((c: unknown[]) => String(c[0])).filter((m: string) => m.includes("[Vue warn]"));
+		const vueWarnings = warn.mock.calls
+			.map((c: unknown[]) => String(c[0]))
+			.filter((m: string) => m.includes("[Vue warn]"));
 		expect(vueWarnings).toEqual([]);
 	});
 });
