@@ -99,3 +99,18 @@ describe("EcoLink `to`", () => {
 		expect(w.attributes("href")).toBe("/requests/9");
 	});
 });
+
+describe("`to` marks the current page", () => {
+	it("EcoButton and EcoLink set aria-current only on the exact current route", async () => {
+		const router = makeRouter();
+		await router.push("/requests/7");
+		const global = { plugins: [router] };
+		const here = mount(EcoButton, { props: { to: { name: "request", params: { id: "7" } }, variant: "tertiary" }, global });
+		expect(here.get("a").attributes("aria-current")).toBe("page");
+		const elsewhere = mount(EcoButton, { props: { to: "/requests/8", variant: "tertiary" }, global });
+		expect(elsewhere.get("a").attributes("aria-current")).toBeUndefined();
+
+		expect(mount(EcoLink, { props: { to: "/requests/7" }, global }).get("a").attributes("aria-current")).toBe("page");
+		expect(mount(EcoLink, { props: { to: "/" }, global }).get("a").attributes("aria-current")).toBeUndefined();
+	});
+});

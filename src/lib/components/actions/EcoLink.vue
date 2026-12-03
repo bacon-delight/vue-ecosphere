@@ -17,7 +17,8 @@ const props = withDefaults(
 		href?: string;
 		/**
 		 * A router destination: renders through RouterLink (an anchor with the resolved href that
-		 * navigates client-side) when vue-router is installed; a string falls back to a plain link.
+		 * navigates client-side, `aria-current="page"` on the current page) when vue-router is
+		 * installed; a string falls back to a plain link.
 		 */
 		to?: NavTarget;
 		/** Text label; the default slot overrides it. */
@@ -46,8 +47,8 @@ const plainHref = computed(() => props.href ?? (typeof props.to === "string" ? p
 </script>
 
 <template>
-	<component :is="routerLink" v-if="routerLink" v-slot="{ href: rHref, navigate }" :to="to" custom>
-		<a :class="classes" :href="rHref" @click="navigate">
+	<component :is="routerLink" v-if="routerLink" v-slot="{ href: rHref, navigate, isExactActive }" :to="to" custom>
+		<a :class="classes" :href="rHref" :aria-current="isExactActive ? 'page' : undefined" @click="navigate">
 			<slot>{{ label }}</slot>
 			<EcoIcon v-if="arrow" name="arrow-right-line" class="arr" />
 		</a>

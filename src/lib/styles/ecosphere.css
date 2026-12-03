@@ -80,6 +80,8 @@ html[data-modality="pointer"] :focus-visible{outline:none}
 .btn--secondary:active{background:var(--surface-sunken)}
 .btn--tertiary{color:var(--text-secondary);padding:0 14px}
 .btn--tertiary:hover{background:var(--surface-sunken);color:var(--text-primary)}
+/* A tertiary button that routes to the page you are on (a topbar destination) shows it is current. */
+.btn--tertiary[aria-current="page"]{background:var(--surface-sunken);color:var(--text-primary)}
 .btn--sm{height:32px;padding:0 14px;font-size:12.5px;gap:6px}
 .btn--sm svg{width:14px;height:14px}
 .btn:disabled{background:var(--surface-sunken);color:var(--text-disabled);

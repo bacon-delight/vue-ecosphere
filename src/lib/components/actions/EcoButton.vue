@@ -40,7 +40,8 @@ const props = withDefaults(
 		href?: string;
 		/**
 		 * A router destination: renders through RouterLink (an anchor with the resolved href that
-		 * navigates client-side) when vue-router is installed; a string falls back to a plain link.
+		 * navigates client-side, `aria-current="page"` on the current page) when vue-router is
+		 * installed; a string falls back to a plain link.
 		 */
 		to?: NavTarget;
 	}>(),
@@ -72,8 +73,8 @@ function guard(e: MouseEvent) {
 </script>
 
 <template>
-	<component :is="routerLink" v-if="routerLink" v-slot="{ href: rHref, navigate }" :to="to" custom>
-		<a :class="classes" :href="rHref" @click="navigate">
+	<component :is="routerLink" v-if="routerLink" v-slot="{ href: rHref, navigate, isExactActive }" :to="to" custom>
+		<a :class="classes" :href="rHref" :aria-current="isExactActive ? 'page' : undefined" @click="navigate">
 			<EcoIcon v-if="icon" :name="icon" />
 			<slot>{{ label }}</slot>
 			<EcoIcon v-if="iconEnd" :name="iconEnd" class="arr" />

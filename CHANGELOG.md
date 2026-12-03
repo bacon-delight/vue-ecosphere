@@ -9,6 +9,8 @@
 - `EcoDialog`: `closable` (default `true`). Set it to `false` for a dialog that must be answered, such
   as a consent gate: the × is not rendered, and Escape and the scrim do nothing, so only the footer's
   own buttons close it.
+- `EcoButton` and `EcoLink` with `to`: the link to the current route carries `aria-current="page"`, and a
+  tertiary button for it shows it (`--surface-sunken`), so a row of tertiary buttons works as a topbar.
 
 ## 1.1.0 — 2026-12-03
 
