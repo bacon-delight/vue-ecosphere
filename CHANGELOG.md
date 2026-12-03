@@ -39,6 +39,10 @@
   and `aria-valuetext` on the bar or ring itself. A ring is named by its `label`; an `aria-label` or
   `aria-labelledby` passed by the app names a bar (or an unlabelled ring). Before, assistive tech got a
   bare `span`/`div` with no value.
+- `EcoNumberField` no longer keeps the last good figure when the text stops being a number: `12a` now
+  emits `null` and sets `aria-invalid="true"` on the input (a lone `-` or `.` while typing empties the
+  model without flagging it). Its keypad follows `step` (`inputmode="decimal"` for a fractional step,
+  `numeric` otherwise), and an `inputmode` passed by the app now wins instead of being overwritten.
 
 ## 1.1.0 — 2026-12-03
 

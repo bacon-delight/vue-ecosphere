@@ -34,10 +34,11 @@ const rangeReact = `const [retries, setRetries] = useState<number | null>(14);
   error={(retries ?? 0) > 10 ? "Ten retries is the most this plan allows." : undefined} first />`;
 
 const rows = [
-	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty." },
+	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty or holds text that is not a number (the input is then aria-invalid)." },
 	{ name: "stepper", type: "boolean", default: "false", description: "Up/down buttons, only where a person nudges the value. ArrowUp/ArrowDown step too." },
 	{ name: "min / max", type: "number", description: "Bounds for stepping; a stepper disables at the end of its range." },
 	{ name: "step", type: "number", default: "1", description: "Stepper increment. A fractional step (0.5, 0.1) sets inputmode=decimal so touch keypads offer the decimal point." },
+	{ name: "inputmode", type: "string", description: "Passed to the input and wins over the default (numeric, or decimal for a fractional step)." },
 	{ name: "unit", type: "string", description: "Unit inside the box (input__unit), never in the label." },
 	{ name: "label / required / hint / error / invalid / first", type: "—", description: "Field props. Say the range in the hint." },
 	{ name: "increaseLabel / decreaseLabel", type: "string", default: '"Increase" / "Decrease"', description: "Stepper button names." },
