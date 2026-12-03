@@ -73,24 +73,16 @@ const cssOnly = `<!-- Any framework, or none: the classes are the system -->
 			title="Install"
 			:code="install"
 			:react="installReact"
-			:description="
-				react
-					? 'React 18.2 or 19 is a peer dependency. The fonts (Google Sans, Fraunces) and the RemixIcon set ship inside the package: no CDN links to add.'
-					: 'Vue 3.5 or later is a peer dependency. The fonts (Google Sans, Fraunces) and the RemixIcon set ship inside the package: no CDN links to add.'
-			"
+			description="The peer dependency is Vue 3.5 or later for vue-ecosphere, and React 18.2 or 19 for react-ecosphere. The fonts (Google Sans, Fraunces) and the RemixIcon set ship inside the package: no CDN links to add."
 		>
 			<code class="doc-code-inline">{{ react ? installReact : install }}</code>
 		</DemoBlock>
 
 		<DemoBlock
-			:title="react ? 'Load the stylesheet and mount the hosts' : 'Register the plugin'"
+			title="Set up the app"
 			:code="plugin"
 			:react="pluginReact"
-			:description="
-				react
-					? 'Import the stylesheet once, then import components where you use them. Mount <EcoToaster /> (and <EcoConfirmHost /> if you use useConfirm) once near the root.'
-					: 'The plugin registers every component as Eco… (EcoButton, EcoTextField…). The stylesheet is a separate import so you control where it lands in your CSS order.'
-			"
+			description="Import the stylesheet once, where you control its place in your CSS order. In Vue, the plugin registers every component as Eco… (EcoButton, EcoTextField…). In React, import components where you use them, and mount <EcoToaster /> (and <EcoConfirmHost /> if you use useConfirm) once near the root."
 		>
 			<EcoButton variant="primary" icon="checkbox-circle-line">Ready</EcoButton>
 		</DemoBlock>
