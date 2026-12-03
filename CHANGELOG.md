@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `EcoPhoneField` without `codes` shows the dial code as plain text (`phonefield__cc--fixed`) instead of
+  a focusable menu button that opened nothing, and the number input is described by it. With `codes`
+  the dial-code menu is unchanged.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive

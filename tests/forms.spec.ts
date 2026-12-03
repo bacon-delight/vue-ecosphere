@@ -12,6 +12,7 @@ import {
 	EcoSearchField,
 	EcoNumberField,
 	EcoSwitch,
+	EcoPhoneField,
 } from "../src/lib/components/forms";
 
 const mounted: VueWrapper[] = [];
@@ -731,5 +732,39 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(w.props("modelValue")).toBe(300);
 		expect(w.get(".stepper__b--up").attributes("disabled")).toBeDefined();
 		expect(w.get(".input__unit").text()).toBe("sec");
+	});
+});
+
+describe("EcoPhoneField", () => {
+	const codes = [
+		{ code: "+91", label: "India" },
+		{ code: "+44", label: "United Kingdom" },
+	];
+
+	it("shows a fixed dial code as text, out of the tab order, describing the number", () => {
+		const w = track(
+			mount(EcoPhoneField, { props: { modelValue: "98765 43210", code: "+91", label: "Mobile", hint: "For alerts." } }),
+		);
+		expect(w.find("button").exists()).toBe(false);
+		expect(w.find("[aria-haspopup]").exists()).toBe(false);
+		expect(w.find('[role="menu"]').exists()).toBe(false);
+		const cc = w.get(".phonefield__cc");
+		expect(cc.element.tagName).toBe("SPAN");
+		expect(cc.text()).toBe("+91");
+		expect(cc.attributes("tabindex")).toBeUndefined();
+		const ids = w.get("input").attributes("aria-describedby")!.split(" ");
+		expect(ids).toContain(cc.attributes("id"));
+		expect(ids).toHaveLength(2);
+	});
+
+	it("keeps the dial-code menu trigger when there are codes to choose from", async () => {
+		const w = withModel(EcoPhoneField, { modelValue: "", code: "+91", codes, label: "Mobile" }, { attachTo: document.body });
+		const trigger = w.get("button.phonefield__cc");
+		expect(trigger.attributes("aria-haspopup")).toBe("menu");
+		expect(trigger.attributes("aria-label")).toBe("Dial code, currently +91");
+		expect(w.get("input").attributes("aria-describedby")).toBeUndefined();
+		await trigger.trigger("click");
+		await w.findAll(".menu__opt")[1].trigger("click");
+		expect(w.emitted("update:code")?.at(-1)).toEqual(["+44"]);
 	});
 });
