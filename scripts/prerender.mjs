@@ -27,9 +27,11 @@ const MINOR = VERSION.split(".").slice(0, 2).join(".");
 const SITE_NAME = "Ecosphere Design System";
 const HOME_TITLE = "Ecosphere: Vue 3 and React component library and design system";
 const HOME_DESCRIPTION =
-	"Ecosphere is an open-source design system and UI component library for Vue 3 and React: accessible components for data-heavy apps (tables, charts, forms, overlays), design tokens, and a skill that teaches AI coding agents to use it.";
+	"Ecosphere is an open-source design system and UI component library for Vue 3 and React: accessible components for data-heavy apps (tables, charts, forms, overlays), design tokens, and a skill and MCP server that teach AI coding agents to use it.";
 const LINKS = {
 	skill: "https://github.com/bacon-delight/ecosphere-skill",
+	mcp: "https://github.com/bacon-delight/ecosphere-mcp",
+	mcpUrl: "https://mcp.ecosphere.dev/mcp",
 	vue: "https://github.com/bacon-delight/vue-ecosphere",
 	react: "https://github.com/bacon-delight/react-ecosphere",
 };
@@ -221,6 +223,19 @@ const searchIndex = [];
 				offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 				author: organization,
 			},
+			{
+				"@context": "https://schema.org",
+				"@type": "SoftwareApplication",
+				name: "Ecosphere MCP server",
+				applicationCategory: "DeveloperApplication",
+				operatingSystem: "Any",
+				description:
+					"A read-only Model Context Protocol server with the Ecosphere component APIs for Vue and React, design tokens, design rules, setup and Ant Design migration. Hosted at https://mcp.ecosphere.dev/mcp, or run locally with npx -y ecosphere-mcp.",
+				url: `${SITE}/docs/guide/ai-agents`,
+				downloadUrl: LINKS.mcp,
+				offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+				author: organization,
+			},
 		],
 	});
 }
@@ -324,6 +339,7 @@ const intro = [
 	'- Install: `npm install vue-ecosphere`, then `app.use(Ecosphere)` and `import "vue-ecosphere/styles.css"`; or `npm install react-ecosphere`, then `import "react-ecosphere/styles.css"`.',
 	"- Components are named `Eco*` (EcoButton, EcoDataTable, EcoDialog…). Use the tokens (CSS custom properties) for colour, type and spacing; don't hard-code them.",
 	`- The Ecosphere skill gives coding agents the API of the current release: ${LINKS.skill} (Claude Code: \`/plugin marketplace add bacon-delight/ecosphere-skill\`; Codex, Gemini CLI and the skills CLI: ${SITE}/docs/guide/ai-agents).`,
+	`- The Ecosphere MCP server has the same references as tools (search_components, get_component, get_tokens, get_design_rules…): ${LINKS.mcpUrl} (Streamable HTTP, no auth) or \`npx -y ecosphere-mcp\` (stdio). Source: ${LINKS.mcp}`,
 	`- Source: ${LINKS.vue} and ${LINKS.react}. Everything in one file: ${SITE}/llms-full.txt`,
 ].join("\n");
 

@@ -11,6 +11,24 @@ const claudeCommands = `/plugin marketplace add bacon-delight/ecosphere-skill
 const codexCommand = `codex plugin marketplace add bacon-delight/ecosphere-skill`;
 const geminiCommand = `gemini extensions install https://github.com/bacon-delight/ecosphere-skill --auto-update`;
 const skillsCommand = `npx skills add bacon-delight/ecosphere-skill`;
+const MCP_URL = "https://mcp.ecosphere.dev/mcp";
+const MCP_REPO = "https://github.com/bacon-delight/ecosphere-mcp";
+const mcpClaudeCommand = `claude mcp add --transport http ecosphere ${MCP_URL}`;
+const mcpJson = `{
+  "mcpServers": {
+    "ecosphere": { "command": "npx", "args": ["-y", "ecosphere-mcp"] }
+  }
+}`;
+const mcpTools = [
+	["list_components", "every component, by group"],
+	["search_components", "find the component for a need, e.g. \"side panel\" or \"data grid\""],
+	["get_component", "props, events, slots and v-models, for Vue, React or both"],
+	["get_types", "the shared TypeScript types"],
+	["get_tokens", "the design tokens: colour, type, spacing, radius, shadow, motion"],
+	["get_design_rules", "the design guide: rules, which component when, recipes"],
+	["get_setup", "install and setup for Vue, React or plain HTML"],
+	["get_migration_mapping", "Ant Design components and icons mapped to Ecosphere"],
+];
 
 const prompts = [
 	"Build a settings page with Ecosphere: profile fields, a notifications switch and a save button.",
@@ -21,7 +39,15 @@ const prompts = [
 ];
 
 const copied = ref<string | null>(null);
-const commands = { claude: claudeCommands, codex: codexCommand, gemini: geminiCommand, skills: skillsCommand };
+const commands = {
+	claude: claudeCommands,
+	codex: codexCommand,
+	gemini: geminiCommand,
+	skills: skillsCommand,
+	mcpUrl: MCP_URL,
+	mcpClaude: mcpClaudeCommand,
+	mcpJson: mcpJson,
+};
 async function copy(key: keyof typeof commands) {
 	try {
 		await navigator.clipboard.writeText(commands[key]);
@@ -37,7 +63,7 @@ async function copy(key: keyof typeof commands) {
 	<DocPage
 		group="Get started"
 		title="Build with AI agents"
-		summary="The Ecosphere skill teaches coding agents the system: which component fits each need, the real props of the release you run, the tokens and the rules, in Vue or in React. Install it once, and your agent builds Ecosphere screens instead of hand-rolling them or reaching for another kit."
+		summary="The Ecosphere skill teaches coding agents the system: which component fits each need, the real props of the release you run, the tokens and the rules, in Vue or in React. Install it once, and your agent builds Ecosphere screens instead of hand-rolling them or reaching for another kit. Agents that speak MCP can also connect to the Ecosphere MCP server."
 	>
 		<div class="doc-prose">
 			<h2>What your agent learns</h2>
@@ -57,8 +83,8 @@ async function copy(key: keyof typeof commands) {
 			</ul>
 			<p>
 				The skill is one plugin for Claude Code, Codex and the ChatGPT desktop app, an extension for Gemini CLI,
-				a skill upload for claude.ai and ChatGPT, and a listing on Agensi for Cursor, VS Code and other agents that
-				use MCP. It is free
+				a skill upload for claude.ai and ChatGPT, an MCP server for Cursor, VS Code and every other MCP client, and a
+				listing on Agensi. It is free
 				and MIT licensed, like Ecosphere.
 			</p>
 		</div>
@@ -112,7 +138,35 @@ async function copy(key: keyof typeof commands) {
 		</section>
 
 		<section class="demo">
-			<h2 class="display-3 demo__t">Cursor, VS Code and other MCP agents</h2>
+			<h2 class="display-3 demo__t">The Ecosphere MCP server</h2>
+			<p class="body demo__d">
+				For Cursor, VS Code, Claude Desktop, ChatGPT, Gemini CLI and any other client that speaks the Model Context
+				Protocol. The server answers from the same references as the skill and updates with each release. It is
+				read-only, needs no sign-in and collects nothing. Connect to the hosted server:
+			</p>
+			<pre class="demo__code" style="border-radius: var(--r-lg)"><code>{{ MCP_URL }}</code></pre>
+			<EcoButton size="sm" variant="tertiary" :icon="copied === 'mcpUrl' ? 'check-line' : 'file-copy-line'" @click="copy('mcpUrl')">
+				{{ copied === "mcpUrl" ? "Copied" : "Copy URL" }}
+			</EcoButton>
+			<p class="body demo__d">In Claude Code:</p>
+			<pre class="demo__code" style="border-radius: var(--r-lg)"><code>{{ mcpClaudeCommand }}</code></pre>
+			<EcoButton size="sm" variant="tertiary" :icon="copied === 'mcpClaude' ? 'check-line' : 'file-copy-line'" @click="copy('mcpClaude')">
+				{{ copied === "mcpClaude" ? "Copied" : "Copy command" }}
+			</EcoButton>
+			<p class="body demo__d">Or run it locally over stdio (Node 20.10 or later), in any client's MCP config:</p>
+			<pre class="demo__code" style="border-radius: var(--r-lg)"><code>{{ mcpJson }}</code></pre>
+			<EcoButton size="sm" variant="tertiary" :icon="copied === 'mcpJson' ? 'check-line' : 'file-copy-line'" @click="copy('mcpJson')">
+				{{ copied === "mcpJson" ? "Copied" : "Copy config" }}
+			</EcoButton>
+			<p class="body demo__d">Tools your agent gets:</p>
+			<ul class="body" style="padding-left: 18px; margin: 0 0 12px">
+				<li v-for="[name, what] in mcpTools" :key="name"><code class="doc-code-inline">{{ name }}</code>: {{ what }}</li>
+			</ul>
+			<EcoButton size="sm" icon="github-line" :href="`${MCP_REPO}#install`">Setup for every client</EcoButton>
+		</section>
+
+		<section class="demo">
+			<h2 class="display-3 demo__t">Agensi</h2>
 			<p class="body demo__d">
 				Ecosphere is listed on Agensi, a marketplace of agent skills. Add Agensi's MCP server to your agent and sign
 				in, then ask for the Ecosphere skill: the agent loads it when it needs it, with nothing to download.
@@ -142,7 +196,7 @@ async function copy(key: keyof typeof commands) {
 				The references are generated at each release tag from the vue-ecosphere source (the component metadata,
 				these docs pages, the design notes and the tokens) and from react-ecosphere's type declarations.
 				Publishing a new version of either package triggers the skill to regenerate, take a version of its own
-				and publish it within minutes. The skill names the
+				and publish it within minutes; each skill release then rebuilds and republishes the MCP server. The skill names the
 				release it matches and tells the agent to check the version your project has installed.
 			</p>
 		</div>

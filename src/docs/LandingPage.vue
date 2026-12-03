@@ -14,6 +14,7 @@ const repo = computed(() => FRAMEWORKS.find((f) => f.value === framework.value)!
 const AGENTS = [
 	{ key: "claude", label: "Claude Code", command: "/plugin marketplace add bacon-delight/ecosphere-skill" },
 	{ key: "codex", label: "Codex · ChatGPT", command: "codex plugin marketplace add bacon-delight/ecosphere-skill" },
+	{ key: "mcp", label: "MCP server", command: "https://mcp.ecosphere.dev/mcp" },
 ];
 
 const copied = ref<string | null>(null);
@@ -81,7 +82,7 @@ async function copy(key: string, text: string) {
 				</div>
 			</div>
 			<a class="landing__agents-link caption" href="#agents">
-				<i class="ri-sparkling-2-line" aria-hidden="true"></i>New: the Ecosphere skill for AI coding agents
+				<i class="ri-sparkling-2-line" aria-hidden="true"></i>New: the Ecosphere skill and MCP server for AI coding agents
 				<i class="ri-arrow-down-line" aria-hidden="true"></i>
 			</a>
 		</main>
@@ -92,7 +93,8 @@ async function copy(key: string, text: string) {
 			<p class="subhead">
 				Install the Ecosphere skill in Claude Code, Codex or ChatGPT. Your agent picks the right component,
 				writes the real props of the release you run, in Vue or React, and keeps to the tokens and the rules.
-				A second skill moves existing apps over from Ant Design or another kit.
+				A second skill moves existing apps over from Ant Design or another kit. Cursor, VS Code and other MCP
+				clients connect to the Ecosphere MCP server.
 			</p>
 			<div class="landing__cmds">
 				<div v-for="a in AGENTS" :key="a.key" class="landing__cmd">
@@ -113,6 +115,7 @@ async function copy(key: string, text: string) {
 					Set up your agent
 				</EcoButton>
 				<EcoButton icon="github-line" href="https://github.com/bacon-delight/ecosphere-skill">Ecosphere skill on GitHub</EcoButton>
+				<EcoButton icon="github-line" href="https://github.com/bacon-delight/ecosphere-mcp">MCP server on GitHub</EcoButton>
 				<EcoButton variant="tertiary" icon="external-link-line" href="https://www.agensi.io/skills/ecosphere-build-vue-react-ui-with-a-design-system">On Agensi</EcoButton>
 			</div>
 		</section>
