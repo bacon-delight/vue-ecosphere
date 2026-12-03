@@ -148,6 +148,12 @@ export interface EcoTableSort {
 
 export type EcoRowKey = string | number;
 
+/** Which rows of a Table or DataTable can open a detail row: all of them, or those the function accepts. */
+export type EcoRowExpandable<R = EcoTableRow> = boolean | ((row: R) => boolean);
+
+/** Accessible name of a row's expand toggle: a prefix put before the row's label ("Show details for"), or the whole name from the row. */
+export type EcoRowToggleLabel<R = EcoTableRow> = string | ((row: R) => string);
+
 // ---------------------------------------------------------------- Trees
 
 /** Async state of a node's branch (TreeView) or level (TreeTable). */

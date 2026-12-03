@@ -5331,3 +5331,41 @@ a.barlist__n:hover{color:var(--accent-hover);text-decoration:underline;text-unde
 .findings--compact .findings__t{font-size:13px}
 .findings--compact .findings__a{margin-top:4px}
 
+
+/* ── 1.1.0 additions: select search and clear, table expansion ── */
+/* Select: the × that clears a chosen value sits over the trigger, just before the chevron
+   (a sibling of the trigger, since a button cannot hold a button). The search box is menu__find;
+   loading and "no matches" use menu__empty in a status row under the list. */
+.select.has-clear .selbtn__v{margin-right:var(--sp-24)}
+.select.has-clear .selbtn--sm .selbtn__v{margin-right:var(--sp-20)}
+.select__x{position:absolute;top:50%;right:32px;z-index:1;transform:translateY(-50%);
+     display:grid;place-items:center;width:var(--sp-24);height:var(--sp-24);padding:0;border:0;
+     border-radius:var(--r-pill);background:none;color:var(--text-muted);cursor:pointer;
+     transition:color var(--dur-hover) var(--ease-ui),background var(--dur-hover) var(--ease-ui)}
+.select__x [class*="ri-"]{font-size:16px;line-height:1}
+.select__x:hover{color:var(--text-primary);background:var(--surface-sunken)}
+.select__x:focus-visible{outline:none;color:var(--text-primary);box-shadow:var(--ring)}
+.selbtn--sm + .select__x{right:26px;width:var(--sp-20);height:var(--sp-20)}
+.selbtn--sm + .select__x [class*="ri-"]{font-size:14px}
+.select:has(> .select__x:hover) > .selbtn:not(:disabled){border-color:var(--accent-quiet)}
+
+/* Table: a row that opens a detail row under it. The toggle column is as wide as the selection
+   column, after it, so frozen columns still line up; the detail row spans every column. */
+.table :is(th,td).col-exp{width:var(--dtable-exp-w,44px);min-width:var(--dtable-exp-w,44px);max-width:var(--dtable-exp-w,44px);
+     padding-left:var(--sp-6);padding-right:var(--sp-6)}
+.table :is(th,td).col-exp.is-pin{box-shadow:none}
+.table :is(th,td).is-pin--exp{left:var(--dtable-exp-w,44px)}
+.table :is(th,td).is-pin--exp.is-pin--next{left:calc(var(--dtable-sel-w,44px) + var(--dtable-exp-w,44px))}
+.table__tog{margin-block:calc(-1 * var(--sp-6))}
+.table__tog :is(svg,i[class*="ri-"]){transition:transform var(--dur-hover) var(--ease-ui)}
+.table__tog[aria-expanded="true"]{color:var(--text-primary)}
+.table__tog[aria-expanded="true"] :is(svg,i[class*="ri-"]){transform:rotate(90deg)}
+.table tbody tr.is-open>:is(td,th){border-bottom-color:transparent}
+.table tbody tr.table__detail,.table tbody tr.table__detail:hover{background:var(--surface-sunken)}
+.table tbody tr.table__detail>td{padding-top:var(--sp-12);padding-bottom:var(--sp-16);
+     padding-left:calc(14px + var(--dtable-exp-w,44px));white-space:normal}
+.table tbody tr.table__detail--sel>td{padding-left:calc(14px + var(--dtable-sel-w,44px) + var(--dtable-exp-w,44px))}
+@media (prefers-reduced-motion:reduce){
+.select__x{transition:none}
+.table__tog :is(svg,i[class*="ri-"]){transition:none}
+}

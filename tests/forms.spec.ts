@@ -287,6 +287,224 @@ describe("EcoSelect", () => {
 		await nextTick();
 		expect(btn.attributes("aria-expanded")).toBe("false");
 	});
+
+	function mountSearch(props: Record<string, unknown> = {}) {
+		return withModel(
+			EcoSelect,
+			{
+				label: "Site",
+				options,
+				modelValue: null,
+				searchable: true,
+				...props,
+			},
+			{ attachTo: document.body },
+		);
+	}
+	const shown = (w: VueWrapper) =>
+		w.findAll(".menu__opt").map((o) => o.find(".lbl").text());
+
+	it("searchable: the search box is the combobox, takes focus and filters on label and hint", async () => {
+		const w = mountSearch();
+		const btn = w.get("button.selbtn");
+		const find = w.get(".menu__find input");
+		const list = w.get("[role='listbox']");
+		// The trigger stays a plain button that opens a listbox.
+		expect(btn.attributes("role")).toBeUndefined();
+		expect(btn.attributes("aria-haspopup")).toBe("listbox");
+		expect(find.attributes("role")).toBe("combobox");
+		expect(find.attributes("aria-autocomplete")).toBe("list");
+		expect(find.attributes("aria-controls")).toBe(list.attributes("id"));
+		expect(find.attributes("aria-labelledby")).toBe(
+			list.attributes("aria-labelledby"),
+		);
+		expect(find.attributes("aria-expanded")).toBe("false");
+		expect(find.attributes("placeholder")).toBe("Search");
+
+		await btn.trigger("click");
+		await nextTick();
+		expect(document.activeElement).toBe(find.element);
+		expect(find.attributes("aria-expanded")).toBe("true");
+		expect(btn.attributes("aria-activedescendant")).toBeUndefined();
+
+		await find.setValue("AM");
+		expect(shown(w)).toEqual(["Amsterdam · 6 bays", "Rotterdam · 8 bays"]);
+		await find.setValue("refit"); // matches Lyon's hint
+		expect(shown(w)).toEqual(["Lyon"]);
+		await find.setValue("  ");
+		expect(shown(w)).toHaveLength(options.length);
+	});
+
+	it("searchable: arrows, Home and End move the highlight from the search box; Enter chooses", async () => {
+		const w = mountSearch();
+		await w.get("button.selbtn").trigger("click");
+		const find = w.get(".menu__find input");
+		await find.setValue("bays"); // every site but Lyon
+		const hi = () => w.get(".menu__opt.is-hi");
+		expect(hi().text()).toContain("Amsterdam");
+		expect(find.attributes("aria-activedescendant")).toBe(
+			hi().attributes("id"),
+		);
+		await find.trigger("keydown", { key: "End" });
+		expect(hi().text()).toContain("Rotterdam");
+		await find.trigger("keydown", { key: "ArrowUp" });
+		expect(hi().text()).toContain("Leeds");
+		await find.trigger("keydown", { key: "Home" });
+		expect(hi().text()).toContain("Amsterdam");
+		await find.trigger("keydown", { key: "ArrowDown" });
+		expect(hi().text()).toContain("Dublin");
+		expect(find.attributes("aria-activedescendant")).toBe(
+			hi().attributes("id"),
+		);
+		await find.trigger("keydown", { key: "Enter" });
+		expect(w.props("modelValue")).toBe("dub");
+		await nextTick();
+		expect(w.get("button.selbtn").attributes("aria-expanded")).toBe(
+			"false",
+		);
+		expect(document.activeElement).toBe(w.get("button.selbtn").element);
+		// The query resets once the list closes.
+		expect((find.element as HTMLInputElement).value).toBe("");
+		expect(shown(w)).toHaveLength(options.length);
+	});
+
+	it("searchable: Escape closes and returns focus to the trigger, Tab closes", async () => {
+		const w = mountSearch();
+		const btn = w.get("button.selbtn");
+		await btn.trigger("click");
+		const find = w.get(".menu__find input");
+		await find.setValue("dub");
+		await find.trigger("keydown", { key: "Escape" });
+		await nextTick();
+		expect(btn.attributes("aria-expanded")).toBe("false");
+		expect(document.activeElement).toBe(btn.element);
+		expect(w.props("modelValue")).toBeNull();
+
+		await btn.trigger("click");
+		await find.trigger("keydown", { key: "Tab" });
+		expect(btn.attributes("aria-expanded")).toBe("false");
+	});
+
+	it("searchable: typing on the closed trigger opens the list with the character in the box", async () => {
+		const w = mountSearch();
+		const btn = w.get("button.selbtn");
+		await btn.trigger("keydown", { key: "r" });
+		await nextTick();
+		const find = w.get(".menu__find input");
+		expect(btn.attributes("aria-expanded")).toBe("true");
+		expect((find.element as HTMLInputElement).value).toBe("r");
+		expect(document.activeElement).toBe(find.element);
+		expect(w.get(".menu__opt.is-hi").text()).toContain("Amsterdam");
+	});
+
+	it("filter accepts a function", async () => {
+		const w = mountSearch({
+			filter: (o: { label: string }, q: string) => o.label.startsWith(q),
+		});
+		await w.get("button.selbtn").trigger("click");
+		await w.get(".menu__find input").setValue("L");
+		expect(shown(w)).toEqual(["Leeds · 5 bays", "Lyon"]);
+	});
+
+	it("filter=false leaves options to the parent and emits search as the query changes", async () => {
+		const w = mountSearch({ filter: false, modelValue: "ams" });
+		const btn = w.get("button.selbtn");
+		await btn.trigger("click");
+		const find = w.get(".menu__find input");
+		await find.setValue("dub");
+		expect(w.emitted("search")).toEqual([["dub"]]);
+		expect(shown(w)).toHaveLength(options.length); // not filtered locally
+
+		// The parent loads, then answers with results that leave out the chosen option.
+		await w.setProps({ loading: true });
+		expect(w.get("[role='status']").text()).toBe("Loading options…");
+		await w.setProps({ loading: false, options: [options[1]] });
+		expect(shown(w)).toEqual(["Dublin · 3 bays"]);
+		expect(w.get(".menu__opt.is-hi").text()).toContain("Dublin");
+		// The trigger keeps the chosen label.
+		expect(w.get(".selbtn__v").text()).toBe("Amsterdam · 6 bays");
+
+		await find.trigger("keydown", { key: "Escape" });
+		expect(w.emitted("search")).toEqual([["dub"], [""]]);
+	});
+
+	it("loading shows a status row instead of the options and marks the listbox busy", async () => {
+		const w = mountSearch({ loading: true, loadingText: "Finding sites…" });
+		const list = w.get("[role='listbox']");
+		expect(list.attributes("aria-busy")).toBe("true");
+		await w.get("button.selbtn").trigger("click");
+		const status = w.get("[role='status']");
+		expect(status.text()).toBe("Finding sites…");
+		expect(status.classes()).toContain("menu__empty");
+		expect(w.findAll(".menu__opt")).toHaveLength(0);
+		await w.get(".menu__find input").trigger("keydown", { key: "Enter" });
+		expect(w.props("modelValue")).toBeNull();
+	});
+
+	it("empty: says No options, No matches, or emptyText", async () => {
+		const w = mountSearch({ options: [] });
+		await w.get("button.selbtn").trigger("click");
+		expect(w.get(".menu__empty").text()).toBe("No options");
+		await w.setProps({ options });
+		expect(w.find(".menu__empty").exists()).toBe(false);
+		expect(w.get("[role='status']").text()).toBe("");
+		await w.get(".menu__find input").setValue("zzz");
+		expect(w.get(".menu__empty").text()).toBe("No matches");
+		await w.setProps({ emptyText: "No site by that name" });
+		expect(w.get(".menu__empty").text()).toBe("No site by that name");
+	});
+
+	it("clearable: the × clears without opening and returns focus to the trigger", async () => {
+		const w = withModel(
+			EcoSelect,
+			{
+				label: "Site",
+				options,
+				modelValue: "dub",
+				clearable: true,
+				clearLabel: "Clear site",
+			},
+			{ attachTo: document.body },
+		);
+		const btn = w.get("button.selbtn");
+		const x = w.get("button.select__x");
+		expect(x.attributes("aria-label")).toBe("Clear site");
+		expect(x.element.parentElement).toBe(btn.element.parentElement);
+		expect(w.get(".select").classes()).toContain("has-clear");
+		await x.trigger("click");
+		expect(w.props("modelValue")).toBeNull();
+		expect(w.emitted("clear")).toHaveLength(1);
+		expect(btn.attributes("aria-expanded")).toBe("false");
+		expect(document.activeElement).toBe(btn.element);
+		expect(w.find("button.select__x").exists()).toBe(false);
+		expect(btn.attributes("data-placeholder")).toBe("");
+	});
+
+	it("clearable: Delete and Backspace on the closed trigger clear; not when disabled", async () => {
+		const w = withModel(
+			EcoSelect,
+			{ label: "Site", options, modelValue: "dub", clearable: true },
+			{ attachTo: document.body },
+		);
+		const btn = w.get("button.selbtn");
+		await btn.trigger("keydown", { key: "Delete" });
+		expect(w.props("modelValue")).toBeNull();
+		await w.setProps({ modelValue: "lds" });
+		await btn.trigger("keydown", { key: "Backspace" });
+		expect(w.props("modelValue")).toBeNull();
+		expect(w.emitted("clear")).toHaveLength(2);
+		expect(btn.attributes("aria-expanded")).toBe("false");
+
+		await w.setProps({ modelValue: "lds", disabled: true });
+		expect(w.find("button.select__x").exists()).toBe(false);
+		await btn.trigger("keydown", { key: "Delete" });
+		expect(w.props("modelValue")).toBe("lds");
+
+		// Without clearable, Delete does nothing.
+		await w.setProps({ disabled: false, clearable: false });
+		await btn.trigger("keydown", { key: "Delete" });
+		expect(w.props("modelValue")).toBe("lds");
+	});
 });
 
 describe("EcoDatePicker", () => {

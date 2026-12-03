@@ -5,10 +5,20 @@
  * `#cell-<key>` slot or header with `#head-<key>`. Figures go in `numeric` columns
  * (`col-num`, right-aligned, tabular). Never striped. Selection is the violet tint with an
  * accent rule; sortable headers carry `aria-sort` and a `sortbtn`. Pin the identifying first
- * column and the action column of a wide table with `pinFirst` / `pinLast`.
+ * column and the action column of a wide table with `pinFirst` / `pinLast`. An `expandable` row
+ * gets a chevron toggle in a leading column and opens its `#expanded` content in a full-width
+ * row directly under it — for a row's secondary detail, not for a hierarchy (use EcoTreeTable).
  */
 import { computed, ref } from "vue";
-import type { EcoRowKey, EcoTableColumn, EcoTableRow, EcoTableSort } from "./types";
+import { useEcoId } from "../../composables/useEcoId";
+import type {
+	EcoRowExpandable,
+	EcoRowKey,
+	EcoRowToggleLabel,
+	EcoTableColumn,
+	EcoTableRow,
+	EcoTableSort,
+} from "./types";
 
 defineOptions({ name: "EcoTable" });
 
@@ -45,17 +55,47 @@ const props = withDefaults(
 		/** Accessible name of a row's checkbox target; defaults to the first column's text. */
 		rowLabel?: (row: EcoTableRow) => string;
 		selectAllLabel?: string;
+		/**
+		 * Rows that open a detail row (`#expanded`) under them: `true` for every row, or a function
+		 * picking them. Adds a toggle column after the selection column; bind `v-model:expanded`.
+		 */
+		expandable?: EcoRowExpandable;
+		/** Name of a closed row's toggle: a prefix before `rowLabel(row)`, or a function of the row. */
+		expandLabel?: EcoRowToggleLabel;
+		/** Name of an open row's toggle: a prefix before `rowLabel(row)`, or a function of the row. */
+		collapseLabel?: EcoRowToggleLabel;
+		/** Visually hidden header of the toggle column. */
+		expandColumnLabel?: string;
 	}>(),
-	{ rowKey: "id", loadingRows: 4, wrapClass: "tablewrap", selectAllLabel: "Select all rows on this page" },
+	{
+		rowKey: "id",
+		loadingRows: 4,
+		wrapClass: "tablewrap",
+		selectAllLabel: "Select all rows on this page",
+		expandLabel: "Show details for",
+		collapseLabel: "Hide details for",
+		expandColumnLabel: "Details",
+	},
 );
 
 const selected = defineModel<EcoRowKey[]>("selected", { default: () => [] });
 const sort = defineModel<EcoTableSort | null>("sort", { default: null });
+/** Keys of the rows whose detail row is open. */
+const expanded = defineModel<EcoRowKey[]>("expanded", { default: () => [] });
+
+const emit = defineEmits<{
+	/** A row's detail row opened. */
+	expand: [row: EcoTableRow];
+	/** A row's detail row closed. */
+	collapse: [row: EcoTableRow];
+}>();
 
 defineSlots<{
 	[name: `cell-${string}`]: (props: { row: EcoTableRow; value: unknown; index: number }) => unknown;
 	[name: `head-${string}`]: (props: { column: EcoTableColumn }) => unknown;
 	empty?: () => unknown;
+	/** Content of an open row's full-width detail row. */
+	expanded?: (props: { row: EcoTableRow; index: number }) => unknown;
 }>();
 
 const keyOf = (row: EcoTableRow): EcoRowKey =>
@@ -110,6 +150,25 @@ function toggleRow(k: EcoRowKey) {
 
 const labelOf = (row: EcoTableRow) => (props.rowLabel ? props.rowLabel(row) : String(row[props.columns[0]?.key ?? ""] ?? ""));
 
+const uid = useEcoId("tbl");
+const detailId = (index: number) => `${uid}-x${index}`;
+const expSet = computed(() => new Set(expanded.value));
+const canExpand = (row: EcoTableRow) =>
+	typeof props.expandable === "function" ? props.expandable(row) : !!props.expandable;
+const isOpen = (row: EcoTableRow) => canExpand(row) && expSet.value.has(keyOf(row));
+
+function toggleExpand(row: EcoTableRow) {
+	const k = keyOf(row);
+	const wasOpen = expSet.value.has(k);
+	expanded.value = wasOpen ? expanded.value.filter((x) => x !== k) : [...expanded.value, k];
+	if (wasOpen) emit("collapse", row);
+	else emit("expand", row);
+}
+function toggleLabel(row: EcoTableRow) {
+	const l = isOpen(row) ? props.collapseLabel : props.expandLabel;
+	return typeof l === "function" ? l(row) : `${l} ${labelOf(row)}`;
+}
+
 function display(col: EcoTableColumn, row: EcoTableRow) {
 	const v = row[col.key];
 	if (col.format) return col.format(v, row);
@@ -117,7 +176,7 @@ function display(col: EcoTableColumn, row: EcoTableRow) {
 }
 
 const last = computed(() => props.columns.length - 1);
-const colspan = computed(() => props.columns.length + (props.selectable ? 1 : 0));
+const colspan = computed(() => props.columns.length + (props.selectable ? 1 : 0) + (props.expandable ? 1 : 0));
 const pinned = computed(() => props.pinFirst || props.pinLast);
 
 function cellClass(col: EcoTableColumn, i: number) {
@@ -126,6 +185,7 @@ function cellClass(col: EcoTableColumn, i: number) {
 		"col-act": col.action,
 		"is-pin": props.pinFirst && i === 0,
 		"is-pin--next": props.pinFirst && i === 0 && props.selectable,
+		"is-pin--exp": props.pinFirst && i === 0 && !!props.expandable,
 		"is-pin-end": props.pinLast && i === last.value,
 	};
 }
@@ -165,6 +225,9 @@ function onScroll(e: Event) {
 							@change="toggleAll"
 						/>
 					</th>
+					<th v-if="expandable" class="col-exp" :class="{ 'is-pin': pinFirst, 'is-pin--next': pinFirst && selectable }" scope="col">
+						<span class="sr">{{ expandColumnLabel }}</span>
+					</th>
 					<th
 						v-for="(col, i) in columns"
 						:key="col.key"
@@ -193,26 +256,44 @@ function onScroll(e: Event) {
 					<td :colspan="colspan"><slot name="empty" /></td>
 				</tr>
 				<template v-else>
-					<tr v-for="(row, ri) in viewRows" :key="keyOf(row)" :class="{ 'is-sel': selectable && selSet.has(keyOf(row)) }">
-						<td v-if="selectable" class="col-sel" :class="{ 'is-pin': pinFirst }">
-							<input
-								class="cbox"
-								type="checkbox"
-								:checked="selSet.has(keyOf(row))"
-								:aria-label="`Select ${labelOf(row)}`"
-								@change="toggleRow(keyOf(row))"
-							/>
-						</td>
-						<component
-							:is="rowHeader && i === 0 ? 'th' : 'td'"
-							v-for="(col, i) in columns"
-							:key="col.key"
-							:class="cellClass(col, i)"
-							:scope="rowHeader && i === 0 ? 'row' : undefined"
-						>
-							<slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]" :index="ri">{{ display(col, row) }}</slot>
-						</component>
-					</tr>
+					<template v-for="(row, ri) in viewRows" :key="keyOf(row)">
+						<tr :class="{ 'is-sel': selectable && selSet.has(keyOf(row)), 'is-open': isOpen(row) }">
+							<td v-if="selectable" class="col-sel" :class="{ 'is-pin': pinFirst }">
+								<input
+									class="cbox"
+									type="checkbox"
+									:checked="selSet.has(keyOf(row))"
+									:aria-label="`Select ${labelOf(row)}`"
+									@change="toggleRow(keyOf(row))"
+								/>
+							</td>
+							<td v-if="expandable" class="col-exp" :class="{ 'is-pin': pinFirst, 'is-pin--next': pinFirst && selectable }">
+								<button
+									v-if="canExpand(row)"
+									class="iconbtn iconbtn--sm table__tog"
+									type="button"
+									:aria-expanded="isOpen(row) ? 'true' : 'false'"
+									:aria-controls="isOpen(row) ? detailId(ri) : undefined"
+									:aria-label="toggleLabel(row)"
+									@click="toggleExpand(row)"
+								>
+									<i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+								</button>
+							</td>
+							<component
+								:is="rowHeader && i === 0 ? 'th' : 'td'"
+								v-for="(col, i) in columns"
+								:key="col.key"
+								:class="cellClass(col, i)"
+								:scope="rowHeader && i === 0 ? 'row' : undefined"
+							>
+								<slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]" :index="ri">{{ display(col, row) }}</slot>
+							</component>
+						</tr>
+						<tr v-if="isOpen(row)" :id="detailId(ri)" class="table__detail" :class="{ 'table__detail--sel': selectable }">
+							<td :colspan="colspan"><slot name="expanded" :row="row" :index="ri" /></td>
+						</tr>
+					</template>
 				</template>
 			</tbody>
 		</table>

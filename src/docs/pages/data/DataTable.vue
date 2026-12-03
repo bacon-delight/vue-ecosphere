@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { EcoDataTable } from "vue-ecosphere";
+import { EcoDataTable, EcoKeyValue } from "vue-ecosphere";
 import type { EcoRowKey, EcoTableColumn, EcoTableSort } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
@@ -105,6 +105,48 @@ const code = `<EcoDataTable
   </template>
 </EcoDataTable>`;
 
+const detailColumns: EcoTableColumn[] = [
+	{ key: "request", label: "Request", sortable: true },
+	{ key: "owner", label: "Owner", sortable: true },
+	{ key: "status", label: "Status" },
+	{ key: "age", label: "Age", numeric: true, sortable: true, format: (v) => `${v}d` },
+];
+const detailSelected = ref<EcoRowKey[]>([]);
+const expanded = ref<EcoRowKey[]>(["4"]);
+const facts = (r: Row) => [
+	{ term: "Destination", value: r.destination },
+	{ term: "Region", value: r.region, num: true },
+	{ term: "Created", value: r.created },
+	{ term: "Seats", value: r.seats, num: true },
+	{ term: "Monthly cost", value: money.format(r.cost), num: true },
+];
+
+const expandCode = `<EcoDataTable
+  title="Open requests"
+  :columns="columns"
+  :rows="rows"
+  selectable
+  expandable
+  compact
+  v-model:selected="selected"
+  v-model:expanded="expanded"
+  :row-label="(r) => r.request"
+>
+  <template #cell-request="{ row }">
+    <span class="table__t">{{ row.request }}</span><span class="table__s">{{ row.sub }}</span>
+  </template>
+  <template #expanded="{ row }">
+    <EcoKeyValue grid :items="[
+      { term: 'Destination', value: row.destination },
+      { term: 'Region', value: row.region, num: true },
+      { term: 'Created', value: row.created },
+      { term: 'Seats', value: row.seats, num: true },
+      { term: 'Monthly cost', value: money.format(row.cost), num: true },
+    ]" />
+  </template>
+</EcoDataTable>
+<!-- Only some rows: :expandable="(row) => row.status !== 'Blocked'" -->`;
+
 const stateCode = `<EcoDataTable title="Open requests" :columns="columns" :rows="[]" loading />
 <EcoDataTable title="Open requests" error="The server took too long to sort by Monthly cost. Clearing the sort usually helps." @retry="load">
   <template #error-actions>
@@ -127,6 +169,11 @@ const props = [
 	{ name: "#tools / #bar / #footer", type: "—", description: "Toolbar end, search and filter bar (dtable__bar), and pager (dtable__foot)." },
 	{ name: "#actions", type: "{ selected, clear }", description: "Bulk actions in the selection bar. One filled button; a destructive one names the count." },
 	{ name: "#empty", type: "—", description: "EmptyState markup in the frame when there are no rows." },
+	{ name: "expandable + v-model:expanded", type: "boolean | (row) => boolean / (string | number)[]", default: "false / []", description: "Rows that open a full-width detail row (#expanded) under them, and the keys of the open ones. Adds a chevron toggle column after the selection column; frozen columns stay aligned." },
+	{ name: "#expanded", type: "{ row, index }", description: "Content of an open row's detail row: a row's secondary facts, not child rows (use EcoTreeTable for a hierarchy)." },
+	{ name: "expandLabel / collapseLabel", type: "string | (row) => string", default: '"Show details for" / "Hide details for"', description: "The toggle's name: a prefix before rowLabel(row), or the whole name from the row (for word orders a prefix cannot give)." },
+	{ name: "expandColumnLabel", type: "string", default: '"Details"', description: "Visually hidden header of the toggle column." },
+	{ name: "@expand / @collapse", type: "(row)", description: "A row's detail row opened or closed." },
 	{ name: "default slot", type: "—", description: "Frame any other table (e.g. EcoTreeTable) in dtable__scroll instead." },
 ];
 </script>
@@ -220,6 +267,34 @@ const props = [
 				<button class="btn btn--secondary btn--sm" type="button" @click="state = 'error'">Rows did not load</button>
 				<button class="btn btn--secondary btn--sm" type="button" @click="query = 'tokyo'">Search with no matches</button>
 			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Expandable rows"
+			description="Open a row with its chevron to see the rest of its record. Rows still select, sort and pin as usual; the detail row stays under its row."
+			:code="expandCode"
+			column
+		>
+			<div style="width: 920px; max-width: 100%">
+				<EcoDataTable
+					v-model:selected="detailSelected"
+					v-model:expanded="expanded"
+					title="Open requests"
+					:count="all.length"
+					:columns="detailColumns"
+					:rows="all"
+					selectable
+					expandable
+					compact
+					:row-label="(r) => r.request"
+				>
+					<template #cell-request="{ row }"><span class="table__t">{{ row.request }}</span><span class="table__s">{{ row.sub }}</span></template>
+					<template #cell-owner="{ row }"><span class="table__cell"><span class="avatar avatar--xs" aria-hidden="true">{{ row.initials }}</span>{{ row.owner }}</span></template>
+					<template #cell-status="{ row }"><span class="badge" :class="`badge--${row.tone}`"><span class="badge__dot" aria-hidden="true"></span>{{ row.status }}</span></template>
+					<template #expanded="{ row }"><EcoKeyValue grid :items="facts(row as Row)" /></template>
+				</EcoDataTable>
+			</div>
+			<p class="caption">Open: <code class="doc-code-inline">{{ JSON.stringify(expanded) }}</code></p>
 		</DemoBlock>
 
 		<DemoBlock title="Loading and error" description="Keep the header while a page loads. Never show an empty table for an error: say what happened and offer Retry." :code="stateCode" column>
