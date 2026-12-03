@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `EcoTimeline` (trail): a stage status shows its badge dot by default, as its `EcoDataBadge` type documents and every other data component does. `dot: false` still hides it.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive

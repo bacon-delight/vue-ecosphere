@@ -32,7 +32,7 @@ withDefaults(
 			<div class="tl__top">
 				<component :is="`h${level}`" class="tl__st">{{ s.title }}</component>
 				<span v-if="s.status" class="badge" :class="`badge--${s.status.tone ?? 'neutral'}`"
-					><span v-if="s.status.dot" class="badge__dot" aria-hidden="true"></span>{{ s.status.label }}</span
+					><span v-if="s.status.dot !== false" class="badge__dot" aria-hidden="true"></span>{{ s.status.label }}</span
 				>
 			</div>
 			<p v-if="s.meta?.length" class="tl__sh">
