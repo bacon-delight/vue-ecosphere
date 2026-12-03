@@ -341,6 +341,49 @@ describe("EcoDialog", () => {
 		expect(onConfirm).toHaveBeenCalledOnce();
 		w.unmount();
 	});
+
+	it("closable=false: no ×, Escape and the scrim do nothing, the footer still closes it", async () => {
+		const onClose = vi.fn();
+		const w = mount(EcoDialog, {
+			props: {
+				open: true,
+				title: "Before you continue",
+				closable: false,
+				onClose,
+				"onUpdate:open": (v: boolean) => w.setProps({ open: v }),
+			},
+			slots: {
+				default: () => "Review the policies.",
+				footer: ({ close }: { close: () => void }) =>
+					h("button", { class: "btn btn--primary", type: "button", onClick: close }, "Continue"),
+			},
+			attachTo: document.body,
+		});
+		await flush();
+		expect(document.querySelector(".dlg__x")).toBeNull();
+		// Initial focus lands on the footer's own button, the only way on.
+		expect(document.activeElement?.textContent).toBe("Continue");
+
+		document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		document.querySelector<HTMLElement>(".dlgscrim")!.click();
+		await flush();
+		expect(w.props("open")).toBe(true);
+		expect(onClose).not.toHaveBeenCalled();
+		expect(document.querySelector(".dlg.is-open")).not.toBeNull();
+
+		document.querySelector<HTMLButtonElement>(".dlg__f .btn--primary")!.click();
+		await flush();
+		expect(w.props("open")).toBe(false);
+		expect(onClose).toHaveBeenCalledOnce();
+		w.unmount();
+	});
+
+	it("keeps the × by default", async () => {
+		const w = mount(EcoDialog, { props: { open: true, title: "Add a destination" }, attachTo: document.body });
+		await flush();
+		expect(document.querySelector(".dlg__x")!.getAttribute("aria-label")).toBe("Close");
+		w.unmount();
+	});
 });
 
 describe("EcoComposeModal", () => {

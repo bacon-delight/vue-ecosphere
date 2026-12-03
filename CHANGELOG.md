@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `EcoDialog`: `closable` (default `true`). Set it to `false` for a dialog that must be answered, such
+  as a consent gate: the × is not rendered, and Escape and the scrim do nothing, so only the footer's
+  own buttons close it.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive
