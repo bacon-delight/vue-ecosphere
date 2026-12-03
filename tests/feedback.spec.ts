@@ -3,11 +3,15 @@ import { defineComponent, h, nextTick, ref } from "vue";
 import { mount } from "@vue/test-utils";
 import {
 	type EcoMenuItem,
+	EcoComposeModal,
+	EcoConfirmHost,
 	EcoDialog,
 	EcoMenu,
 	EcoPagination,
+	EcoSpinner,
 	EcoTabs,
 	EcoToaster,
+	useConfirm,
 	useToast,
 } from "../src/lib";
 
@@ -293,6 +297,288 @@ describe("EcoDialog", () => {
 		buttons[buttons.length - 1].click();
 		expect(onConfirm).toHaveBeenCalledOnce();
 		w.unmount();
+	});
+
+	it("confirmLoading: the commit is busy and every way out is held", async () => {
+		const onConfirm = vi.fn();
+		const onClose = vi.fn();
+		const w = mount(EcoDialog, {
+			props: {
+				open: true,
+				title: "Delete “Cold storage”?",
+				danger: true,
+				confirmLabel: "Delete destination",
+				confirmLoading: true,
+				onConfirm,
+				onClose,
+				"onUpdate:open": (v: boolean) => w.setProps({ open: v }),
+			},
+			attachTo: document.body,
+		});
+		await flush();
+		const commit = document.querySelector<HTMLButtonElement>(".dlg__f .btn--danger")!;
+		expect(commit.classList.contains("is-loading")).toBe(true);
+		expect(commit.getAttribute("aria-busy")).toBe("true");
+		expect(commit.querySelector(".spinner")).not.toBeNull();
+		expect(commit.textContent!.trim()).toBe("Delete destination");
+		commit.click();
+		expect(onConfirm).not.toHaveBeenCalled();
+
+		expect(document.querySelector<HTMLButtonElement>(".dlg__f .btn--tertiary")!.disabled).toBe(true);
+		expect(document.querySelector<HTMLButtonElement>(".dlg__x")!.disabled).toBe(true);
+		document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		document.querySelector<HTMLElement>(".dlgscrim")!.click();
+		await flush();
+		expect(w.props("open")).toBe(true);
+		expect(onClose).not.toHaveBeenCalled();
+
+		await w.setProps({ confirmLoading: false });
+		expect(commit.classList.contains("is-loading")).toBe(false);
+		commit.click();
+		expect(onConfirm).toHaveBeenCalledOnce();
+		w.unmount();
+	});
+});
+
+describe("EcoComposeModal", () => {
+	afterEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	it("sendLoading: Send is busy and the window cannot be closed", async () => {
+		const onSend = vi.fn();
+		const w = mount(EcoComposeModal, {
+			props: {
+				open: true,
+				to: "grace.kim@example.com",
+				body: "Thanks for the update.",
+				sendLoading: true,
+				onSend,
+				"onUpdate:open": (v: boolean) => w.setProps({ open: v }),
+			},
+			attachTo: document.body,
+		});
+		await flush();
+		const send = document.querySelector<HTMLButtonElement>(".cfoot .btn--primary")!;
+		expect(send.classList.contains("is-loading")).toBe(true);
+		expect(send.getAttribute("aria-busy")).toBe("true");
+		expect(send.querySelector(".spinner")).not.toBeNull();
+		expect(send.querySelector(".ri-send-plane-line")).toBeNull();
+		send.click();
+		expect(onSend).not.toHaveBeenCalled();
+		expect(document.querySelector<HTMLButtonElement>(".cmodal__x")!.disabled).toBe(true);
+		document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		await flush();
+		expect(w.props("open")).toBe(true);
+
+		await w.setProps({ sendLoading: false });
+		send.click();
+		expect(onSend).toHaveBeenCalledOnce();
+		w.unmount();
+	});
+});
+
+describe("EcoSpinner", () => {
+	it("is a status named by a hidden label, with a size and an optional caption", () => {
+		const w = mount(EcoSpinner, {
+			props: { size: "lg", caption: "Recalculating totals…" },
+		});
+		expect(w.attributes("role")).toBe("status");
+		expect(w.classes()).toEqual(expect.arrayContaining(["spinner", "spinner--lg"]));
+		expect(w.get(".spinner__ring").attributes("aria-hidden")).toBe("true");
+		expect(w.get(".sr").text()).toBe("Loading");
+		expect(w.get(".spinner__cap").text()).toBe("Recalculating totals…");
+		expect(mount(EcoSpinner).classes()).toContain("spinner--md");
+	});
+
+	it("renders nothing when not spinning, and decoratively with an empty label", () => {
+		expect(mount(EcoSpinner, { props: { spinning: false } }).find(".spinner").exists()).toBe(false);
+		const d = mount(EcoSpinner, { props: { label: "" } });
+		expect(d.attributes("aria-hidden")).toBe("true");
+		expect(d.attributes("role")).toBeUndefined();
+		expect(d.find(".sr").exists()).toBe(false);
+	});
+
+	it("wraps content: it stays rendered, busy and inert under a mask with the spinner", async () => {
+		const w = mount(EcoSpinner, {
+			props: { label: "Loading invoices" },
+			slots: { default: () => h("button", { class: "inner", type: "button" }, "Pay invoice") },
+		});
+		expect(w.classes()).toEqual(expect.arrayContaining(["spinwrap", "is-spinning"]));
+		const content = w.get(".spinwrap__c");
+		expect(content.attributes("aria-busy")).toBe("true");
+		expect(content.attributes("inert")).toBeDefined();
+		expect(content.find("button.inner").exists()).toBe(true);
+		const status = w.get('.spinwrap__mask [role="status"]');
+		expect(status.classes()).toContain("spinner");
+		expect(status.text()).toBe("Loading invoices");
+
+		await w.setProps({ spinning: false });
+		expect(w.classes()).not.toContain("is-spinning");
+		expect(w.find(".spinwrap__mask").exists()).toBe(false);
+		expect(w.get(".spinwrap__c").attributes("aria-busy")).toBeUndefined();
+		expect(w.get(".spinwrap__c").attributes("inert")).toBeUndefined();
+		expect(w.find("button.inner").exists()).toBe(true);
+	});
+});
+
+describe("useConfirm", () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+		document.body.innerHTML = "";
+	});
+
+	const host = () => mount(EcoConfirmHost, { attachTo: document.body });
+	const q = <T extends Element = HTMLButtonElement>(sel: string) => document.querySelector<T>(sel)!;
+	const escape = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+
+	it("asks with a body-less dialog and resolves true on confirm", async () => {
+		const w = host();
+		const ok = useConfirm()({
+			title: "Delete this report?",
+			text: "It disappears for everyone. This cannot be undone.",
+			confirmLabel: "Delete report",
+			cancelLabel: "Keep it",
+			danger: true,
+		});
+		await flush();
+		const dlg = q<HTMLElement>(".dlg.is-open");
+		expect(dlg.querySelector(".dlg__t")!.textContent).toBe("Delete this report?");
+		expect(dlg.querySelector(".dlg__s")!.textContent).toBe("It disappears for everyone. This cannot be undone.");
+		expect(dlg.querySelector(".dlg__body")).toBeNull();
+		const buttons = dlg.querySelectorAll<HTMLButtonElement>(".dlg__f .btn");
+		expect(buttons[0].textContent!.trim()).toBe("Keep it");
+		expect(buttons[1].classList.contains("btn--danger")).toBe(true);
+		expect(buttons[1].textContent!.trim()).toBe("Delete report");
+		buttons[1].click();
+		await expect(ok).resolves.toBe(true);
+		await flush();
+		expect(document.querySelector(".dlg.is-open")).toBeNull();
+		w.unmount();
+	});
+
+	it.each([
+		["Cancel", () => q(".dlg__f .btn--tertiary").click()],
+		["×", () => q(".dlg__x").click()],
+		["Escape", escape],
+		["the scrim", () => q<HTMLElement>(".dlgscrim").click()],
+	])("resolves false on %s", async (_route, act) => {
+		const w = host();
+		const ok = useConfirm()({ title: "Archive 12 requests?", confirmLabel: "Archive requests" });
+		await flush();
+		expect(q(".dlg__f .btn--tertiary").textContent!.trim()).toBe("Cancel");
+		act();
+		await expect(ok).resolves.toBe(false);
+		w.unmount();
+	});
+
+	it("runs an async onConfirm with the commit loading and the dialog held, then resolves true", async () => {
+		const w = host();
+		let done!: () => void;
+		const onConfirm = vi.fn(() => new Promise<void>((r) => (done = r)));
+		let result: boolean | undefined;
+		void useConfirm()({ title: "Delete this report?", confirmLabel: "Delete report", danger: true, onConfirm }).then(
+			(v) => (result = v),
+		);
+		await flush();
+		const commit = q(".dlg__f .btn--danger");
+		commit.click();
+		await flush();
+		expect(onConfirm).toHaveBeenCalledOnce();
+		expect(commit.classList.contains("is-loading")).toBe(true);
+		expect(commit.getAttribute("aria-busy")).toBe("true");
+
+		commit.click();
+		escape();
+		q<HTMLElement>(".dlgscrim").click();
+		await flush();
+		expect(onConfirm).toHaveBeenCalledOnce();
+		expect(result).toBeUndefined();
+		expect(document.querySelector(".dlg.is-open")).not.toBeNull();
+
+		done();
+		await flush();
+		expect(result).toBe(true);
+		expect(document.querySelector(".dlg.is-open")).toBeNull();
+		w.unmount();
+	});
+
+	it("keeps the dialog open when onConfirm throws, so the user can retry", async () => {
+		const w = host();
+		const onConfirm = vi.fn().mockRejectedValueOnce(new Error("503")).mockResolvedValueOnce(undefined);
+		const ok = useConfirm()({ title: "Revoke access?", confirmLabel: "Revoke access", onConfirm });
+		await flush();
+		const commit = q(".dlg__f .btn--primary");
+		commit.click();
+		await flush();
+		expect(onConfirm).toHaveBeenCalledTimes(1);
+		expect(commit.classList.contains("is-loading")).toBe(false);
+		expect(document.querySelector(".dlg.is-open")).not.toBeNull();
+
+		commit.click();
+		await expect(ok).resolves.toBe(true);
+		expect(onConfirm).toHaveBeenCalledTimes(2);
+		w.unmount();
+	});
+
+	it("after a failed onConfirm, Cancel resolves false", async () => {
+		const w = host();
+		const onConfirm = vi.fn().mockRejectedValue(new Error("503"));
+		const ok = useConfirm()({ title: "Revoke access?", confirmLabel: "Revoke access", onConfirm });
+		await flush();
+		q(".dlg__f .btn--primary").click();
+		await flush();
+		expect(q(".dlg__f .btn--tertiary").disabled).toBe(false);
+		q(".dlg__f .btn--tertiary").click();
+		await expect(ok).resolves.toBe(false);
+		w.unmount();
+	});
+
+	it("shows queued questions one at a time", async () => {
+		const w = host();
+		const confirm = useConfirm();
+		const first = confirm({ title: "Archive 12 requests?", confirmLabel: "Archive requests" });
+		const second = confirm({ title: "Notify the requesters?", confirmLabel: "Send 12 emails" });
+		await flush();
+		expect(document.querySelectorAll(".dlg")).toHaveLength(1);
+		expect(q(".dlg__t").textContent).toBe("Archive 12 requests?");
+		q(".dlg__f .btn--primary").click();
+		await expect(first).resolves.toBe(true);
+		await new Promise((r) => setTimeout(r, 400));
+		await flush();
+		expect(q(".dlg.is-open .dlg__t").textContent).toBe("Notify the requesters?");
+		q(".dlg__f .btn--tertiary").click();
+		await expect(second).resolves.toBe(false);
+		w.unmount();
+	});
+
+	it("resolves what is still pending false when the host unmounts", async () => {
+		const w = host();
+		const ok = useConfirm()({ title: "Archive 12 requests?", confirmLabel: "Archive requests" });
+		await flush();
+		w.unmount();
+		await expect(ok).resolves.toBe(false);
+	});
+
+	it("without a host, logs one console error and resolves false", async () => {
+		vi.resetModules();
+		const { useConfirm: fresh } = await import("../src/lib/components/feedback/useConfirm");
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		await expect(fresh()({ title: "Delete this report?", confirmLabel: "Delete report" })).resolves.toBe(false);
+		await expect(fresh()({ title: "Delete this report?", confirmLabel: "Delete report" })).resolves.toBe(false);
+		expect(error).toHaveBeenCalledOnce();
+		expect(String(error.mock.calls[0][0])).toContain("Mount <EcoConfirmHost /> once near the app root");
+	});
+
+	it("resolves false on the server, without asking", async () => {
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		const confirm = useConfirm();
+		vi.stubGlobal("document", undefined);
+		const ok = confirm({ title: "Delete this report?", confirmLabel: "Delete report" });
+		vi.unstubAllGlobals();
+		await expect(ok).resolves.toBe(false);
+		expect(error).not.toHaveBeenCalled();
 	});
 });
 

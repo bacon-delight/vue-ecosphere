@@ -75,3 +75,26 @@ export interface EcoNotificationTab {
 /** Formatting commands emitted by `EcoComposeModal`'s toolbar. */
 export type EcoComposeFormat =
 	"b" | "i" | "u" | "ul" | "ol" | "quote" | "link" | "clear";
+
+/** What `useConfirm()` asks; `<EcoConfirmHost />` renders it as an `EcoDialog`. */
+export interface EcoConfirmOptions {
+	/** The question, as the dialog title: "Delete this report?". */
+	title: string;
+	/** The dialog subtitle: what happens, and for a destructive action what is lost. */
+	text?: string;
+	/** The commit button. Required: name the consequence ("Delete report"), never "OK". */
+	confirmLabel: string;
+	/** The button that backs out. Default "Cancel"; "Keep it" reads better beside a deletion. */
+	cancelLabel?: string;
+	/** The commit becomes `btn--danger`. */
+	danger?: boolean;
+	/**
+	 * Runs on commit. The commit button shows its spinner and the dialog cannot be dismissed
+	 * meanwhile. When it settles the dialog closes and the promise resolves `true`; when it throws
+	 * the dialog stays open for a retry or a cancel, and reporting the error is up to you.
+	 */
+	onConfirm?: () => unknown;
+}
+
+/** The function `useConfirm()` returns: resolves `true` once confirmed, `false` otherwise. */
+export type EcoConfirm = (options: EcoConfirmOptions) => Promise<boolean>;

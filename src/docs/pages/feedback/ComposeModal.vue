@@ -44,6 +44,7 @@ const rows = [
 	{ name: "title", type: "string", default: '"New message"', description: "cmodal__t." },
 	{ name: "sendLabel", type: "string", default: '"Send"', description: "Primary action. Disabled until To and a subject or message are filled (or sendEnabled)." },
 	{ name: "schedulable", type: "boolean", default: "true", description: "Shows the split-btn chevron (emits schedule)." },
+	{ name: "sendLoading", type: "boolean", default: "false", description: "The send is running: Send shows a spinner and ignores clicks, and ×, Discard and Escape do nothing. Close it yourself on success; clear it on failure so the draft stays." },
 	{ name: "when", type: "string", description: "Scheduled time shown in the footer (cwhen)." },
 	{ name: "dismissible", type: "boolean", default: "false", description: "Close on a scrim click (off: a stray click should not throw away a draft)." },
 	{ name: "#to", type: "slot", description: "Replace the To input (e.g. a recipient picker)." },
