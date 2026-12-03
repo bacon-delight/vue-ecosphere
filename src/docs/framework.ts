@@ -58,7 +58,7 @@ function reactName(token: string, scoped: boolean): string {
 		return `${n} / on${pascal(n)}Change`;
 	}
 	if (token.startsWith("@")) return `on${pascal(token.slice(1))}`;
-	if (token === "#default") return "children";
+	if (token === "#default" || token === "default") return "children";
 	if (token.startsWith("#")) {
 		const family = token.match(/^#([\w-]+?)-<\w+>$/);
 		if (family) return `render${pascal(family[1])}`;
@@ -70,8 +70,9 @@ function reactName(token: string, scoped: boolean): string {
 /** The React row for a Vue API row (or null when it doesn't apply). */
 export function toReact(row: ApiRow): ApiRow | null {
 	if (row.react === false) return null;
-	const slot = /^#/.test(row.name.trim());
-	const scoped = slot && row.type !== "—" && row.type.trim() !== "";
+	// Slot rows are named `#name` (or plain `default`); a type of "—", "slot" or nothing means no scope.
+	const slot = /^#/.test(row.name.trim()) || row.type.trim() === "slot";
+	const scoped = slot && !["—", "slot", ""].includes(row.type.trim());
 	const name = row.name
 		.split(" / ")
 		.map((t) => reactName(t.trim(), scoped))
