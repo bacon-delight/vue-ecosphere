@@ -112,6 +112,46 @@ describe("EcoMeter", () => {
 	});
 });
 
+describe("EcoMeter accessibility", () => {
+	it("exposes a bar as a named meter", () => {
+		const w = mount(EcoMeter, { props: { value: 61.4 }, attrs: { "aria-label": "Profile complete", class: "x" } });
+		const bar = w.get(".bar");
+		expect(bar.attributes("role")).toBe("meter");
+		expect(bar.attributes("aria-valuenow")).toBe("61");
+		expect(bar.attributes("aria-valuemin")).toBe("0");
+		expect(bar.attributes("aria-valuemax")).toBe("100");
+		expect(bar.attributes("aria-valuetext")).toBe("61%");
+		expect(bar.attributes("aria-label")).toBe("Profile complete");
+		// The wrapper keeps class and other attributes, never the ARIA name.
+		expect(w.classes()).toContain("x");
+		expect(w.attributes("aria-label")).toBeUndefined();
+	});
+
+	it("exposes a bar without its figure as a meter", () => {
+		const w = mount(EcoMeter, { props: { value: 140, showValue: false }, attrs: { "aria-labelledby": "row-3" } });
+		expect(w.attributes("role")).toBe("meter");
+		expect(w.attributes("aria-valuenow")).toBe("100");
+		expect(w.attributes("aria-labelledby")).toBe("row-3");
+	});
+
+	it("names a ring by its label", () => {
+		const w = mount(EcoMeter, { props: { value: 42, form: "ring", label: "Attendance" } });
+		const ring = w.get(".ring");
+		expect(ring.attributes("role")).toBe("meter");
+		expect(ring.attributes("aria-valuenow")).toBe("42");
+		const id = ring.attributes("aria-labelledby");
+		expect(id).toBeTruthy();
+		expect(w.get(`#${id}`).text()).toBe("Attendance");
+	});
+
+	it("exposes a ring without a label as a meter", () => {
+		const w = mount(EcoMeter, { props: { value: 7, form: "ring" }, attrs: { "aria-label": "Done" } });
+		expect(w.attributes("role")).toBe("meter");
+		expect(w.attributes("aria-valuenow")).toBe("7");
+		expect(w.attributes("aria-label")).toBe("Done");
+	});
+});
+
 describe("EcoKeyValue", () => {
 	it("renders facts and a muted dash for an empty value", () => {
 		const w = mount(EcoKeyValue, {

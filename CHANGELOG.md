@@ -35,6 +35,10 @@
   the wrapper; `class` and `style` stay on the wrapper. The field can now be the input of a combobox
   (`role="combobox"`, `aria-activedescendant`…). A `keydown` handler passed by the app runs first, and
   calling `preventDefault()` in it stops the field's own Enter (`search`) and Escape (clear).
+- `EcoMeter` is a `role="meter"` with `aria-valuenow` (rounded), `aria-valuemin="0"`, `aria-valuemax="100"`
+  and `aria-valuetext` on the bar or ring itself. A ring is named by its `label`; an `aria-label` or
+  `aria-labelledby` passed by the app names a bar (or an unlabelled ring). Before, assistive tech got a
+  bare `span`/`div` with no value.
 
 ## 1.1.0 — 2026-12-03
 
