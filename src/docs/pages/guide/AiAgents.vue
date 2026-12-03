@@ -4,6 +4,7 @@ import DocPage from "../../components/DocPage.vue";
 import { EcoButton } from "vue-ecosphere";
 
 const REPO = "https://github.com/bacon-delight/ecosphere-skill";
+const AGENSI = "https://www.agensi.io/skills/ecosphere-build-vue-react-ui-with-a-design-system";
 
 const claudeCommands = `/plugin marketplace add bacon-delight/ecosphere-skill
 /plugin install ecosphere@ecosphere`;
@@ -51,8 +52,9 @@ async function copy(key: "claude" | "codex") {
 				</li>
 			</ul>
 			<p>
-				The skill is one plugin for Claude Code, Codex and the ChatGPT desktop app, and a skill upload for
-				claude.ai and ChatGPT. It is free and MIT licensed, like Ecosphere.
+				The skill is one plugin for Claude Code, Codex and the ChatGPT desktop app, a skill upload for
+				claude.ai and ChatGPT, and a listing on Agensi for Cursor, VS Code and other agents that use MCP. It is free
+				and MIT licensed, like Ecosphere.
 			</p>
 		</div>
 
@@ -79,6 +81,15 @@ async function copy(key: "claude" | "codex") {
 			<EcoButton size="sm" variant="tertiary" :icon="copied === 'codex' ? 'check-line' : 'file-copy-line'" @click="copy('codex')">
 				{{ copied === "codex" ? "Copied" : "Copy command" }}
 			</EcoButton>
+		</section>
+
+		<section class="demo">
+			<h2 class="display-3 demo__t">Cursor, VS Code and other MCP agents</h2>
+			<p class="body demo__d">
+				Ecosphere is listed on Agensi, a marketplace of agent skills. Add Agensi's MCP server to your agent and sign
+				in, then ask for the Ecosphere skill: the agent loads it when it needs it, with nothing to download.
+			</p>
+			<EcoButton size="sm" icon="external-link-line" :href="AGENSI">Ecosphere on Agensi</EcoButton>
 		</section>
 
 		<section class="demo">

@@ -126,7 +126,7 @@ The [Ecosphere skill](https://github.com/bacon-delight/ecosphere-skill) teaches 
 codex plugin marketplace add bacon-delight/ecosphere-skill
 ```
 
-For claude.ai or a ChatGPT skill upload, download `ecosphere-skill.zip` from the [latest release](https://github.com/bacon-delight/ecosphere-skill/releases/latest). The skill is regenerated from every vue-ecosphere and react-ecosphere release. See [Build with AI agents](https://ecosphere.dev/docs/guide/ai-agents).
+For claude.ai or a ChatGPT skill upload, download `ecosphere-skill.zip` from the [latest release](https://github.com/bacon-delight/ecosphere-skill/releases/latest). For Cursor, VS Code and other MCP agents, it is also on [Agensi](https://www.agensi.io/skills/ecosphere-build-vue-react-ui-with-a-design-system). The skill is regenerated from every vue-ecosphere and react-ecosphere release. See [Build with AI agents](https://ecosphere.dev/docs/guide/ai-agents).
 
 ## Components
 
