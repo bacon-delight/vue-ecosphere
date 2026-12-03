@@ -1,4 +1,5 @@
 import type { IconName } from "../../types";
+import type { NavTarget } from "../layout/types";
 
 /** One tab in `EcoTabs`. */
 export interface EcoTabItem {
@@ -42,6 +43,17 @@ export interface EcoStep {
 	badge?: string;
 	/** Horizontal only: link a complete step back to its own URL. */
 	href?: string;
+	/**
+	 * Horizontal only: the step's route, rendered through vue-router's RouterLink when the app
+	 * has it installed (client-side navigation); a string falls back to a plain link without it.
+	 * Takes precedence over `href`.
+	 */
+	to?: NavTarget;
+	/**
+	 * Horizontal only: an upcoming step the form lets people skip ahead to. With `href` or `to`
+	 * it becomes a link too (numbered marker). Leave it off when the steps must be taken in order.
+	 */
+	reachable?: boolean;
 }
 
 /** One filterable column in `EcoFilterChips`. */

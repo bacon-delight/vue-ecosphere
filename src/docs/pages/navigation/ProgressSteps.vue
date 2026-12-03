@@ -64,7 +64,8 @@ const unknown: EcoStep[] = TITLES.map((title) => ({ title, state: "unknown" }));
 
 const FORM = ["Choose a supplier", "Upload the catalogue", "Map the columns", "Check prices", "Publish"];
 const formStep = ref(2);
-const formSteps = computed<EcoStep[]>(() => FORM.map((title, i) => ({ title, href: `#step-${i + 1}` })));
+// "Check prices" is optional, so the form lets people skip ahead to it: it links while upcoming too.
+const formSteps = computed<EcoStep[]>(() => FORM.map((title, i) => ({ title, href: `#step-${i + 1}`, reachable: i === 3 })));
 
 const liveCode = `<EcoProgressSteps
   label="Catalogue import progress"
@@ -92,19 +93,21 @@ const queuedCode = `<EcoProgressSteps :steps="steps" note-icon="hourglass-line"
   note="Waiting for a worker to start. Nothing has been read yet." />`;
 
 const hCode = `<EcoProgressSteps horizontal label="New price list" :current="step" :steps="[
-  { title: 'Choose a supplier', href: '/price-lists/new/supplier' },
-  { title: 'Upload the catalogue', href: '/price-lists/new/upload' },
-  { title: 'Map the columns' },
-  { title: 'Check prices' },
+  { title: 'Choose a supplier', to: { name: 'price-list-supplier' } },
+  { title: 'Upload the catalogue', to: { name: 'price-list-upload' } },
+  { title: 'Map the columns', to: { name: 'price-list-columns' } },
+  { title: 'Check prices', to: { name: 'price-list-check' }, reachable: true },
   { title: 'Publish' },
 ]" />`;
 
 const rows = [
-	{ name: "steps", type: "EcoStep[]", description: "{ title, state?, description?, count?, done?, total?, details?, badge?, href? }. Only the current step shows description, count, bar and details." },
+	{ name: "steps", type: "EcoStep[]", description: "{ title, state?, description?, count?, done?, total?, details?, badge?, href?, to?, reachable? }. Only the current step shows description, count, bar and details." },
+	{ name: "step.href / step.to", type: "string / string | RouteLocationRaw", description: "Horizontal only: where a complete step links back to. `to` renders through RouterLink when vue-router is installed (a string falls back to a plain link without it)." },
+	{ name: "step.reachable", type: "boolean", default: "false", description: "Horizontal only: an upcoming step the form lets people skip ahead to; with href or to it links too, keeping its number." },
 	{ name: "current", type: "number", default: "-1", description: "Index of the current step. Earlier steps are done, later upcoming. -1: nothing started." },
 	{ name: "step.state", type: '"done" | "current" | "upcoming" | "error" | "retry" | "stale" | "unknown"', description: "Explicit state. error = Stopped here, retry = Waiting to retry, stale = Last reported, unknown = Not recorded." },
 	{ name: "label", type: "string", description: "Accessible name of the list." },
-	{ name: "horizontal", type: "boolean", default: "false", description: "Numbered row for a multi-step form (steps--h in a nav). Complete steps with href become links." },
+	{ name: "horizontal", type: "boolean", default: "false", description: "Numbered row for a multi-step form (steps--h in a nav). Complete steps with href or to become links, and so do reachable upcoming steps." },
 	{ name: "note / noteIcon", type: "string", default: '— / "information-line"', description: "Explanation above the list when the markers cannot say it (#note slot)." },
 	{ name: "foot", type: "string", description: "What the counts cover, or when it finished (#foot slot)." },
 ];
@@ -178,7 +181,7 @@ const rows = [
 
 		<DemoBlock
 			title="Horizontal: a five-step form"
-			description="Complete steps link back to their own URL. Below 640px only the current title shows."
+			description="Complete steps link back to their own URL (through the router with `to`). An optional step the form lets people skip ahead to is `reachable` and links while upcoming. Below 640px only the current title shows."
 			:code="hCode"
 			column
 		>

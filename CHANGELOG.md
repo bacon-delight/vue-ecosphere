@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `EcoProgressSteps` (horizontal): a step takes `to`, a vue-router destination rendered through RouterLink
+  when the app has it installed (client-side navigation, server-rendered href; a string falls back to a
+  plain link without it). `reachable` marks an upcoming step the form lets people skip ahead to: with
+  `href` or `to` it links too, keeping its number. Complete steps link as before; the current step never does.
+
 ## 1.1.0 — 2026-12-03
 
 Everything the Logiforma apps needed to leave Ant Design Vue and hand-rolled widgets behind. Additive

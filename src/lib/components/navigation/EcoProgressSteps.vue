@@ -4,9 +4,11 @@
  * only the current step carries its description and live counts. `horizontal` lays the list
  * out as a compact numbered row for a multi-step form. It does not poll or infer anything:
  * derive each state from what the job recorded, and never show a percentage it did not measure.
- * Replaces the old Stepper.
+ * Replaces the old Stepper. In the horizontal row, a complete step with `href` or `to` links back
+ * to its page, and so does an upcoming step marked `reachable`; `to` routes through vue-router's
+ * RouterLink when the app has it installed.
  */
-import { computed } from "vue";
+import { computed, getCurrentInstance, resolveComponent, type Component } from "vue";
 import type { EcoStep, EcoStepState } from "./types";
 
 defineOptions({ name: "EcoProgressSteps" });
@@ -54,12 +56,31 @@ function stateOf(s: EcoStep, i: number): EcoStepState {
 	return i < props.current ? "done" : i === props.current ? "current" : "upcoming";
 }
 
+// Resolve RouterLink only when the app registered it, so the package never needs vue-router.
+const instance = getCurrentInstance();
+const routerLink = computed<Component | null>(() =>
+	instance?.appContext.components.RouterLink ? (resolveComponent("RouterLink") as Component) : null,
+);
+
+/**
+ * Horizontal only: how a step links. A complete step links back with `href` or `to`; an upcoming
+ * step only when it is `reachable`. The current step never links.
+ */
+function linkOf(s: EcoStep, state: EcoStepState): "router" | "plain" | null {
+	if (!(state === "done" || (state === "upcoming" && s.reachable))) return null;
+	if (s.to != null && routerLink.value) return "router";
+	if (s.href || typeof s.to === "string") return "plain";
+	return null;
+}
+
 const rows = computed(() =>
 	props.steps.map((s, i) => {
 		const state = stateOf(s, i);
 		const look = LOOK[state];
 		const pct = s.total && s.total > 0 && s.done != null ? Math.min(100, Math.max(0, (s.done / s.total) * 100)) : null;
-		return { s, i, state, look, pct };
+		const link = linkOf(s, state);
+		const href = typeof s.to === "string" ? s.to : s.href;
+		return { s, i, state, look, pct, link, href };
 	}),
 );
 </script>
@@ -74,8 +95,15 @@ const rows = computed(() =>
 				:class="{ 'steps__item--done': r.state === 'done' }"
 				:aria-current="r.look.isCurrent ? 'step' : undefined"
 			>
-				<a v-if="r.state === 'done' && r.s.href" class="steps__lnk" :href="r.s.href"
-					><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span><span class="steps__t">{{ r.s.title }}</span><span class="sr"> (complete)</span></a
+				<component :is="routerLink" v-if="r.link === 'router'" v-slot="{ href: rHref, navigate }" :to="r.s.to" custom>
+					<a class="steps__lnk" :href="rHref" @click="navigate"
+						><span class="steps__mk" aria-hidden="true"><i v-if="r.state === 'done'" class="ri-check-line"></i><template v-else>{{ r.i + 1 }}</template></span
+						><span class="steps__t">{{ r.s.title }}</span><span v-if="r.state === 'done'" class="sr"> (complete)</span></a
+					>
+				</component>
+				<a v-else-if="r.link === 'plain'" class="steps__lnk" :href="r.href"
+					><span class="steps__mk" aria-hidden="true"><i v-if="r.state === 'done'" class="ri-check-line"></i><template v-else>{{ r.i + 1 }}</template></span
+					><span class="steps__t">{{ r.s.title }}</span><span v-if="r.state === 'done'" class="sr"> (complete)</span></a
 				>
 				<template v-else-if="r.state === 'done'"
 					><span class="steps__mk" aria-hidden="true"><i class="ri-check-line"></i></span><span class="steps__t">{{ r.s.title }}</span><span class="sr"> (complete)</span></template
