@@ -741,4 +741,46 @@ describe("EcoSearchField / EcoNumberField", () => {
 		await half.get(".stepper__b--up").trigger("click");
 		expect(half.props("modelValue")).toBe(2.5);
 	});
+
+	it("pulls a typed figure back into min/max when the field is left", async () => {
+		const blurs: FocusEvent[] = [];
+		const w = withModel(
+			EcoNumberField,
+			{ modelValue: 10, min: 1, max: 40 },
+			{ attrs: { onBlur: (e: FocusEvent) => blurs.push(e) } },
+		);
+		const input = w.get("input");
+		const el = input.element as HTMLInputElement;
+
+		await input.setValue("400");
+		expect(w.props("modelValue")).toBe(400); // not while typing
+		await input.trigger("blur");
+		expect(w.props("modelValue")).toBe(40);
+		expect(el.value).toBe("40");
+
+		await input.setValue("0");
+		await input.trigger("blur");
+		expect(w.props("modelValue")).toBe(1);
+		expect(el.value).toBe("1");
+
+		await input.setValue("25");
+		await input.trigger("blur");
+		expect(w.props("modelValue")).toBe(25);
+
+		await input.setValue("");
+		await input.trigger("blur");
+		expect(w.props("modelValue")).toBeNull();
+		expect(el.value).toBe("");
+
+		// The app's own blur listener still runs.
+		expect(blurs).toHaveLength(4);
+	});
+
+	it("leaves a typed figure alone on blur without bounds", async () => {
+		const w = withModel(EcoNumberField, { modelValue: 3 });
+		const input = w.get("input");
+		await input.setValue("-900");
+		await input.trigger("blur");
+		expect(w.props("modelValue")).toBe(-900);
+	});
 });

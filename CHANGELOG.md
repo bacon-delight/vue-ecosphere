@@ -13,6 +13,11 @@
   tertiary button for it shows it (`--surface-sunken`), so a row of tertiary buttons works as a topbar.
 - `EcoNumberField`: a fractional `step` (0.5, 0.1) now sets `inputmode="decimal"` instead of
   `numeric`, so phone keypads offer the decimal point; whole steps keep the numeric pad.
+### Fixed
+
+- `EcoNumberField`: a typed figure outside `min`/`max` is now pulled back to the nearest bound when
+  the field loses focus. Before, only the steppers and arrow keys respected the bounds, so a typed
+  `400` in a field with `:max="40"` reached the model unchanged. Typing itself is not interrupted.
 
 ## 1.1.0 — 2026-12-03
 
