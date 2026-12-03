@@ -8,6 +8,12 @@ import PropsTable from "../../components/PropsTable.vue";
 const starred = ref(true);
 const unstarred = ref(false);
 
+const refreshing = ref(false);
+function refresh() {
+	refreshing.value = true;
+	setTimeout(() => (refreshing.value = false), 2000);
+}
+
 const basic = `<EcoIconButton label="Notifications" icon="notification-3-line" tip="Notifications" dot />
 <EcoIconButton label="Filter requests" icon="filter-3-line" tip="Filter" size="sm" />
 <EcoIconButton label="Save record" icon="bookmark-line" tip="Save record" outlined />`;
@@ -21,6 +27,9 @@ const star = `<EcoIconButton
   :tip="starred ? 'Starred' : 'Star'"
 />`;
 
+const loading = `<EcoIconButton label="Refresh requests" icon="refresh-line" tip="Refresh" :loading="refreshing" @click="refresh" />
+<EcoIconButton label="Sync calendar" icon="loop-right-line" size="sm" outlined loading />`;
+
 const rows = [
 	{ name: "label", type: "string", description: "Required. The accessible name (aria-label); the button has no visible text." },
 	{ name: "icon", type: "string", description: "RemixIcon name. Defaults to star-line for a star toggle." },
@@ -33,6 +42,7 @@ const rows = [
 	{ name: "dot", type: "boolean", default: "false", description: "Unread dot (iconbtn__dot)." },
 	{ name: "tip", type: "string", description: "Hover tooltip (data-tip). Not a substitute for label." },
 	{ name: "disabled", type: "boolean", default: "false", description: "Native disabled." },
+	{ name: "loading", type: "boolean", default: "false", description: "The action is running: the glyph becomes a spinner, aria-busy is set and clicks (and toggles) are ignored. The label still names the action." },
 ];
 </script>
 
@@ -61,6 +71,17 @@ const rows = [
 			<div style="display: inline-flex; gap: 8px">
 				<EcoIconButton v-model:pressed="starred" star size="sm" label="Add star" label-pressed="Remove star" :tip="starred ? 'Starred' : 'Star'" />
 				<EcoIconButton v-model:pressed="unstarred" star size="sm" label="Add star" label-pressed="Remove star" :tip="unstarred ? 'Starred' : 'Star'" />
+			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Loading"
+			description="The glyph becomes the spinner while the action runs; the button keeps its label and focus and ignores clicks."
+			:code="loading"
+		>
+			<div style="display: inline-flex; gap: 8px">
+				<EcoIconButton label="Refresh requests" icon="refresh-line" tip="Refresh" :loading="refreshing" @click="refresh" />
+				<EcoIconButton label="Sync calendar" icon="loop-right-line" size="sm" outlined loading />
 			</div>
 		</DemoBlock>
 

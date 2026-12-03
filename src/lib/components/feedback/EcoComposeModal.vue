@@ -4,8 +4,11 @@
  * Bcc on demand), Subject, the message, a formatting bar, and a footer with Send (and an
  * optional schedule split), attach and discard. Put record context in the `rail` slot.
  * Use Dialog for short decisions and Drawer for a record read beside the list.
+ * While the message goes out, set `sendLoading`: Send shows its spinner and the window stays
+ * open (×, Discard and Escape do nothing) until you close it or clear the flag.
  */
 import { computed, ref } from "vue";
+import EcoSpinner from "./EcoSpinner.vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { useModalOverlay } from "./overlay";
 import type { EcoComposeFormat } from "./types";
@@ -25,6 +28,12 @@ const props = withDefaults(
 		when?: string;
 		/** Allow sending even when To or the message is empty. */
 		sendEnabled?: boolean;
+		/**
+		 * The send is running: Send shows a spinner (`aria-busy`, clicks ignored), the schedule
+		 * chevron is held, and ×, Discard and Escape do nothing. Close the window yourself when it
+		 * succeeds; clear the flag on failure so the draft stays and the user can retry.
+		 */
+		sendLoading?: boolean;
 		/** Close on a scrim click (default false: a draft is not thrown away by a stray click). */
 		dismissible?: boolean;
 	}>(),
@@ -36,6 +45,7 @@ const props = withDefaults(
 		sendLabel: "Send",
 		schedulable: true,
 		sendEnabled: false,
+		sendLoading: false,
 		dismissible: false,
 	},
 );
@@ -75,15 +85,21 @@ const FORMATS: { k: EcoComposeFormat; icon: string; label: string; sep?: boolean
 	{ k: "clear", icon: "ri-format-clear", label: "Clear formatting" },
 ];
 
+/* Every user route out (×, Discard, Escape, scrim) is held while the send runs. */
 function close() {
+	if (props.sendLoading) return;
 	open.value = false;
 	emit("close");
 }
 function send() {
-	if (!canSend.value) return;
+	if (!canSend.value || props.sendLoading) return;
 	emit("send", { to: to.value, cc: cc.value, bcc: bcc.value, subject: subject.value, body: body.value });
 }
+function schedule() {
+	if (!props.sendLoading) emit("schedule");
+}
 function discard() {
+	if (props.sendLoading) return;
 	emit("discard");
 	close();
 }
@@ -107,7 +123,7 @@ const { rendered, shown } = useModalOverlay(open, panel, { onEscape: close, skip
 				<div class="cbody">
 					<div class="cmodal__h">
 						<h2 :id="titleId" class="cmodal__t">{{ title }}</h2>
-						<button class="iconbtn iconbtn--sm cmodal__x" type="button" aria-label="Close compose" @click="close">
+						<button class="iconbtn iconbtn--sm cmodal__x" type="button" aria-label="Close compose" :disabled="sendLoading" @click="close">
 							<i class="ri-close-line" aria-hidden="true"></i>
 						</button>
 					</div>
@@ -152,8 +168,17 @@ const { rendered, shown } = useModalOverlay(open, panel, { onEscape: close, skip
 
 					<div class="cfoot">
 						<div class="split-btn">
-							<button class="btn btn--primary btn--sm" type="button" :disabled="!canSend" @click="send">
-								<i class="ri-send-plane-line" aria-hidden="true"></i><span>{{ sendLabel }}</span>
+							<button
+								class="btn btn--primary btn--sm"
+								:class="{ 'is-loading': sendLoading && canSend }"
+								type="button"
+								:disabled="!canSend"
+								:aria-busy="sendLoading ? 'true' : undefined"
+								:aria-disabled="sendLoading && canSend ? 'true' : undefined"
+								@click="send"
+							>
+								<EcoSpinner v-if="sendLoading" label="" />
+								<i v-else class="ri-send-plane-line" aria-hidden="true"></i><span>{{ sendLabel }}</span>
 							</button>
 							<button
 								v-if="schedulable"
@@ -163,7 +188,8 @@ const { rendered, shown } = useModalOverlay(open, panel, { onEscape: close, skip
 								aria-haspopup="menu"
 								aria-expanded="false"
 								:disabled="!canSend"
-								@click="emit('schedule')"
+								:aria-disabled="sendLoading && canSend ? 'true' : undefined"
+								@click="schedule"
 							>
 								<i class="ri-arrow-down-s-line" aria-hidden="true"></i>
 							</button>
@@ -183,7 +209,14 @@ const { rendered, shown } = useModalOverlay(open, panel, { onEscape: close, skip
 						</button>
 						<div class="cwhen" :hidden="!when">{{ when }}</div>
 						<div class="cfoot__sp"></div>
-						<button class="iconbtn iconbtn--sm" type="button" aria-label="Discard request" title="Discard request" @click="discard">
+						<button
+							class="iconbtn iconbtn--sm"
+							type="button"
+							aria-label="Discard request"
+							title="Discard request"
+							:disabled="sendLoading"
+							@click="discard"
+						>
 							<i class="ri-delete-bin-line" aria-hidden="true"></i>
 						</button>
 					</div>

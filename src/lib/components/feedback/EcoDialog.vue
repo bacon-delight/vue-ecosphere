@@ -4,6 +4,8 @@
  * and a footer whose last button commits. Name the consequence on the commit button
  * ("Add destination", "Delete destination"), never "OK". A destructive dialog puts
  * `btn--danger` in that position and its subtitle says what is lost.
+ * While the commit runs, set `confirmLoading`: the commit button shows its spinner and the dialog
+ * stays put (Cancel, ×, Escape and the scrim do nothing) until you close it or clear the flag.
  */
 import { computed, ref, useSlots } from "vue";
 import EcoButton from "../actions/EcoButton.vue";
@@ -25,13 +27,27 @@ const props = withDefaults(
 		confirmLabel?: string;
 		cancelLabel?: string;
 		confirmDisabled?: boolean;
+		/**
+		 * The commit is running: the commit button shows `loading` (spinner, `aria-busy`, clicks
+		 * ignored), Cancel and × are disabled, and Escape and the scrim do nothing. Set `open` to
+		 * false yourself when it succeeds; clear the flag on failure so the user can retry or cancel.
+		 */
+		confirmLoading?: boolean;
 		/** Left-hand footer note (`dlg__n`), e.g. "* Required". Without it the footer uses `dlg__f--end`. */
 		note?: string;
 		/** Close on a scrim click (default true). */
 		dismissible?: boolean;
 		closeLabel?: string;
 	}>(),
-	{ danger: false, wide: false, cancelLabel: "Cancel", confirmDisabled: false, dismissible: true, closeLabel: "Close" },
+	{
+		danger: false,
+		wide: false,
+		cancelLabel: "Cancel",
+		confirmDisabled: false,
+		confirmLoading: false,
+		dismissible: true,
+		closeLabel: "Close",
+	},
 );
 
 const open = defineModel<boolean>("open", { default: false });
@@ -41,13 +57,20 @@ const slots = useSlots();
 const panel = ref<HTMLElement | null>(null);
 const titleId = useEcoId("dlg-t");
 
+/* Every user route out (×, Escape, scrim, Cancel) is held while the commit runs. */
 function close() {
+	if (props.confirmLoading) return;
 	open.value = false;
 	emit("close");
 }
 function cancel() {
+	if (props.confirmLoading) return;
 	emit("cancel");
 	close();
+}
+function confirm() {
+	if (props.confirmLoading || props.confirmDisabled) return;
+	emit("confirm");
 }
 
 const { rendered, shown } = useModalOverlay(open, panel, { onEscape: close, skipInitial: ".dlg__x" });
@@ -72,7 +95,7 @@ const hasFooter = computed(() => !!slots.footer || !!props.confirmLabel);
 				<div class="dlg__h">
 					<h2 :id="titleId" class="dlg__t"><slot name="title">{{ title }}</slot></h2>
 					<p v-if="subtitle || $slots.subtitle" class="dlg__s"><slot name="subtitle">{{ subtitle }}</slot></p>
-					<button class="iconbtn iconbtn--sm dlg__x" type="button" :aria-label="closeLabel" @click="close">
+					<button class="iconbtn iconbtn--sm dlg__x" type="button" :aria-label="closeLabel" :disabled="confirmLoading" @click="close">
 						<i class="ri-close-line" aria-hidden="true"></i>
 					</button>
 				</div>
@@ -82,12 +105,13 @@ const hasFooter = computed(() => !!slots.footer || !!props.confirmLabel);
 				<div v-if="hasFooter" class="dlg__f" :class="{ 'dlg__f--end': !hasNote && !$slots.footer }">
 					<p v-if="hasNote" class="dlg__n"><slot name="note">{{ note }}</slot></p>
 					<slot name="footer" :close="close" :cancel="cancel">
-						<EcoButton variant="tertiary" size="sm" @click="cancel">{{ cancelLabel }}</EcoButton>
+						<EcoButton variant="tertiary" size="sm" :disabled="confirmLoading" @click="cancel">{{ cancelLabel }}</EcoButton>
 						<EcoButton
 							:variant="danger ? 'danger' : 'primary'"
 							size="sm"
 							:disabled="confirmDisabled"
-							@click="emit('confirm')"
+							:loading="confirmLoading"
+							@click="confirm"
 						>
 							{{ confirmLabel }}
 						</EcoButton>

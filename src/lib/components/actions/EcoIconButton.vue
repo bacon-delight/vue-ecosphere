@@ -3,10 +3,12 @@
  * IconButton — an icon-only button: default, small, outlined, with an unread dot, or a star toggle.
  * Every icon-only button needs an `aria-label` (the required `label`); `tip` adds the hover tooltip,
  * which is not a substitute for it. A toggled-on icon takes the filled glyph (`ri-star-fill`), and
- * `is-on` carries the colour change only.
+ * `is-on` carries the colour change only. While its action runs, set `loading`: the glyph becomes
+ * a spinner and clicks are ignored; the `label` still names the action.
  */
 import { computed } from "vue";
 import EcoIcon from "../general/EcoIcon.vue";
+import EcoSpinner from "../feedback/EcoSpinner.vue";
 import type { IconName } from "../../types";
 
 defineOptions({ name: "EcoIconButton" });
@@ -32,6 +34,11 @@ const props = withDefaults(
 		tip?: string;
 		type?: "button" | "submit" | "reset";
 		disabled?: boolean;
+		/**
+		 * The action is running: the glyph becomes a spinner, `aria-busy` and `aria-disabled` are set,
+		 * and clicks (including a toggle) are ignored. The button keeps its focus.
+		 */
+		loading?: boolean;
 	}>(),
 	{ size: "md", type: "button" },
 );
@@ -56,10 +63,17 @@ const classes = computed(() => [
 		"iconbtn--out": props.outlined,
 		"iconbtn--star": props.star,
 		"is-on": isOn.value,
+		"is-loading": props.loading && !props.disabled,
 	},
 ]);
 
-function onClick() {
+/* Runs before any listener the parent attached, so a busy button never reaches them. */
+function onClick(e: MouseEvent) {
+	if (props.loading) {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		return;
+	}
 	if (isToggle.value) pressed.value = !pressed.value;
 }
 </script>
@@ -72,9 +86,12 @@ function onClick() {
 		:data-tip="tip"
 		:aria-pressed="isToggle ? (isOn ? 'true' : 'false') : undefined"
 		:aria-label="ariaLabel"
+		:aria-busy="loading ? 'true' : undefined"
+		:aria-disabled="loading && !disabled ? 'true' : undefined"
 		@click="onClick"
 	>
-		<EcoIcon :name="glyph" />
+		<EcoSpinner v-if="loading" label="" />
+		<EcoIcon v-else :name="glyph" />
 		<span v-if="dot" class="iconbtn__dot" aria-hidden="true"></span>
 	</button>
 </template>

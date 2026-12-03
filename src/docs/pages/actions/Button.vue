@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import { EcoButton } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
@@ -13,6 +14,16 @@ const sizes = `<EcoButton variant="primary" size="sm">View activity</EcoButton>
 <EcoButton variant="danger" size="sm">Revoke access</EcoButton>`;
 
 const disabled = `<EcoButton variant="primary" icon="add-line" disabled>New request</EcoButton>`;
+
+const saving = ref(false);
+function save() {
+	saving.value = true;
+	setTimeout(() => (saving.value = false), 2000);
+}
+
+const loading = `<EcoButton variant="primary" icon="save-line" :loading="saving" @click="save">Save changes</EcoButton>
+<EcoButton variant="danger" size="sm" loading>Revoke access</EcoButton>
+<EcoButton loading>Export</EcoButton>`;
 
 const onfill = `<div class="hero__cta">
   <EcoButton variant="onfill" icon-end="arrow-right-line">Message them</EcoButton>
@@ -29,6 +40,7 @@ const rows = [
 	{ name: "href", type: "string", description: "Render as an anchor." },
 	{ name: "type", type: '"button" | "submit" | "reset"', default: '"button"', description: "Native button type." },
 	{ name: "disabled", type: "boolean", default: "false", description: "Pair with text that explains why." },
+	{ name: "loading", type: "boolean", default: "false", description: "The action is running: a spinner replaces the leading icon, the label stays, aria-busy is set and clicks (and form submits) are ignored. Keeps the variant colour and focus; an href button renders as a button meanwhile." },
 ];
 </script>
 
@@ -57,6 +69,16 @@ const rows = [
 
 		<DemoBlock title="Disabled" description="Always pair a disabled control with text that says why." :code="disabled">
 			<EcoButton variant="primary" icon="add-line" disabled>New request</EcoButton>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Loading"
+			description="While the action runs, the spinner takes the leading icon's place and the label stays, so the button barely moves. It keeps its colour and focus, and ignores clicks."
+			:code="loading"
+		>
+			<EcoButton variant="primary" icon="save-line" :loading="saving" @click="save">Save changes</EcoButton>
+			<EcoButton variant="danger" size="sm" loading>Revoke access</EcoButton>
+			<EcoButton loading>Export</EcoButton>
 		</DemoBlock>
 
 		<DemoBlock title="On fill" description="Only on the hero wash: a white button and a glass ghost." :code="onfill">
