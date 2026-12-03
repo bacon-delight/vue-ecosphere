@@ -43,6 +43,24 @@ const code = `<EcoButton variant="primary" @click="open = true">Reminders due</E
     </div>
   </article>
 </EcoDrawer>`;
+const codeReact = `const [open, setOpen] = useState(false);
+
+<EcoButton variant="primary" onClick={() => setOpen(true)}>Reminders due</EcoButton>
+
+<EcoDrawer open={open} onOpenChange={setOpen} title="Reminders due" note="6 people">
+  <article className="taskrow">
+    <span className="avatar" aria-hidden="true">AW</span>
+    <div className="taskrow__b">
+      <div className="taskrow__top"><span className="taskrow__t">Adam Woods</span><span className="taskrow__s">api.internal expires in 6 days</span></div>
+      <p className="taskrow__p">Auto-renewal is off for this domain, so it needs a manual rotation before the expiry date.</p>
+      <p className="taskrow__meta">Last updated <b>Jul 24</b></p>
+    </div>
+    <div className="taskrow__act">
+      <EcoButton variant="primary" size="sm">Review now</EcoButton>
+      …
+    </div>
+  </article>
+</EcoDrawer>`;
 
 const widthCode = `<EcoDrawer v-model:open="narrow" title="Edit guardian" :width="520">
   <div style="padding: 8px 10px">
@@ -50,15 +68,21 @@ const widthCode = `<EcoDrawer v-model:open="narrow" title="Edit guardian" :width
     <EcoTextField v-model="phone" label="Phone" type="tel" />
   </div>
 </EcoDrawer>`;
+const widthCodeReact = `<EcoDrawer open={narrow} onOpenChange={setNarrow} title="Edit guardian" width={520}>
+  <div style={{ padding: "8px 10px" }}>
+    <EcoTextField value={guardian} onChange={setGuardian} label="Name" first />
+    <EcoTextField value={phone} onChange={setPhone} label="Phone" type="tel" />
+  </div>
+</EcoDrawer>`;
 
 const rows = [
-	{ name: "v-model:open", type: "boolean", default: "false", description: "Slides the drawer in (drawer.is-open) over a soft scrim, teleported to body. Escape, × and the scrim close it; focus is trapped and returns to the opener." },
-	{ name: "title", type: "string", description: "drawer__t; labels the dialog (#title slot)." },
-	{ name: "note", type: "string", description: "Short figure beside the title (#note slot)." },
+	{ name: "v-model:open", type: "boolean", default: "false", description: "Slides the drawer in (drawer.is-open) over a soft scrim, teleported to body. Escape, × and the scrim close it; focus is trapped and returns to the opener.", react: { description: "Slides the drawer in (drawer.is-open) over a soft scrim, portalled to body. Escape, × and the scrim close it; focus is trapped and returns to the opener. Or defaultOpen, uncontrolled." } },
+	{ name: "title", type: "string", description: "drawer__t; labels the dialog (#title slot).", react: { type: "ReactNode", description: "drawer__t; labels the dialog. Text, or a node." } },
+	{ name: "note", type: "string", description: "Short figure beside the title (#note slot).", react: { type: "ReactNode", description: "Short figure beside the title." } },
 	{ name: "dismissible", type: "boolean", default: "true", description: "Close on a scrim click." },
 	{ name: "width", type: "number | string", default: "min(64vw, 900px)", description: "Panel width in px or any CSS length, set through --drawer-w and capped at the viewport. Below 1024px the drawer spans the screen regardless." },
-	{ name: "#default", type: "slot { close }", description: "drawer__body content, e.g. taskrow articles." },
-	{ name: "#actions", type: "slot", description: "Extra head controls before the × button." },
+	{ name: "#default", type: "slot { close }", description: "drawer__body content, e.g. taskrow articles.", react: { type: "ReactNode | ((scope: { close }) => ReactNode)" } },
+	{ name: "#actions", type: "slot", description: "Extra head controls before the × button.", react: { name: "actions", type: "ReactNode" } },
 	{ name: "@close", type: "() => void", description: "Closed by any route." },
 ];
 </script>
@@ -70,7 +94,7 @@ const rows = [
 		summary="A right-side panel for a queue or a record you read beside the list rather than instead of it."
 		:components="['EcoDrawer']"
 	>
-		<DemoBlock title="Reminders due" description="Open the drawer, dismiss a few rows, close it with Escape." :code="code">
+		<DemoBlock title="Reminders due" description="Open the drawer, dismiss a few rows, close it with Escape." :code="code" :react="codeReact">
 			<EcoButton variant="primary" icon="time-line" @click="open = true">Reminders due</EcoButton>
 			<EcoButton variant="tertiary" size="sm" @click="reopen">Reset and open</EcoButton>
 			<EcoDrawer v-model:open="open" title="Reminders due" :note="note">
@@ -99,6 +123,7 @@ const rows = [
 			title="Width"
 			description="A form has a natural width: set width (px or a CSS length) instead of leaving it at the default. Narrow the window below 1024px and the drawer spans the screen again."
 			:code="widthCode"
+			:react="widthCodeReact"
 		>
 			<EcoButton variant="secondary" icon="edit-line" @click="narrow = true">Edit guardian</EcoButton>
 			<EcoDrawer v-model:open="narrow" title="Edit guardian" :width="520">

@@ -42,11 +42,26 @@ markup and class names exactly; the stylesheet does the rest.
 One page per component (or per family) at `src/docs/pages/<group>/<PascalName>.vue`. It is
 discovered automatically. Copy the shape of `src/docs/pages/actions/Button.vue`:
 `DocPage` (group, title, summary, components) → one `DemoBlock` per meaningful state, each with a
-`code` string showing the Vue usage → a `PropsTable`. Use the artifact's sample copy
+`code` string showing the Vue usage and a `react` string showing the same in react-ecosphere
+(`tests/docs.spec.ts` fails a demo that has one without the other) → a `PropsTable`. Write API rows
+in Vue's terms: the table translates them when a reader picks React (`v-model` → `value / onChange`,
+`@close` → `onClose`, `#footer` → `footer`). Give a row a `react` field when the translation is
+wrong, or `react: false` when it has no React form. Use the artifact's sample copy
 (names, figures, labels), which follows the content rules in its README.
 
 Never write the literal text `</script` inside a code string in an SFC (it ends the block). Split
 it: `"<" + "/script>"`.
+
+## The React package
+
+[react-ecosphere](https://github.com/bacon-delight/react-ecosphere) ports every component here to
+React. Its tests render each component in both packages and require identical HTML, and it copies
+this package's stylesheet at build time from the exact vue-ecosphere version it pins. So:
+
+- A component added or changed here needs the matching change there (its CONTRIBUTING has the
+  porting rules), released with the same major and minor version.
+- Restyling needs no React change: it ships when react-ecosphere bumps its pinned vue-ecosphere.
+- The docs here serve both packages: keep the `react` samples in step with the `code` samples.
 
 ## Releasing
 

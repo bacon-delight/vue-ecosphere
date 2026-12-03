@@ -28,16 +28,37 @@ const code = `<EcoTaskRows>
     action-label="Assign"
   />
 </EcoTaskRows>`;
+const codeReact = `<EcoTaskRows>
+  <EcoTaskRow
+    media="01"
+    title="Certificate renewal"
+    subtitle="api.internal expires in 6 days"
+    description="Auto-renewal is off for this domain, so it needs a manual rotation before the expiry date."
+    due="Jul 24"
+    actionLabel="Renew now"
+    onAction={renew}
+    onSnooze={snooze}
+    onDismiss={dismiss}
+  />
+  <EcoTaskRow
+    media="02"
+    title="Unassigned reports"
+    subtitle="14 items with no owner"
+    description="Items sitting unassigned for more than a week stop appearing in weekly summaries."
+    due="Jul 22"
+    actionLabel="Assign"
+  />
+</EcoTaskRows>`;
 
 const props = [
 	{ name: "title / subtitle", type: "string", description: "The top line." },
-	{ name: "description", type: "string", description: "Body sentence; the default slot overrides it." },
-	{ name: "media", type: "string", description: "Avatar text (“01”, initials). The #media slot overrides it." },
-	{ name: "due / dueLabel", type: "string", default: '— / "Due"', description: "Renders “Due <b>Jul 24</b>”. The #meta slot overrides it." },
+	{ name: "description", type: "string", description: "Body sentence; the default slot overrides it.", react: { description: "Body sentence; children override it." } },
+	{ name: "media", type: "string", description: "Avatar text (“01”, initials). The #media slot overrides it.", react: { type: "ReactNode", description: "Avatar text (“01”, initials). Any other node replaces the avatar." } },
+	{ name: "due / dueLabel", type: "string", default: '— / "Due"', description: "Renders “Due <b>Jul 24</b>”. The #meta slot overrides it.", react: { description: "Renders “Due <b>Jul 24</b>”. The meta prop (ReactNode) overrides it." } },
 	{ name: "actionLabel", type: "string", description: "The one primary. Name the action, never “OK”." },
 	{ name: "snooze / dismiss", type: "boolean", default: "true", description: "Show the outlined icon buttons." },
 	{ name: "snoozeLabel / dismissLabel", type: "string", default: '"Snooze" / "Dismiss"', description: "Their titles; the aria-label adds the row title." },
-	{ name: "@action / @snooze / @dismiss", type: "() => void", description: "Button clicks. The #actions slot replaces all three." },
+	{ name: "@action / @snooze / @dismiss", type: "() => void", description: "Button clicks. The #actions slot replaces all three.", react: { description: "Button clicks. The actions prop (ReactNode) replaces all three." } },
 ];
 </script>
 
@@ -48,7 +69,7 @@ const props = [
 		summary="A row that owes you an action: media, a two-line body with a due date, one primary and two outlined icon buttons."
 		:components="['EcoTaskRow', 'EcoTaskRows']"
 	>
-		<DemoBlock title="Rows" description="Wrap the rows in EcoTaskRows: it owns the surface and the dividers. Three ranked choices per row." :code="code" column>
+		<DemoBlock title="Rows" description="Wrap the rows in EcoTaskRows: it owns the surface and the dividers. Three ranked choices per row." :code="code" :react="codeReact" column>
 			<EcoTaskRows>
 				<EcoTaskRow
 					media="01"

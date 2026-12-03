@@ -16,9 +16,20 @@ const code = `<EcoSplitButton
   @click="send"
   @menu="toggleScheduleMenu"
 />`;
+const codeReact = `const [scheduleOpen, setScheduleOpen] = useState(false);
+
+<EcoSplitButton
+  open={scheduleOpen}
+  onOpenChange={setScheduleOpen}
+  icon="send-plane-line"
+  label="Send"
+  menuLabel="Schedule send"
+  onClick={send}
+  onMenu={toggleScheduleMenu}
+/>`;
 
 const rows = [
-	{ name: "label", type: "string", description: "Main action text; the default slot overrides it." },
+	{ name: "label", type: "string", description: "Main action text; the default slot overrides it.", react: { description: "Main action text; children override it." } },
 	{ name: "icon", type: "string", description: "Leading RemixIcon on the main action." },
 	{ name: "menuLabel", type: "string", description: "Required. aria-label and tooltip of the caret." },
 	{ name: "menuId", type: "string", description: "id of the menu the caret controls (aria-controls)." },
@@ -40,6 +51,7 @@ const rows = [
 			title="Send / Schedule send"
 			description="From the composer: the main half sends now, the caret opens the schedule choices. Pair the caret with a menu and bind v-model:open to it."
 			:code="code"
+			:react="codeReact"
 		>
 			<EcoSplitButton v-model:open="open" icon="send-plane-line" label="Send" menu-label="Schedule send" @click="sent++" />
 			<span class="caption" style="color: var(--text-secondary)">Sent {{ sent }} · menu {{ open ? "open" : "closed" }}</span>

@@ -13,6 +13,14 @@ const first = `<EcoEmptyState
 >
   <template #title>Nothing here <em>yet</em>.</template>
 </EcoEmptyState>`;
+const firstReact = `<EcoEmptyState
+  icon="inbox-line"
+  title={<>Nothing here <em>yet</em>.</>}
+  text="This list fills in as records arrive. You can also add the first one by hand."
+  actionLabel="Add a record"
+  actionIcon="add-line"
+  onAction={addRecord}
+/>`;
 
 const none = `<EcoEmptyState
   icon="search-line"
@@ -23,12 +31,20 @@ const none = `<EcoEmptyState
 >
   <template #title>No matches for <em>that filter</em>.</template>
 </EcoEmptyState>`;
+const noneReact = `<EcoEmptyState
+  icon="search-line"
+  title={<>No matches for <em>that filter</em>.</>}
+  text="Three filters are active. Clearing the narrowest one usually brings results back."
+  actionLabel="Clear filters"
+  actionIcon="refresh-line"
+  onAction={clearFilters}
+/>`;
 
 const rows = [
 	{ name: "icon", type: "string", default: '"inbox-line"', description: "RemixIcon in the round well." },
-	{ name: "title", type: "string", description: "Headline. Use the title slot for the one em that carries the accent." },
-	{ name: "text", type: "string", description: "The help line: what will fill the space, or what to change. The default slot overrides it." },
-	{ name: "actionLabel", type: "string", description: "Label of the one primary button. The action slot replaces the button." },
+	{ name: "title", type: "string", description: "Headline. Use the title slot for the one em that carries the accent.", react: { type: "ReactNode", description: "Headline: text, or a node for the one em that carries the accent." } },
+	{ name: "text", type: "string", description: "The help line: what will fill the space, or what to change. The default slot overrides it.", react: { description: "The help line: what will fill the space, or what to change. Children override it." } },
+	{ name: "actionLabel", type: "string", description: "Label of the one primary button. The action slot replaces the button." , react: { description: "Label of the one primary button. The action prop (a ReactNode) replaces the button." } },
 	{ name: "actionIcon", type: "string", description: "Leading icon on the button." },
 	{ name: "as", type: '"h2" | "h3" | "h4"', default: '"h2"', description: "Heading level of the headline." },
 	{ name: "@action", type: "(e: MouseEvent)", description: "The primary button was pressed." },
@@ -46,6 +62,7 @@ const rows = [
 			title="First run"
 			description="Empty because nothing exists yet. Never “No data available”, which tells the user nothing they cannot already see."
 			:code="first"
+			:react="firstReact"
 			column
 		>
 			<EcoEmptyState
@@ -58,7 +75,7 @@ const rows = [
 			</EcoEmptyState>
 		</DemoBlock>
 
-		<DemoBlock title="No results" description="Empty because a filter emptied it: different copy, and a different button." :code="none" column>
+		<DemoBlock title="No results" description="Empty because a filter emptied it: different copy, and a different button." :code="none" :react="noneReact" column>
 			<EcoEmptyState
 				icon="search-line"
 				text="Three filters are active. Clearing the narrowest one usually brings results back."

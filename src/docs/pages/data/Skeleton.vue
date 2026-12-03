@@ -5,18 +5,31 @@ import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
 
 const rowsCode = `<EcoSkeleton shape="row" :count="3" />`;
+const rowsCodeReact = `<EcoSkeleton shape="row" count={3} />`;
 const barsCode = `<div style="display:flex;flex-direction:column;gap:10px">
   <EcoSkeleton width="120px" height="11px" />
   <EcoSkeleton width="72px" height="32px" />
   <EcoSkeleton shape="lines" :count="2" />
 </div>`;
+const barsCodeReact = `<div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+  <EcoSkeleton width="120px" height="11px" />
+  <EcoSkeleton width="72px" height="32px" />
+  <EcoSkeleton shape="lines" count={2} />
+</div>`;
 const regionCode = `<div aria-busy="true">
   <EcoSkeleton shape="row" :count="3" heading label="Loading invoices…" />
+</div>`;
+const regionCodeReact = `<div aria-busy="true">
+  <EcoSkeleton shape="row" count={3} heading label="Loading invoices…" />
 </div>`;
 const inlineCode = `<div class="card__body" aria-busy="true">
   <EcoSkeleton layout="inline" label="Loading charges for this invoice…" height="32px" :count="3" />
 </div>`;
+const inlineCodeReact = `<div className="card__body" aria-busy="true">
+  <EcoSkeleton layout="inline" label="Loading charges for this invoice…" height="32px" count={3} />
+</div>`;
 const lineCode = `<EcoSkeleton layout="line" label="Loading cost centres…" />`;
+const lineCodeReact = `<EcoSkeleton layout="line" label="Loading cost centres…" />`;
 
 const rows = [
 	{ name: "shape", type: '"bar" | "circle" | "row" | "lines"', default: '"bar"', description: "Rows for a list, bars for a table, lines for text." },
@@ -36,13 +49,13 @@ const rows = [
 		summary="Loading placeholders that mirror the real layout, and the loading region that holds them."
 		:components="['EcoSkeleton']"
 	>
-		<DemoBlock title="Rows" description="Shape the skeleton like the content it stands in for: rows for a list." :code="rowsCode" column>
+		<DemoBlock title="Rows" description="Shape the skeleton like the content it stands in for: rows for a list." :code="rowsCode" :react="rowsCodeReact" column>
 			<div>
 				<EcoSkeleton shape="row" :count="3" />
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Bars" description="Bars for figures and text." :code="barsCode" column>
+		<DemoBlock title="Bars" description="Bars for figures and text." :code="barsCode" :react="barsCodeReact" column>
 			<div style="display: flex; flex-direction: column; gap: 10px">
 				<EcoSkeleton width="120px" height="11px" />
 				<EcoSkeleton width="72px" height="32px" />
@@ -54,6 +67,7 @@ const rows = [
 			title="Loading a view"
 			description="One role=&quot;status&quot; per loading region, named with what is loading. Set aria-busy on the region being replaced, and show exactly one of loading, error, empty or content at a time."
 			:code="regionCode"
+			:react="regionCodeReact"
 			column
 		>
 			<div aria-busy="true">
@@ -65,6 +79,7 @@ const rows = [
 			title="Inside a card"
 			description="loading--inline drops the padding and starts with a visible line saying what is loading, so no hidden status text is needed."
 			:code="inlineCode"
+			:react="inlineCodeReact"
 			canvas
 		>
 			<section class="card" style="width: 100%">
@@ -75,7 +90,7 @@ const rows = [
 			</section>
 		</DemoBlock>
 
-		<DemoBlock title="One line, in a form" description="40px high, so it occupies the space of the control it stands in for." :code="lineCode">
+		<DemoBlock title="One line, in a form" description="40px high, so it occupies the space of the control it stands in for." :code="lineCode" :react="lineCodeReact">
 			<EcoSkeleton layout="line" label="Loading cost centres…" />
 		</DemoBlock>
 

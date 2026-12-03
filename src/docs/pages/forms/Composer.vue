@@ -14,6 +14,14 @@ const code = `<EcoComposer v-model="reply" :when="when"
   @send="(text) => sent.push(text)"
   @attach="openFilePicker"
   @schedule="when = 'Sends tomorrow at 09:00'" />`;
+const codeReact = `const [reply, setReply] = useState("");
+const [sent, setSent] = useState<string[]>([]);
+const [when, setWhen] = useState<string>();
+
+<EcoComposer value={reply} onChange={setReply} when={when}
+  onSend={(text) => setSent((s) => [...s, text])}
+  onAttach={openFilePicker}
+  onSchedule={() => setWhen("Sends tomorrow at 09:00")} />`;
 
 const rows = [
 	{ name: "v-model", type: "string", default: '""', description: "The draft. Send stays disabled while it is blank." },
@@ -26,7 +34,7 @@ const rows = [
 	{ name: "disabled", type: "boolean", default: "false", description: "Disable the whole composer." },
 	{ name: "@send", type: "(text: string) => void", description: "Send, or Ctrl/⌘+Enter." },
 	{ name: "@attach / @schedule", type: "() => void", description: "Attach button / schedule chevron." },
-	{ name: "#top / #tools / #schedule", type: "slot", description: "Above the textarea / start of the toolbar / after the send button (for a menu)." },
+	{ name: "#top / #tools / #schedule", type: "slot", description: "Above the textarea / start of the toolbar / after the send button (for a menu).", react: { name: "top / tools / schedule", type: "ReactNode" } },
 ];
 </script>
 
@@ -40,7 +48,7 @@ const rows = [
 		<DemoBlock
 			title="Composer"
 			description="Write something and press Send (or Ctrl/⌘+Enter). The chevron schedules it."
-			:code="code"
+			:code="code" :react="codeReact"
 			column
 		>
 			<div style="width: 652px; max-width: 100%">

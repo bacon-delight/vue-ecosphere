@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
+import { framework } from "../../framework";
+import { EcoNotice } from "vue-ecosphere";
 
 const rows: { old: string; next: string; note: string }[] = [
 	{ old: "v-eco-button", next: "EcoButton", note: "type → variant (primary | secondary | tertiary | danger). size is md | sm." },
@@ -40,6 +42,13 @@ app.use(Ecosphere);
 <EcoButton variant="primary">Save</EcoButton>
 <EcoTextField v-model="name" label="Name" />`;
 
+const afterReact = `// react-ecosphere has no 0.x: it starts at 1.1 with the same API as vue-ecosphere
+import "react-ecosphere/styles.css";
+import { EcoButton, EcoTextField } from "react-ecosphere";
+
+<EcoButton variant="primary">Save</EcoButton>
+<EcoTextField value={name} onChange={setName} label="Name" />`;
+
 const theming = `/* Theming: override tokens after the stylesheet */
 :root {
   --accent: #1d57a6;
@@ -54,7 +63,20 @@ const theming = `/* Theming: override tokens after the stylesheet */
 		title="Migrating from 0.x"
 		summary="Version 1.0 is a clean break. The components were rebuilt on the Ecosphere design system: new names, new props, a bundled stylesheet and fonts, and one blue-on-slate theme."
 	>
-		<DemoBlock title="Before and after" description="The same app setup in 0.x and in 1.0. Open the code to compare them." :code="before + '\n\n' + after">
+		<EcoNotice
+			v-if="framework === 'react'"
+			tone="info"
+			title="This page is about vue-ecosphere 0.x."
+			text="react-ecosphere started at 1.1, so there is nothing to migrate from. Moving a React app from another kit works the same way: map each component with the table below, then replace colours and fonts with tokens."
+			style="margin-bottom: var(--gap-section)"
+		/>
+
+		<DemoBlock
+			title="Before and after"
+			description="The same app setup in 0.x and in 1.0. Open the code to compare them."
+			:code="before + '\n\n' + after"
+			:react="afterReact"
+		>
 			<p class="body" style="margin: 0">
 				Register the plugin as before, import the stylesheet once, and rename tags from
 				<code class="doc-code-inline">v-eco-*</code> to <code class="doc-code-inline">Eco*</code>.
@@ -88,6 +110,7 @@ const theming = `/* Theming: override tokens after the stylesheet */
 			title="Theming"
 			description="The $ecosphere.theming helpers (setTheme, setColors) and the dark theme are gone: the system ships one theme. Every value is a CSS custom property, so override tokens in your own stylesheet."
 			:code="theming"
+			:react="theming"
 		>
 			<p class="body" style="margin: 0">See Foundations → Colors for every token and what uses it.</p>
 		</DemoBlock>

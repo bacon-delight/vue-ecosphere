@@ -35,7 +35,18 @@ const code = `<EcoFindings :items="[
   { tone: 'success', text: 'Every region met its monthly target in March and April.' },
   { text: '**North** brings in 43.6% of revenue, about the same share as last quarter.' },
 ]" />`;
+const codeReact = `<EcoFindings
+  items={[
+    { tone: "danger", text: "**West** sales fell **18%** from April, the largest drop of any region.",
+      link: { label: "See 42 orders", href: "#west-orders" } },
+    { tone: "warning", text: "**6 orders** have no region recorded and are left out of these totals.",
+      link: { label: "See 6 orders", href: "#unassigned" } },
+    { tone: "success", text: "Every region met its monthly target in March and April." },
+    { text: "**North** brings in 43.6% of revenue, about the same share as last quarter." },
+  ]}
+/>`;
 const compactCode = `<EcoFindings compact label="Stock check findings" :items="stock" />`;
+const compactCodeReact = `<EcoFindings compact label="Stock check findings" items={stock} />`;
 
 const props = [
 	{ name: "items", type: "EcoFinding[]", description: "{ tone?, text, link? }. Wrap the figure that matters in **…** to set it in bold. Problems first; five or fewer." },
@@ -53,7 +64,7 @@ const props = [
 		summary="A short list of observations beside a chart or a summary figure: a toned icon, one plain statement and an optional link to the rows behind it."
 		:components="['EcoFindings']"
 	>
-		<DemoBlock title="Beside a chart" description="The four tones, two with a link to their rows. Below about 900px, stack the chart and the findings." :code="code" column>
+		<DemoBlock title="Beside a chart" description="The four tones, two with a link to their rows. Below about 900px, stack the chart and the findings." :code="code" :react="codeReact" column>
 			<section class="card" aria-label="Regional sales, May">
 				<div class="card__head"><div><h3 class="card-title">Regional sales, May</h3><p class="caption" style="margin-top: 4px">Calculated from 55,790 orders</p></div></div>
 				<div class="card__body" style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); gap: 24px; align-items: start">
@@ -69,7 +80,7 @@ const props = [
 			</section>
 		</DemoBlock>
 
-		<DemoBlock title="Compact, inside a card" :code="compactCode" column>
+		<DemoBlock title="Compact, inside a card" :code="compactCode" :react="compactCodeReact" column>
 			<section class="card" aria-label="Stock checks" style="max-width: 480px">
 				<div class="card__head"><h3 class="card-title">Stock checks</h3><span class="caption">Updated 12 Nov 2026</span></div>
 				<div class="card__body"><EcoFindings compact label="Stock check findings" :items="stock" /></div>

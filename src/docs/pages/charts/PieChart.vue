@@ -31,6 +31,20 @@ const fiveCode = `<EcoPieChart
 />`;
 const threeCode = `<EcoPieChart :data="three" :size="200" title="Three parts of a whole" />`;
 
+const fiveCodeReact = `<EcoPieChart
+  data={[
+    { label: "Replied", value: 38 },
+    { label: "Awaiting review", value: 24 },
+    { label: "Closed", value: 19 },
+    { label: "Blocked", value: 12 },
+    { label: "Draft", value: 7 },
+  ]}
+  title="Requests by outcome"
+  subtitle="August, 100 requests"
+  ariaLabel="Share of requests by outcome"
+/>`;
+const threeCodeReact = `<EcoPieChart data={three} size={200} title="Three parts of a whole" />`;
+
 const rows = [
 	{ name: "data", type: "ChartSlice[]", description: "Label and value per slice. Past six, the tail is grouped into “Other”." },
 	{ name: "size", type: "number", default: "220", description: "viewBox size; the radius is half of it less 6." },
@@ -49,12 +63,12 @@ const rows = [
 		summary="Part-to-whole at a glance: up to six slices, each a categorical slot, separated by a 2px gap in the surface."
 		:components="['EcoPieChart']"
 	>
-		<DemoBlock title="Five slices" description="Always ship the legend with values: a pie without numbers asks the reader to estimate angles." :code="fiveCode">
+		<DemoBlock title="Five slices" description="Always ship the legend with values: a pie without numbers asks the reader to estimate angles." :code="fiveCode" :react="fiveCodeReact">
 			<div style="width: 320px">
 				<EcoPieChart :data="five" title="Requests by outcome" subtitle="August, 100 requests" aria-label="Share of requests by outcome" />
 			</div>
 		</DemoBlock>
-		<DemoBlock title="Three slices" description="Use it only when the question is “roughly how is this split” and the parts differ enough to see." :code="threeCode">
+		<DemoBlock title="Three slices" description="Use it only when the question is “roughly how is this split” and the parts differ enough to see." :code="threeCode" :react="threeCodeReact">
 			<div style="width: 320px">
 				<EcoPieChart :data="three" :size="200" title="Three parts of a whole" subtitle="The most a pie should carry without a legend" aria-label="Share of requests by outcome" />
 			</div>

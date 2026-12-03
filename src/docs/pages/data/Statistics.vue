@@ -31,12 +31,43 @@ const statCode = `<EcoStat label="Requests closed" :value="18" delta="32%" trend
     </div>
   </template>
 </EcoStat>`;
+const statCodeReact = `<EcoStat
+  label="Requests closed"
+  value={18}
+  delta="32%"
+  trend="up"
+  actions={
+    <div className="wknav">
+      <button className="iconbtn iconbtn--sm" type="button" aria-label="Previous period" onClick={prev}>
+        <i className="ri-arrow-left-s-line" aria-hidden="true"></i></button>
+      <span className="rangebtn">This week</span>
+      <button className="iconbtn iconbtn--sm" type="button" aria-label="Next period" disabled={isLatest} onClick={next}>
+        <i className="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+    </div>
+  }
+/>`;
 const segCode = `<EcoStat :segments="[
   { label: 'Responded', value: 45 },
   { label: 'Awaiting review', value: 31 },
   { label: 'No response', value: 24 },
 ]" />`;
+const segCodeReact = `<EcoStat
+  segments={[
+    { label: "Responded", value: 45 },
+    { label: "Awaiting review", value: 31 },
+    { label: "No response", value: 24 },
+  ]}
+/>`;
 const kpiCode = `<div class="kpis">
+  <EcoKpi label="Revenue in May" icon="money-dollar-circle-line" value="$4.82M"
+    delta="Up 6.1%" vs="vs April" judgement="good" hint="All product lines, before tax" />
+  <EcoKpi label="Average order value" icon="shopping-bag-line" value="$86.40"
+    delta="Down 4.5%" trend="down" vs="vs April" judgement="bad" hint="Across 55,790 orders · online and in store" />
+  <EcoKpi label="Returns, last 12 months" icon="refresh-line" value="$1.21M"
+    delta="Down 8.2%" trend="down" vs="vs the prior 12 months" judgement="good" hint="Refunds and exchanges" />
+  <EcoKpi label="Units in stock" icon="box-3-line" value="18,420" delta="Up 2.0%" vs="vs April" hint="Six warehouses" />
+</div>`;
+const kpiCodeReact = `<div className="kpis">
   <EcoKpi label="Revenue in May" icon="money-dollar-circle-line" value="$4.82M"
     delta="Up 6.1%" vs="vs April" judgement="good" hint="All product lines, before tax" />
   <EcoKpi label="Average order value" icon="shopping-bag-line" value="$86.40"
@@ -48,7 +79,15 @@ const kpiCode = `<div class="kpis">
 const kpiStatesCode = `<EcoKpi label="Revenue in June" icon="money-dollar-circle-line" loading />
 <EcoKpi label="Active stores" icon="store-2-line" value="42" delta="Unchanged" trend="flat" vs="vs April" hint="Open at least one day in May" />
 <EcoKpi label="Revenue, last 12 months" icon="line-chart-line" value="$52.6M" hint="No earlier 12 months stored to compare with" />`;
+const kpiStatesCodeReact = `<EcoKpi label="Revenue in June" icon="money-dollar-circle-line" loading />
+<EcoKpi label="Active stores" icon="store-2-line" value="42" delta="Unchanged" trend="flat" vs="vs April" hint="Open at least one day in May" />
+<EcoKpi label="Revenue, last 12 months" icon="line-chart-line" value="$52.6M" hint="No earlier 12 months stored to compare with" />`;
 const vcCode = `<EcoValueChange from="12.40" to="13.10" change="+5.6%" label="From 12.40 to 13.10, up 5.6%" />
+<EcoValueChange from="9.80" to="9.49" change="−3.2%" label="From 9.80 to 9.49, down 3.2%" />
+<EcoValueChange to="4.50" change="No change" label="4.50, unchanged" />
+<EcoValueChange from="3.4 days" to="2.9 days" change="−14.7%" tone="success"
+  label="Average delivery time from 3.4 to 2.9 days, down 14.7%, an improvement" />`;
+const vcCodeReact = `<EcoValueChange from="12.40" to="13.10" change="+5.6%" label="From 12.40 to 13.10, up 5.6%" />
 <EcoValueChange from="9.80" to="9.49" change="−3.2%" label="From 9.80 to 9.49, down 3.2%" />
 <EcoValueChange to="4.50" change="No change" label="4.50, unchanged" />
 <EcoValueChange from="3.4 days" to="2.9 days" change="−14.7%" tone="success"
@@ -80,7 +119,7 @@ const kpiProps = [
 		summary="The figures a dashboard leads with: an eyebrow, a value with its delta, a segmented bar and its legend — and KPI tiles."
 		:components="['EcoStat', 'EcoKpi', 'EcoValueChange']"
 	>
-		<DemoBlock title="Stat" description="Lead with the number, not a chart. Step through the periods: the delta follows the direction." :code="statCode" column>
+		<DemoBlock title="Stat" description="Lead with the number, not a chart. Step through the periods: the delta follows the direction." :code="statCode" :react="statCodeReact" column>
 			<div style="width: 554px; max-width: 100%">
 				<EcoStat label="Requests closed" :value="p.value" :delta="p.delta" :trend="p.trend">
 					<template #actions>
@@ -98,11 +137,11 @@ const kpiProps = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Segbar and legend" description="The parts of one figure, coloured by the magnitude ramp." :code="segCode" column>
+		<DemoBlock title="Segbar and legend" description="The parts of one figure, coloured by the magnitude ramp." :code="segCode" :react="segCodeReact" column>
 			<div style="width: 514px; max-width: 100%"><EcoStat :segments="segments" /></div>
 		</DemoBlock>
 
-		<DemoBlock title="KPI grid" description="Icon, value, toned delta, helper. Returns going down is good: the tone follows the judgement." :code="kpiCode" column>
+		<DemoBlock title="KPI grid" description="Icon, value, toned delta, helper. Returns going down is good: the tone follows the judgement." :code="kpiCode" :react="kpiCodeReact" column>
 			<div class="kpis" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr))">
 				<EcoKpi label="Revenue in May" icon="money-dollar-circle-line" value="$4.82M" delta="Up 6.1%" vs="vs April" judgement="good" hint="All product lines, before tax" />
 				<EcoKpi label="Average order value" icon="shopping-bag-line" value="$86.40" delta="Down 4.5%" trend="down" vs="vs April" judgement="bad" hint="Across 55,790 orders · online and in store" />
@@ -111,7 +150,7 @@ const kpiProps = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="KPI states" description="Loading, unchanged, and nothing to compare — never “0%” for a comparison that does not exist." :code="kpiStatesCode" column>
+		<DemoBlock title="KPI states" description="Loading, unchanged, and nothing to compare — never “0%” for a comparison that does not exist." :code="kpiStatesCode" :react="kpiStatesCodeReact" column>
 			<div class="kpis" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr))">
 				<EcoKpi label="Revenue in June" icon="money-dollar-circle-line" loading />
 				<EcoKpi label="Active stores" icon="store-2-line" value="42" delta="Unchanged" trend="flat" vs="vs April" hint="Open at least one day in May" />
@@ -119,7 +158,7 @@ const kpiProps = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Value change" description="Old value struck through, the new one, a signed badge; a screen reader hears one sentence." :code="vcCode" column>
+		<DemoBlock title="Value change" description="Old value struck through, the new one, a signed badge; a screen reader hears one sentence." :code="vcCode" :react="vcCodeReact" column>
 			<div class="card" style="max-width: 520px">
 				<div class="card__body">
 					<ul class="vchanges">

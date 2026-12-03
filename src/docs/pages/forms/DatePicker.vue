@@ -11,14 +11,27 @@ const from = ref("2026-08-01");
 const to = ref("2026-08-31");
 
 const field = `<EcoDatePicker v-model="start" label="Start date" hint="DD/MM/YYYY" first />`;
+const fieldReact = `const [start, setStart] = useState("2026-08-08");
+
+<EcoDatePicker value={start} onChange={setStart} label="Start date" hint="DD/MM/YYYY" first />`;
 const empty = `<EcoDatePicker v-model="due" label="Due date" placeholder="DD/MM/YYYY" first />`;
+const emptyReact = `const [due, setDue] = useState("");
+
+<EcoDatePicker value={due} onChange={setDue} label="Due date" placeholder="DD/MM/YYYY" first />`;
 const range = `<EcoFieldGrid first>
   <EcoDatePicker v-model="from" label="From" :max="to" />
   <EcoDatePicker v-model="to" label="To" :min="from" />
 </EcoFieldGrid>`;
+const rangeReact = `const [from, setFrom] = useState("2026-08-01");
+const [to, setTo] = useState("2026-08-31");
+
+<EcoFieldGrid first>
+  <EcoDatePicker value={from} onChange={setFrom} label="From" max={to} />
+  <EcoDatePicker value={to} onChange={setTo} label="To" min={from} />
+</EcoFieldGrid>`;
 
 const rows = [
-	{ name: "v-model", type: "string", default: '""', description: "ISO date, YYYY-MM-DD. The field shows DD/MM/YYYY and stays typeable." },
+	{ name: "v-model", type: "string", default: '""', description: "ISO date, YYYY-MM-DD. The field shows DD/MM/YYYY and stays typeable.", react: { description: "ISO date, YYYY-MM-DD (defaultValue when uncontrolled). The field shows DD/MM/YYYY and stays typeable; a typed date commits on the native change event (blur or Enter)." } },
 	{ name: "v-model:open", type: "boolean", default: "false", description: "Whether the calendar is open." },
 	{ name: "min / max", type: "string (ISO)", description: "Days outside the range are disabled." },
 	{ name: "locale", type: "string", default: '"en-GB"', description: "Month name, weekday letters and day labels." },
@@ -39,7 +52,7 @@ const rows = [
 		<DemoBlock
 			title="Date field"
 			description="Click the field or press ArrowDown to open the calendar; pick a day and Apply. Typing a date works too."
-			:code="field"
+			:code="field" :react="fieldReact"
 			column
 		>
 			<div style="max-width: 264px; min-height: 440px">
@@ -47,13 +60,13 @@ const rows = [
 				<p class="caption" style="margin-top: 12px">Value: <code class="doc-code-inline">{{ JSON.stringify(start) }}</code></p>
 			</div>
 		</DemoBlock>
-		<DemoBlock title="Empty" :code="empty" column>
+		<DemoBlock title="Empty" :code="empty" :react="emptyReact" column>
 			<div style="max-width: 264px; min-height: 440px">
 				<EcoDatePicker v-model="due" label="Due date" placeholder="DD/MM/YYYY" first />
 				<p class="caption" style="margin-top: 12px">Value: <code class="doc-code-inline">{{ JSON.stringify(due) }}</code></p>
 			</div>
 		</DemoBlock>
-		<DemoBlock title="Range" description="Each end bounds the other with min and max." :code="range" column>
+		<DemoBlock title="Range" description="Each end bounds the other with min and max." :code="range" :react="rangeReact" column>
 			<div style="min-height: 440px">
 				<EcoFieldGrid first>
 					<EcoDatePicker v-model="from" label="From" :max="to" first />

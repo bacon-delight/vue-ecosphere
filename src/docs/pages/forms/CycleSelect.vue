@@ -29,8 +29,20 @@ const basic = `<EcoCycleSelect v-model="cycle" label="Cycle" :options="[
   { label: '2026–27', value: '2026' },
   { label: '2025–26', value: '2025' },
 ]" />`;
+const basicReact = `const [cycle, setCycle] = useState<string | null>("2027");
+
+<EcoCycleSelect value={cycle} onChange={setCycle} label="Cycle" options={[
+  { label: "2027–28", value: "2027" },
+  { label: "2026–27", value: "2026" },
+  { label: "2025–26", value: "2025" },
+]} />`;
 const scopes = `<EcoCycleSelect v-model="term" label="Term" :options="terms" />
 <EcoCycleSelect v-model="year" label="Year" :options="years" />`;
+const scopesReact = `const [term, setTerm] = useState<number | null>(2);
+const [year, setYear] = useState<string | null>("2026");
+
+<EcoCycleSelect value={term} onChange={setTerm} label="Term" options={terms} />
+<EcoCycleSelect value={year} onChange={setYear} label="Year" options={years} />`;
 
 const rows = [
 	{ name: "v-model", type: "string | number | null", default: "null", description: "The scope the screen shows." },
@@ -51,7 +63,7 @@ const rows = [
 		<DemoBlock
 			title="Cycle"
 			description="Put it first in pacts, ahead of the buttons: scope is read before action."
-			:code="basic"
+			:code="basic" :react="basicReact"
 			column
 		>
 			<div style="min-height: 190px">
@@ -59,7 +71,7 @@ const rows = [
 				<p class="caption" style="margin-top: 12px">Value: <code class="doc-code-inline">{{ JSON.stringify(cycle) }}</code></p>
 			</div>
 		</DemoBlock>
-		<DemoBlock title="Other scopes" :code="scopes" column>
+		<DemoBlock title="Other scopes" :code="scopes" :react="scopesReact" column>
 			<div style="display: flex; align-items: flex-start; gap: 12px; min-height: 170px">
 				<EcoCycleSelect v-model="term" label="Term" :options="terms" />
 				<EcoCycleSelect v-model="year" label="Year" :options="years" />

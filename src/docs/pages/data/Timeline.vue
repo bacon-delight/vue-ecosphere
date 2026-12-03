@@ -53,6 +53,22 @@ const code = `<EcoTimeline :groups="[{
       description: 'Initial cut, single region, behind a flag for the first six weeks.' },
   ],
 }]" />`;
+const codeReact = `<EcoTimeline
+  groups={[{
+    when: "Jun 2023 – Present · 3 yrs 2 mos",
+    tile: "v4",
+    title: "Version 4",
+    heading: "Generally available",
+    entries: [
+      { title: "4.12 — regional failover", span: "Jul 2024 – Present · 2 yrs 1 mo",
+        meta: ["Stable", "All regions"],
+        description: "Traffic now drains to the nearest healthy region without a manual cutover." },
+      { title: "4.0 — first release", span: "Jun 2023 – Aug 2023 · 3 mos",
+        meta: ["Superseded", "eu-west-1"],
+        description: "Initial cut, single region, behind a flag for the first six weeks." },
+    ],
+  }]}
+/>`;
 
 const trailCode = `<EcoTimeline
   variant="trail"
@@ -67,6 +83,20 @@ const trailCode = `<EcoTimeline
       link: { label: 'Inspect the extraction', href: '#extraction' } },
     // …
   ]"
+/>`;
+const trailCodeReact = `<EcoTimeline
+  variant="trail"
+  label="Evidence for the price of a hex bolt, M8 × 40, box of 100"
+  stages={[
+    { title: "Supplier catalogue", status: { label: "Source page", tone: "neutral" },
+      meta: ["spring-catalogue.pdf", "Page 14", "Row 22"],
+      body: ['Listed as "Hex bolt M8 × 40, zinc plated, box of 100" at £12.40 a box.'],
+      link: { label: "Open the source page", href: "#source-page" } },
+    { title: "Extracted price", status: { label: "Matched", tone: "success" },
+      values: [{ term: "Price", detail: "£12.40" }, { term: "Unit", detail: "Box of 100" }],
+      link: { label: "Inspect the extraction", href: "#extraction" } },
+    // …
+  ]}
 />`;
 
 const props = [
@@ -85,14 +115,14 @@ const props = [
 		summary="A dated group with a tile, a heading pair and nested entries under a running rule — or an evidence trail from source to use."
 		:components="['EcoTimeline']"
 	>
-		<DemoBlock title="Group" description="The group date on top spans its children, so nested entries repeat only their own span." :code="code" column>
+		<DemoBlock title="Group" description="The group date on top spans its children, so nested entries repeat only their own span." :code="code" :react="codeReact" column>
 			<EcoTimeline :groups="groups" />
 		</DemoBlock>
 
 		<DemoBlock
 			title="Evidence trail"
 			description="Answers “where did this number come from?” for one value. Every dot is the same hollow ring: order here is cause and effect, not recency."
-			:code="trailCode"
+			:code="trailCode" :react="trailCodeReact"
 			column
 		>
 			<div style="max-width: 640px"><EcoTimeline variant="trail" label="Evidence for the price of a hex bolt, M8 × 40, box of 100" :stages="trail" /></div>

@@ -46,14 +46,29 @@ const code = `<EcoNotifications v-model:open="open" v-model:tab="tab" :items="it
 { id: 3, kind: "fup", category: "alr", section: "Needs a follow-up", title: "Adam Woods", text: "Idle for 8 days — needs an owner", date: "Aug 8", unread: true }
 { id: 5, kind: "err", category: "alr", section: "Errors", title: "Message could not be delivered", … }
 { id: 6, kind: "sys", category: "sys", title: "Sync complete", … }`;
+const codeReact = `const [open, setOpen] = useState(false);
+const [tab, setTab] = useState("all");
+
+<EcoNotifications open={open} onOpenChange={setOpen} tab={tab} onTabChange={setTab} items={items} tabs={[
+  { key: "all", label: "All" },
+  { key: "rep", label: "Replies", count: 2 },
+  { key: "alr", label: "Alerts", count: 3 },
+  { key: "sys", label: "System", count: 2 },
+]} onMarkAll={markAll} onSelect={openRow} />
+
+// items
+{ id: 1, kind: "reply", category: "rep", title: "Grace Kim", text: "Replied to your request", date: "Aug 8", unread: true }
+{ id: 3, kind: "fup", category: "alr", section: "Needs a follow-up", title: "Adam Woods", text: "Idle for 8 days — needs an owner", date: "Aug 8", unread: true }
+{ id: 5, kind: "err", category: "alr", section: "Errors", title: "Message could not be delivered", … }
+{ id: 6, kind: "sys", category: "sys", title: "Sync complete", … }`;
 
 const rows = [
 	{ name: "items", type: "EcoNotification[]", description: "{ id, title, text?, date?, unread?, kind?: 'reply' | 'fup' | 'err' | 'sys', icon?, category?, section? }." },
 	{ name: "tabs", type: "EcoNotificationTab[]", default: "[]", description: "{ key, label, count? }. key 'all' groups every row under its category's label; other tabs group by section." },
 	{ name: "v-model:open", type: "boolean", default: "false", description: "notif.is-open. The bell toggles it; Escape and an outside click close it." },
 	{ name: "v-model:tab", type: "string", default: '"all"', description: "The selected category tab (arrow keys move between tabs)." },
-	{ name: "title / markAllLabel / viewAllLabel / bellLabel", type: "string", description: "Header, “Mark all as read”, the footer link (empty hides it) and the bell's accessible name." },
-	{ name: "#trigger", type: "slot { attrs, open, toggle }", description: "Replace the bell icon button." },
+	{ name: "title / markAllLabel / viewAllLabel / bellLabel", type: "string", description: "Header, “Mark all as read”, the footer link (empty hides it) and the bell's accessible name.", react: { description: "Header, “Mark all as read”, the footer link (empty hides it; calls onViewAll) and the bell's accessible name." } },
+	{ name: "#trigger", type: "slot { attrs, open, toggle }", description: "Replace the bell icon button.", react: { type: "(scope: { attrs, open, toggle }) => ReactNode", description: "Replace the bell icon button: spread attrs on yours." } },
 	{ name: "@select / @mark-all / @view-all", type: "events", description: "A row was clicked; the header link; the footer link." },
 ];
 </script>
@@ -69,6 +84,7 @@ const rows = [
 			title="Notifications"
 			description="Open the bell. Switch categories, click a row to mark it read, or mark them all."
 			:code="code"
+			:react="codeReact"
 		>
 			<div style="min-height: 620px; width: 100%; display: flex; justify-content: flex-end; align-items: flex-start; gap: 12px">
 				<button class="link link--ul" type="button" style="margin-top: 10px" @click="reset">Reset unread</button>

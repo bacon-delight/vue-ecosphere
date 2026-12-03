@@ -122,6 +122,92 @@ const empty = `<EcoBarChart
   empty-text="Columns appear after the first month closes."
 />`;
 
+const columnsReact = `<EcoBarChart
+  labels={["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]}
+  titles={titles}
+  data={[38, 44, 41, 52, 58, 66, 61, 71]}
+  unit="requests closed"
+  ariaLabel="Requests closed by month, March to October 2026"
+  head={
+    <div className="card__head">
+      <div>
+        <p className="eyebrow">Requests closed</p>
+        <div className="stat__value"><span className="stat__n">71</span><span className="stat__delta"><i className="ri-arrow-up-line" aria-hidden="true"></i>16%</span></div>
+      </div>
+    </div>
+  }
+/>`;
+
+const ghostReact = `<EcoBarChart
+  form="ghost"
+  labels={months}
+  titles={titles}
+  data={[38, 44, 41, 52, 58, 66, 61, 71]}
+  ghost={[31, 35, 44, 39, 47, 52, 58, 60]}
+  name="This year"
+  ghostName="Last year"
+  unit="closed"
+  title="Closed, against last year"
+/>`;
+
+const stackedReact = `<EcoBarChart
+  labels={months}
+  titles={titles}
+  series={[
+    { name: "Replied", values: [21, 25, 23, 30, 34, 39, 36, 42] },
+    { name: "Awaiting review", values: [12, 13, 13, 16, 17, 19, 18, 21] },
+    { name: "Blocked", values: [5, 6, 5, 6, 7, 8, 7, 8] },
+  ]}
+  unit="requests"
+  title="Requests by outcome"
+/>`;
+
+const horizontalReact = `<EcoBarChart
+  form="horizontal"
+  labels={["Site reliability", "Platform services", "Security review", "Analytics", "Finance operations", "Customer support"]}
+  data={[31, 27, 22, 19, 12, 8]}
+  unit="open"
+  title="Open requests by team"
+/>`;
+
+const emphasisReact = `<EcoBarChart
+  form="emphasis"
+  labels={months}
+  titles={titles}
+  data={[38, 44, 41, 52, 58, 66, 61, 71]}
+  target={60}
+  unit="closed"
+  ariaLabel="Requests closed by month, October highlighted, against a target of 60"
+/>`;
+
+const interactiveReact = `const [view, setView] = useState<"chart" | "table">("chart");
+
+<EcoBarChart
+  labels={["Nov", "Dec", "Jan", …, "Oct"]}
+  titles={["November 2025", …, "October 2026"]}
+  series={revenue}
+  valueFormat={(v) => "$" + v.toLocaleString("en-US")}
+  capFormat={(v) => "$" + (v / 1000).toFixed(1) + "k"}
+  height={270}
+  title="Revenue by product family"
+  subtitle="Before tax, November 2025 – October 2026"
+  actions={
+    <div className="seg seg--tight" role="group" aria-label="Show as">
+      <button className="on" type="button" aria-pressed="true">Chart</button>
+      <button type="button" aria-pressed="false" onClick={() => setView("table")}>Table</button>
+    </div>
+  }
+/>`;
+
+const emptyReact = `<EcoBarChart
+  labels={[]}
+  data={[]}
+  title="Revenue by product family"
+  subtitle="No data"
+  emptyTitle="No revenue recorded yet"
+  emptyText="Columns appear after the first month closes."
+/>`;
+
 const rows = [
 	{ name: "labels", type: "string[]", description: "Period or category labels on the axis." },
 	{ name: "data", type: "(number | null)[]", description: "One series. Bars always grow from zero; null is a gap, never a zero." },
@@ -136,7 +222,12 @@ const rows = [
 	{ name: "valueFormat / capFormat / tickFormat", type: "(v: number) => string", description: "Full figures; cap labels and legend values; y ticks." },
 	{ name: "axis", type: "boolean", default: "ghost, or stacked past 8", description: "A y-axis with nice ticks (1, 2, 2.5 or 5 × 10ⁿ, about four steps). Caps or axis, never both." },
 	{ name: "height / width", type: "number", default: "234 / measured", description: "viewBox height; the width follows the frame (ResizeObserver) unless fixed." },
-	{ name: "title / subtitle / caption", type: "string", description: "chart__head and a closing chart__sub. Slots head, actions and footer override them." },
+	{
+		name: "title / subtitle / caption",
+		type: "string",
+		description: "chart__head and a closing chart__sub. Slots head, actions and footer override them.",
+		react: { description: "chart__head and a closing chart__sub. The head, actions and footer props (ReactNode) override them." },
+	},
 	{ name: "ariaLabel", type: "string", description: "Label of the svg group. Each band's hit area has its own complete label." },
 	{ name: "emptyTitle / emptyText", type: "string", description: "chart__empty at the chart's height when there is no data." },
 	{ name: "tooltip / pointLabel", type: "(i: number) => …", description: "Override the ChartTooltip card or the hit label for a band." },
@@ -154,7 +245,7 @@ const rows = [
 		<DemoBlock
 			title="Columns"
 			description="Every cap carries its value, so the chart needs no y-axis and no gridlines. Hover or focus a column for the change on the month before."
-			:code="columns"
+			:code="columns" :react="columnsReact"
 			column
 		>
 			<EcoBarChart
@@ -180,7 +271,7 @@ const rows = [
 		<DemoBlock
 			title="Against last period"
 			description="The dark line across each column is last year’s figure. The dashed gridlines carry the scale, so the caps stay unlabelled."
-			:code="ghost"
+			:code="ghost" :react="ghostReact"
 			column
 		>
 			<EcoBarChart form="ghost" :labels="months" :titles="titles" :data="closed" :ghost="lastYear" unit="closed" title="Closed, against last year" />
@@ -189,13 +280,13 @@ const rows = [
 		<DemoBlock
 			title="Stacked"
 			description="Parts of a whole over a few periods, separated by a 2px gap; only the top segment is rounded. The total on each cap, the latest parts in the legend."
-			:code="stacked"
+			:code="stacked" :react="stackedReact"
 			column
 		>
 			<EcoBarChart :labels="months" :titles="titles" :series="outcomes" unit="requests" title="Requests by outcome" />
 		</DemoBlock>
 
-		<DemoBlock title="Horizontal" description="The form for long category names: nothing is rotated." :code="horizontal" column>
+		<DemoBlock title="Horizontal" description="The form for long category names: nothing is rotated." :code="horizontal" :react="horizontalReact" column>
 			<div style="width: 600px; max-width: 100%">
 				<EcoBarChart form="horizontal" :labels="teams" :data="open" unit="open" title="Open requests by team" />
 			</div>
@@ -204,7 +295,7 @@ const rows = [
 		<DemoBlock
 			title="Emphasis and a target"
 			description="October in accent, the other months in s-rest, and the target as a hairline. Only the month the chart is about carries its value."
-			:code="emphasis"
+			:code="emphasis" :react="emphasisReact"
 			column
 		>
 			<EcoBarChart
@@ -221,7 +312,7 @@ const rows = [
 		<DemoBlock
 			title="Stacked over time, interactive"
 			description="A year of periods keeps a y-axis and prints only the latest total. Focus a column: the others dim and the ChartTooltip lists every family, top segment first. Chart | Table shows the same figures as rows."
-			:code="interactive"
+			:code="interactive" :react="interactiveReact"
 			column
 		>
 			<EcoBarChart
@@ -275,7 +366,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Narrow and empty" description="At 360px the bands narrow, bars keep 60% of them and labels thin to every other month. With no data the figure is replaced at the chart's height." :code="empty">
+		<DemoBlock title="Narrow and empty" description="At 360px the bands narrow, bars keep 60% of them and labels thin to every other month. With no data the figure is replaced at the chart's height." :code="empty" :react="emptyReact">
 			<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; width: 100%">
 				<div style="width: 360px; max-width: 100%">
 					<EcoBarChart

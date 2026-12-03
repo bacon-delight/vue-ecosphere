@@ -33,8 +33,26 @@ const states = `<EcoCheckbox v-model="a" label="Unchecked" />
 <EcoCheckbox v-model="all" :indeterminate="some" label="Indeterminate: some rows chosen" />
 <EcoCheckbox label="Disabled" disabled />
 <EcoCheckbox :model-value="true" label="Checked and disabled" disabled />`;
+const statesReact = `const [a, setA] = useState(false);
+const [b, setB] = useState(true);
+const [columns, setColumns] = useState(["request", "owner"]);
+const all = columns.length === 3;
+const some = columns.length > 0 && !all;
+
+<EcoCheckbox checked={a} onChange={setA} label="Unchecked" />
+<EcoCheckbox checked={b} onChange={setB} label="Checked" />
+<EcoCheckbox checked={all} onChange={(v) => setColumns(v ? ["request", "owner", "history"] : [])}
+  indeterminate={some} label="Indeterminate: some rows chosen" />
+<EcoCheckbox label="Disabled" disabled />
+<EcoCheckbox checked label="Checked and disabled" disabled />`;
 
 const hint = `<EcoCheckbox v-model="assigned" label="Email me when a request is assigned"
+  hint="Sent once per request, never as a digest." />
+<EcoCheckbox label="Send a weekly summary to the team" disabled
+  hint="Only workspace admins can turn this on." />`;
+const hintReact = `const [assigned, setAssigned] = useState(true);
+
+<EcoCheckbox checked={assigned} onChange={setAssigned} label="Email me when a request is assigned"
   hint="Sent once per request, never as a digest." />
 <EcoCheckbox label="Send a weekly summary to the team" disabled
   hint="Only workspace admins can turn this on." />`;
@@ -44,14 +62,26 @@ const group = `<EcoCheckboxGroup v-model="columns" label="Columns to export" :op
   { label: 'Owner', value: 'owner' },
   { label: 'Status history', value: 'history' },
 ]" />`;
+const groupReact = `const [columns, setColumns] = useState(["request", "owner"]);
+
+<EcoCheckboxGroup value={columns} onChange={setColumns} label="Columns to export" options={[
+  { label: "Request", value: "request" },
+  { label: "Owner", value: "owner" },
+  { label: "Status history", value: "history" },
+]} />`;
 
 const invalid = `<EcoCheckboxGroup v-model="notify" label="Notify by" required row
   :options="notifyOptions"
   :error="notify.length ? undefined : 'Choose at least one way to be notified.'" />`;
+const invalidReact = `const [notify, setNotify] = useState<string[]>([]);
+
+<EcoCheckboxGroup value={notify} onChange={setNotify} label="Notify by" required row
+  options={notifyOptions}
+  error={notify.length ? undefined : "Choose at least one way to be notified."} />`;
 
 const rows = [
-	{ name: "v-model", type: "boolean", default: "false", description: "Checked state." },
-	{ name: "label", type: "string", description: "The thing that becomes true when checked. Default slot overrides." },
+	{ name: "v-model", type: "boolean", default: "false", description: "Checked state.", react: { name: "checked / onChange", description: "Checked state (defaultChecked when uncontrolled); onChange receives the boolean." } },
+	{ name: "label", type: "string", description: "The thing that becomes true when checked. Default slot overrides.", react: { description: "The thing that becomes true when checked. children override." } },
 	{ name: "hint", type: "string", description: "Second line (checkbox__h), wired with aria-describedby." },
 	{ name: "indeterminate", type: "boolean", default: "false", description: "Set as a property on the input, for a partly checked parent." },
 	{ name: "disabled", type: "boolean", default: "false", description: "Say why in the hint." },
@@ -59,7 +89,7 @@ const rows = [
 	{ name: "value / name", type: "string", description: "Native form attributes." },
 ];
 const groupRows = [
-	{ name: "v-model", type: "(string | number)[]", default: "[]", description: "The checked values." },
+	{ name: "v-model", type: "(string | number)[]", default: "[]", description: "The checked values.", react: { description: "The checked values (defaultValue when uncontrolled)." } },
 	{ name: "options", type: "EcoOption[]", description: "{ label, value, hint?, disabled? }" },
 	{ name: "label / required", type: "—", description: "The legend (field__l) and its req mark." },
 	{ name: "row", type: "boolean", default: "false", description: "Short options side by side (checkgroup--row)." },
@@ -75,7 +105,7 @@ const groupRows = [
 		summary="A labelled on/off choice, with an optional hint, and checkgroup for a set of related choices under one legend."
 		:components="['EcoCheckbox', 'EcoCheckboxGroup']"
 	>
-		<DemoBlock title="States" description="The indeterminate box follows the group below." :code="states" column>
+		<DemoBlock title="States" description="The indeterminate box follows the group below." :code="states" :react="statesReact" column>
 			<div class="checkgroup__list">
 				<EcoCheckbox v-model="a" label="Unchecked" />
 				<EcoCheckbox v-model="b" label="Checked" />
@@ -85,14 +115,14 @@ const groupRows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="With a hint" :code="hint" column>
+		<DemoBlock title="With a hint" :code="hint" :react="hintReact" column>
 			<div class="checkgroup__list">
 				<EcoCheckbox v-model="assigned" label="Email me when a request is assigned" hint="Sent once per request, never as a digest." />
 				<EcoCheckbox label="Send a weekly summary to the team" disabled hint="Only workspace admins can turn this on." />
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Group" :code="group" column>
+		<DemoBlock title="Group" :code="group" :react="groupReact" column>
 			<EcoCheckboxGroup v-model="columns" label="Columns to export" :options="colOptions" />
 			<p class="caption">Value: <code class="doc-code-inline">{{ JSON.stringify(columns) }}</code></p>
 		</DemoBlock>
@@ -100,7 +130,7 @@ const groupRows = [
 		<DemoBlock
 			title="Group in a row, invalid"
 			description="One message for the group, not one per box. Check any option to clear it."
-			:code="invalid"
+			:code="invalid" :react="invalidReact"
 			column
 		>
 			<EcoCheckboxGroup

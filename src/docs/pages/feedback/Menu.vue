@@ -73,6 +73,27 @@ const accountCode = `<EcoMenu v-model:open="open" :items="[
     <button class="link link--ul" type="button">Switch</button>
   </template>
 </EcoMenu>`;
+const accountCodeReact = `const [open, setOpen] = useState(false);
+
+<EcoMenu open={open} onOpenChange={setOpen} items={[
+  { label: "Profile", icon: "user-3-line" },
+  { label: "Settings", icon: "settings-3-line" },
+  { label: "Members", icon: "team-line" },
+  { label: "Keyboard shortcuts", icon: "keyboard-line" },
+  { type: "separator" },
+  { label: "Sign out", icon: "logout-box-r-line" },
+]} align="right" onSelect={(item) => …}
+  renderTrigger={({ attrs }) => (
+    <button className="avatar avatar--sm" type="button" aria-label="Account, Alex Jordan" {...attrs}>AJ</button>
+  )}
+  head={<div className="menu__who">…Alex Jordan · alex.jordan@example.com…</div>}
+  renderFoot={() => (
+    <>
+      <span className="menu__who-h">Northwind workspace</span>
+      <button className="link link--ul" type="button">Switch</button>
+    </>
+  )}
+/>`;
 
 const filterCode = `<EcoMenu v-model:open="open" v-model:checked="checked" wide label="Filter requests" :items="[
   { type: 'checkbox', label: 'Starred', value: 'starred' },
@@ -81,6 +102,13 @@ const filterCode = `<EcoMenu v-model:open="open" v-model:checked="checked" wide 
 ]">
   <template #trigger="{ attrs }"><EcoButton icon="filter-3-line" v-bind="attrs">Filter</EcoButton></template>
 </EcoMenu>`;
+const filterCodeReact = `<EcoMenu open={open} onOpenChange={setOpen} checked={checked} onCheckedChange={setChecked} wide label="Filter requests" items={[
+  { type: "checkbox", label: "Starred", value: "starred" },
+  { type: "checkbox", label: "Awaiting review", value: "awaiting" },
+  …
+]}
+  renderTrigger={({ attrs }) => <EcoButton icon="filter-3-line" {...attrs}>Filter</EcoButton>}
+/>`;
 
 const rangeCode = `<EcoMenu v-model:open="open" v-model:selected="range" :items="[
   { type: 'radio', label: 'Week', value: 'week' },
@@ -89,6 +117,13 @@ const rangeCode = `<EcoMenu v-model:open="open" v-model:selected="range" :items=
 ]">
   <template #trigger="{ attrs }"><EcoButton size="sm" icon-end="arrow-down-s-line" v-bind="attrs">Week</EcoButton></template>
 </EcoMenu>`;
+const rangeCodeReact = `<EcoMenu open={open} onOpenChange={setOpen} selected={range} onSelectedChange={setRange} items={[
+  { type: "radio", label: "Week", value: "week" },
+  { type: "radio", label: "Month", value: "month" },
+  { type: "radio", label: "All time", value: "all" },
+]}
+  renderTrigger={({ attrs }) => <EcoButton size="sm" iconEnd="arrow-down-s-line" {...attrs}>Week</EcoButton>}
+/>`;
 
 const scrollCode = `<EcoMenu v-model:open="open" v-model:checked="columns" scroll head="Columns" :items="columnItems">
   <template #trigger="{ attrs }">…</template>
@@ -96,18 +131,24 @@ const scrollCode = `<EcoMenu v-model:open="open" v-model:checked="columns" scrol
     <!-- a setting that stays in reach while the list scrolls -->
   </template>
 </EcoMenu>`;
+const scrollCodeReact = `<EcoMenu open={open} onOpenChange={setOpen} checked={columns} onCheckedChange={setColumns} scroll head="Columns" items={columnItems}
+  renderTrigger={({ attrs }) => …}
+  renderFoot={() => (
+    <>{/* a setting that stays in reach while the list scrolls */}</>
+  )}
+/>`;
 
 const rows = [
-	{ name: "items", type: "EcoMenuItem[]", description: "{ type?: 'item' | 'checkbox' | 'radio' | 'separator' | 'head', label, value?, icon?, danger?, disabled? }. Or write menu__opt buttons in the default slot." },
-	{ name: "v-model:open", type: "boolean", default: "false", description: "Open state (menu.is-open). Escape and an outside click close it; Escape returns focus to the trigger." },
+	{ name: "items", type: "EcoMenuItem[]", description: "{ type?: 'item' | 'checkbox' | 'radio' | 'separator' | 'head', label, value?, icon?, danger?, disabled? }. Or write menu__opt buttons in the default slot.", react: { description: "{ type?: 'item' | 'checkbox' | 'radio' | 'separator' | 'head', label, value?, icon?, danger?, disabled? }. Or write menu__opt buttons as children (a node, or a function of { close })." } },
+	{ name: "v-model:open", type: "boolean", default: "false", description: "Open state (menu.is-open). Escape and an outside click close it; Escape returns focus to the trigger.", react: { description: "Open state (menu.is-open). Escape and an outside click close it; Escape returns focus to the trigger. Or defaultOpen; a ref exposes show(), close() and toggle()." } },
 	{ name: "v-model:checked", type: "(string | number)[]", default: "[]", description: "Values of the ticked checkbox entries. Checklist entries toggle without closing." },
 	{ name: "v-model:selected", type: "string | number", description: "Value of the chosen radio entry (tick); choosing closes the menu." },
 	{ name: "align", type: '"left" | "right"', default: '"left"', description: "right → menu--right, aligned to the trigger's right edge. A single-choice menu (radio items) is a rangemenu and always opens from the right edge." },
 	{ name: "wide", type: "boolean", default: "false", description: "menu--wide (320px)." },
 	{ name: "scroll", type: "boolean", default: "false", description: "menu--scroll: entries scroll in menu__scroll under a fixed menu__foot." },
-	{ name: "head", type: "string", description: "Uppercase caption (menu__head). The #head slot replaces it (e.g. menu__who)." },
-	{ name: "#trigger", type: "slot { attrs, open, toggle }", description: "Bind attrs to your button: aria-haspopup, aria-expanded, aria-controls, click and ArrowDown/ArrowUp to open." },
-	{ name: "#foot", type: "slot { close }", description: "menu__foot (split layout unless scroll)." },
+	{ name: "head", type: "string", description: "Uppercase caption (menu__head). The #head slot replaces it (e.g. menu__who).", react: { type: "ReactNode", description: "Uppercase caption (menu__head). A node instead of text replaces it (e.g. menu__who)." } },
+	{ name: "#trigger", type: "slot { attrs, open, toggle }", description: "Bind attrs to your button: aria-haspopup, aria-expanded, aria-controls, click and ArrowDown/ArrowUp to open.", react: { type: "(scope: { attrs, open, toggle }) => ReactNode", description: "Spread attrs on your button: id, aria-haspopup, aria-expanded, aria-controls, onClick and ArrowDown/ArrowUp to open." } },
+	{ name: "#foot", type: "slot { close }", description: "menu__foot (split layout unless scroll).", react: { type: "(scope: { close }) => ReactNode" } },
 	{ name: "@select", type: "(item) => void", description: "An entry was chosen." },
 ];
 </script>
@@ -123,6 +164,7 @@ const rows = [
 			title="Account menu"
 			description="Actions close the menu. Arrow keys, Home and End move between entries; Escape closes and returns focus."
 			:code="accountCode"
+			:react="accountCodeReact"
 		>
 			<div style="min-height: 360px; width: 100%; display: flex; justify-content: flex-end; align-items: flex-start; gap: 16px">
 				<p v-if="last" class="caption" style="margin: 8px 0 0; color: var(--text-secondary)">Chose “{{ last }}”</p>
@@ -150,7 +192,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Filter menu" description="A checklist toggles without closing, so several entries change in one visit." :code="filterCode">
+		<DemoBlock title="Filter menu" description="A checklist toggles without closing, so several entries change in one visit." :code="filterCode" :react="filterCodeReact">
 			<div style="min-height: 300px; width: 100%">
 				<EcoMenu v-model:open="filterOpen" v-model:checked="filterChecked" :items="filterItems" wide label="Filter requests">
 					<template #trigger="{ attrs }">
@@ -162,7 +204,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Range menu" description="A single choice marks the current value with a tick and closes on choosing." :code="rangeCode">
+		<DemoBlock title="Range menu" description="A single choice marks the current value with a tick and closes on choosing." :code="rangeCode" :react="rangeCodeReact">
 			<div style="min-height: 190px; width: 100%; display: flex; justify-content: flex-end; align-items: flex-start">
 				<EcoMenu v-model:open="rangeOpen" v-model:selected="range" :items="rangeItems">
 					<template #trigger="{ attrs }">
@@ -178,6 +220,7 @@ const rows = [
 			title="Long checklist, fixed footer"
 			description="A table's column chooser: the entries scroll, and Compact rows stays in reach underneath."
 			:code="scrollCode"
+			:react="scrollCodeReact"
 		>
 			<div style="min-height: 420px; width: 100%">
 				<EcoMenu v-model:open="colsOpen" v-model:checked="cols" :items="colItems" scroll head="Columns" label="Columns and density">

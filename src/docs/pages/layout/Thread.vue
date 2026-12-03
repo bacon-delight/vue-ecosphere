@@ -41,6 +41,22 @@ const code = `<EcoThread
   { text: "Yes. They're 14 months old and auto-renewal was never switched on for that host.", mine: true, time: "9:44 AM" },
   …
 ]`;
+const codeReact = `<EcoThread
+  name="Kiara Casmer"
+  hint="Senior Product Designer · Northwind"
+  myInitials="AJ"
+  messages={messages}
+  height="640px"
+  onSend={(text) => setMessages((m) => [...m, { text, mine: true, time: "Now" }])}
+/>
+
+// messages
+[
+  { day: "Today" },
+  { text: "Hey — did you get a chance to look at the warehouse credentials?", time: "9:41 AM" },
+  { text: "Yes. They're 14 months old and auto-renewal was never switched on for that host.", mine: true, time: "9:44 AM" },
+  …
+]`;
 
 const status = `<EcoThread
   name="Kiara Casmer"
@@ -52,21 +68,31 @@ const status = `<EcoThread
   tint
   :messages="messages"
 />`;
+const statusReact = `<EcoThread
+  name="Kiara Casmer"
+  hint="Senior Product Designer · Northwind"
+  status="Replied"
+  statusTone="success"
+  last="Last reply 2:20 PM"
+  stacked
+  tint
+  messages={messages}
+/>`;
 
 const rows = [
 	{ name: "name / hint", type: "string", description: "The other party and their role · organisation, in the header." },
 	{ name: "initials / myInitials", type: "string", default: "from name / \"Me\"", description: "Avatar initials for their and your bubbles; a message's own initials win." },
 	{ name: "messages", type: "(ThreadMessage | { day })[]", default: "[]", description: "Oldest first. Consecutive messages from one side group into a burst: only the last shows the meta line and avatar." },
-	{ name: "status / statusTone / last", type: "string / StatusTone / string", description: "The status bar under the header (th__bar): a badge and muted last-activity text. #status slot overrides the badge." },
+	{ name: "status / statusTone / last", type: "string / StatusTone / string", description: "The status bar under the header (th__bar): a badge and muted last-activity text. #status slot overrides the badge.", react: { type: "ReactNode / StatusTone / string", description: "The status bar under the header (th__bar): a badge and muted last-activity text. A string is the badge's text; a node replaces the badge." } },
 	{ name: "stacked", type: "boolean", default: "false", description: "One column with name labels, for narrow panes (chat--stacked)." },
 	{ name: "tint", type: "boolean", default: "false", description: "Your bubbles in the accent tint with dark ink (chat--tint)." },
 	{ name: "noAvatars / stamps", type: "boolean", default: "false", description: "Hide bubble avatars; a timestamp on every message." },
 	{ name: "v-model:draft", type: "string", default: '""', description: "The message box. Send is enabled only when it has text; Enter sends, Shift+Enter adds a line." },
 	{ name: "placeholder", type: "string", default: '"Message <first name>"', description: "Composer placeholder and accessible name." },
-	{ name: "actions", type: "boolean", default: "true", description: "Record details and close buttons in the header. #actions slot replaces them." },
+	{ name: "actions", type: "boolean", default: "true", description: "Record details and close buttons in the header. #actions slot replaces them.", react: { type: "boolean | ReactNode", description: "Record details and close buttons in the header; false hides them, a node replaces them." } },
 	{ name: "height", type: "string", description: "Height of the pane. Omit to size to the parent." },
 	{ name: "@send / @attach / @details / @close", type: "event", description: "Send carries the trimmed text and clears the draft." },
-	{ name: "default / #composer", type: "slot", description: "Replace the message list or the message box." },
+	{ name: "default / #composer", type: "slot", description: "Replace the message list or the message box.", react: { name: "children / composer", type: "ReactNode" } },
 ];
 </script>
 
@@ -81,6 +107,7 @@ const rows = [
 			title="Conversation"
 			description="The side does the work, so nobody has to read a label to know who spoke. Type a message and press Enter."
 			:code="code"
+			:react="codeReact"
 			canvas
 		>
 			<div style="max-width: 696px; width: 100%">
@@ -92,6 +119,7 @@ const rows = [
 			title="Status bar, stacked and tinted"
 			description="Stacked puts every message in one column with a name label; tint makes your bubbles quieter beside long replies."
 			:code="status"
+			:react="statusReact"
 			canvas
 		>
 			<div style="max-width: 520px; width: 100%">

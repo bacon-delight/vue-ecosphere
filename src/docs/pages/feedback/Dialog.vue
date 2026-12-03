@@ -54,10 +54,31 @@ const pickerCode = `<EcoButton variant="primary" icon="add-line" @click="open = 
   </button>
   …
 </EcoDialog>`;
+const pickerCodeReact = `const [open, setOpen] = useState(false);
+const [picked, setPicked] = useState<string | null>(null);
+
+<EcoButton variant="primary" icon="add-line" onClick={() => setOpen(true)}>Add a destination</EcoButton>
+
+<EcoDialog open={open} onOpenChange={setOpen} title="Add a destination"
+  subtitle="Pick one of the destinations already configured, or register a new one."
+  note="* Required" confirmLabel="Add destination" confirmDisabled={!picked} onConfirm={add}>
+  <div className="dlg__find">
+    <i className="ri-search-line" aria-hidden="true"></i>
+    <input className="input" type="text" placeholder="Filter destinations…" aria-label="Filter destinations" />
+  </div>
+  <button className="dlg__opt" type="button">
+    <span className="avatar avatar--sm" aria-hidden="true">PC</span>
+    <span className="dlg__opt-b"><span className="dlg__opt-n">Primary cluster</span><span className="dlg__opt-h">eu-west-1 · 4 nodes</span></span>
+  </button>
+  …
+</EcoDialog>`;
 
 const delCode = `<EcoDialog v-model:open="open" danger title="Delete “Cold storage”?"
   subtitle="Everything routed here stops on save. Ninety days of retained objects are deleted with it, and this cannot be undone."
   confirm-label="Delete destination" @confirm="remove" />`;
+const delCodeReact = `<EcoDialog open={open} onOpenChange={setOpen} danger title="Delete “Cold storage”?"
+  subtitle="Everything routed here stops on save. Ninety days of retained objects are deleted with it, and this cannot be undone."
+  confirmLabel="Delete destination" onConfirm={remove} />`;
 
 const loadingCode = `<EcoDialog v-model:open="open" title="Rotate the API key?"
   subtitle="Services using the current key keep working for 24 hours, then need the new one."
@@ -75,6 +96,22 @@ async function rotate() {
   }
 }
 <` + `/script>`;
+const loadingCodeReact = `const [open, setOpen] = useState(false);
+const [rotating, setRotating] = useState(false);
+
+async function rotate() {
+  setRotating(true);
+  try {
+    await api.rotateKey();
+    setOpen(false);
+  } finally {
+    setRotating(false);
+  }
+}
+
+<EcoDialog open={open} onOpenChange={setOpen} title="Rotate the API key?"
+  subtitle="Services using the current key keep working for 24 hours, then need the new one."
+  confirmLabel="Rotate key" confirmLoading={rotating} onConfirm={rotate} />`;
 
 const wideCode = `<EcoDialog v-model:open="open" wide title="New class"
   subtitle="A class is a grade level. Its sections are created with it, and each one gets a register the moment it has a teacher and a room.">
@@ -87,20 +124,33 @@ const wideCode = `<EcoDialog v-model:open="open" wide title="New class"
     <EcoButton variant="primary" size="sm" @click="create">Create class</EcoButton>
   </template>
 </EcoDialog>`;
+const wideCodeReact = `<EcoDialog open={open} onOpenChange={setOpen} wide title="New class"
+  subtitle="A class is a grade level. Its sections are created with it, and each one gets a register the moment it has a teacher and a room."
+  renderFooter={({ cancel }) => (
+    <>
+      <p className="dlg__note">Registers open once a section has both a teacher and a room.</p>
+      <span className="sp"></span>
+      <EcoButton variant="tertiary" size="sm" onClick={cancel}>Cancel</EcoButton>
+      <EcoButton variant="primary" size="sm" onClick={create}>Create class</EcoButton>
+    </>
+  )}>
+  <div className="fgrid">…</div>
+  <div className="dlgrow">…</div>
+</EcoDialog>`;
 
 const rows = [
-	{ name: "v-model:open", type: "boolean", default: "false", description: "Shows dlg and dlgscrim (teleported to body). Escape, the × and the scrim close it; focus is trapped and returns to the opener; body scroll locks." },
-	{ name: "title", type: "string", description: "dlg__t; labels the dialog (#title slot)." },
-	{ name: "subtitle", type: "string", description: "dlg__s: what it is for — or, when destructive, what is lost and that it cannot be undone." },
+	{ name: "v-model:open", type: "boolean", default: "false", description: "Shows dlg and dlgscrim (teleported to body). Escape, the × and the scrim close it; focus is trapped and returns to the opener; body scroll locks.", react: { description: "Shows dlg and dlgscrim (portalled to body). Escape, the × and the scrim close it; focus is trapped and returns to the opener; body scroll locks. Or defaultOpen, uncontrolled." } },
+	{ name: "title", type: "string", description: "dlg__t; labels the dialog (#title slot).", react: { type: "ReactNode", description: "dlg__t; labels the dialog. Text, or a node." } },
+	{ name: "subtitle", type: "string", description: "dlg__s: what it is for — or, when destructive, what is lost and that it cannot be undone.", react: { type: "ReactNode" } },
 	{ name: "confirmLabel", type: "string", description: "The commit button, last in the footer. Name the consequence, never “OK”. Omit for no default footer." },
 	{ name: "cancelLabel", type: "string", default: '"Cancel"', description: "Tertiary button before the commit." },
 	{ name: "danger", type: "boolean", default: "false", description: "Commit becomes btn--danger, the only filled button." },
 	{ name: "wide", type: "boolean", default: "false", description: "dlg--wide (720px) for a two-column form." },
-	{ name: "note", type: "string", description: "Left footer note (dlg__n). Without it the footer is dlg__f--end." },
+	{ name: "note", type: "string", description: "Left footer note (dlg__n). Without it the footer is dlg__f--end.", react: { type: "ReactNode" } },
 	{ name: "confirmDisabled", type: "boolean", default: "false", description: "Disable the commit until the dialog is complete." },
 	{ name: "confirmLoading", type: "boolean", default: "false", description: "The commit is running: the commit button shows loading, Cancel and × are disabled, and Escape and the scrim do nothing. Close it yourself on success; clear it on failure." },
 	{ name: "dismissible", type: "boolean", default: "true", description: "Close on a scrim click." },
-	{ name: "#default / #footer", type: "slot", description: "Body (dlg__body) and a replacement footer ({ close, cancel })." },
+	{ name: "#default / #footer", type: "slot", description: "Body (dlg__body) and a replacement footer ({ close, cancel }).", react: { type: "ReactNode / (scope: { close, cancel }) => ReactNode", description: "Body (dlg__body) and a replacement footer." } },
 	{ name: "@confirm / @cancel / @close", type: "() => void", description: "Commit clicked; Cancel clicked; closed by any route." },
 ];
 </script>
@@ -112,7 +162,7 @@ const rows = [
 		summary="The centred modal: a title with one line of what it is for, a scrolling body, and a footer whose last button commits."
 		:components="['EcoDialog']"
 	>
-		<DemoBlock title="Picker" description="Open it, filter the list, pick one. Tab stays inside; Escape closes." :code="pickerCode">
+		<DemoBlock title="Picker" description="Open it, filter the list, pick one. Tab stays inside; Escape closes." :code="pickerCode" :react="pickerCodeReact">
 			<EcoButton variant="primary" icon="add-line" @click="(pickerOpen = true), (picked = null), (query = '')">Add a destination</EcoButton>
 			<p v-if="added" class="caption" style="margin: 0; color: var(--text-secondary)">Added {{ added }}.</p>
 			<EcoDialog
@@ -155,6 +205,7 @@ const rows = [
 			title="Destructive"
 			description="No body: a confirmation only has to say what is lost and name the action."
 			:code="delCode"
+			:react="delCodeReact"
 		>
 			<EcoButton variant="danger" icon="delete-bin-line" :disabled="deleted" @click="delOpen = true">Delete destination</EcoButton>
 			<EcoButton v-if="deleted" variant="tertiary" size="sm" @click="deleted = false">Restore demo</EcoButton>
@@ -172,6 +223,7 @@ const rows = [
 			title="Loading"
 			description="confirm-loading while the commit runs: the button shows its spinner and the dialog holds until you close it. For a plain yes-or-no question, useConfirm does this for you."
 			:code="loadingCode"
+			:react="loadingCodeReact"
 		>
 			<EcoButton icon="key-2-line" @click="rotOpen = true">Rotate API key</EcoButton>
 			<EcoDialog
@@ -184,7 +236,7 @@ const rows = [
 			/>
 		</DemoBlock>
 
-		<DemoBlock title="Wide, with a list of sub-records" description="dlg--wide for a two-column form; dlgrow for the sub-records." :code="wideCode">
+		<DemoBlock title="Wide, with a list of sub-records" description="dlg--wide for a two-column form; dlgrow for the sub-records." :code="wideCode" :react="wideCodeReact">
 			<EcoButton variant="primary" icon="add-line" @click="wideOpen = true">New class</EcoButton>
 			<EcoDialog
 				v-model:open="wideOpen"

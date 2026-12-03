@@ -67,3 +67,28 @@ jobs:
           else
             npm publish --access public
           fi
+
+  # Tells the Ecosphere skill (bacon-delight/ecosphere-skill) to regenerate its references for
+  # this release; nothing there runs on a schedule. Needs the SKILL_DISPATCH_TOKEN secret: a
+  # fine-grained token with "Contents: read and write" on ecosphere-skill only. Without it the
+  # job only warns, and the skill can be synced by hand (its Actions → Sync → Run workflow).
+  # Pre-releases are not synced.
+  notify-skill:
+    needs: publish
+    if: ${{ !github.event.release.prerelease && !contains(github.event.release.tag_name, '-') }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      SKILL_DISPATCH_TOKEN: ${{ secrets.SKILL_DISPATCH_TOKEN }}
+    steps:
+      - name: Tell the Ecosphere skill to sync
+        if: env.SKILL_DISPATCH_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.SKILL_DISPATCH_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh api repos/bacon-delight/ecosphere-skill/dispatches \
+            -f event_type=vue-ecosphere-released -f "client_payload[version]=${TAG#v}"
+      - name: No token
+        if: env.SKILL_DISPATCH_TOKEN == ''
+        run: echo "::warning::SKILL_DISPATCH_TOKEN is not set, so the Ecosphere skill was not told to sync. Run its Sync workflow by hand."

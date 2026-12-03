@@ -83,7 +83,14 @@ const period = ref<string | null>("90d");
 const term = ref<string | null>(null);
 
 const closed = `<EcoSelect v-model="region" label="Region" :options="regions" first />`;
+const closedReact = `const [region, setRegion] = useState<string | null>("na");
+
+<EcoSelect value={region} onChange={setRegion} label="Region" options={regions} first />`;
 const placeholder = `<EcoSelect v-model="owner" label="Owner" required :options="owners"
+  placeholder="Choose an owner" hint="The owner gets every reply on this request." first />`;
+const placeholderReact = `const [owner, setOwner] = useState<string | null>(null);
+
+<EcoSelect value={owner} onChange={setOwner} label="Owner" required options={owners}
   placeholder="Choose an owner" hint="The owner gets every reply on this request." first />`;
 const open = `<EcoSelect v-model="site" label="Site" :options="[
   { label: 'Amsterdam · 6 bays', value: 'ams' },
@@ -91,20 +98,53 @@ const open = `<EcoSelect v-model="site" label="Site" :options="[
   { label: 'Lyon', value: 'lyo', disabled: true, hint: 'Closed for refit' },
   { label: 'Rotterdam · 8 bays', value: 'rtm' },
 ]" first />`;
+const openReact = `const [site, setSite] = useState<string | null>("lis");
+
+<EcoSelect value={site} onChange={setSite} label="Site" options={[
+  { label: "Amsterdam · 6 bays", value: "ams" },
+  …
+  { label: "Lyon", value: "lyo", disabled: true, hint: "Closed for refit" },
+  { label: "Rotterdam · 8 bays", value: "rtm" },
+]} first />`;
 const small = `<span id="periodL" class="caption">Period</span>
 <EcoSelect v-model="period" size="sm" labelledby="periodL" :options="periods" style="width: 168px" />`;
+const smallReact = `const [period, setPeriod] = useState<string | null>("90d");
+
+<span id="periodL" className="caption">Period</span>
+<EcoSelect value={period} onChange={setPeriod} size="sm" labelledby="periodL" options={periods} style={{ width: 168 }} />`;
 const disabled = `<EcoSelect :model-value="'team'" label="Plan" disabled
   :options="[{ label: 'Team · 25 seats', value: 'team' }]"
   hint="Only an account owner can change the plan." first />`;
+const disabledReact = `<EcoSelect value="team" label="Plan" disabled
+  options={[{ label: "Team · 25 seats", value: "team" }]}
+  hint="Only an account owner can change the plan." first />`;
 const invalid = `<EcoSelect v-model="term" label="Billing term" required :options="terms"
   placeholder="Choose a term" :error="term ? undefined : 'Choose a billing term to continue.'" first />`;
+const invalidReact = `const [term, setTerm] = useState<string | null>(null);
+
+<EcoSelect value={term} onChange={setTerm} label="Billing term" required options={terms}
+  placeholder="Choose a term" error={term ? undefined : "Choose a billing term to continue."} first />`;
 
 const searchable = `<EcoSelect v-model="assignee" label="Assignee" :options="people"
   searchable search-placeholder="Search people or teams" clearable clear-label="Clear assignee"
   placeholder="Choose an assignee" first />`;
+const searchableReact = `const [assignee, setAssignee] = useState<string | null>("grace");
+
+<EcoSelect value={assignee} onChange={setAssignee} label="Assignee" options={people}
+  searchable searchPlaceholder="Search people or teams" clearable clearLabel="Clear assignee"
+  placeholder="Choose an assignee" first />`;
 const server = `<EcoSelect v-model="hub" label="Hub airport" :options="hubOptions"
   searchable :filter="false" :loading="hubLoading" @search="searchHubs"
   search-placeholder="Search airports" empty-text="No airport by that name" clearable
+  placeholder="Choose an airport" first />
+
+// searchHubs(query): set hubLoading, fetch, then replace hubOptions and clear hubLoading.
+// An empty query (the list closed) asks for the default list again.`;
+const serverReact = `const [hub, setHub] = useState<string | null>(null);
+
+<EcoSelect value={hub} onChange={setHub} label="Hub airport" options={hubOptions}
+  searchable filter={false} loading={hubLoading} onSearch={searchHubs}
+  searchPlaceholder="Search airports" emptyText="No airport by that name" clearable
   placeholder="Choose an airport" first />
 
 // searchHubs(query): set hubLoading, fetch, then replace hubOptions and clear hubLoading.
@@ -124,9 +164,9 @@ const rows = [
 	{ name: "clearable / clearLabel", type: "boolean / string", default: 'false / "Clear"', description: "A × before the chevron while a value is chosen; it (and Delete or Backspace on the closed trigger) sets the model to null without opening the list. Only where no answer is valid." },
 	{ name: "loading / loadingText", type: "boolean / string", default: 'false / "Loading options…"', description: "The open list shows a status row instead of the options; the listbox is aria-busy." },
 	{ name: "emptyText", type: "string", default: '"No matches" / "No options"', description: "Shown in menu__empty when nothing is listed: the first default while a query is typed, the second otherwise." },
-	{ name: "@search", type: "(query: string)", description: "The query as it is typed, and \"\" when the list closes. Pair with :filter=\"false\" and replace options." },
+	{ name: "@search", type: "(query: string)", description: "The query as it is typed, and \"\" when the list closes. Pair with :filter=\"false\" and replace options.", react: { description: "The query as it is typed, and \"\" when the list closes. Pair with filter={false} and replace options." } },
 	{ name: "@clear", type: "()", description: "The × or Delete/Backspace cleared the value." },
-	{ name: "#value / #option", type: "slot", description: "Custom trigger text / option content." },
+	{ name: "#value / #option", type: "slot", description: "Custom trigger text / option content.", react: { type: "({ option }) => ReactNode / ({ option, selected }) => ReactNode" } },
 	{ name: "Keyboard", type: "—", description: "↑ ↓ Home End move, Enter/Space choose, Escape closes, typing jumps to a match. Searchable: typing on the trigger opens the list and searches; in the box, ↑ ↓ Home End move, Enter chooses, Escape closes and returns focus, Tab closes." },
 ];
 </script>
@@ -138,14 +178,14 @@ const rows = [
 		summary="A single choice from a short list: a combobox trigger opening a listbox under it."
 		:components="['EcoSelect']"
 	>
-		<DemoBlock title="Closed, with a label" :code="closed" column>
+		<DemoBlock title="Closed, with a label" :code="closed" :react="closedReact" column>
 			<div style="max-width: 320px; min-height: 240px">
 				<EcoSelect v-model="region" label="Region" :options="regions" first />
 				<p class="caption" style="margin-top: 12px">Value: <code class="doc-code-inline">{{ JSON.stringify(region) }}</code></p>
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Nothing chosen yet" :code="placeholder" column>
+		<DemoBlock title="Nothing chosen yet" :code="placeholder" :react="placeholderReact" column>
 			<div style="max-width: 320px; min-height: 210px">
 				<EcoSelect
 					v-model="owner"
@@ -163,7 +203,7 @@ const rows = [
 		<DemoBlock
 			title="Chosen, highlighted, disabled"
 			description="Open it and use the arrow keys: the highlight skips Lyon, which stays listed with its reason."
-			:code="open"
+			:code="open" :react="openReact"
 			column
 		>
 			<div style="max-width: 320px; min-height: 330px"><EcoSelect v-model="site" label="Site" :options="sites" first /></div>
@@ -172,7 +212,7 @@ const rows = [
 		<DemoBlock
 			title="Searchable and clearable"
 			description="For a long list: type to filter by name or team, ↑ ↓ to move, Enter to choose. The × clears the choice; so do Delete and Backspace on the trigger."
-			:code="searchable"
+			:code="searchable" :react="searchableReact"
 			column
 		>
 			<div style="max-width: 320px; min-height: 470px">
@@ -194,7 +234,7 @@ const rows = [
 		<DemoBlock
 			title="Server-side search"
 			description="With filter set to false the list shows the options as given: answer @search by loading and replacing them. The trigger keeps the chosen label while the results leave it out."
-			:code="server"
+			:code="server" :react="serverReact"
 			column
 		>
 			<div style="max-width: 320px; min-height: 380px">
@@ -216,7 +256,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Small, in a toolbar" :code="small" column>
+		<DemoBlock title="Small, in a toolbar" :code="small" :react="smallReact" column>
 			<div style="min-height: 190px">
 				<div style="display: flex; align-items: center; gap: 10px">
 					<span id="doc-period-l" class="caption" style="color: var(--text-secondary)">Period</span>
@@ -225,7 +265,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Disabled, with the reason" :code="disabled" column>
+		<DemoBlock title="Disabled, with the reason" :code="disabled" :react="disabledReact" column>
 			<div style="max-width: 320px">
 				<EcoSelect
 					model-value="team"
@@ -238,7 +278,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Invalid" description="Choose a term to clear the error." :code="invalid" column>
+		<DemoBlock title="Invalid" description="Choose a term to clear the error." :code="invalid" :react="invalidReact" column>
 			<div style="max-width: 320px; min-height: 160px">
 				<EcoSelect
 					v-model="term"

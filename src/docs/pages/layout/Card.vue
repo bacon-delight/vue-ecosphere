@@ -34,6 +34,19 @@ const stat = `<EcoCard eyebrow="Requests closed" body-style="padding-top: 6px">
   </template>
   <svg class="plot" viewBox="0 0 554 172" role="img" aria-label="Requests closed, This week">…</svg>
 </EcoCard>`;
+const statReact = `<EcoCard
+  eyebrow="Requests closed"
+  bodyStyle={{ paddingTop: 6 }}
+  head={
+    <div className="stat__value">
+      <span className="stat__n">18</span>
+      <span className="stat__delta"><i className="ri-arrow-up-line" aria-hidden="true"></i>32%</span>
+    </div>
+  }
+  actions={<div className="wknav">…</div>}
+>
+  <svg className="plot" viewBox="0 0 554 172" role="img" aria-label="Requests closed, This week">…</svg>
+</EcoCard>`;
 
 const list = `<EcoCard title="Upcoming" class="upcoming">
   <template #actions>
@@ -46,18 +59,32 @@ const list = `<EcoCard title="Upcoming" class="upcoming">
   </button>
   …
 </EcoCard>`;
+const listReact = `<EcoCard
+  title="Upcoming"
+  className="upcoming"
+  actions={
+    <button className="link" type="button">Calendar<i className="arr ri-arrow-right-line" aria-hidden="true"></i></button>
+  }
+>
+  <button className="urow" type="button">
+    <span className="urow__l"><span className="urow__time">9:00 AM</span><span className="urow__day">Today</span></span>
+    <span className="urow__b"><span className="urow__n">Deploy window</span><span className="urow__h">Release 4.12 · Northwind</span></span>
+    <i className="urow__go ri-arrow-right-s-line" aria-hidden="true"></i>
+  </button>
+  …
+</EcoCard>`;
 
 const rows = [
-	{ name: "eyebrow", type: "string", description: "Small caps label at the top of the head. #eyebrow slot overrides it." },
-	{ name: "title", type: "string", description: "Card title (card-title). #title slot overrides it." },
+	{ name: "eyebrow", type: "string", description: "Small caps label at the top of the head. #eyebrow slot overrides it.", react: { type: "ReactNode", description: "Small caps label at the top of the head: text or a node." } },
+	{ name: "title", type: "string", description: "Card title (card-title). #title slot overrides it.", react: { type: "ReactNode", description: "Card title (card-title): text or a node." } },
 	{ name: "as", type: '"h2" | "h3" | "h4"', default: '"h2"', description: "Heading level of the title." },
-	{ name: "tag", type: "string", default: '"div"', description: "Element to render (use section for a landmark card)." },
+	{ name: "tag", type: "string", default: '"div"', react: { type: "ElementType" }, description: "Element to render (use section for a landmark card)." },
 	{ name: "flush", type: "boolean", default: "false", description: "No body padding, for tables and timetables that run to the edge." },
-	{ name: "bodyStyle", type: "StyleValue", default: "—", description: "Inline style on card__body (the stat card trims its top padding to 6px under the head)." },
-	{ name: "#head", type: "slot", description: "More content under the eyebrow on the left of the head (a stat value)." },
-	{ name: "#actions", type: "slot", description: "Controls on the right of the head: a link, a range picker, icon buttons." },
-	{ name: "default", type: "slot", description: "The body (card__body)." },
-	{ name: "#footer", type: "slot", description: "After the body, edge to edge." },
+	{ name: "bodyStyle", type: "StyleValue", default: "—", react: { type: "CSSProperties" }, description: "Inline style on card__body (the stat card trims its top padding to 6px under the head)." },
+	{ name: "#head", type: "slot", description: "More content under the eyebrow on the left of the head (a stat value).", react: { name: "head", type: "ReactNode" } },
+	{ name: "#actions", type: "slot", description: "Controls on the right of the head: a link, a range picker, icon buttons.", react: { name: "actions", type: "ReactNode" } },
+	{ name: "default", type: "slot", description: "The body (card__body).", react: { name: "children", type: "ReactNode" } },
+	{ name: "#footer", type: "slot", description: "After the body, edge to edge.", react: { name: "footer", type: "ReactNode" } },
 ];
 </script>
 
@@ -68,7 +95,7 @@ const rows = [
 		summary="The resting surface: one border, --el-rest, and no lift on hover."
 		:components="['EcoCard']"
 	>
-		<DemoBlock title="Stat card" description="An eyebrow and a figure on the left of the head, period controls on the right." :code="stat" canvas>
+		<DemoBlock title="Stat card" description="An eyebrow and a figure on the left of the head, period controls on the right." :code="stat" :react="statReact" canvas>
 			<div style="max-width: 556px; width: 100%">
 				<EcoCard eyebrow="Requests closed">
 					<template #head>
@@ -102,7 +129,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 
-		<DemoBlock title="Upcoming" description="A card title with one link opposite it, and rows in the body." :code="list" canvas>
+		<DemoBlock title="Upcoming" description="A card title with one link opposite it, and rows in the body." :code="list" :react="listReact" canvas>
 			<div style="max-width: 420px; width: 100%">
 				<EcoCard title="Upcoming" tag="section" class="upcoming">
 					<template #actions>

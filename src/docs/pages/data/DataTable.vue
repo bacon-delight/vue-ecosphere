@@ -104,6 +104,45 @@ const code = `<EcoDataTable
     <div class="pager pager--bar"><p class="pager__c">1–7 of 7</p>…</div>
   </template>
 </EcoDataTable>`;
+const codeReact = `const [selected, setSelected] = useState<EcoRowKey[]>([]);
+const [sort, setSort] = useState<EcoTableSort | null>({ key: "request", dir: "asc" });
+
+<EcoDataTable
+  title="Open requests"
+  count={rows.length}
+  columns={columns}
+  rows={shown}
+  selectable
+  pinFirst
+  pinLast
+  maxHeight="330px"
+  selected={selected}
+  onSelectedChange={setSelected}
+  sort={sort}
+  onSortChange={setSort}
+  rowLabel={(r) => r.request}
+  tools={
+    <>
+      <button className="iconbtn iconbtn--sm" type="button" aria-label="Refresh"><i className="ri-refresh-line" aria-hidden="true"></i></button>
+      <button className="iconbtn iconbtn--sm" type="button" aria-label="Download"><i className="ri-download-2-line" aria-hidden="true"></i></button>
+    </>
+  }
+  renderActions={({ selected }) => (
+    <>
+      <button className="btn btn--secondary btn--sm" type="button"><i className="ri-user-shared-line" aria-hidden="true"></i>Reassign</button>
+      <button className="btn btn--danger btn--sm" type="button" onClick={() => remove(selected)}>
+        <i className="ri-delete-bin-line" aria-hidden="true"></i>Delete {selected.length} requests</button>
+    </>
+  )}
+  bar={<div className="dtable__find">{/* EcoSearchField + "Clear filters" */}</div>}
+  renderCell={{
+    request: ({ row }) => (
+      <><span className="table__t">{row.request}</span><span className="table__s">{row.sub}</span></>
+    ),
+  }}
+  empty={<div className="empty">…No matches…</div>}
+  footer={<div className="pager pager--bar"><p className="pager__c">1–7 of 7</p>…</div>}
+/>`;
 
 const detailColumns: EcoTableColumn[] = [
 	{ key: "request", label: "Request", sortable: true },
@@ -146,6 +185,37 @@ const expandCode = `<EcoDataTable
   </template>
 </EcoDataTable>
 <!-- Only some rows: :expandable="(row) => row.status !== 'Blocked'" -->`;
+const expandCodeReact = `const [selected, setSelected] = useState<EcoRowKey[]>([]);
+const [expanded, setExpanded] = useState<EcoRowKey[]>([]);
+
+<EcoDataTable
+  title="Open requests"
+  columns={columns}
+  rows={rows}
+  selectable
+  expandable
+  compact
+  selected={selected}
+  onSelectedChange={setSelected}
+  expanded={expanded}
+  onExpandedChange={setExpanded}
+  rowLabel={(r) => r.request}
+  renderCell={{
+    request: ({ row }) => (
+      <><span className="table__t">{row.request}</span><span className="table__s">{row.sub}</span></>
+    ),
+  }}
+  renderExpanded={({ row }) => (
+    <EcoKeyValue grid items={[
+      { term: "Destination", value: row.destination },
+      { term: "Region", value: row.region, num: true },
+      { term: "Created", value: row.created },
+      { term: "Seats", value: row.seats, num: true },
+      { term: "Monthly cost", value: money.format(row.cost), num: true },
+    ]} />
+  )}
+/>
+// Only some rows: expandable={(row) => row.status !== "Blocked"}`;
 
 const stateCode = `<EcoDataTable title="Open requests" :columns="columns" :rows="[]" loading />
 <EcoDataTable title="Open requests" error="The server took too long to sort by Monthly cost. Clearing the sort usually helps." @retry="load">
@@ -154,27 +224,39 @@ const stateCode = `<EcoDataTable title="Open requests" :columns="columns" :rows=
     <button class="btn btn--secondary btn--sm" type="button" @click="load">Retry</button>
   </template>
 </EcoDataTable>`;
+const stateCodeReact = `<EcoDataTable title="Open requests" columns={columns} rows={[]} loading />
+<EcoDataTable
+  title="Open requests"
+  error="The server took too long to sort by Monthly cost. Clearing the sort usually helps."
+  onRetry={load}
+  errorActions={
+    <>
+      <button className="btn btn--secondary btn--sm" type="button" onClick={() => setSort(null)}>Clear sorting</button>
+      <button className="btn btn--secondary btn--sm" type="button" onClick={load}>Retry</button>
+    </>
+  }
+/>`;
 
 const props = [
 	{ name: "title / count", type: "string / string | number", description: "dtable__t in the display face, and the total beside it." },
 	{ name: "label", type: "string", description: "aria-label of the frame (defaults to title)." },
-	{ name: "columns / rows / rowKey", type: "—", description: "Passed to EcoTable; #cell-<key> and #head-<key> slots are forwarded." },
-	{ name: "selectable + v-model:selected", type: "(string | number)[]", description: "When rows are checked the top bar switches to is-sel: “N selected”, #actions, and Clear selection." },
+	{ name: "columns / rows / rowKey", type: "—", description: "Passed to EcoTable; #cell-<key> and #head-<key> slots are forwarded.", react: { description: "Passed to EcoTable, with renderCell and renderHead." } },
+	{ name: "selectable + v-model:selected", type: "(string | number)[]", description: "When rows are checked the top bar switches to is-sel: “N selected”, #actions, and Clear selection.", react: { name: "selectable + selected / onSelectedChange", description: "When rows are checked the top bar switches to is-sel: “N selected”, renderActions, and Clear selection." } },
 	{ name: "v-model:sort / manualSort", type: "EcoTableSort | null / boolean", description: "Sorting, internal unless manualSort (server-side)." },
 	{ name: "sticky / nowrap / rowHeader", type: "boolean", default: "true", description: "The frame’s defaults: sticky header, one line per row, first column as row header." },
 	{ name: "pinFirst / pinLast / compact", type: "boolean", default: "false", description: "Freeze the name (and selection) column and the action column; compact rows." },
 	{ name: "maxHeight", type: "string", description: "Height of dtable__scroll (stylesheet default 420px). is-scrolled is set while scrolled sideways." },
 	{ name: "loading", type: "boolean", default: "false", description: "Header stays, skeleton rows in the body, aria-busy." },
-	{ name: "error / errorTitle", type: "string", default: '— / "Rows did not load."', description: "A notice with Retry (@retry) instead of the table. #error-actions overrides the buttons." },
+	{ name: "error / errorTitle", type: "string", default: '— / "Rows did not load."', description: "A notice with Retry (@retry) instead of the table. #error-actions overrides the buttons.", react: { description: "A notice with Retry (onRetry) instead of the table. errorActions (ReactNode) replaces the buttons." } },
 	{ name: "#tools / #bar / #footer", type: "—", description: "Toolbar end, search and filter bar (dtable__bar), and pager (dtable__foot)." },
 	{ name: "#actions", type: "{ selected, clear }", description: "Bulk actions in the selection bar. One filled button; a destructive one names the count." },
 	{ name: "#empty", type: "—", description: "EmptyState markup in the frame when there are no rows." },
-	{ name: "expandable + v-model:expanded", type: "boolean | (row) => boolean / (string | number)[]", default: "false / []", description: "Rows that open a full-width detail row (#expanded) under them, and the keys of the open ones. Adds a chevron toggle column after the selection column; frozen columns stay aligned." },
+	{ name: "expandable + v-model:expanded", type: "boolean | (row) => boolean / (string | number)[]", default: "false / []", description: "Rows that open a full-width detail row (#expanded) under them, and the keys of the open ones. Adds a chevron toggle column after the selection column; frozen columns stay aligned.", react: { name: "expandable + expanded / onExpandedChange", description: "Rows that open a full-width detail row (renderExpanded) under them, and the keys of the open ones. Adds a chevron toggle column after the selection column; frozen columns stay aligned." } },
 	{ name: "#expanded", type: "{ row, index }", description: "Content of an open row's detail row: a row's secondary facts, not child rows (use EcoTreeTable for a hierarchy)." },
 	{ name: "expandLabel / collapseLabel", type: "string | (row) => string", default: '"Show details for" / "Hide details for"', description: "The toggle's name: a prefix before rowLabel(row), or the whole name from the row (for word orders a prefix cannot give)." },
 	{ name: "expandColumnLabel", type: "string", default: '"Details"', description: "Visually hidden header of the toggle column." },
 	{ name: "@expand / @collapse", type: "(row)", description: "A row's detail row opened or closed." },
-	{ name: "default slot", type: "—", description: "Frame any other table (e.g. EcoTreeTable) in dtable__scroll instead." },
+	{ name: "default slot", type: "—", description: "Frame any other table (e.g. EcoTreeTable) in dtable__scroll instead.", react: { name: "children", type: "ReactNode" } },
 ];
 </script>
 
@@ -188,7 +270,7 @@ const props = [
 		<DemoBlock
 			title="Toolbar, search, selection and frozen columns"
 			description="Search, sort, check rows to see the selection bar, and delete them. Scroll sideways: the name and action columns stay."
-			:code="code"
+			:code="code" :react="codeReact"
 			column
 		>
 			<div style="width: 920px; max-width: 100%">
@@ -272,7 +354,7 @@ const props = [
 		<DemoBlock
 			title="Expandable rows"
 			description="Open a row with its chevron to see the rest of its record. Rows still select, sort and pin as usual; the detail row stays under its row."
-			:code="expandCode"
+			:code="expandCode" :react="expandCodeReact"
 			column
 		>
 			<div style="width: 920px; max-width: 100%">
@@ -297,7 +379,7 @@ const props = [
 			<p class="caption">Open: <code class="doc-code-inline">{{ JSON.stringify(expanded) }}</code></p>
 		</DemoBlock>
 
-		<DemoBlock title="Loading and error" description="Keep the header while a page loads. Never show an empty table for an error: say what happened and offer Retry." :code="stateCode" column>
+		<DemoBlock title="Loading and error" description="Keep the header while a page loads. Never show an empty table for an error: say what happened and offer Retry." :code="stateCode" :react="stateCodeReact" column>
 			<div style="width: 920px; max-width: 100%; display: grid; gap: 16px">
 				<EcoDataTable title="Open requests" :columns="columns.slice(0, 4)" :rows="[]" loading />
 				<EcoDataTable title="Open requests" error="The server took too long to sort by Monthly cost. Clearing the sort usually helps." />

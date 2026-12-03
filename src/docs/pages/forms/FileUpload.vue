@@ -67,10 +67,23 @@ const basic = `<EcoFileUpload v-model="files" label="Supplier contracts" require
   choose-label="Choose PDFs" list-label="Selected contracts"
   hint="PDF only · Up to 25 MB per file"
   :error="tried && !files.length ? 'Choose at least one valid PDF to upload.' : undefined" first />`;
+const basicReact = `const [files, setFiles] = useState<File[]>([]);
+
+<EcoFileUpload value={files} onChange={setFiles} label="Supplier contracts" required
+  accept=".pdf,application/pdf" maxSize={25 * 1024 * 1024} icon="file-pdf-2-line"
+  emptyTitle="Choose your contracts" emptyHint="Select one or more PDFs from your computer"
+  chosenHint="Add more PDFs or review your selection below"
+  chooseLabel="Choose PDFs" listLabel="Selected contracts"
+  hint="PDF only · Up to 25 MB per file"
+  error={tried && !files.length ? "Choose at least one valid PDF to upload." : undefined} first />`;
 
 const queueCode = `<EcoFileUpload v-model="files" :status="(f) => statuses.get(f)" … />
 <EcoButton variant="primary" size="sm" icon="upload-2-line" :disabled="running" @click="upload">
   {{ running ? "Uploading…" : "Upload" }}
+</EcoButton>`;
+const queueCodeReact = `<EcoFileUpload value={files} onChange={setFiles} status={(f) => statuses.get(f)} … />
+<EcoButton variant="primary" size="sm" icon="upload-2-line" disabled={running} onClick={upload}>
+  {running ? "Uploading…" : "Upload"}
 </EcoButton>`;
 
 const rows = [
@@ -97,7 +110,7 @@ const rows = [
 		<DemoBlock
 			title="Picker"
 			description="Choose or drop PDFs. Empty or oversized files are queued as Check file; press Upload with nothing chosen to see the panel error."
-			:code="basic"
+			:code="basic" :react="basicReact"
 			column
 		>
 			<div style="max-width: 560px">
@@ -126,7 +139,7 @@ const rows = [
 		<DemoBlock
 			title="Queue: uploading, saved, failed"
 			description="Upload sends one file at a time and locks the queue meanwhile. One file fails; Retry remaining files sends only what is not saved."
-			:code="queueCode"
+			:code="queueCode" :react="queueCodeReact"
 			column
 		>
 			<div style="max-width: 560px">

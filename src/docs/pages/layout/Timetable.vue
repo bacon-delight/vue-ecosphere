@@ -89,6 +89,33 @@ const code = `<EcoTimetable
   { day: 2, start: "12:30", end: "13:20", title: "Mathematics", hint: "R. Menon · 9B-Home", subject: 1, warn: true },
   …
 ]`;
+const codeReact = `<EcoTimetable
+  card
+  days={days}
+  rows={rows}
+  events={events}
+  slots={[{ day: 1, start: "11:40", end: "12:30" }]}
+  now={{ day: 0, time: "9:52" }}
+  subjects={["Mathematics", "Physics", "English", "Biology", "Social science", "Chemistry"]}
+  onSelect={open}
+  onSlot={assign}
+/>
+
+// rows: one 56px row per period; a break is a band across every day
+[
+  { label: "P1 · 8:00", start: "8:00", end: "8:50" },
+  …
+  { label: "10:30", start: "10:30", end: "10:50", break: true },
+  …
+]
+// events: placed by start and end, coloured by subject
+[
+  { day: 0, start: "8:00", end: "8:50", title: "Mathematics", hint: "R. Menon · 9B-Home", subject: 1 },
+  { day: 0, start: "9:40", end: "10:30", title: "Physics", hint: "S. Gupta · Lab 201", subject: 2, now: true },
+  { day: 0, start: "10:50", end: "11:40", title: "Chemistry", hint: "K. Iyer · Lab 204", subject: 6, crit: true },
+  { day: 2, start: "12:30", end: "13:20", title: "Mathematics", hint: "R. Menon · 9B-Home", subject: 1, warn: true },
+  …
+]`;
 
 const double = `<EcoTimetable
   card
@@ -98,6 +125,15 @@ const double = `<EcoTimetable
     { day: 0, start: '8:00', end: '9:40', title: 'Chemistry practical', hint: 'K. Iyer · Lab 204', subject: 6 },
     { day: 1, start: '9:15', end: '10:30', title: 'Physics', hint: 'S. Gupta · Lab 201', subject: 2 },
   ]"
+/>`;
+const doubleReact = `<EcoTimetable
+  card
+  days={[{ label: "Mon", date: 14 }, { label: "Tue", date: 15 }]}
+  rows={rows}
+  events={[
+    { day: 0, start: "8:00", end: "9:40", title: "Chemistry practical", hint: "K. Iyer · Lab 204", subject: 6 },
+    { day: 1, start: "9:15", end: "10:30", title: "Physics", hint: "S. Gupta · Lab 201", subject: 2 },
+  ]}
 />`;
 
 const doubleEvents: TimetableEvent[] = [
@@ -128,6 +164,7 @@ const apiRows = [
 			title="A week, with today, the now-line, a free slot and two clashes"
 			description="Colour is the subject, not the state. A clash is a glyph in the corner — warning for a soft clash, danger for one that cannot ship."
 			:code="code"
+			:react="codeReact"
 			column
 			canvas
 		>
@@ -151,6 +188,7 @@ const apiRows = [
 			title="Double periods and mid-period starts"
 			description="An event spans as many rows as its times cover, and one that starts mid-period lands where it actually starts."
 			:code="double"
+			:react="doubleReact"
 			column
 			canvas
 		>
