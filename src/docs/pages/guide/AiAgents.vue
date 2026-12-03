@@ -99,8 +99,8 @@ async function copy(key: "claude" | "codex") {
 			<h2>How it stays current</h2>
 			<p>
 				The references are generated from the vue-ecosphere source at each release tag: the component metadata,
-				these docs pages, the design notes and the tokens. When a new version of the package reaches npm, the
-				skill regenerates, gets a new version of its own and is published the same day. The skill names the
+				these docs pages, the design notes and the tokens. Publishing a new version of the package triggers the
+				skill to regenerate, take a version of its own and publish it within minutes. The skill names the
 				release it matches and tells the agent to check the version your project has installed.
 			</p>
 		</div>
