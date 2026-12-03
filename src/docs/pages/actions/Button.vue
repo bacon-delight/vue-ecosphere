@@ -30,6 +30,11 @@ const onfill = `<div class="hero__cta">
   <EcoButton variant="ghostfill">Browse all records</EcoButton>
 </div>`;
 
+const topbar = `<nav aria-label="Actions">
+  <EcoButton variant="tertiary" to="/docs/actions/button">Button</EcoButton>
+  <EcoButton variant="tertiary" to="/docs/actions/link">Link</EcoButton>
+</nav>`;
+
 const routed = `<EcoButton variant="primary" to="/docs/actions/link" icon-end="arrow-right-line">See links</EcoButton>
 <EcoButton :to="{ name: 'request', params: { id } }">Open request</EcoButton>`;
 
@@ -91,6 +96,17 @@ const rows = [
 			:code="routed"
 		>
 			<EcoButton variant="primary" to="/docs/actions/link" icon-end="arrow-right-line">See links</EcoButton>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Current page"
+			description="The button for the route you are on carries aria-current=&quot;page&quot;, and a tertiary one shows it, so a row of them works as a topbar."
+			:code="topbar"
+		>
+			<nav aria-label="Actions" style="display: flex; gap: 4px">
+				<EcoButton variant="tertiary" to="/docs/actions/button">Button</EcoButton>
+				<EcoButton variant="tertiary" to="/docs/actions/link">Link</EcoButton>
+			</nav>
 		</DemoBlock>
 
 		<DemoBlock title="On fill" description="Only on the hero wash: a white button and a glass ghost." :code="onfill">

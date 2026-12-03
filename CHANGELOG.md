@@ -6,6 +6,8 @@
   anchor through RouterLink (resolved `href`, client-side navigation, server-rendered href); a string
   falls back to a plain link when the router is absent. A disabled or loading button still renders a
   `<button>`.
+- `EcoButton` and `EcoLink` with `to`: the link to the current route carries `aria-current="page"`, and a
+  tertiary button for it shows it (`--surface-sunken`), so a row of tertiary buttons works as a topbar.
 
 ## 1.1.0 — 2026-12-03
 
