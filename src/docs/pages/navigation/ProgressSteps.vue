@@ -121,22 +121,22 @@ const hCode = `<EcoProgressSteps horizontal label="New price list" :current="ste
   { title: 'Check prices', to: { name: 'price-list-check' }, reachable: true },
   { title: 'Publish' },
 ]" />`;
-const hCodeReact = `<EcoProgressSteps horizontal label="New price list" current={step} steps={[
-  { title: "Choose a supplier", href: "/price-lists/new/supplier" },
-  { title: "Upload the catalogue", href: "/price-lists/new/upload" },
-  { title: "Map the columns" },
-  { title: "Check prices" },
+const hCodeReact = `<EcoProgressSteps horizontal label="New price list" as={Link} current={step} steps={[
+  { title: "Choose a supplier", to: "/price-lists/new/supplier" },
+  { title: "Upload the catalogue", to: "/price-lists/new/upload" },
+  { title: "Map the columns", to: "/price-lists/new/columns" },
+  { title: "Check prices", to: "/price-lists/new/check", reachable: true },
   { title: "Publish" },
 ]} />`;
 
 const rows = [
 	{ name: "steps", type: "EcoStep[]", description: "{ title, state?, description?, count?, done?, total?, details?, badge?, href?, to?, reachable? }. Only the current step shows description, count, bar and details." },
-	{ name: "step.href / step.to", type: "string / string | RouteLocationRaw", description: "Horizontal only: where a complete step links back to. `to` renders through RouterLink when vue-router is installed (a string falls back to a plain link without it)." },
+	{ name: "step.href / step.to", type: "string / string | RouteLocationRaw", description: "Horizontal only: where a complete step links back to. `to` renders through RouterLink when vue-router is installed (a string falls back to a plain link without it).", react: { type: "string / string | object", description: "Horizontal only: where a complete step links back to. With as (your router's Link) on EcoProgressSteps, a step with to renders it; without as, a string to becomes the href." } },
 	{ name: "step.reachable", type: "boolean", default: "false", description: "Horizontal only: an upcoming step the form lets people skip ahead to; with href or to it links too, keeping its number." },
 	{ name: "current", type: "number", default: "-1", description: "Index of the current step. Earlier steps are done, later upcoming. -1: nothing started." },
 	{ name: "step.state", type: '"done" | "current" | "upcoming" | "error" | "retry" | "stale" | "unknown"', description: "Explicit state. error = Stopped here, retry = Waiting to retry, stale = Last reported, unknown = Not recorded." },
 	{ name: "label", type: "string", description: "Accessible name of the list." },
-	{ name: "horizontal", type: "boolean", default: "false", description: "Numbered row for a multi-step form (steps--h in a nav). Complete steps with href become links." },
+	{ name: "horizontal", type: "boolean", default: "false", description: "Numbered row for a multi-step form (steps--h in a nav). Complete steps with href or to become links, and so do reachable upcoming steps." },
 	{ name: "note / noteIcon", type: "string", default: '— / "information-line"', description: "Explanation above the list when the markers cannot say it (#note slot).", react: { type: "ReactNode / string", description: "Explanation above the list when the markers cannot say it: text or a node." } },
 	{ name: "foot", type: "string", description: "What the counts cover, or when it finished (#foot slot).", react: { type: "ReactNode", description: "What the counts cover, or when it finished: text or a node." } },
 ];

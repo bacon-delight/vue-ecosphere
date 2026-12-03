@@ -48,6 +48,13 @@ const routedCode = `<!-- Each tab is a RouterLink: no page load, and the tab of 
   { key: 'billing', label: 'Billing', to: { name: 'account-billing', params: { id } } },
 ]" />
 <div class="tabpanel"><RouterView /></div>`;
+const routedCodeReact = `{/* Each tab renders your router's Link; pass the current route's key as value */}
+<EcoTabs size="page" label="Account" as={Link} value={currentKey} items={[
+  { key: "summary", label: "Summary", to: \`/accounts/\${id}\` },
+  { key: "vehicles", label: "Vehicles", to: \`/accounts/\${id}/vehicles\` },
+  { key: "billing", label: "Billing", to: \`/accounts/\${id}/billing\` },
+]} />
+<div className="tabpanel"><Outlet /></div>`;
 
 const pageCode = `<script setup lang="ts">
 const view = ref("open");
@@ -140,7 +147,7 @@ const linkCodeReact = `{/* Every item has an href: renders nav.tabs with a.tab a
 />`;
 
 const rows = [
-	{ name: "items", type: "EcoTabItem[]", description: "{ key, label, count?, notify?, icon?, href?, disabled? }. notify renders the count as badge--notification (one tab per row at most)." },
+	{ name: "items", type: "EcoTabItem[]", description: "{ key, label, count?, notify?, icon?, href?, to?, disabled? }. notify renders the count as badge--notification (one tab per row at most). to is a vue-router destination: the tab renders through RouterLink and is current while its route is active (a nested view below it included); a string falls back to a plain link without the router.", react: { description: "{ key, label, count?, notify?, icon?, href?, to?, disabled? }. notify renders the count as badge--notification (one tab per row at most). With as (your router's Link) on EcoTabs, each tab renders it with the item's to; without as, a string to becomes the href. Pass the current route's key as value." } },
 	{ name: "v-model", type: "string", default: "first tab", description: "Key of the active tab.", react: { name: "value / defaultValue / onChange", description: "Key of the active tab; onChange(key) fires when it changes." } },
 	{ name: "size", type: '"page" | "section"', default: '"section"', description: "page → tabs--page for the screen's main views; section tabs share the width equally." },
 	{ name: "label", type: "string", description: "Accessible name of the row." },
@@ -217,7 +224,7 @@ const rows = [
 		<DemoBlock
 			title="Through the router"
 			description="With vue-router installed, give every tab a `to`: each renders an anchor with the resolved href and navigates without a page load, and the tab of the current route is current, through back and forward too. Modifier-clicks still open a new tab. Render the view with RouterView under the row."
-			:code="routedCode"
+			:code="routedCode" :react="routedCodeReact"
 			column
 		>
 			<EcoTabs :items="routedTabs" size="page" label="Navigation components" />

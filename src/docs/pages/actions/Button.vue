@@ -53,6 +53,15 @@ const topbar = `<nav aria-label="Actions">
 
 const routed = `<EcoButton variant="primary" to="/docs/actions/link" icon-end="arrow-right-line">See links</EcoButton>
 <EcoButton :to="{ name: 'request', params: { id } }">Open request</EcoButton>`;
+const routedReact = `import { Link } from "react-router";
+
+<EcoButton variant="primary" as={Link} to="/docs/actions/link" iconEnd="arrow-right-line">See links</EcoButton>
+<EcoButton as={Link} to={\`/requests/\${id}\`}>Open request</EcoButton>`;
+const topbarReact = `{/* With a router, pass the current page yourself: aria-current="page" */}
+<nav aria-label="Actions">
+  <EcoButton variant="tertiary" as={Link} to="/docs/actions/button" aria-current={path === "/docs/actions/button" ? "page" : undefined}>Button</EcoButton>
+  <EcoButton variant="tertiary" as={Link} to="/docs/actions/link" aria-current={path === "/docs/actions/link" ? "page" : undefined}>Link</EcoButton>
+</nav>`;
 
 const rows = [
 	{ name: "variant", type: '"primary" | "secondary" | "tertiary" | "danger" | "onfill" | "ghostfill"', default: '"secondary"', description: "Visual weight. One primary (or danger) per region." },
@@ -62,7 +71,7 @@ const rows = [
 	{ name: "label", type: "string", description: "Text when you don't use the default slot.", react: { description: "Text when you don't pass children." } },
 	{ name: "wide", type: "boolean", default: "false", description: "Stretch to the container width." },
 	{ name: "href", type: "string", description: "Render as an anchor.", react: { description: "Render as an anchor. Other anchor attributes (target, rel) pass through." } },
-	{ name: "to", type: "string | RouteLocationRaw", description: "Navigate through vue-router's RouterLink (an anchor with the resolved href) when the app has it installed; a string falls back to a plain link. Disabled or loading renders a button." },
+	{ name: "to", type: "string | RouteLocationRaw", description: "Navigate through vue-router's RouterLink (an anchor with the resolved href) when the app has it installed; a string falls back to a plain link. Disabled or loading renders a button.", react: { name: "to / as", type: "string | object / ElementType", description: "as is your router's link component (react-router's Link, Next.js's Link); it gets to (or href) and must render an a. Without as, a string to becomes the href." } },
 	{ name: "type", type: '"button" | "submit" | "reset"', default: '"button"', description: "Native button type." },
 	{ name: "disabled", type: "boolean", default: "false", description: "Pair with text that explains why." },
 	{ name: "loading", type: "boolean", default: "false", description: "The action is running: a spinner replaces the leading icon, the label stays, aria-busy is set and clicks (and form submits) are ignored. Keeps the variant colour and focus; an href button renders as a button meanwhile." },
@@ -111,7 +120,7 @@ const rows = [
 		<DemoBlock
 			title="Through the router"
 			description="With vue-router installed, `to` renders an anchor with the resolved href and navigates without a page load. Middle-click and modifier-clicks still open a new tab."
-			:code="routed"
+			:code="routed" :react="routedReact"
 		>
 			<EcoButton variant="primary" to="/docs/actions/link" icon-end="arrow-right-line">See links</EcoButton>
 		</DemoBlock>
@@ -119,7 +128,7 @@ const rows = [
 		<DemoBlock
 			title="Current page"
 			description="The button for the route you are on carries aria-current=&quot;page&quot;, and a tertiary one shows it, so a row of them works as a topbar."
-			:code="topbar"
+			:code="topbar" :react="topbarReact"
 		>
 			<nav aria-label="Actions" style="display: flex; gap: 4px">
 				<EcoButton variant="tertiary" to="/docs/actions/button">Button</EcoButton>

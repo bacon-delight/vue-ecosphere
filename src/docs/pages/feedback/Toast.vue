@@ -85,8 +85,8 @@ const rows = [
 	{ name: "options.tone", type: '"success" | "warning" | "danger" | "info" | "accent"', default: '"accent"', description: "Maps to toast--*; accent has no modifier (progress). Each tone has a fixed icon." },
 	{ name: "options.action / onAction", type: "string / () => void", description: "One action link at most; clicking it runs onAction and dismisses." },
 	{ name: "options.duration", type: "number", default: "6000", description: "Auto-dismiss in ms. 0 keeps it until dismissed." },
-	{ name: "<EcoToaster>", type: "component", description: "The fixed bottom-left toasts stack, newest at the bottom. Mount once.", react: { description: "The fixed bottom-left toasts stack, newest at the bottom. Mount once; to is a CSS selector for the portal target (default body)." } },
-	{ name: "<EcoToast>", type: "component", description: "One toast: title, description, tone, icon?, action, dismissible, leaving; emits dismiss and action.", react: { description: "One toast: title, description (or children), tone, icon?, action (text, or a node that replaces the link), dismissible, leaving; onDismiss and onAction." } },
+	{ name: "<EcoToaster>", type: "component", description: "The fixed bottom-left toasts stack, newest at the bottom. Mount once. The stack is the polite live region that reads each toast out.", react: { description: "The fixed bottom-left toasts stack, newest at the bottom. Mount once; to is a CSS selector for the portal target (default body)." } },
+	{ name: "<EcoToast>", type: "component", description: "One toast: title, description, tone, icon?, action, dismissible, leaving, live (role=\"status\", default true; the toaster sets false); emits dismiss and action.", react: { description: "One toast: title, description (or children), tone, icon?, action (text, or a node that replaces the link), dismissible, leaving; onDismiss and onAction." } },
 ];
 </script>
 

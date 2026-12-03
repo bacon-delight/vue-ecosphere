@@ -4,17 +4,14 @@ import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
 
-<EcoMeter :value="94" state="ok" />
-<EcoMeter :value="61" state="warn" />
-<EcoMeter :value="28" state="bad" />`;
-const barsReact = `<EcoMeter value={82} />
-<EcoMeter value={94} state="ok" />
-<EcoMeter value={61} state="warn" />
-<EcoMeter value={28} state="bad" />`;
-const bars = `<EcoMeter :value="82" />
+const bars = `<EcoMeter :value="82" aria-label="Seats filled" />
 <EcoMeter :value="94" state="ok" aria-label="Fees cleared" />
 <EcoMeter :value="61" state="warn" aria-label="Papers set" />
 <EcoMeter :value="28" state="bad" aria-label="Rooms mapped" />`;
+const barsReact = `<EcoMeter value={82} aria-label="Seats filled" />
+<EcoMeter value={94} state="ok" aria-label="Fees cleared" />
+<EcoMeter value={61} state="warn" aria-label="Papers set" />
+<EcoMeter value={28} state="bad" aria-label="Rooms mapped" />`;
 
 const rings = `<EcoMeter form="ring" :value="91" label="Attendance" />
 <EcoMeter form="ring" :value="96" state="ok" label="Fees cleared" />
@@ -34,10 +31,10 @@ const row = `<div class="lbr">
 </div>`;
 const rowReact = `<div className="lbr">
   <span className="lbr__b">
-    <span className="lbr__n">Grade 9 · section D</span>
+    <span id="g9d" className="lbr__n">Grade 9 · section D</span>
     <span className="lbr__h">38 of 42 seats</span>
   </span>
-  <EcoMeter value={90} />
+  <EcoMeter value={90} aria-labelledby="g9d" />
 </div>`;
 
 const rows = [

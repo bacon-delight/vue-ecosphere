@@ -148,6 +148,13 @@ const gateCode = `<EcoDialog v-model:open="open" :closable="false" title="Before
     <EcoButton variant="primary" size="sm" :disabled="!agreed" @click="accept">Continue</EcoButton>
   </template>
 </EcoDialog>`;
+const gateCodeReact = `const [agreed, setAgreed] = useState(false);
+
+<EcoDialog open={open} onOpenChange={setOpen} closable={false} title="Before you continue"
+  subtitle="We keep a record of your choice. You can change the optional ones later in Privacy settings."
+  footer={<EcoButton variant="primary" size="sm" disabled={!agreed} onClick={accept}>Continue</EcoButton>}>
+  <EcoCheckbox checked={agreed} onChange={setAgreed}>I have read and agree to the Terms of service</EcoCheckbox>
+</EcoDialog>`;
 
 const rows = [
 	{ name: "v-model:open", type: "boolean", default: "false", description: "Shows dlg and dlgscrim (teleported to body). Escape, the × and the scrim close it; focus is trapped and returns to the opener; body scroll locks.", react: { description: "Shows dlg and dlgscrim (portalled to body). Escape, the × and the scrim close it; focus is trapped and returns to the opener; body scroll locks. Or defaultOpen, uncontrolled." } },
@@ -251,7 +258,7 @@ const rows = [
 		<DemoBlock
 			title="Must be answered"
 			description="closable false: no ×, and Escape and the scrim do nothing. Keep it for a step the app cannot continue without, and give the footer the one way on."
-			:code="gateCode"
+			:code="gateCode" :react="gateCodeReact"
 		>
 			<EcoButton @click="(gateOpen = true), (gateAgreed = false)">Show the consent step</EcoButton>
 			<EcoDialog
