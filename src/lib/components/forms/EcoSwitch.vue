@@ -75,6 +75,6 @@ function onClick(e: MouseEvent) {
 			><span><slot>{{ label }}</slot></span
 			><span :id="hintId" class="switch__h"><slot name="hint">{{ hint }}</slot></span></span
 		>
-		<span v-else-if="label || $slots.default" class="switch__b"><slot>{{ label }}</slot></span>
+		<span v-else-if="label || $slots.default" class="switch__b"><span><slot>{{ label }}</slot></span></span>
 	</label>
 </template>
