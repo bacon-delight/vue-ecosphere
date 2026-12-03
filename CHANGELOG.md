@@ -26,6 +26,11 @@
   passed by the app: it is merged after the field's own hint or error id instead of being replaced (or
   dropped when the field had neither).
 - `EcoTimeline` (trail): a stage status shows its badge dot by default, as its `EcoDataBadge` type documents and every other data component does. `dot: false` still hides it.
+- `EcoTabs`: a tab item takes `to`, a vue-router destination. With vue-router installed the tab renders
+  through RouterLink (resolved `href`, client-side navigation, modifier-clicks left to the browser,
+  server-rendered href) and is current while its route is active, including a nested view below it;
+  an empty-path "overview" tab is not current while a sibling's route is. A string `to` falls back to
+  a plain link without the router.
 
 ## 1.1.0 — 2026-12-03
 

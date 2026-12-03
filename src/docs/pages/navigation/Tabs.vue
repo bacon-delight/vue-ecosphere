@@ -35,6 +35,20 @@ const record: EcoTabItem[] = [
 ];
 const recordTab = ref("summary");
 
+const routedTabs: EcoTabItem[] = [
+	{ key: "tabs", label: "Tabs", to: "/docs/navigation/tabs" },
+	{ key: "pagination", label: "Pagination", to: "/docs/navigation/pagination" },
+	{ key: "disclosure", label: "Disclosure", to: "/docs/navigation/disclosure" },
+];
+
+const routedCode = `<!-- Each tab is a RouterLink: no page load, and the tab of the current route is current -->
+<EcoTabs size="page" label="Account" :items="[
+  { key: 'summary', label: 'Summary', to: { name: 'account-summary', params: { id } } },
+  { key: 'vehicles', label: 'Vehicles', to: { name: 'account-vehicles', params: { id } } },
+  { key: 'billing', label: 'Billing', to: { name: 'account-billing', params: { id } } },
+]" />
+<div class="tabpanel"><RouterView /></div>`;
+
 const pageCode = `<script setup lang="ts">
 const view = ref("open");
 const views = [
@@ -198,6 +212,15 @@ const rows = [
 					<template #panel-billing><p class="body-sm" style="margin: 0">Invoiced monthly in USD.</p></template>
 				</EcoTabs>
 			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Through the router"
+			description="With vue-router installed, give every tab a `to`: each renders an anchor with the resolved href and navigates without a page load, and the tab of the current route is current, through back and forward too. Modifier-clicks still open a new tab. Render the view with RouterView under the row."
+			:code="routedCode"
+			column
+		>
+			<EcoTabs :items="routedTabs" size="page" label="Navigation components" />
 		</DemoBlock>
 
 		<PropsTable :rows="rows" />
