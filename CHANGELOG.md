@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `EcoCheckbox` and `EcoSwitch`: a label passed in the default slot without a hint is wrapped in a
+  `<span>`, as it already was with a hint. The body is a flex column (label over hint), so before,
+  every inline child became a line of its own: "I agree to the" / "Terms" / "and" / "Privacy Policy".
+
 ## 1.2.0 — 2026-12-03
 
 Fixes and additions found while moving the Logiforma apps onto Ecosphere.
