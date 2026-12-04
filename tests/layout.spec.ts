@@ -59,9 +59,11 @@ describe("EcoAppShell", () => {
 		expect(d.findAll("main")).toHaveLength(1);
 	});
 
-	it("keeps the static topbar by default and puts #user at its end", () => {
+	it("floats the inset topbar by default, keeps static on request, and puts #user at its end", () => {
 		const w = mount(EcoAppShell, { slots: { user: '<button class="avatar">AJ</button>' } });
-		expect(w.find(".topbar").classes()).toEqual(["topbar"]);
+		expect(w.find(".topbar").classes()).toEqual(["topbar", "topbar--inset"]);
+		const s = mount(EcoAppShell, { props: { topbarStyle: "static" } });
+		expect(s.find(".topbar").classes()).toEqual(["topbar"]);
 		expect(w.find(".topbar .avatar").exists()).toBe(true);
 		expect(w.find(".sidebar__me").exists()).toBe(false);
 	});

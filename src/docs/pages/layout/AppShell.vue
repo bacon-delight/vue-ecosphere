@@ -8,16 +8,17 @@ import PropsTable from "../../components/PropsTable.vue";
 /** The demo shell stays expanded: the rail is body-scoped and would collapse this site's sidebar too. */
 const railTried = ref(false);
 const style = ref<"static" | "inset" | "island" | "none">("inset");
-const autoHide = ref(true);
+const autoHide = ref(false);
 const styleOptions = [
-	{ label: "Static", value: "static" as const },
 	{ label: "Inset", value: "inset" as const },
 	{ label: "Island", value: "island" as const },
+	{ label: "Static", value: "static" as const },
 	{ label: "None", value: "none" as const },
 ];
 const demoRows = Array.from({ length: 14 }, (_, i) => `Request ${1040 + i}`);
-const floatCode = `<!-- static (default) | inset | island | none -->
-<EcoAppShell topbar-style="island" topbar-auto-hide where="Requests">
+const floatCode = `<!-- inset (default, recommended) | island | static | none -->
+<!-- auto-hide only where a page needs the room: here, routes with meta.autoHide -->
+<EcoAppShell topbar-style="inset" :topbar-auto-hide="!!route.meta.autoHide" where="Requests">
   <template #nav>…</template>
   <template #topbar-end>
     <button class="iconbtn" type="button" aria-label="Notifications"><i class="ri-notification-3-line"></i></button>
@@ -28,10 +29,11 @@ const floatCode = `<!-- static (default) | inset | island | none -->
   </template>
   <RouterView />
 </EcoAppShell>`;
-const floatReact = `{/* "static" (default) | "inset" | "island" | "none" */}
+const floatReact = `{/* "inset" (default, recommended) | "island" | "static" | "none" */}
+{/* auto-hide only where a page needs the room: here, routes whose handle asks for it */}
 <EcoAppShell
-  topbarStyle="island"
-  topbarAutoHide
+  topbarStyle="inset"
+  topbarAutoHide={matches.some((m) => m.handle?.autoHide)}
   where="Requests"
   nav={…}
   topbarEnd={<button className="iconbtn" type="button" aria-label="Notifications"><i className="ri-notification-3-line"></i></button>}
@@ -129,8 +131,8 @@ const shellRows = [
 	{ name: "v-model:open", type: "boolean", default: "false", description: "The off-canvas drawer below 1024px. Escape, the scrim and following a link close it." },
 	{ name: "sidebarLabel / navLabel", type: "string", default: '"Main" / "Primary"', description: "Accessible names of the sidebar landmark and the navigation." },
 	{ name: "contentTag", type: '"main" | "div"', default: '"main"', description: "Element of the work area. `main` is the screen's main landmark; use `div` only when the slot renders its own `<main>`." },
-	{ name: "topbarStyle", type: '"static" | "inset" | "island" | "none"', default: '"static"', description: "static: the in-flow frosted bar. inset: sticky, transparent at rest, lifts into a floating glass bar once the page scrolls (a lit hairline, no shadow). island: the same, as a centred glass capsule. none: no topbar on desktop; #user moves to the sidebar foot beside the rail button, and below 1024px a slim bar keeps the burger." },
-	{ name: "topbarAutoHide", type: "boolean", default: "false", description: "With inset or island: slide the bar away while scrolling down, bring it back on any scroll up. It stays while focus is inside it." },
+	{ name: "topbarStyle", type: '"inset" | "island" | "static" | "none"', default: '"inset"', description: "inset (recommended): sticky, transparent at rest, lifts into a floating glass bar once the page scrolls (a lit hairline, no shadow). island: the same, as a centred glass capsule. static: the older in-flow frosted bar. none: no topbar on desktop; #user moves to the sidebar foot beside the rail button, and below 1024px a slim bar keeps the burger." },
+	{ name: "topbarAutoHide", type: "boolean", default: "false", description: "With inset or island: slide the bar away while scrolling down, bring it back on any scroll up. It stays while focus is inside it. Turn it on for the pages that need the room (long reading, long forms), not app-wide: bind it to the route, as in :topbar-auto-hide=\"!!route.meta.autoHide\"." },
 	{ name: "scroller", type: "HTMLElement | string | null", default: "null", description: "The element that scrolls (or a selector), for the floating topbar to follow. Omit for the document." },
 	{ name: "#user", type: "slot", description: "The signed-in user (avatar, account menu): after #topbar-end, or in the sidebar foot with topbarStyle none.", react: { name: "user", type: "ReactNode" } },
 	{ name: "#brand", type: "slot", description: "Replace the lockup with your own mark.", react: { name: "lockup", type: "ReactNode" } },
@@ -156,7 +158,7 @@ const itemRows = [
 	<DocPage
 		group="Layout"
 		title="App shell"
-		summary="Fixed sidebar, topbar and work area: the frame every Ecosphere screen sits in."
+		summary="Fixed sidebar, floating glass topbar and work area: the frame every Ecosphere screen sits in."
 		:components="['EcoAppShell', 'EcoNavItem', 'EcoNavSection']"
 	>
 		<DemoBlock
@@ -211,7 +213,7 @@ const itemRows = [
 
 		<DemoBlock
 			title="Topbar styles"
-			description="Pick how the topbar behaves. Inset and island stay transparent at rest and lift into frosted glass as the work area scrolls, with a lit hairline in place of a shadow; auto-hide slides the bar away while you read down and brings it back as soon as you scroll up. None drops the topbar and puts the user beside the sidebar's collapse button. Scroll inside the frame."
+			description="Inset is the default and the recommended topbar. Inset and island stay transparent at rest and lift into frosted glass as the work area scrolls, with a lit hairline in place of a shadow; auto-hide slides the bar away while you read down and brings it back as soon as you scroll up. None drops the topbar and puts the user beside the sidebar's collapse button. Use auto-hide on the pages that need the room, such as long reading or long forms, rather than everywhere. Scroll inside the frame."
 			:code="floatCode"
 			:react="floatReact"
 			flush

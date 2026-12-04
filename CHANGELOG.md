@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.0 — 2026-12-04
+
+### Changed
+
+- **The floating glass topbar is the default.** `EcoAppShell`'s `topbarStyle` now defaults to
+  `inset`: the topbar sticks to the top, stays transparent at rest and lifts into frosted glass once
+  the page scrolls. It keeps the 64px height, so offsets written against `--topbar-h` still line up.
+  Pass `topbar-style="static"` for the previous in-flow bar.
+- Docs: `inset` is the recommended topbar. Turn on `topbarAutoHide` only for the pages that need the
+  room, such as long reading or long forms, for example from the route's meta.
+
 ## 1.4.0 — 2026-12-04
 
 ### Added
