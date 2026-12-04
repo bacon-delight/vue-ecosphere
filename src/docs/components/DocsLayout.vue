@@ -29,6 +29,7 @@ const fw = computed(() => FRAMEWORKS.find((f) => f.value === framework.value) ??
 		v-model:rail="rail"
 		v-model:open="navOpen"
 		class="docs-main"
+		topbar-style="inset"
 		sidebar-label="Documentation"
 		nav-label="Pages"
 	>
@@ -77,7 +78,7 @@ const fw = computed(() => FRAMEWORKS.find((f) => f.value === framework.value) ??
 			</a>
 		</template>
 
-		<div class="docs-work">
+		<div class="page docs-work">
 			<RouterView />
 		</div>
 	</EcoAppShell>

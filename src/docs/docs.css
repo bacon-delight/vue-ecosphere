@@ -2,9 +2,8 @@
 #app { min-height: 100vh; }
 
 .docs-main { min-height: 100vh; }
-/* Scoped to the site's own frame (direct children), so the AppShell demo keeps the system's values. */
-.docs-main > .topbar { position: sticky; top: 0; }
-.docs-work { padding: 40px var(--page-x) 96px 0; max-width: 1080px; }
+/* The site's own topbar is the floating glass one (topbar-style="inset"), sticky by itself. */
+.page.docs-work { padding: 40px var(--page-x) 96px 0; max-width: 1080px; }
 
 #app > .sidebar { overflow-y: auto; }
 #app > .sidebar .nav-item { height: 32px; font-size: 13.5px; }
