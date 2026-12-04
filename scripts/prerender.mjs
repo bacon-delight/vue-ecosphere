@@ -233,6 +233,13 @@ const searchIndex = [];
 					"A read-only Model Context Protocol server with the Ecosphere component APIs for Vue and React, design tokens, design rules, setup and Ant Design migration. Hosted at https://mcp.ecosphere.dev/mcp, or run locally with npx -y ecosphere-mcp.",
 				url: `${SITE}/docs/guide/ai-agents`,
 				downloadUrl: LINKS.mcp,
+				sameAs: [
+					LINKS.mcp,
+					"https://www.npmjs.com/package/ecosphere-mcp",
+					"https://glama.ai/mcp/servers/bacon-delight/ecosphere-mcp",
+					"https://mcpservers.org/servers/bacon-delight/ecosphere-mcp",
+					"https://mcptry.com/servers/io.github.bacon-delight/ecosphere",
+				],
 				offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 				author: organization,
 			},
@@ -339,7 +346,7 @@ const intro = [
 	'- Install: `npm install vue-ecosphere`, then `app.use(Ecosphere)` and `import "vue-ecosphere/styles.css"`; or `npm install react-ecosphere`, then `import "react-ecosphere/styles.css"`.',
 	"- Components are named `Eco*` (EcoButton, EcoDataTable, EcoDialog…). Use the tokens (CSS custom properties) for colour, type and spacing; don't hard-code them.",
 	`- The Ecosphere skill gives coding agents the API of the current release: ${LINKS.skill} (Claude Code: \`/plugin marketplace add bacon-delight/ecosphere-skill\`; Codex, Gemini CLI and the skills CLI: ${SITE}/docs/guide/ai-agents).`,
-	`- The Ecosphere MCP server has the same references as tools (search_components, get_component, get_tokens, get_design_rules…): ${LINKS.mcpUrl} (Streamable HTTP, no auth) or \`npx -y ecosphere-mcp\` (stdio). Source: ${LINKS.mcp}`,
+	`- The Ecosphere MCP server has the same references as tools (search_components, get_component, get_tokens, get_design_rules…): ${LINKS.mcpUrl} (Streamable HTTP, no auth) or \`npx -y ecosphere-mcp\` (stdio). It is in the official MCP Registry as \`io.github.bacon-delight/ecosphere\`. Source: ${LINKS.mcp}`,
 	`- Source: ${LINKS.vue} and ${LINKS.react}. Everything in one file: ${SITE}/llms-full.txt`,
 ].join("\n");
 

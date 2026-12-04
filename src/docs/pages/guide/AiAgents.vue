@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import DocPage from "../../components/DocPage.vue";
-import { EcoButton } from "vue-ecosphere";
+import { EcoButton, EcoLink } from "vue-ecosphere";
 
 const REPO = "https://github.com/bacon-delight/ecosphere-skill";
 const AGENSI = "https://www.agensi.io/skills/ecosphere-build-vue-react-ui-with-a-design-system";
@@ -13,6 +13,14 @@ const geminiCommand = `gemini extensions install https://github.com/bacon-deligh
 const skillsCommand = `npx skills add bacon-delight/ecosphere-skill`;
 const MCP_URL = "https://mcp.ecosphere.dev/mcp";
 const MCP_REPO = "https://github.com/bacon-delight/ecosphere-mcp";
+const MCP_REGISTRY_NAME = "io.github.bacon-delight/ecosphere";
+const mcpListings = [
+	["MCP Registry", `https://registry.modelcontextprotocol.io/v0/servers?search=${MCP_REGISTRY_NAME}`],
+	["npm", "https://www.npmjs.com/package/ecosphere-mcp"],
+	["Glama", "https://glama.ai/mcp/servers/bacon-delight/ecosphere-mcp"],
+	["mcpservers.org", "https://mcpservers.org/servers/bacon-delight/ecosphere-mcp"],
+	["mcptry", "https://mcptry.com/servers/io.github.bacon-delight/ecosphere"],
+];
 const mcpClaudeCommand = `claude mcp add --transport http ecosphere ${MCP_URL}`;
 const mcpJson = `{
   "mcpServers": {
@@ -163,6 +171,13 @@ async function copy(key: keyof typeof commands) {
 				<li v-for="[name, what] in mcpTools" :key="name"><code class="doc-code-inline">{{ name }}</code>: {{ what }}</li>
 			</ul>
 			<EcoButton size="sm" icon="github-line" :href="`${MCP_REPO}#install`">Setup for every client</EcoButton>
+			<p class="body demo__d" style="margin-top: 16px">
+				It is in the official MCP Registry as <code class="doc-code-inline">{{ MCP_REGISTRY_NAME }}</code>, so clients
+				that browse the registry can find and add it. Find it on:
+			</p>
+			<ul class="body" style="padding-left: 18px; margin: 0">
+				<li v-for="[name, href] in mcpListings" :key="name"><EcoLink :href="href">{{ name }}</EcoLink></li>
+			</ul>
 		</section>
 
 		<section class="demo">
