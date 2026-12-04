@@ -13,3 +13,14 @@ describe("work area gutters", () => {
 		expect(rule(".page")).toMatch(/padding:22px var\(--page-x\) 64px 0/);
 	});
 });
+
+describe("topbar styles", () => {
+	it("floats inset and island bars as glass without a drop shadow, and spaces free-form work", () => {
+		expect(rule(".topbar--inset,.topbar--island")).toContain("position:sticky");
+		const lifted = rule(".topbar--inset.is-lifted::before,.topbar--island.is-lifted::before");
+		expect(lifted).toContain("backdrop-filter:blur(18px)");
+		expect(lifted).toContain("box-shadow:inset 0 1px 0");
+		expect(rule(".topbar--none")).toContain("display:none");
+		expect(css).toMatch(/\.work:not\(:has\(> :is\(\.work__top,\.split,\.listpane,\.page,\.mast\)\)\)\{padding-top:22px/);
+	});
+});

@@ -58,6 +58,54 @@ describe("EcoAppShell", () => {
 		expect(d.find("div.work").exists()).toBe(true);
 		expect(d.findAll("main")).toHaveLength(1);
 	});
+
+	it("keeps the static topbar by default and puts #user at its end", () => {
+		const w = mount(EcoAppShell, { slots: { user: '<button class="avatar">AJ</button>' } });
+		expect(w.find(".topbar").classes()).toEqual(["topbar"]);
+		expect(w.find(".topbar .avatar").exists()).toBe(true);
+		expect(w.find(".sidebar__me").exists()).toBe(false);
+	});
+
+	it("lifts a floating topbar once the page scrolls, and auto-hides it while scrolling down", async () => {
+		const raf = window.requestAnimationFrame;
+		window.requestAnimationFrame = ((cb: FrameRequestCallback) => (cb(0), 0)) as typeof raf;
+		const scroller = document.createElement("div");
+		document.body.appendChild(scroller);
+		const w = mount(EcoAppShell, { attachTo: document.body, props: { topbarStyle: "island", topbarAutoHide: true, scroller } });
+		const bar = () => w.find(".topbar").classes();
+		expect(bar()).toContain("topbar--island");
+		expect(bar()).not.toContain("is-lifted");
+		const scrollTo = async (y: number) => {
+			scroller.scrollTop = y;
+			scroller.dispatchEvent(new Event("scroll"));
+			await w.vm.$nextTick();
+		};
+		await scrollTo(40);
+		expect(bar()).toContain("is-lifted");
+		expect(bar()).not.toContain("is-hidden");
+		await scrollTo(400);
+		expect(bar()).toContain("is-hidden");
+		await scrollTo(380);
+		expect(bar()).not.toContain("is-hidden");
+		await w.setProps({ topbarAutoHide: false });
+		await scrollTo(900);
+		expect(bar()).not.toContain("is-hidden");
+		await scrollTo(0);
+		expect(bar()).not.toContain("is-lifted");
+		w.unmount();
+		scroller.remove();
+		window.requestAnimationFrame = raf;
+	});
+
+	it("with topbarStyle none moves #user into the sidebar foot beside the rail button", () => {
+		const w = mount(EcoAppShell, { props: { topbarStyle: "none" }, slots: { user: '<button class="avatar">AJ</button>' } });
+		expect(w.find(".topbar").classes()).toContain("topbar--none");
+		expect(w.find(".topbar .avatar").exists()).toBe(false);
+		expect(w.find(".sidebar__me .sidebar__user .avatar").exists()).toBe(true);
+		expect(w.find(".sidebar__me + .railbtn").exists()).toBe(false);
+		expect(w.findAll(".railbtn")).toHaveLength(1);
+		expect(w.find(".sidebar__me .railbtn").exists()).toBe(true);
+	});
 });
 
 describe("EcoNavItem", () => {

@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.4.0 — 2026-12-04
+
+### Added
+
+- **Floating glass topbar.** `EcoAppShell` takes `topbarStyle`: `static` (the default, unchanged),
+  `inset` or `island`. Inset and island stick to the top, transparent at rest, and lift into frosted
+  glass once the page scrolls: a bar inset from the edges, or a centred capsule. A lit hairline
+  replaces the shadow, and the bar's own box never changes size, so nothing below it moves.
+- `topbarAutoHide`: a floating topbar slides away while you scroll down and comes back on any scroll
+  up. It stays while focus is inside it, and `prefers-reduced-motion` turns off the transitions.
+- `scroller`: the element (or selector) the floating topbar follows when the page scrolls inside a
+  container instead of the document.
+- **App shell without a topbar.** `topbarStyle="none"` drops the topbar on desktop and puts the new
+  `#user` slot in the sidebar foot, beside the collapse button (stacked above it in the rail).
+  Below 1024px a slim bar keeps the burger.
+- `#user` slot: the signed-in user (avatar, account menu). It renders after `#topbar-end`, or in
+  the sidebar with `topbarStyle="none"`.
+
+### Fixed
+
+- Free-form screens no longer sit against the topbar. A work area whose content has no
+  `.work__top`, `.split`, `.listpane`, `.page` or `.mast` of its own now gets the page's top, right
+  and bottom spacing itself. Before, a screen dropped straight into the shell started flush under
+  the topbar with no right gutter.
+
 ## 1.3.0 — 2026-12-04
 
 ### Added

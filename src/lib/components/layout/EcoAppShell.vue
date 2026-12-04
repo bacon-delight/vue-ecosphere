@@ -5,8 +5,15 @@
  * the product name with its qualifier muted. Collapsing to the rail is a layout state
  * (`data-rail` on `body`), not a theme. Below 1024px the sidebar becomes an off-canvas
  * drawer opened from the topbar burger.
+ *
+ * The topbar has four styles. `static` is the in-flow bar with a frosted veil. `inset` and
+ * `island` stick to the top: transparent at rest, they lift into a floating glass bar (or a
+ * centred glass capsule) once the page scrolls, with a lit hairline instead of a shadow.
+ * `topbarAutoHide` slides a floating bar away while you scroll down and brings it back the
+ * moment you scroll up. `none` drops the topbar on desktop: the `#user` slot moves to the
+ * sidebar foot, beside the rail button (below 1024px a slim bar keeps the burger).
  */
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from "vue";
 import EcoIcon from "../general/EcoIcon.vue";
 import { useEcoId } from "../../composables/useEcoId";
 
@@ -32,9 +39,33 @@ const props = withDefaults(
 		 * when the default slot renders its own `<main>`, so there is never more than one.
 		 */
 		contentTag?: "main" | "div";
+		/**
+		 * Topbar style: `static` (in flow, frosted), `inset` (lifts into a floating glass bar on
+		 * scroll), `island` (lifts into a centred glass capsule) or `none` (no topbar on desktop;
+		 * the `#user` slot sits in the sidebar foot).
+		 */
+		topbarStyle?: "static" | "inset" | "island" | "none";
+		/** With `inset` or `island`: hide the bar while scrolling down, show it on any scroll up. */
+		topbarAutoHide?: boolean;
+		/**
+		 * The element that scrolls, or a CSS selector for it, for the floating topbar to follow.
+		 * Omit for the document.
+		 */
+		scroller?: HTMLElement | string | null;
 	}>(),
-	{ brand: "Ecosphere", sidebarLabel: "Main", navLabel: "Primary", contentTag: "main" },
+	{
+		brand: "Ecosphere",
+		sidebarLabel: "Main",
+		navLabel: "Primary",
+		contentTag: "main",
+		topbarStyle: "static",
+		topbarAutoHide: false,
+		scroller: null,
+	},
 );
+
+/** `#user`: the signed-in user (avatar, account menu): end of the topbar, or the sidebar foot with `topbarStyle="none"`. */
+const slots = useSlots();
 
 /** Collapsed to the rail. Mirrored onto `document.body` as `data-rail`. */
 const rail = defineModel<boolean>("rail", { default: false });
@@ -94,7 +125,70 @@ function onNavClick(e: MouseEvent) {
 	if (open.value && (e.target as HTMLElement | null)?.closest("a")) close();
 }
 
+/* Floating topbar: lifted once the page leaves the top; hidden while scrolling down. */
+const floating = computed(() => props.topbarStyle === "inset" || props.topbarStyle === "island");
+const lifted = ref(false);
+const hidden = ref(false);
+let target: HTMLElement | Window | null = null;
+let lastY = 0;
+let frame = 0;
+
+function scrollY(): number {
+	if (!target) return 0;
+	return target instanceof Window ? target.scrollY : target.scrollTop;
+}
+
+function onScrollFrame() {
+	frame = 0;
+	const y = scrollY();
+	const dy = y - lastY;
+	lifted.value = y > 8;
+	if (!props.topbarAutoHide || y <= 8) hidden.value = false;
+	else if (dy > 6 && y > 160) hidden.value = true;
+	else if (dy < -4) hidden.value = false;
+	lastY = y;
+}
+
+function onScroll() {
+	if (!frame) frame = requestAnimationFrame(onScrollFrame);
+}
+
+function detachScroll() {
+	target?.removeEventListener("scroll", onScroll);
+	target = null;
+	if (frame) cancelAnimationFrame(frame);
+	frame = 0;
+}
+
+function attachScroll() {
+	detachScroll();
+	lifted.value = false;
+	hidden.value = false;
+	if (typeof window === "undefined" || !floating.value) return;
+	const custom = typeof props.scroller === "string" ? document.querySelector<HTMLElement>(props.scroller) : props.scroller;
+	target = custom ?? window;
+	target.addEventListener("scroll", onScroll, { passive: true });
+	lastY = scrollY();
+	lifted.value = lastY > 8;
+}
+
+onMounted(attachScroll);
+watch(() => [props.topbarStyle, props.scroller], attachScroll);
+watch(
+	() => props.topbarAutoHide,
+	(on) => {
+		if (!on) hidden.value = false;
+	},
+);
+
+const topbarClass = computed(() => ({
+	[`topbar--${props.topbarStyle}`]: props.topbarStyle !== "static",
+	"is-lifted": floating.value && lifted.value,
+	"is-hidden": floating.value && hidden.value,
+}));
+
 onBeforeUnmount(() => {
+	detachScroll();
 	if (typeof document === "undefined") return;
 	document.removeEventListener("keydown", onKey);
 	if (ownsRail) document.body.removeAttribute("data-rail");
@@ -123,7 +217,22 @@ onBeforeUnmount(() => {
 		<div class="sidebar__spacer"></div>
 		<div class="sidebar__foot">
 			<slot name="sidebar-foot" />
+			<div v-if="topbarStyle === 'none' && slots.user" class="sidebar__me">
+				<div class="sidebar__user"><slot name="user" /></div>
+				<button
+					class="railbtn"
+					type="button"
+					:data-tip="railLabel"
+					:aria-label="railLabel"
+					:aria-expanded="!rail"
+					:aria-controls="sidebarId"
+					@click="rail = !rail"
+				>
+					<EcoIcon name="arrow-left-s-line" />
+				</button>
+			</div>
 			<button
+				v-else
 				class="railbtn"
 				type="button"
 				:data-tip="railLabel"
@@ -138,7 +247,7 @@ onBeforeUnmount(() => {
 	</aside>
 	<div class="scrim" :class="{ 'is-open': open }" aria-hidden="true" @click="close"></div>
 	<div class="main" v-bind="$attrs">
-		<header class="topbar">
+		<header class="topbar" :class="topbarClass">
 			<button
 				ref="burgerEl"
 				class="iconbtn topbar__burger"
@@ -154,6 +263,7 @@ onBeforeUnmount(() => {
 				<p class="topbar__where">{{ where }}</p>
 			</slot>
 			<slot name="topbar-end" />
+			<slot v-if="topbarStyle !== 'none'" name="user" />
 		</header>
 		<component :is="contentTag" class="work">
 			<slot />

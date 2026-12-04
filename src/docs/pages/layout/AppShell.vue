@@ -1,12 +1,44 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { EcoAppShell, EcoNavItem, EcoNavSection, EcoButton } from "vue-ecosphere";
+import { EcoAppShell, EcoNavItem, EcoNavSection, EcoButton, EcoPageHeader, EcoSegmented, EcoSwitch } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
 
 /** The demo shell stays expanded: the rail is body-scoped and would collapse this site's sidebar too. */
 const railTried = ref(false);
+const style = ref<"static" | "inset" | "island" | "none">("inset");
+const autoHide = ref(true);
+const styleOptions = [
+	{ label: "Static", value: "static" as const },
+	{ label: "Inset", value: "inset" as const },
+	{ label: "Island", value: "island" as const },
+	{ label: "None", value: "none" as const },
+];
+const demoRows = Array.from({ length: 14 }, (_, i) => `Request ${1040 + i}`);
+const floatCode = `<!-- static (default) | inset | island | none -->
+<EcoAppShell topbar-style="island" topbar-auto-hide where="Requests">
+  <template #nav>…</template>
+  <template #topbar-end>
+    <button class="iconbtn" type="button" aria-label="Notifications"><i class="ri-notification-3-line"></i></button>
+  </template>
+  <!-- the signed-in user: end of the topbar, or the sidebar foot with topbar-style="none" -->
+  <template #user>
+    <button class="avatar avatar--sm" type="button" aria-label="Account, Alex Jordan">AJ</button>
+  </template>
+  <RouterView />
+</EcoAppShell>`;
+const floatReact = `{/* "static" (default) | "inset" | "island" | "none" */}
+<EcoAppShell
+  topbarStyle="island"
+  topbarAutoHide
+  where="Requests"
+  nav={…}
+  topbarEnd={<button className="iconbtn" type="button" aria-label="Notifications"><i className="ri-notification-3-line"></i></button>}
+  user={<button className="avatar avatar--sm" type="button" aria-label="Account, Alex Jordan">AJ</button>}
+>
+  <Outlet />
+</EcoAppShell>`;
 const open = ref(false);
 const current = ref("Requests");
 
@@ -97,11 +129,15 @@ const shellRows = [
 	{ name: "v-model:open", type: "boolean", default: "false", description: "The off-canvas drawer below 1024px. Escape, the scrim and following a link close it." },
 	{ name: "sidebarLabel / navLabel", type: "string", default: '"Main" / "Primary"', description: "Accessible names of the sidebar landmark and the navigation." },
 	{ name: "contentTag", type: '"main" | "div"', default: '"main"', description: "Element of the work area. `main` is the screen's main landmark; use `div` only when the slot renders its own `<main>`." },
+	{ name: "topbarStyle", type: '"static" | "inset" | "island" | "none"', default: '"static"', description: "static: the in-flow frosted bar. inset: sticky, transparent at rest, lifts into a floating glass bar once the page scrolls (a lit hairline, no shadow). island: the same, as a centred glass capsule. none: no topbar on desktop; #user moves to the sidebar foot beside the rail button, and below 1024px a slim bar keeps the burger." },
+	{ name: "topbarAutoHide", type: "boolean", default: "false", description: "With inset or island: slide the bar away while scrolling down, bring it back on any scroll up. It stays while focus is inside it." },
+	{ name: "scroller", type: "HTMLElement | string | null", default: "null", description: "The element that scrolls (or a selector), for the floating topbar to follow. Omit for the document." },
+	{ name: "#user", type: "slot", description: "The signed-in user (avatar, account menu): after #topbar-end, or in the sidebar foot with topbarStyle none.", react: { name: "user", type: "ReactNode" } },
 	{ name: "#brand", type: "slot", description: "Replace the lockup with your own mark.", react: { name: "lockup", type: "ReactNode" } },
 	{ name: "#nav", type: "slot", description: "EcoNavSection and EcoNavItem children.", react: { name: "nav", type: "ReactNode" } },
 	{ name: "#sidebar-foot", type: "slot", description: "Content in the sidebar foot, before the rail button.", react: { name: "sidebarFoot", type: "ReactNode" } },
 	{ name: "#topbar / #topbar-end", type: "slot", description: "Replace topbar__where; controls at the end of the topbar (notifications, account).", react: { name: "topbar / topbarEnd", type: "ReactNode" } },
-	{ name: "default", type: "slot", description: "The work area: capped at --content-max, with the --page-x gutter on its left. Its content brings the right gutter: .work__top and .listpane carry it, and a free-form screen goes in a .page.", react: { name: "children", type: "ReactNode" } },
+	{ name: "default", type: "slot", description: "The work area: capped at --content-max, with the --page-x gutter on its left. .work__top, .split, .listpane and .page bring their own spacing; anything else gets the page's top, right and bottom spacing from the work area itself.", react: { name: "children", type: "ReactNode" } },
 ];
 
 const itemRows = [
@@ -169,6 +205,54 @@ const itemRows = [
 					<p v-if="railTried" class="caption" style="margin: 16px 0 0; color: var(--text-secondary)">
 						The rail is body-scoped, so this demo does not collapse. Use the button at the foot of this site's sidebar to see it.
 					</p>
+				</EcoAppShell>
+			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Topbar styles"
+			description="Pick how the topbar behaves. Inset and island stay transparent at rest and lift into frosted glass as the work area scrolls, with a lit hairline in place of a shadow; auto-hide slides the bar away while you read down and brings it back as soon as you scroll up. None drops the topbar and puts the user beside the sidebar's collapse button. Scroll inside the frame."
+			:code="floatCode"
+			:react="floatReact"
+			flush
+		>
+			<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--border)">
+				<EcoSegmented v-model="style" :options="styleOptions" label="Topbar style" />
+				<EcoSwitch v-model="autoHide" label="Auto-hide" :disabled="style !== 'inset' && style !== 'island'" />
+			</div>
+			<div style="transform: translateZ(0); height: 520px; overflow: hidden; width: 100%; background: var(--app-canvas)">
+				<EcoAppShell
+					:rail="false"
+					brand="Ecosphere"
+					brand-suffix="Campus"
+					where="Requests"
+					:topbar-style="style"
+					:topbar-auto-hide="autoHide"
+					scroller=".topbar-demo"
+					class="topbar-demo"
+					style="overflow-y: auto"
+				>
+					<template #nav>
+						<EcoNavSection>Work</EcoNavSection>
+						<EcoNavItem icon="layout-grid-line" label="Dashboard" href="#" @click.prevent />
+						<EcoNavItem icon="mail-line" label="Requests" href="#" active :count="4" @click.prevent />
+					</template>
+					<template #topbar-end>
+						<button class="iconbtn" type="button" data-tip="Notifications" aria-label="Notifications">
+							<i class="ri-notification-3-line" aria-hidden="true"></i>
+						</button>
+					</template>
+					<template #user>
+						<button class="avatar avatar--sm" type="button" aria-label="Account, Alex Jordan">AJ</button>
+						<span v-if="style === 'none'" class="caption" style="color: var(--text-secondary)">Alex Jordan</span>
+					</template>
+					<EcoPageHeader eyebrow="Operations" title="Requests" description="Everything waiting on an owner." />
+					<div class="card" style="margin-top: 20px; padding: 0">
+						<div v-for="(r, i) in demoRows" :key="r" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border)">
+							<span :style="{ width: '28px', height: '28px', borderRadius: '8px', background: `var(--p${(i % 5) + 1})` }"></span>
+							<span>{{ r }}</span>
+						</div>
+					</div>
 				</EcoAppShell>
 			</div>
 		</DemoBlock>
