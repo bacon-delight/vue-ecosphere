@@ -73,7 +73,7 @@ const fw = computed(() => FRAMEWORKS.find((f) => f.value === framework.value) ??
 			<a class="iconbtn" :href="fw.repo" :aria-label="`${fw.pkg} on GitHub`">
 				<i class="ri-github-line" aria-hidden="true"></i>
 			</a>
-			<a class="iconbtn" :href="`https://www.npmjs.com/package/${fw.pkg}`" :aria-label="`${fw.pkg} on npm`">
+			<a class="iconbtn docs-npm" :href="`https://www.npmjs.com/package/${fw.pkg}`" :aria-label="`${fw.pkg} on npm`">
 				<i class="ri-npmjs-line" aria-hidden="true"></i>
 			</a>
 		</template>

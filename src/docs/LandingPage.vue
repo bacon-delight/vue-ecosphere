@@ -132,7 +132,7 @@ async function copy(key: string, text: string) {
    with the page gutter on the right, as the logo does on the left. */
 .landing__nav { margin-right: -6px; flex: 0 0 auto; align-items: center; }
 .landing__top { gap: 16px; }
-.landing__top .brand { flex: 0 1 auto; }
+.landing__top .brand { flex: 0 1 auto; min-width: 0; }
 /* Narrow screens: the wordmark and four links cannot share one row, so shed in steps. */
 @media (max-width: 720px) {
 	.landing__top { padding-left: 20px; padding-right: 20px; }
@@ -142,6 +142,16 @@ async function copy(key: string, text: string) {
 }
 @media (max-width: 560px) {
 	.landing__nav-wide { display: none; }
+}
+/* Phones: the bird alone stands for the brand (the name stays for screen readers), so the links
+   never run into it. */
+@media (max-width: 480px) {
+	.landing__top .brand { min-width: 0; }
+	.landing__top .brand__w {
+		position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+		clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+	}
+	.landing__top { padding-left: 16px; padding-right: 16px; }
 }
 @media (max-width: 359px) {
 	.landing__top .brand__w { display: none; }

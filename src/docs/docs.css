@@ -8,19 +8,41 @@
 #app > .sidebar { overflow-y: auto; }
 #app > .sidebar .nav-item { height: 32px; font-size: 13.5px; }
 
-.doc-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--gap-section); }
-.doc-head .subhead { margin: 0; max-width: 680px; color: var(--text-secondary); }
+/* Docs type system, one scale for every page: eyebrow → page title → lead → section (h2) →
+   subsection (h3) → body → caption. Headings are the only primary-coloured text; body copy is
+   secondary, with strong terms lifted back to primary. Sections are --doc-section apart, and a
+   heading sits much closer to what it introduces than to what came before it. */
+.docs-work { --doc-section: 56px; --doc-sub: 28px; --doc-body: 400 14.5px/1.7 var(--font-ui); }
+.doc-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 44px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+.doc-head .display-2 { font-size: 36px; line-height: 1.1; letter-spacing: -.012em; color: var(--text-primary); }
+.doc-head .subhead { margin: 0; max-width: 680px; font-size: 16px; line-height: 1.6; color: var(--text-secondary); }
 .doc-prose { max-width: 720px; color: var(--text-secondary); }
-.doc-prose h2 { font: 400 20px/1.25 var(--font-display); color: var(--text-primary); margin: var(--gap-section) 0 8px; }
-.doc-prose p, .doc-prose li { margin: 0 0 8px; }
+.doc-prose h2, .demo .demo__t { font: 400 24px/1.2 var(--font-display); letter-spacing: -.006em; color: var(--text-primary); margin: 0 0 10px; }
+.doc-prose h2 { margin-top: var(--doc-section); }
+.doc-prose > h2:first-child { margin-top: 0; }
+.doc-prose h3 { font: 500 15px/1.4 var(--font-ui); color: var(--text-primary); margin: var(--doc-sub) 0 6px; }
+.doc-prose p, .doc-prose li { font: var(--doc-body); margin: 0 0 12px; }
+.doc-prose :is(ul, ol) { padding-left: 20px; margin: 0 0 16px; }
+.doc-prose li { margin-bottom: 8px; }
+.doc-prose li::marker { color: var(--text-muted); }
+.doc-prose strong, .demo .demo__d strong { color: var(--text-primary); font-weight: 500; }
+.doc-prose > :last-child { margin-bottom: 0; }
+.doc-prose, .demo { margin-bottom: var(--doc-section); }
+.doc-prose + .doc-prose > h2:first-child { margin-top: 0; }
+@media (max-width: 767px) {
+	.docs-work { --doc-section: 40px; --doc-sub: 22px; }
+	.doc-head { margin-bottom: 32px; padding-bottom: 24px; }
+	.doc-head .display-2 { font-size: 30px; }
+	.doc-prose h2, .demo .demo__t { font-size: 21px; }
+}
 .doc-prose code, .doc-code-inline {
 	font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
 	background: var(--surface-sunken); border-radius: 6px; padding: 1px 5px; color: var(--text-primary);
 }
 
-.demo { margin: 0 0 var(--gap-section); }
-.demo__t { margin: 0 0 4px; }
-.demo__d { margin: 0 0 12px; color: var(--text-secondary); max-width: 680px; }
+.demo { margin-top: 0; }
+.demo .demo__d { font: var(--doc-body); margin: 0 0 16px; color: var(--text-secondary); max-width: 680px; }
+.demo .demo__d + .demo__d { margin-top: -4px; }
 .demo__stage {
 	position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
 	padding: 28px; background: var(--surface); border: 1px solid var(--border);
@@ -120,3 +142,15 @@
 /* In-page links (#agents) slide instead of jumping. */
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Phones: the docs topbar keeps its controls on one row. The search trigger shrinks to its icon
+   (⌘K and "/" still open it), and the npm link gives way so the page name keeps some room. */
+@media (max-width: 720px) {
+	.docs-main > .topbar .docs-search__trigger { flex: 0 0 36px; width: 36px; min-width: 0; height: 36px; padding: 0; justify-content: center; }
+	.docs-main > .topbar .docs-search__trigger .finder__ico { position: static; margin: 0; }
+	.docs-main > .topbar .docs-search__ph, .docs-main > .topbar .docs-search__kbd { display: none; }
+	.docs-fw { margin-right: 0; }
+}
+@media (max-width: 420px) {
+	.docs-main > .topbar .docs-npm { display: none; }
+}
