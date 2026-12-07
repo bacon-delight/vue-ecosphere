@@ -1,14 +1,15 @@
 name: Label agent reports
 
 # Adds the agent-reported label to issues and pull requests whose body ends with the line
-# "Reported by an AI agent" (the templates explain it; the Ecosphere skill writes it). Contributors opening a
-# pull request from a fork can't set labels themselves, so this does it for them.
-# pull_request_target runs with this repository's token, so this job never checks out or runs
-# code from the pull request: it only reads the body text.
+# "Reported by an AI agent" (the templates explain it; the Ecosphere skill writes it).
+# Pull requests use the pull_request trigger: GitHub blocks pull_request_target on public
+# repositories by default, so a workflow on it fails at startup. Under pull_request, a pull
+# request from a fork gets a read-only token and can't be labelled, so the job skips those
+# instead of failing. The job never checks out or runs code: it only reads the body text.
 on:
   issues:
     types: [opened, edited]
-  pull_request_target:
+  pull_request:
     types: [opened, edited]
 
 permissions:
@@ -17,6 +18,8 @@ permissions:
 
 jobs:
   label:
+    # Skip pull requests from forks: their token is read-only.
+    if: github.event_name == 'issues' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Label when the body says it came from an AI agent

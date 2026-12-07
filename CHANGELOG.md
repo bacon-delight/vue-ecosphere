@@ -6,6 +6,9 @@
 
 - Docs: each install command links to its npm package, and the AI agents page shows the MCP server's
   M8ven Verified badge.
+- CI: the agent-reports labeller runs on `pull_request` instead of `pull_request_target`, which GitHub
+  blocks on public repositories by default, so it no longer fails at startup. Pull requests from forks
+  are skipped, since their token can't add labels.
 
 ## 1.5.0 — 2026-12-04
 
