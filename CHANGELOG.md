@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Docs: each install command links to its npm package, and the AI agents page shows the MCP server's
+  M8ven Verified badge.
+
 ## 1.5.0 — 2026-12-04
 
 ### Changed

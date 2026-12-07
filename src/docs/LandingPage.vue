@@ -79,6 +79,13 @@ async function copy(key: string, text: string) {
 					>
 						<i :class="copied === 'npm' ? 'ri-check-line' : 'ri-file-copy-line'" aria-hidden="true"></i>
 					</button>
+					<a
+						class="iconbtn iconbtn--sm"
+						:href="`https://www.npmjs.com/package/${pkgName(framework)}`"
+						:aria-label="`${pkgName(framework)} on npm`"
+					>
+						<i class="ri-npmjs-line" aria-hidden="true"></i>
+					</a>
 				</div>
 			</div>
 			<a class="landing__agents-link caption" href="#agents">
