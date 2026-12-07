@@ -21,6 +21,9 @@ const mcpListings = [
 	["mcpservers.org", "https://mcpservers.org/servers/bacon-delight/ecosphere-mcp"],
 	["mcptry", "https://mcptry.com/servers/io.github.bacon-delight/ecosphere"],
 ];
+const MCP_M8VEN = "https://m8ven.ai/mcp/bacon-delight-ecosphere-mcp-3af8hm?s=readme";
+const MCP_M8VEN_BADGE =
+	"https://m8ven.ai/badge/mcp/bacon-delight-ecosphere-mcp-3af8hm?variant=verified&v=1e11d9aea1c8e09b96c1bf4353908b8f";
 const mcpClaudeCommand = `claude mcp add --transport http ecosphere ${MCP_URL}`;
 const mcpJson = `{
   "mcpServers": {
@@ -147,6 +150,9 @@ async function copy(key: keyof typeof commands) {
 
 		<section class="demo">
 			<h2 class="display-3 demo__t">The Ecosphere MCP server</h2>
+			<a :href="MCP_M8VEN" target="_blank" rel="noopener" style="display: inline-block; margin-bottom: 12px">
+				<img :src="MCP_M8VEN_BADGE" alt="M8ven Verified" height="20" />
+			</a>
 			<p class="body demo__d">
 				For Cursor, VS Code, Claude Desktop, ChatGPT, Gemini CLI and any other client that speaks the Model Context
 				Protocol. The server answers from the same references as the skill and updates with each release. It is
