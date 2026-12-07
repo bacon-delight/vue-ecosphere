@@ -167,7 +167,10 @@ async function copy(key: keyof typeof commands) {
 			<EcoButton size="sm" variant="tertiary" :icon="copied === 'mcpClaude' ? 'check-line' : 'file-copy-line'" @click="copy('mcpClaude')">
 				{{ copied === "mcpClaude" ? "Copied" : "Copy command" }}
 			</EcoButton>
-			<p class="body demo__d">Or run it locally over stdio (Node 20.10 or later), in any client's MCP config:</p>
+			<p class="body demo__d">
+				Or run the <EcoLink href="https://www.npmjs.com/package/ecosphere-mcp">ecosphere-mcp</EcoLink> package
+				locally over stdio (Node 20.10 or later), in any client's MCP config:
+			</p>
 			<pre class="demo__code" style="border-radius: var(--r-lg)"><code>{{ mcpJson }}</code></pre>
 			<EcoButton size="sm" variant="tertiary" :icon="copied === 'mcpJson' ? 'check-line' : 'file-copy-line'" @click="copy('mcpJson')">
 				{{ copied === "mcpJson" ? "Copied" : "Copy config" }}

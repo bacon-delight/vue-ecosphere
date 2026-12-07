@@ -4,10 +4,12 @@ import { RouterLink } from "vue-router";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import { EcoButton } from "vue-ecosphere";
-import { framework } from "../../framework";
+import { framework, pkgName } from "../../framework";
 
 const react = computed(() => framework.value === "react");
 
+const npmUrl = computed(() => `https://www.npmjs.com/package/${pkgName(framework.value)}`);
+const npmLabel = computed(() => `${pkgName(framework.value)} on npm`);
 const install = `npm install vue-ecosphere`;
 const installReact = `npm install react-ecosphere`;
 
@@ -76,6 +78,7 @@ const cssOnly = `<!-- Any framework, or none: the classes are the system -->
 			description="The peer dependency is Vue 3.5 or later for vue-ecosphere, and React 18.2 or 19 for react-ecosphere. The fonts (Google Sans, Fraunces) and the RemixIcon set ship inside the package: no CDN links to add."
 		>
 			<code class="doc-code-inline">{{ react ? installReact : install }}</code>
+			<EcoButton size="sm" variant="tertiary" icon="npmjs-line" :href="npmUrl">{{ npmLabel }}</EcoButton>
 		</DemoBlock>
 
 		<DemoBlock
