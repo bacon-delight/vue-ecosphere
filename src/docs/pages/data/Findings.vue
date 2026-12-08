@@ -67,7 +67,7 @@ const props = [
 		<DemoBlock title="Beside a chart" description="The four tones, two with a link to their rows. Below about 900px, stack the chart and the findings." :code="code" :react="codeReact" column>
 			<section class="card" aria-label="Regional sales, May">
 				<div class="card__head"><div><h3 class="card-title">Regional sales, May</h3><p class="caption" style="margin-top: 4px">Calculated from 55,790 orders</p></div></div>
-				<div class="card__body" style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); gap: 24px; align-items: start">
+				<div class="card__body" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 24px; align-items: start">
 					<div class="barlist">
 						<ol class="barlist__list">
 							<li v-for="b in bars" :key="b.n" class="barlist__row">

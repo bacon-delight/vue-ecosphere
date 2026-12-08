@@ -37,7 +37,7 @@ const rangeReact = `const [retries, setRetries] = useState<number | null>(14);
 
 const rows = [
 	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty or holds text that is not a number (the input is then aria-invalid)." },
-	{ name: "stepper", type: "boolean", default: "false", description: "Up/down buttons, only where a person nudges the value. ArrowUp/ArrowDown step too." },
+	{ name: "stepper", type: "boolean", default: "false", description: "Decrease and increase buttons, side by side, only where a person nudges the value. ArrowUp/ArrowDown step too." },
 	{ name: "min / max", type: "number", description: "Bounds. A stepper disables at the end of its range, and a typed figure outside them is pulled back to the nearest bound when the field is left." },
 	{ name: "step", type: "number", default: "1", description: "Stepper increment. A fractional step brings up the decimal keypad (inputmode=decimal)." },
 	{ name: "inputmode", type: "string", description: "Passed to the input and wins over the default (numeric, or decimal for a fractional step)." },

@@ -130,8 +130,11 @@ const slots = useSlots();
 const hasLabel = computed(() => !!(props.label || slots.label));
 const hasField = computed(() => !!(hasLabel.value || props.hint || props.error));
 const listLabelledby = computed(() => (hasLabel.value ? labelId : props.labelledby));
+/* The searchable trigger is a plain button, so its name has to hold what it shows: the label and
+   the value, or the label and the placeholder while nothing is chosen. */
 const labelledby = computed(() => {
-	return [listLabelledby.value, selected.value ? valueId : undefined].filter(Boolean).join(" ") || undefined;
+	const showsValue = selected.value || (props.searchable && listLabelledby.value);
+	return [listLabelledby.value, showsValue ? valueId : undefined].filter(Boolean).join(" ") || undefined;
 });
 const canClear = computed(() => props.clearable && !props.disabled && model.value != null);
 const status = computed(() => {

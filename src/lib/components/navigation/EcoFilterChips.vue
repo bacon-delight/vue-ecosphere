@@ -8,7 +8,7 @@
  */
 import { computed, nextTick, reactive, ref } from "vue";
 import { useEcoId } from "../../composables/useEcoId";
-import { focusables, moveFocus, useOutsideClick } from "../feedback/overlay";
+import { focusables, moveFocus, useOutsideClick, useViewportFit } from "../feedback/overlay";
 import type { EcoFilter, EcoFilterRange, EcoFilterValue, EcoFilterValues } from "./types";
 
 defineOptions({ name: "EcoFilterChips" });
@@ -149,6 +149,8 @@ function close(restore = true) {
 }
 
 useOutsideClick(isOpen, root, () => close(false));
+/* Keyed on the open chip, so moving from one chip's menu to the next fits the new one. */
+useViewportFit(openKey, root);
 
 /* Options */
 function visibleOptions(f: EcoFilter) {

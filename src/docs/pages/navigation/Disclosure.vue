@@ -131,7 +131,7 @@ const rows = [
 			:code="groupCode"
 			:react="groupCodeReact"
 		>
-			<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; align-items: start; width: 100%">
+			<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px; align-items: start; width: 100%">
 				<EcoDisclosureGroup>
 					<EcoDisclosure title="Payment terms" :open="true">
 						<dl class="kv">

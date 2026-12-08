@@ -167,6 +167,18 @@ button.link{line-height:1.3;text-align:start}
                  visibility 0s linear var(--dur-hover)}
 .menu--right{left:auto;right:0}
 .menu.is-open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s,0s,0s}
+/* A closed menu takes no space. Left in the layout, hidden but 264px wide beside its trigger, it
+   widens a narrow page into a sideways scroll. Where the browser can transition `display`, it goes
+   at the end of the closing fade and the opening fade starts from `@starting-style`; elsewhere the
+   menu opens and closes at once. */
+.menu:not(.is-open):not([data-open]){display:none}
+@supports (transition-behavior:allow-discrete){
+.menu{transition:opacity var(--dur-hover) var(--ease-ui),transform var(--dur-hover) var(--ease-ui),
+                 visibility 0s linear var(--dur-hover),display var(--dur-hover) allow-discrete}
+@starting-style{
+.menu.is-open,.menu[data-open]{opacity:0;transform:translateY(-4px)}
+}
+}
 .menu__head{margin:0;padding:8px 12px 6px;font:500 10.5px/1 var(--font-ui);letter-spacing:.14em;
             text-transform:uppercase;color:var(--text-muted)}
 .menu__opt{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border:0;background:none;
@@ -233,6 +245,19 @@ button.link{line-height:1.3;text-align:start}
 .listrow__b{display:flex;align-items:baseline;gap:9px;flex:1;min-width:0}
 .listrow__t{font:500 13.5px/1.5 var(--font-ui);letter-spacing:-.005em;color:var(--text-primary);
             flex:0 0 auto;max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The title is the row's button: its hit area covers the row, the row's other controls sit above
+   it, and its focus ring is drawn on the row. */
+button.listrow__t,
+button.rowitem__n{padding:0;border:0;background:none;text-align:left;cursor:pointer}
+button.rowitem__n{color:inherit}
+button.listrow__t::after,
+button.rowitem__n::after{content:"";position:absolute;inset:0}
+.listrow :is(a,button,input,select,label):not(.listrow__t),
+.rowitem :is(a,button,input,select,label):not(.rowitem__n){position:relative;z-index:1}
+.listrow__t:focus-visible,
+.rowitem__n:focus-visible{outline:none}
+html:not([data-modality="pointer"]) .listrow:has(.listrow__t:focus-visible),
+html:not([data-modality="pointer"]) .rowitem:has(.rowitem__n:focus-visible){outline:2px solid var(--border-focus);outline-offset:-2px}
 .listrow__s{font-size:13.5px;line-height:1.5;color:var(--text-primary);flex:0 1 auto;
             white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .listrow__p{font-size:13px;line-height:1.5;color:var(--text-muted);flex:1 1 0;min-width:0;
@@ -797,8 +822,9 @@ body[data-rail] .nav-item__label{display:none}
 .filb{opacity:1}
 }
 @media (max-width:767px){
+.card__head{flex-wrap:wrap}
 .pager{flex-wrap:wrap;gap:6px;padding:18px 0 8px}
-.pager__n{width:100%;margin-left:0;justify-content:center}
+.pager__n{width:100%;margin-left:0;justify-content:center;flex-wrap:wrap;row-gap:4px}
 .th__head,
 .th__scroll,
 .th__foot{padding-left:14px;padding-right:14px}
@@ -868,6 +894,9 @@ input{font:inherit;color:inherit}
           font:500 12px/1 var(--font-ui);color:var(--text-secondary);font-variant-numeric:tabular-nums;
           transition:background var(--dur-hover) var(--ease-ui),color var(--dur-hover) var(--ease-ui)}
 .rangebtn:hover{background:var(--surface-sunken);color:var(--text-primary)}
+/* As a plain label between two steppers it is not a control, so it does not act like one. */
+.rangebtn:not(button){cursor:default}
+.rangebtn:not(button):hover{background:none;color:var(--text-secondary)}
 .rangebtn :is(svg,i[class*="ri-"]){flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-hover) var(--ease-ui)}
 .rangebtn svg{width:12px;height:12px}
 .rangebtn[aria-expanded="true"] :is(svg,i[class*="ri-"]){transform:rotate(180deg)}
@@ -1085,12 +1114,12 @@ body[data-rail] .railbtn:hover{background:var(--surface-sunken)}
 .search.has-value .search__x{display:grid}
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:var(--gap-inline);
          margin-top:var(--gap-control)}
-.fil{position:relative}
-.chip{display:inline-flex;align-items:center;height:32px;
+.fil{position:relative;min-width:0;max-width:100%}
+.chip{display:inline-flex;align-items:center;max-width:100%;height:32px;
       border:1px solid var(--border-strong);border-radius:var(--r-pill);background:var(--surface);
       transition:border-color var(--dur-hover) var(--ease-ui),background var(--dur-hover) var(--ease-ui)}
 .chip:hover{border-color:var(--accent-quiet)}
-.chip__lbl{position:relative;display:inline-flex;align-items:center;gap:8px;height:100%;padding:0 14px;border:0;
+.chip__lbl{position:relative;display:inline-flex;align-items:center;gap:8px;min-width:0;height:100%;padding:0 14px;border:0;
            background:none;border-radius:var(--r-pill);
            font:500 13px/1.6 var(--font-ui);color:var(--text-secondary);cursor:pointer;white-space:nowrap;
            transition:color var(--dur-hover) var(--ease-ui)}
@@ -1099,16 +1128,16 @@ body[data-rail] .railbtn:hover{background:var(--surface-sunken)}
 .chip__lbl[aria-expanded="true"] :is(svg,i[class*="ri-"]){transform:rotate(180deg)}
 .chip.is-on{background:var(--accent-tint);border-color:transparent}
 .chip.is-on .chip__lbl{color:var(--text-accent)}
-.chip.is-on .chip__lbl:not(:first-child){padding-left:5px}
+.chip.is-on .chip__lbl:not(:first-child){padding-left:3px}
 .chip.is-on .chip__lbl :is(svg,i[class*="ri-"]){color:var(--text-accent)}
 .chip__k{color:var(--text-muted);font-weight:400}
 .chip.is-on .chip__k{color:var(--text-secondary)}
-.chip__v{max-width:15ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip__v{flex:0 1 auto;min-width:0;max-width:15ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip__n{font-size:9.5px;line-height:1;margin-left:-6px;transform:translateY(-.3em);
          font-variant-numeric:tabular-nums}
 html:not([data-modality="pointer"]) .chip:has(.chip__lbl:focus-visible){outline:2px solid var(--border-focus);outline-offset:2px}
 .chip__lbl:focus-visible{outline:none}
-.chip__x{position:relative;display:grid;place-items:center;flex:0 0 auto;width:20px;height:20px;margin-left:7px;
+.chip__x{position:relative;display:grid;place-items:center;flex:0 0 auto;width:24px;height:24px;margin-left:5px;
          padding:0;border:0;border-radius:var(--r-pill);background:none;color:var(--text-accent);cursor:pointer;
          transition:background var(--dur-hover) var(--ease-ui)}
 .chip__x :is(svg,i[class*="ri-"]){fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
@@ -1124,7 +1153,7 @@ html:not([data-modality="pointer"]) .chip:has(.chip__lbl:focus-visible){outline:
 .rowgroup__n{margin-left:auto;font-size:11.5px;color:var(--text-muted);font-variant-numeric:tabular-nums}
 .rowgroup__rule{flex:1;height:1px;background:var(--border)}
 .rowgroup{}
-.rowitem{display:flex;align-items:center;gap:14px;width:100%;padding:13px 12px 13px 4px;
+.rowitem{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:13px 12px 13px 4px;
      border:0;background:none;border-bottom:1px solid var(--border);text-align:left;cursor:pointer;
      transition:background var(--dur-hover) var(--ease-ui),
                 box-shadow var(--dur-hover) var(--ease-ui)}
@@ -1417,18 +1446,19 @@ svg.urow__go{width:13px;height:13px}
      border-color:var(--border);cursor:not-allowed}
 .input--num{font-family:var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:0}
 .stepper{position:relative;display:block}
-.stepper .input{padding-right:42px}
-.stepper__b{position:absolute;right:7px;display:grid;place-items:center;width:26px;height:17px;
+.stepper .input{padding-right:66px}
+/* Decrease and increase sit side by side, 26 by 32 each: a stacked pair cannot give both halves
+   the 24px target that WCAG 2.5.8 asks for inside a 40px field. */
+.stepper__b{position:absolute;top:4px;right:5px;display:grid;place-items:center;width:26px;height:32px;
      border:0;border-radius:var(--r-xs);background:none;color:var(--text-muted);cursor:pointer;
      transition:color var(--dur-hover) var(--ease-ui),background var(--dur-hover) var(--ease-ui)}
-.stepper__b--up{top:3px}
-.stepper__b--dn{bottom:3px}
+.stepper__b--dn{right:31px}
 .stepper__b:hover{color:var(--text-primary);background:var(--surface-sunken)}
 .stepper__b:disabled{color:var(--text-disabled);cursor:not-allowed;background:none}
 .stepper__b :is(svg,i[class*="ri-"]){fill:none;stroke:currentColor;stroke-width:1.6}
 .stepper__b svg{width:13px;height:13px}
-.stepper__b [class*="ri-"]{font-size:14px}
-.input__unit{position:absolute;top:50%;right:46px;transform:translateY(-50%);pointer-events:none;
+.stepper__b [class*="ri-"]{font-size:16px}
+.input__unit{position:absolute;top:50%;right:68px;transform:translateY(-50%);pointer-events:none;
      font:400 12.5px/1 var(--font-num);color:var(--text-muted)}
 .textarea{display:block;width:100%;min-height:104px;max-height:50vh;box-sizing:border-box;
      padding:11px 13px;resize:vertical;
@@ -1442,8 +1472,8 @@ svg.urow__go{width:13px;height:13px}
 .textarea--lg{min-height:168px}
 .charcount{font:400 12px/1 var(--font-num);color:var(--text-muted);font-variant-numeric:tabular-nums}
 .charcount.is-over{color:var(--text-danger)}
-.otp{display:flex;align-items:center;gap:10px}
-.otp__d{width:44px;height:52px;padding:0;text-align:center;
+.otp{display:flex;align-items:center;gap:10px;max-width:100%}
+.otp__d{flex:0 1 44px;width:44px;min-width:0;height:52px;padding:0;text-align:center;
      border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--surface);
      font:500 20px/1 var(--font-num);font-variant-numeric:tabular-nums;color:var(--text-primary);
      transition:border-color var(--dur-hover) var(--ease-ui),box-shadow var(--dur-hover) var(--ease-ui)}
@@ -4766,11 +4796,14 @@ body.is-rail :is(.brand__w,.navsec),.sidebar.is-rail :is(.brand__w,.navsec){disp
 .cycmenu .menu__opt{justify-content:space-between}
 .menu[data-open]{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
 .seg{display:inline-flex;gap:3px;padding:3px;border-radius:var(--r-pill);
-     background:var(--surface-sunken);border:1px solid var(--border)}
-.seg button{height:28px;padding:0 14px;border:0;border-radius:var(--r-pill);background:none;
-     cursor:pointer;font:400 12.5px/1 var(--font-ui);color:var(--text-secondary);
+     background:var(--surface-sunken);border:1px solid var(--border);
+     max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:0 0 auto;height:28px;padding:0 14px;border:0;border-radius:var(--r-pill);background:none;
+     white-space:nowrap;cursor:pointer;font:400 12.5px/1 var(--font-ui);color:var(--text-secondary);
      transition:background var(--dur-hover) var(--ease-ui),color var(--dur-hover) var(--ease-ui)}
 .seg button:hover{color:var(--text-primary)}
+.seg button:focus-visible{outline-offset:-2px}
 .seg button.on{background:var(--surface);color:var(--text-primary);font-weight:500;
      box-shadow:var(--el-popover)}
 .seg button.on--p{color:var(--success)}
@@ -5110,7 +5143,8 @@ a.tab{text-decoration:none}
 .tree__mark svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5}
 :is(.tree__tog,.tree__mark,.ttable__tog) :is(svg,i[class*="ri-"]){transition:transform var(--dur-hover) var(--ease-ui)}
 :is(.tree__tog,.ttable__tog)[aria-expanded="true"] :is(svg,i[class*="ri-"]),
-.tree__node[aria-expanded="true"]>.tree__item>.tree__mark>:is(svg,i[class*="ri-"]){transform:rotate(90deg)}
+.tree__node[aria-expanded="true"]>.tree__item>.tree__mark>:is(svg,i[class*="ri-"]),
+.tree__item[aria-expanded="true"]>.tree__mark>:is(svg,i[class*="ri-"]){transform:rotate(90deg)}
 .tree__body{min-width:0;overflow-wrap:anywhere}
 .tree__name{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-4) var(--sp-8);min-height:var(--sp-24);margin-top:var(--sp-4)}
 .tree__name>.link{font-size:13.5px;line-height:1.35}
@@ -5128,11 +5162,14 @@ a.tab{text-decoration:none}
 .tree__skel>.skel{height:9px}
 .tree__skel>.skel:first-child{grid-row:span 2;justify-self:center;width:18px;height:18px}
 .tree__node[role="treeitem"]:focus-visible{outline:none}
-.tree__node[role="treeitem"]:focus-visible>.tree__item{outline:2px solid var(--border-focus);outline-offset:-2px}
+.tree__node[role="treeitem"]:focus-visible>.tree__item,
+.tree__item[role="treeitem"]:focus-visible{outline:2px solid var(--border-focus);outline-offset:-2px}
 .tree[role="tree"] .tree__item{cursor:pointer;transition:background var(--dur-hover) var(--ease-ui)}
-.tree[role="tree"] .tree__node:not([aria-selected="true"])>.tree__item:hover{background:var(--surface-sunken)}
-.tree__node[aria-selected="true"]>.tree__item{background:var(--accent-tint);box-shadow:inset 3px 0 0 var(--accent);border-top-left-radius:0;border-bottom-left-radius:0}
-.tree__node[aria-selected="true"]>.tree__item .tree__label{color:var(--text-accent)}
+.tree[role="tree"] .tree__node:not([aria-selected="true"])>.tree__item:not([aria-selected="true"]):hover{background:var(--surface-sunken)}
+.tree__node[aria-selected="true"]>.tree__item,
+.tree__item[aria-selected="true"]{background:var(--accent-tint);box-shadow:inset 3px 0 0 var(--accent);border-top-left-radius:0;border-bottom-left-radius:0}
+.tree__node[aria-selected="true"]>.tree__item .tree__label,
+.tree__item[aria-selected="true"] .tree__label{color:var(--text-accent)}
 @media (max-width:640px){
 .tree{--tree-step:0px;--tree-arm:var(--sp-8)}
 }
@@ -5206,6 +5243,12 @@ a.tab{text-decoration:none}
 .steps__lnk:hover .steps__t{color:var(--text-accent);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:640px){
 .steps--h .steps__item:not([aria-current="step"]) .steps__t{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* On a phone the row is markers and short connectors only, and the current step's name sits on
+   its own line under it, so five steps fit in 200px. */
+.steps--h .steps__list{position:relative;padding-bottom:26px}
+.steps--h .steps__item{position:static;gap:6px}
+.steps--h .steps__item:not(:last-child)::after{min-width:8px;margin:0 2px}
+.steps--h .steps__item[aria-current="step"] .steps__t{position:absolute;left:0;right:0;bottom:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
 .steps__mk .ri-loader-4-line{animation:none}

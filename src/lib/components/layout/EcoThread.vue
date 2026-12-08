@@ -9,6 +9,7 @@
  * It renders its own `.split.is-open` wrapper, which is what makes the detail pane visible.
  */
 import { computed, nextTick, ref, watch } from "vue";
+import { useScrollable } from "../../composables/useScrollable";
 import EcoIcon from "../general/EcoIcon.vue";
 import type { StatusTone } from "../../types";
 import type { ThreadDay, ThreadItem, ThreadMessage } from "./types";
@@ -104,6 +105,8 @@ const chatCls = computed(() => ({
 }));
 
 const scrollEl = ref<HTMLElement | null>(null);
+/* While the messages scroll, the list is a tab stop, so the arrow keys can scroll it. */
+const scrollable = useScrollable(scrollEl);
 const input = ref<HTMLTextAreaElement | null>(null);
 
 // Keep the newest message in view.
@@ -167,7 +170,14 @@ function onKey(e: KeyboardEvent) {
 					</slot>
 					<span v-if="last" class="thread__last">{{ last }}</span>
 				</div>
-				<div ref="scrollEl" class="th__scroll" style="padding: 0">
+				<div
+					ref="scrollEl"
+					class="th__scroll"
+					style="padding: 0"
+					:tabindex="scrollable ? 0 : undefined"
+					:role="scrollable ? 'group' : undefined"
+					:aria-label="scrollable ? 'Messages' : undefined"
+				>
 					<div class="chat" :class="chatCls">
 						<slot>
 							<template v-for="r in rows" :key="r.key">

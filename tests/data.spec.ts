@@ -222,13 +222,12 @@ describe("EcoTable expandable rows", () => {
 });
 
 describe("EcoListRow", () => {
-	it("emits open on Enter and click, but not from its own buttons", async () => {
+	it("emits open from its title button, but not from its own buttons", async () => {
 		const w = mount(EcoListRow, { props: { title: "Deploy request", subtitle: "Release 4.12", meta: "2:20 PM" } });
-		const row = w.find(".listrow");
-		expect(row.attributes("role")).toBe("button");
-		await row.trigger("keydown", { key: "Enter" });
+		// The title button is the row's one way in: its hit area covers the row in CSS.
+		await w.find("button.listrow__t").trigger("click");
 		expect(w.emitted("open")).toHaveLength(1);
-		await row.trigger("click");
+		await w.find("button.listrow__t").trigger("click");
 		expect(w.emitted("open")).toHaveLength(2);
 
 		await w.find(".listrow__lead").trigger("click");

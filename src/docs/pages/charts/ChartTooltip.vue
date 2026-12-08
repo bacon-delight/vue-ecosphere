@@ -112,7 +112,7 @@ const rows = [
 			:code="alone" :react="aloneReact"
 			column
 		>
-			<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 20px 16px; align-items: start">
+			<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(232px, 100%), 1fr)); gap: 20px 16px; align-items: start">
 				<div>
 					<p class="caption" style="margin: 0 0 8px">Stacked series, swatch keys and a total</p>
 					<EcoChartTooltip inline title="October 2026" total="$74,900" unit="total" :rows="stackRows" />

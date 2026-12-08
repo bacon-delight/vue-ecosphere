@@ -72,7 +72,7 @@ const rows = [
 			</div>
 		</DemoBlock>
 		<DemoBlock title="Other scopes" :code="scopes" :react="scopesReact" column>
-			<div style="display: flex; align-items: flex-start; gap: 12px; min-height: 170px">
+			<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; min-height: 170px">
 				<EcoCycleSelect v-model="term" label="Term" :options="terms" />
 				<EcoCycleSelect v-model="year" label="Year" :options="years" />
 			</div>

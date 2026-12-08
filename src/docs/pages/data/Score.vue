@@ -40,7 +40,7 @@ const rows = [
 			:code="code"
 			:react="codeReact"
 		>
-			<div style="display: flex; gap: 8px">
+			<div style="display: flex; flex-wrap: wrap; gap: 8px">
 				<EcoScore v-for="s in scale" :key="s.level" :level="s.level" :value="s.value" />
 			</div>
 		</DemoBlock>

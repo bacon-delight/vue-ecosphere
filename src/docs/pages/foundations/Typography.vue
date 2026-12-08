@@ -141,12 +141,17 @@ const faces = [
 .spec { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px 20px; align-items: baseline; margin: 0; }
 .spec dt { margin: 0; font: 400 11px/1.5 var(--font-num); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .spec dd { margin: 0; min-width: 0; }
-.spec p { margin: 0; }
+.spec p { margin: 0; overflow-wrap: anywhere; }
+/* Phones: a 40px specimen does not fit beside its label, so the label sits above it. */
+@media (max-width: 560px) {
+	.spec { grid-template-columns: minmax(0, 1fr); gap: 4px 0; }
+	.spec dd { margin-bottom: 12px; }
+}
 /* width: an auto-fit grid as a column-flex item otherwise sizes its rows at near-zero width. */
 .two, .yn { width: 100%; }
 .rule { height: 1px; background: var(--border); margin: 20px 0; }
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
-.yn { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 22px; }
+.yn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 18px; }
 .yn__c { padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--r-md); }
 .yn__h { display: flex; align-items: flex-start; gap: 7px; margin: 0 0 12px; font: 500 11px/1.35 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
 .yn__h--do { color: var(--success); }

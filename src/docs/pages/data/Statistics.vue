@@ -25,7 +25,7 @@ const statCode = `<EcoStat label="Requests closed" :value="18" delta="32%" trend
     <div class="wknav">
       <button class="iconbtn iconbtn--sm" type="button" aria-label="Previous period" @click="prev">
         <i class="ri-arrow-left-s-line" aria-hidden="true"></i></button>
-      <span class="rangebtn">This week</span>
+      <span class="rangebtn" aria-live="polite">This week</span>
       <button class="iconbtn iconbtn--sm" type="button" aria-label="Next period" :disabled="isLatest" @click="next">
         <i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
     </div>
@@ -40,7 +40,7 @@ const statCodeReact = `<EcoStat
     <div className="wknav">
       <button className="iconbtn iconbtn--sm" type="button" aria-label="Previous period" onClick={prev}>
         <i className="ri-arrow-left-s-line" aria-hidden="true"></i></button>
-      <span className="rangebtn">This week</span>
+      <span className="rangebtn" aria-live="polite">This week</span>
       <button className="iconbtn iconbtn--sm" type="button" aria-label="Next period" disabled={isLatest} onClick={next}>
         <i className="ri-arrow-right-s-line" aria-hidden="true"></i></button>
     </div>
@@ -127,7 +127,7 @@ const kpiProps = [
 							<button class="iconbtn iconbtn--sm" type="button" aria-label="Previous period" :disabled="at === periods.length - 1" @click="at++">
 								<i class="ri-arrow-left-s-line" aria-hidden="true"></i>
 							</button>
-							<span class="rangebtn">{{ p.label }}</span>
+							<span class="rangebtn" aria-live="polite">{{ p.label }}</span>
 							<button class="iconbtn iconbtn--sm" type="button" aria-label="Next period" :disabled="at === 0" @click="at--">
 								<i class="ri-arrow-right-s-line" aria-hidden="true"></i>
 							</button>

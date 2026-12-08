@@ -111,6 +111,12 @@ const parts = (s: string) => s.split("`").map((text, i) => ({ text, code: i % 2 
 .tok-list { display: grid; grid-template-columns: 96px max-content max-content minmax(0, 1fr); gap: 10px 12px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .tok { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
 .tok > code { justify-self: start; }
+/* Phones: four columns of token, value, use and sample do not fit, so each token stacks them. */
+@media (max-width: 560px) {
+	.tok-list { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+	.tok { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+	.tok:last-child { padding-bottom: 0; border-bottom: 0; }
+}
 .tok__bar { display: block; height: 12px; background: var(--accent); border-radius: 3px; max-width: 96px; }
 .tok__v { font-size: 12px; color: var(--text-secondary); }
 .tok__u { margin: 0; color: var(--text-secondary); }

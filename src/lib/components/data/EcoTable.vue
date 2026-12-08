@@ -11,6 +11,7 @@
  */
 import { computed, ref, watchEffect } from "vue";
 import { useEcoId } from "../../composables/useEcoId";
+import { useScrollable } from "../../composables/useScrollable";
 import type {
 	EcoRowExpandable,
 	EcoRowKey,
@@ -55,6 +56,8 @@ const props = withDefaults(
 		/** Accessible name of a row's checkbox target; defaults to the first column's text. */
 		rowLabel?: (row: EcoTableRow) => string;
 		selectAllLabel?: string;
+		/** Accessible name of the scroll wrapper while it scrolls, when there is no `caption`. */
+		scrollLabel?: string;
 		/**
 		 * Rows that open a detail row (`#expanded`) under them: `true` for every row, or a function
 		 * picking them. Adds a toggle column after the selection column; bind `v-model:expanded`.
@@ -72,6 +75,7 @@ const props = withDefaults(
 		loadingRows: 4,
 		wrapClass: "tablewrap",
 		selectAllLabel: "Select all rows on this page",
+		scrollLabel: "Table",
 		expandLabel: "Show details for",
 		collapseLabel: "Hide details for",
 		expandColumnLabel: "Details",
@@ -201,6 +205,10 @@ function cellClass(col: EcoTableColumn, i: number) {
 
 const SKEL = ["58%", "71%", "44%", "66%", "52%", "63%"];
 
+/* While the wrapper scrolls it is a tab stop, so the arrow keys can scroll it. */
+const wrap = ref<HTMLElement | null>(null);
+const scrollable = useScrollable(wrap);
+
 const scrolled = ref(false);
 function onScroll(e: Event) {
 	scrolled.value = (e.target as HTMLElement).scrollLeft > 0;
@@ -208,7 +216,14 @@ function onScroll(e: Event) {
 </script>
 
 <template>
-	<div :class="[wrapClass, { 'is-scrolled': scrolled }]" @scroll.passive="onScroll">
+	<div
+		ref="wrap"
+		:class="[wrapClass, { 'is-scrolled': scrolled }]"
+		:tabindex="scrollable ? 0 : undefined"
+		:role="scrollable ? 'group' : undefined"
+		:aria-label="scrollable ? caption || scrollLabel : undefined"
+		@scroll.passive="onScroll"
+	>
 		<table
 			class="table"
 			:class="{
