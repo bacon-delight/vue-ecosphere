@@ -1597,6 +1597,9 @@ svg.urow__go{width:13px;height:13px}
      width:16px;height:16px;margin:0;border:1px solid var(--border-strong);border-radius:var(--r-xs);
      background:var(--surface);cursor:pointer;
      transition:background var(--dur-hover) var(--ease-ui),border-color var(--dur-hover) var(--ease-ui)}
+/* A bare checkbox (a table's select column) has no label to widen its target, so the 16px box
+   carries an invisible hit area that reaches 24px. The tick is the ::after. */
+.cbox::before{content:"";position:absolute;inset:-5px}
 .cbox:hover{border-color:var(--accent-quiet)}
 .cbox:checked,.cbox:indeterminate{background:var(--accent);border-color:transparent}
 .cbox:checked::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;

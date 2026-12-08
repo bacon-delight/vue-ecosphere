@@ -333,4 +333,16 @@ describe("target sizes (WCAG 2.5.8)", () => {
 			expect(px(decls, "height"), `${selector} height`).toBeGreaterThanOrEqual(24);
 		}
 	});
+
+	it("gives a bare checkbox a hit area of 24px each way", () => {
+		// A checkbox in a table's select column has no label to widen its target. The 16px box keeps
+		// its size and carries an invisible ::before that reaches 24px; the tick is its ::after.
+		const box = rule(".cbox");
+		const area = rule(".cbox::before");
+		const border = Number(box.match(/(?:^|;)\s*border:(\d+)px/)?.[1] ?? 0);
+		const reach = Number(area.match(/(?:^|;)\s*inset:-(\d+)px/)?.[1] ?? 0);
+		expect(area).toMatch(/position:absolute/);
+		expect(px(box, "width") - 2 * border + 2 * reach, "width").toBeGreaterThanOrEqual(24);
+		expect(px(box, "height") - 2 * border + 2 * reach, "height").toBeGreaterThanOrEqual(24);
+	});
 });

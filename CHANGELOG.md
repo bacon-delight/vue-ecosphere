@@ -44,7 +44,8 @@
   messages of an `EcoThread` overflow, the scroll area is a named tab stop, so the arrow keys move
   it. It is not a tab stop when everything fits.
 - **Target size (WCAG 2.5.8).** The number field's steppers are 26 by 32px (were 26 by 17) and a
-  filter chip's clear button is 24 by 24 (was 20 by 20).
+  filter chip's clear button is 24 by 24 (was 20 by 20). A checkbox keeps its 16px box and gets an
+  invisible 24 by 24 hit area, which matters where it has no label, as in a table's select column.
 - **Pagination works on a phone and a tablet.** Below 1024px every page button activated the last
   one in its pager ("Next page"), and a band across the middle of a small button's nearest
   positioned ancestor activated that button. The invisible 44px touch hit area of `pg` and

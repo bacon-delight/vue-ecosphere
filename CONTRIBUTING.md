@@ -31,7 +31,8 @@ and the library is right where the two differ. Do not copy these back from `prev
 - **Touch hit areas.** Below 1024px every control that carries the invisible 44px `::before` hit
   area is `position:relative`. The snapshot leaves `pg` and `btn--sm` static, which puts their hit
   area on an ancestor, where it covers their neighbours. The steppers, the split button's caret,
-  the sort button, `search__x` and `rangebtn` carry the hit area too.
+  the sort button, `search__x` and `rangebtn` carry the hit area too, and `cbox` has a 24px one at
+  every width.
 
 ## Component conventions
 
