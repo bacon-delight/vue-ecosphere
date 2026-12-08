@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Added
+
+- Tokens `text-danger` and `text-accent-hover`, beside the existing `text-accent`: the ink for
+  danger- and accent-coloured text. They match `danger` and `accent` in the light theme and are
+  lighter in the dark one, where `danger` and `accent` are fills.
+
+### Fixed
+
+- **Contrast of muted text (WCAG 1.4.3).** `--text-muted` is `#676a6d` (was `#727578`), so meta
+  text holds 4.5:1 on the canvas, on sunken surfaces and on the tints, not only on `surface`.
+- **Contrast in the dark theme.** Accent and danger text use `--text-accent` and `--text-danger`:
+  8.1:1 and 6.3:1 on the dark surface, where they were 3.8:1 and 4.4:1. The dark `--danger` fill
+  is `#c44a6d`, and the dark `--accent-hover` and `--accent-press` are darker than `--accent`, so
+  white text on a primary or danger button keeps 4.5:1 at rest, on hover and when pressed. None of
+  this changes the light theme.
+- Live content no longer wears the disabled ink: the timetable's free slot and empty pick,
+  out-of-month days in the date picker and the pagination gap use `--text-muted`. Grey count
+  badges (`badge--neutral`, and the count on an inactive tab) take a `--text-muted` fill with
+  `--surface` ink, which holds 4.5:1 in both themes.
+
 ### Changed
 
 - Docs: each install command links to its npm package, and the AI agents page shows the MCP server's

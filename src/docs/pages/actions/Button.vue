@@ -137,7 +137,7 @@ const rows = [
 		</DemoBlock>
 
 		<DemoBlock title="On fill" description="Only on the hero wash: a white button and a glass ghost." :code="onfill" :react="onfillReact">
-			<div style="background: var(--accent-press); padding: 20px; border-radius: var(--r-lg)">
+			<div style="background: var(--surface-inverse); padding: 20px; border-radius: var(--r-lg)">
 				<div class="hero__cta">
 					<EcoButton variant="onfill" icon-end="arrow-right-line">Message them</EcoButton>
 					<EcoButton variant="ghostfill">Browse all records</EcoButton>

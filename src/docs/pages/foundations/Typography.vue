@@ -150,5 +150,5 @@ const faces = [
 .yn__c { padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--r-md); }
 .yn__h { display: flex; align-items: flex-start; gap: 7px; margin: 0 0 12px; font: 500 11px/1.35 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
 .yn__h--do { color: var(--success); }
-.yn__h--no { color: var(--danger); }
+.yn__h--no { color: var(--text-danger); }
 </style>
