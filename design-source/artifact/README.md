@@ -127,9 +127,9 @@ Give a decorative icon `aria-hidden="true"` and an icon-only control an `aria-la
     <div class="hdr__end"><button class="btn btn--primary" type="button"><i class="ri-add-line" aria-hidden="true"></i>New</button></div>
   </div>
   <div class="listrows">
-    <div class="listrow" role="button" tabindex="0">
+    <div class="listrow">
       <span class="avatar avatar--sm" aria-hidden="true">DR</span>
-      <span class="listrow__b"><span class="listrow__t">Deploy request</span><span class="listrow__s">Release 4.12</span><span class="listrow__dash" aria-hidden="true">—</span><span class="listrow__p">Two checks are still running.</span></span>
+      <span class="listrow__b"><button class="listrow__t" type="button">Deploy request</button><span class="listrow__s">Release 4.12</span><span class="listrow__dash" aria-hidden="true">—</span><span class="listrow__p">Two checks are still running.</span></span>
       <span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Pending</span>
       <span class="listrow__meta">2:20 PM</span>
     </div>
