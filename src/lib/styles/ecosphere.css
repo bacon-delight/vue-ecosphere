@@ -809,8 +809,19 @@ body[data-rail] .nav-item__label{display:none}
 .pg::before,
 .chip__x::before,
 .btn--sm::before,
-.chip__lbl::before{content:"";position:absolute;top:50%;left:50%;
+.chip__lbl::before,
+.stepper__b::before,
+.split-btn__c::before,
+.search__x::before,
+.sortbtn::before,
+button.rangebtn::before{content:"";position:absolute;top:50%;left:50%;
     transform:translate(-50%,-50%);width:100%;height:44px}
+/* That hit area is placed against its containing block, so each control has to be one. */
+.pg,
+.btn--sm,
+.split-btn__c,
+.sortbtn,
+button.rangebtn{position:relative}
 .nav-item{height:44px}
 .acts{gap:8px}
 .acts .iconbtn{width:36px;height:36px}

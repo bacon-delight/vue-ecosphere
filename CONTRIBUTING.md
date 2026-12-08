@@ -28,6 +28,10 @@ and the library is right where the two differ. Do not copy these back from `prev
 - **DatePicker, TimePicker.** The input is `role="combobox"`.
 - **Table, Thread.** While a scroll area overflows it is `tabindex="0"`, `role="group"` and named.
 - **Menus.** A closed `menu` is `display:none`, and an open one is kept inside the viewport.
+- **Touch hit areas.** Below 1024px every control that carries the invisible 44px `::before` hit
+  area is `position:relative`. The snapshot leaves `pg` and `btn--sm` static, which puts their hit
+  area on an ancestor, where it covers their neighbours. The steppers, the split button's caret,
+  the sort button, `search__x` and `rangebtn` carry the hit area too.
 
 ## Component conventions
 

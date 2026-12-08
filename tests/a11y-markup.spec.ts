@@ -275,6 +275,54 @@ describe("open panels stay inside the viewport", () => {
 	});
 });
 
+/** Every style rule of the sheet, with the at-rule it sits in ("" at the top level). */
+function styleRules(sheet: string) {
+	const out: { at: string; selectors: string[]; decls: string }[] = [];
+	const src = sheet.replace(/\/\*[\s\S]*?\*\//g, "");
+	const at: string[] = [];
+	let head = "";
+	for (let i = 0; i < src.length; i++) {
+		const ch = src[i];
+		if (ch === "{") {
+			const h = head.trim();
+			head = "";
+			if (h.startsWith("@")) at.push(h);
+			else {
+				const end = src.indexOf("}", i);
+				out.push({ at: at.join(" "), selectors: h.split(",").map((x) => x.trim()), decls: src.slice(i + 1, end).replace(/\s+/g, " ") });
+				i = end;
+			}
+		} else if (ch === "}") {
+			at.pop();
+			head = "";
+		} else if (ch === ";") head = "";
+		else head += ch;
+	}
+	return out;
+}
+
+describe("touch hit areas (below 1024px)", () => {
+	it("places each control's 44px hit area against the control itself", () => {
+		// The area is an absolutely positioned ::before as wide as its containing block. On a control
+		// that is not a positioning container it lands on an ancestor instead and covers the control's
+		// neighbours: every page button of a pager then activates the last one.
+		const all = styleRules(css);
+		const areas = all.filter((r) => r.selectors.every((x) => x.endsWith("::before")) && /position:absolute/.test(r.decls) && /height:44px/.test(r.decls));
+		expect(areas.length).toBeGreaterThan(0);
+		const loose: string[] = [];
+		for (const area of areas) {
+			for (const selector of area.selectors) {
+				const control = selector.replace(/::before$/, "");
+				const anchored = all.some(
+					(r) => (r.at === "" || r.at === area.at) && r.selectors.includes(control) && /(?:^|;)\s*position:(?:relative|absolute|fixed|sticky)/.test(r.decls),
+				);
+				if (!anchored) loose.push(control);
+			}
+		}
+		expect(loose).toEqual([]);
+	});
+});
+
 describe("target sizes (WCAG 2.5.8)", () => {
 	const px = (decls: string, prop: string) => Number(decls.match(new RegExp(`(?:^|;)\\s*${prop}:(\\d+)px`))?.[1] ?? 0);
 

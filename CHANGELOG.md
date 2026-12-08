@@ -45,6 +45,14 @@
   it. It is not a tab stop when everything fits.
 - **Target size (WCAG 2.5.8).** The number field's steppers are 26 by 32px (were 26 by 17) and a
   filter chip's clear button is 24 by 24 (was 20 by 20).
+- **Pagination works on a phone and a tablet.** Below 1024px every page button activated the last
+  one in its pager ("Next page"), and a band across the middle of a small button's nearest
+  positioned ancestor activated that button. The invisible 44px touch hit area of `pg` and
+  `btn--sm` was placed against an ancestor instead of the control. Every release since 1.0 has
+  this.
+- **Touch hit areas.** Below 1024px the number field's steppers, the split button's caret, a
+  table's sort button and the `search__x` and `rangebtn` buttons get the invisible 44px-high hit
+  area that icon buttons, page buttons and small buttons have. Nothing changes to the eye.
 - **No sideways page scroll on a phone (WCAG 1.4.10), down to 320px.**
   - A closed menu takes no space. It used to stay in the layout, hidden but 264px wide beside its
     trigger, and widen a narrow page. This covers `EcoMenu` and every forms and filter popover.
