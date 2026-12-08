@@ -7,6 +7,8 @@ import EcoListRow from "../src/lib/components/data/EcoListRow.vue";
 import EcoRowItem from "../src/lib/components/data/EcoRowItem.vue";
 import EcoTable from "../src/lib/components/data/EcoTable.vue";
 import EcoTreeView from "../src/lib/components/data/EcoTreeView.vue";
+import EcoThread from "../src/lib/components/layout/EcoThread.vue";
+import { fitToViewport } from "../src/lib/components/feedback/overlay";
 import { EcoDatePicker, EcoNumberField, EcoSelect, EcoSelectButton, EcoTimePicker } from "../src/lib/components/forms";
 
 const css = readFileSync(resolve(process.cwd(), "src/lib/styles/ecosphere.css"), "utf8");
@@ -41,6 +43,11 @@ describe("rows: the title is the button, the row has no role", () => {
 		const w = mount(EcoListRow, { props: { title: "Access review", read: true } });
 		expect(w.get("button.listrow__t").attributes("aria-describedby")).toBeUndefined();
 		expect(w.get("button.listrow__t").attributes("aria-current")).toBeUndefined();
+	});
+
+	it("EcoListRow does not point at a badge it did not render", () => {
+		const w = mount(EcoListRow, { props: { title: "Backup", read: true, status: "success", statusLabel: "Done" }, slots: { badge: "<b>Custom</b>" } });
+		expect(w.get("button.listrow__t").attributes("aria-describedby")).toBeUndefined();
 	});
 
 	it("EcoRowItem opens from its name button, and its actions do not open it", async () => {
@@ -180,8 +187,91 @@ describe("scroll containers are keyboard reachable while they scroll", () => {
 		await nextTick();
 		expect(bare.attributes("aria-label")).toBe("Table");
 		bare.unmount();
+
+		const named = mount(EcoTable, { props: { columns, rows, scrollLabel: "Open requests" }, attachTo: document.body });
+		await nextTick();
+		expect(named.attributes("aria-label")).toBe("Open requests");
+		named.unmount();
 		scrollHeight.mockRestore();
 		clientHeight.mockRestore();
+	});
+
+	it("EcoThread: the message list is a named tab stop only while it scrolls", async () => {
+		const messages = [{ text: "Hey", time: "9:41 AM" }];
+		const still = mount(EcoThread, { props: { name: "Kiara", messages }, attachTo: document.body });
+		await nextTick();
+		expect(still.get(".th__scroll").attributes("tabindex")).toBeUndefined();
+		expect(still.get(".th__scroll").attributes("role")).toBeUndefined();
+		still.unmount();
+
+		const scrollHeight = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(600);
+		const clientHeight = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(260);
+		const w = mount(EcoThread, { props: { name: "Kiara", messages }, attachTo: document.body });
+		await nextTick();
+		const list = w.get(".th__scroll");
+		expect(list.attributes("tabindex")).toBe("0");
+		expect(list.attributes("role")).toBe("group");
+		expect(list.attributes("aria-label")).toBe("Messages");
+		w.unmount();
+		scrollHeight.mockRestore();
+		clientHeight.mockRestore();
+	});
+});
+
+describe("open panels stay inside the viewport", () => {
+	const box = (left: number, right: number) => ({ left, right, width: right - left, top: 0, bottom: 0, height: 0, x: left, y: 0, toJSON: () => ({}) });
+	/** A panel whose box is `left`..`right`, in a viewport `vw` wide. */
+	function panel(left: number, right: number, vw: number) {
+		const el = document.createElement("div");
+		document.body.appendChild(el);
+		el.getBoundingClientRect = () => box(left, right);
+		const width = vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(vw);
+		return { el, restore: () => (width.mockRestore(), el.remove()) };
+	}
+	/** The horizontal nudge in px (the CSSOM may drop the `0` of `translate: Npx 0`). */
+	const dx = (el: HTMLElement) => parseFloat(el.style.getPropertyValue("translate") || "0");
+
+	it("nudges a panel that sticks out on the right back by that much, less the margin", () => {
+		const { el, restore } = panel(140, 404, 320);
+		fitToViewport(el);
+		expect(dx(el)).toBe(-92);
+		restore();
+	});
+
+	it("nudges a panel that sticks out on the left, and prefers the left edge when it cannot fit", () => {
+		const left = panel(-30, 234, 320);
+		fitToViewport(left.el);
+		expect(dx(left.el)).toBe(38);
+		left.restore();
+
+		const wide = panel(40, 400, 320);
+		fitToViewport(wide.el);
+		expect(dx(wide.el)).toBe(-32);
+		wide.restore();
+	});
+
+	it("leaves a panel that fits alone, and clears an earlier nudge", () => {
+		const { el, restore } = panel(20, 284, 320);
+		el.style.setProperty("translate", "-50px 0");
+		fitToViewport(el);
+		expect(el.style.getPropertyValue("translate")).toBe("");
+		restore();
+	});
+
+	it("fits a menu when it opens", async () => {
+		const width = vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(320);
+		const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(box(140, 404));
+		const w = mount(EcoSelectButton, { props: { label: "Lab", options: [{ value: "c", label: "Central lab" }] }, attachTo: document.body });
+		const menu = w.get(".menu").element as HTMLElement;
+		expect(dx(menu)).toBe(0);
+		await w.get("button.selbtn").trigger("click");
+		await nextTick();
+		await nextTick();
+		expect(menu.classList.contains("is-open")).toBe(true);
+		expect(dx(menu)).toBe(-92);
+		w.unmount();
+		rect.mockRestore();
+		width.mockRestore();
 	});
 });
 

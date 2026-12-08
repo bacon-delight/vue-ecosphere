@@ -29,7 +29,7 @@ const props = withDefaults(
 		min?: number;
 		max?: number;
 		step?: number;
-		/** Show the up/down `stepper__b` buttons. */
+		/** Show the decrease and increase `stepper__b` buttons, side by side. */
 		stepper?: boolean;
 		/** Unit inside the box (`input__unit`), e.g. "sec". */
 		unit?: string;

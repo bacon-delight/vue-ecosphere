@@ -31,8 +31,9 @@
   row (unread state, subtitle, status, time; or score, hint, status) and carries `aria-current`
   when `selected`.
 - **Tree view: the row is the tree item.** `role="treeitem"` and its level, position, expanded and
-  selected state sit on `tree__item` instead of the `<li>`, and a branch's group is its sibling. A
-  screen reader reads the row's own label, not the label of every descendant with it.
+  selected state sit on `tree__item` instead of the `<li>`, and a branch's group is its sibling.
+  The item is named by what its row shows (label, badges, meta), so its name holds its visible
+  text (WCAG 2.5.3). Before, the item also held its whole branch but was named by its label alone.
 - **Names that contain what is shown (WCAG 2.5.3).** A searchable `EcoSelect` with nothing chosen
   is named by its label and its placeholder, as it already was by its label and its value, and an
   `EcoSelectButton` given only `ariaLabel` is named by that and the chosen option. A voice command
