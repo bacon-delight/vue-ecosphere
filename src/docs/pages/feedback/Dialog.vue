@@ -209,7 +209,7 @@ const rows = [
 				>
 					<span class="avatar avatar--sm" aria-hidden="true">{{ d.i }}</span>
 					<span class="dlg__opt-b"><span class="dlg__opt-n">{{ d.n }}</span><span class="dlg__opt-h">{{ d.h }}</span></span>
-					<i v-if="picked === d.n" class="ri-check-line" style="margin-left: auto; color: var(--accent)" aria-hidden="true"></i>
+					<i v-if="picked === d.n" class="ri-check-line" style="margin-left: auto; color: var(--text-accent)" aria-hidden="true"></i>
 				</button>
 				<button class="dlg__new" type="button">
 					<span class="dlg__new-i" aria-hidden="true"><i class="ri-add-line"></i></span>

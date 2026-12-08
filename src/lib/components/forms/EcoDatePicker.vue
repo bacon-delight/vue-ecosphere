@@ -272,6 +272,7 @@ const isInvalid = computed(() => props.invalid || !!props.error || typedBad.valu
 					autocomplete="off"
 					:placeholder="placeholder"
 					:disabled="disabled"
+					role="combobox"
 					aria-haspopup="dialog"
 					:aria-expanded="open ? 'true' : 'false'"
 					:aria-controls="dialogId"

@@ -80,7 +80,7 @@ const props = [
 	{ name: "meta", type: "string", description: "Time or date at the end.", react: { type: "ReactNode" } },
 	{ name: "selected", type: "boolean", default: "false", description: "Selected row (is-sel)." },
 	{ name: "moreButton / moreExpanded", type: "boolean", default: "true / false", description: "Overflow button and its aria-expanded while its menu is open." },
-	{ name: "@open", type: "(event) => void", description: "Row clicked, or Enter / Space while the row has focus." },
+	{ name: "@open", type: "(event) => void", description: "The row opened: a click anywhere on it, or Enter / Space on its title. The title is a button that covers the row, so the row is one tab stop and its own buttons stay separate." },
 	{ name: "@more", type: "(event: MouseEvent) => void", description: "Overflow button clicked. Open a Menu from it." },
 ];
 </script>

@@ -21,7 +21,6 @@ defineSlots<{ more?: (scope: { node: EcoTreeNode }) => unknown }>();
 
 const ctx = inject(TREE_CTX)!;
 const uid = useEcoId("tree");
-const labelId = `${uid}-l`;
 const branchId = `${uid}-b`;
 
 const sel = computed(() => ctx.selectable.value);
@@ -57,7 +56,10 @@ const itemAttrs = computed(() =>
 				"aria-posinset": props.posinset,
 				"aria-expanded": expandable.value ? open.value : undefined,
 				"aria-selected": selectableNode.value ? ctx.isSelected(props.node.id) : undefined,
-				"aria-labelledby": labelId,
+				/* The item is the row, so its name is what the row shows (label, badges, meta, note)
+				   and never the branch under it: the branch is the row's sibling, and `aria-level`,
+				   `aria-setsize` and `aria-posinset` carry the hierarchy. No `aria-owns`, which
+				   would put the branch's text back inside the item. */
 				tabindex: ctx.tabId.value === props.node.id ? 0 : -1,
 			}
 		: {},
@@ -72,8 +74,8 @@ function onItemClick() {
 </script>
 
 <template>
-	<li class="tree__node" v-bind="itemAttrs" :ref="setEl">
-		<div class="tree__item" :class="{ 'is-current': node.current }" @click="onItemClick">
+	<li class="tree__node" :role="sel ? 'none' : undefined">
+		<div class="tree__item" :class="{ 'is-current': node.current }" v-bind="itemAttrs" :ref="setEl" @click="onItemClick">
 			<button
 				v-if="!sel && expandable"
 				class="iconbtn iconbtn--sm tree__tog"
@@ -88,9 +90,9 @@ function onItemClick() {
 			<span v-else class="tree__mark" aria-hidden="true"><i :class="markIcon"></i></span>
 			<div class="tree__body">
 				<div class="tree__name">
-					<span v-if="node.current" class="tree__label" :id="labelId" aria-current="page">{{ node.label }}</span>
+					<span v-if="node.current" class="tree__label" aria-current="page">{{ node.label }}</span>
 					<a v-else-if="!sel && node.href" class="link" :href="node.href">{{ node.label }}</a>
-					<span v-else class="tree__label" :id="labelId">{{ node.label }}</span>
+					<span v-else class="tree__label">{{ node.label }}</span>
 					<span v-for="b in node.badges" :key="b.label" class="badge" :class="`badge--${b.tone ?? 'neutral'}`"
 						><span v-if="b.dot !== false" class="badge__dot" aria-hidden="true"></span>{{ b.label }}</span
 					>

@@ -61,7 +61,7 @@ const rows = [
 			:code="placements"
 			:react="placementsReact"
 		>
-			<div style="display: inline-flex; gap: 12px; padding: 36px 64px">
+			<div style="display: inline-flex; flex-wrap: wrap; gap: 12px; padding: 36px clamp(16px, 12vw, 64px)">
 				<EcoTooltip text="Above" placement="top"><EcoIconButton label="Top" icon="arrow-up-line" outlined /></EcoTooltip>
 				<EcoTooltip text="Below" placement="bottom"><EcoIconButton label="Bottom" icon="arrow-down-line" outlined /></EcoTooltip>
 				<EcoTooltip text="Before" placement="start"><EcoIconButton label="Start" icon="arrow-left-line" outlined /></EcoTooltip>

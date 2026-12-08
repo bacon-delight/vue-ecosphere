@@ -115,6 +115,7 @@ function onMenuKey(e: KeyboardEvent) {
 	>
 		<template v-if="hasField && $slots.label" #label><slot name="label" /></template>
 		<div ref="root" class="select">
+			<span v-if="!hasLabel && ariaLabel" :id="labelId" class="sr">{{ ariaLabel }}</span>
 			<button
 				ref="trigger"
 				:id="!hasLabel && !ariaLabel ? triggerId : undefined"
@@ -123,8 +124,7 @@ function onMenuKey(e: KeyboardEvent) {
 				aria-haspopup="menu"
 				:aria-expanded="open ? 'true' : 'false'"
 				:aria-controls="menuId"
-				:aria-labelledby="hasLabel ? `${labelId} ${textId}` : undefined"
-				:aria-label="hasLabel ? undefined : ariaLabel"
+				:aria-labelledby="hasLabel || ariaLabel ? `${labelId} ${textId}` : undefined"
 				:aria-describedby="error || hint ? describedId : undefined"
 				:aria-invalid="error ? 'true' : undefined"
 				:data-placeholder="selected ? undefined : ''"

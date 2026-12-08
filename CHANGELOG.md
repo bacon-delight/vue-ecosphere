@@ -1,9 +1,82 @@
 # Changelog
 
-## Unreleased
+## 1.6.0 — 2026-12-08
+
+### Added
+
+- Tokens `text-danger` and `text-accent-hover`, beside the existing `text-accent`: the ink for
+  danger- and accent-coloured text. They match `danger` and `accent` in the light theme and are
+  lighter in the dark one, where `danger` and `accent` are fills.
+- `EcoTable` prop `scrollLabel` (default `"Table"`): the name of the table's scroll area when it has
+  no `caption`.
+
+### Fixed
+
+- **Contrast of muted text (WCAG 1.4.3).** `--text-muted` is `#676a6d` (was `#727578`), so meta
+  text holds 4.5:1 on the canvas, on sunken surfaces and on the tints, not only on `surface`.
+- **Contrast in the dark theme.** Accent and danger text use `--text-accent` and `--text-danger`:
+  8.1:1 and 6.3:1 on the dark surface, where they were 3.8:1 and 4.4:1. The dark `--danger` fill
+  is `#c44a6d`, and the dark `--accent-hover` and `--accent-press` are darker than `--accent`, so
+  white text on a primary or danger button keeps 4.5:1 at rest, on hover and when pressed. None of
+  this changes the light theme.
+- Live content no longer wears the disabled ink: the timetable's free slot and empty pick,
+  out-of-month days in the date picker and the pagination gap use `--text-muted`. Grey count
+  badges (`badge--neutral`, and the count on an inactive tab) take a `--text-muted` fill with
+  `--surface` ink, which holds 4.5:1 in both themes.
+- **A list row and a row item are one real button (WCAG 4.1.2).** The row was a `role="button"`
+  wrapped around its own star, save and overflow buttons, which hides those from a screen reader
+  and nests one control in another. Now the title (`listrow__t`, `rowitem__n`) is a `<button>`
+  whose hit area covers the row: it takes Tab, Enter and Space, a click anywhere on the row still
+  emits `open`, and the focus ring is drawn on the whole row. It is described by the rest of the
+  row (unread state, subtitle, status, time; or score, hint, status) and carries `aria-current`
+  when `selected`.
+- **Tree view: the row is the tree item.** `role="treeitem"` and its level, position, expanded and
+  selected state sit on `tree__item` instead of the `<li>`, and a branch's group is its sibling.
+  The item is named by what its row shows (label, badges, meta), so its name holds its visible
+  text (WCAG 2.5.3). Before, the item also held its whole branch but was named by its label alone.
+- **Names that contain what is shown (WCAG 2.5.3).** A searchable `EcoSelect` with nothing chosen
+  is named by its label and its placeholder, as it already was by its label and its value, and an
+  `EcoSelectButton` given only `ariaLabel` is named by that and the chosen option. A voice command
+  that reads out the visible text finds the control.
+- `EcoDatePicker` and `EcoTimePicker` inputs are `role="combobox"`, which their `aria-expanded`
+  and `aria-haspopup` need to be announced.
+- **Scroll areas can be scrolled from the keyboard (WCAG 2.1.1).** While an `EcoTable` or the
+  messages of an `EcoThread` overflow, the scroll area is a named tab stop, so the arrow keys move
+  it. It is not a tab stop when everything fits.
+- **Target size (WCAG 2.5.8).** The number field's steppers are 26 by 32px (were 26 by 17) and a
+  filter chip's clear button is 24 by 24 (was 20 by 20). A checkbox keeps its 16px box and gets an
+  invisible 24 by 24 hit area, which matters where it has no label, as in a table's select column.
+- **Pagination works on a phone and a tablet.** Below 1024px every page button activated the last
+  one in its pager ("Next page"), and a band across the middle of a small button's nearest
+  positioned ancestor activated that button. The invisible 44px touch hit area of `pg` and
+  `btn--sm` was placed against an ancestor instead of the control. Every release since 1.0 has
+  this.
+- **Touch hit areas.** Below 1024px the number field's steppers, the split button's caret, a
+  table's sort button and the `search__x` and `rangebtn` buttons get the invisible 44px-high hit
+  area that icon buttons, page buttons and small buttons have. Nothing changes to the eye.
+- **No sideways page scroll on a phone (WCAG 1.4.10), down to 320px.**
+  - A closed menu takes no space. It used to stay in the layout, hidden but 264px wide beside its
+    trigger, and widen a narrow page. This covers `EcoMenu` and every forms and filter popover.
+  - An open menu, picker or notifications panel that would leave the viewport is nudged back inside
+    it, and again when the window is resized.
+  - A segmented control wider than its container scrolls inside itself, one-time code boxes
+    shrink to fit, page numbers wrap, a card head wraps its actions under the title, and a filter
+    chip truncates its value instead of pushing the row wider.
+  - Horizontal progress steps show markers and short connectors, with the current step's name on
+    its own line below them.
 
 ### Changed
 
+- **Number field steppers sit side by side**, decrease then increase, with minus and plus icons in
+  place of the stacked chevrons. A stacked pair cannot give each half a 24px target inside a 40px
+  field. The field reserves 108px on the right with a unit and 66px without (was 86 and 42).
+- **Markup, for anyone who styles or tests against it.** `listrow` and `rowitem` no longer have
+  `role="button"` or `tabindex`; `listrow__t` and `rowitem__n` are `<button>` elements. In a
+  selectable tree, `role="treeitem"` and its ARIA state moved from `tree__node` to `tree__item`.
+  The stylesheet keeps the old selectors, so hand-written markup in the old shape still renders.
+- A menu's open and close fade needs `transition-behavior: allow-discrete`; in a browser without
+  it the menu opens and closes at once.
+- Docs: demos and foundations pages fit a 320px screen.
 - Docs: each install command links to its npm package, and the AI agents page shows the MCP server's
   M8ven Verified badge.
 - CI: the agent-reports labeller runs on `pull_request` instead of `pull_request_target`, which GitHub

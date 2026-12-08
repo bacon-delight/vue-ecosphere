@@ -29,7 +29,7 @@ const props = withDefaults(
 		min?: number;
 		max?: number;
 		step?: number;
-		/** Show the up/down `stepper__b` buttons. */
+		/** Show the decrease and increase `stepper__b` buttons, side by side. */
 		stepper?: boolean;
 		/** Unit inside the box (`input__unit`), e.g. "sec". */
 		unit?: string;
@@ -141,7 +141,7 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 				:value="text"
 				:placeholder="placeholder"
 				:disabled="disabled"
-				:style="unit ? { paddingRight: stepper ? '86px' : '56px' } : undefined"
+				:style="unit ? { paddingRight: stepper ? '108px' : '56px' } : undefined"
 				:aria-invalid="isInvalid ? 'true' : undefined"
 				:aria-describedby="describedBy(error || hint ? describedId : undefined)"
 				@input="onInput"
@@ -151,16 +151,6 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 			<span v-if="unit" class="input__unit" :style="stepper ? undefined : { right: '14px' }">{{ unit }}</span>
 			<template v-if="stepper">
 				<button
-					class="stepper__b stepper__b--up"
-					type="button"
-					:aria-label="increaseLabel"
-					:aria-controls="inputId"
-					:disabled="disabled || atMax"
-					@click="nudge(1)"
-				>
-					<i class="ri-arrow-up-s-line" aria-hidden="true"></i>
-				</button>
-				<button
 					class="stepper__b stepper__b--dn"
 					type="button"
 					:aria-label="decreaseLabel"
@@ -168,7 +158,17 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 					:disabled="disabled || atMin"
 					@click="nudge(-1)"
 				>
-					<i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+					<i class="ri-subtract-line" aria-hidden="true"></i>
+				</button>
+				<button
+					class="stepper__b stepper__b--up"
+					type="button"
+					:aria-label="increaseLabel"
+					:aria-controls="inputId"
+					:disabled="disabled || atMax"
+					@click="nudge(1)"
+				>
+					<i class="ri-add-line" aria-hidden="true"></i>
 				</button>
 			</template>
 		</span>
@@ -183,7 +183,7 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 			:value="text"
 			:placeholder="placeholder"
 			:disabled="disabled"
-			:style="unit ? { paddingRight: stepper ? '86px' : '56px' } : undefined"
+			:style="unit ? { paddingRight: stepper ? '108px' : '56px' } : undefined"
 			:aria-invalid="isInvalid ? 'true' : undefined"
 			:aria-describedby="describedBy(error || hint ? describedId : undefined)"
 			@input="onInput"

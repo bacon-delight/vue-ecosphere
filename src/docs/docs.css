@@ -36,6 +36,7 @@
 	.doc-prose h2, .demo .demo__t { font-size: 21px; }
 }
 .doc-prose code, .doc-code-inline {
+	overflow-wrap: anywhere;
 	font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
 	background: var(--surface-sunken); border-radius: 6px; padding: 1px 5px; color: var(--text-primary);
 }
@@ -57,6 +58,11 @@
 .demo__stage > :first-child { margin-top: 0; }
 .demo__stage--canvas { background: var(--app-canvas); }
 .demo__stage--flush { padding: 0; overflow: hidden; }
+/* Phones: the stage gives most of its padding to the demo, so a component gets about the width it
+   would have in a card on a 320px screen. */
+@media (max-width: 560px) {
+	.demo__stage:not(.demo__stage--flush) { padding: 16px; }
+}
 .demo__bar {
 	display: flex; justify-content: flex-end; padding: 6px 10px; gap: 6px;
 	border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--r-lg) var(--r-lg);
@@ -88,7 +94,7 @@
 	justify-content: center; text-align: center; gap: 14px; padding: 40px 24px 80px;
 }
 .landing__hero .display-1 { font-size: clamp(40px, 6vw, 64px); max-width: 860px; text-wrap: balance; }
-.landing__hero .display-1 em { font-style: italic; color: var(--accent); white-space: nowrap; }
+.landing__hero .display-1 em { font-style: italic; color: var(--text-accent); white-space: nowrap; }
 .landing__bird { margin-bottom: 6px; }
 .landing__hero .subhead { max-width: 560px; color: var(--text-secondary); margin: 0; }
 .landing__cta { display: flex; gap: var(--gap-inline); margin-top: 14px; flex-wrap: wrap; justify-content: center; }
@@ -103,12 +109,12 @@
 	display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
 	color: var(--text-secondary); text-decoration: none;
 }
-.landing__agents-link:hover { color: var(--accent); }
+.landing__agents-link:hover { color: var(--text-accent); }
 .landing__agents {
 	position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px;
 	box-sizing: border-box; width: 100%; max-width: 880px; margin: 0 auto; padding: var(--gap-section) 24px 96px; text-align: center;
 }
-.landing__agents .display-2 em { font-style: italic; color: var(--accent); }
+.landing__agents .display-2 em { font-style: italic; color: var(--text-accent); }
 .landing__agents .subhead { max-width: 620px; color: var(--text-secondary); margin: 0; }
 .landing__cmds { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-inline); width: 100%; max-width: 680px; margin-top: 10px; }
 .landing__cmd {

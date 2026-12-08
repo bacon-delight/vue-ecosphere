@@ -156,7 +156,7 @@ const rows = [
 			:react="liveCodeReact"
 			column
 		>
-			<div style="display: flex; gap: 8px; margin-bottom: 8px">
+			<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px">
 				<EcoButton variant="primary" size="sm" icon="play-line" :disabled="running || read >= 480" @click="start">Resume import</EcoButton>
 				<EcoButton size="sm" :disabled="!running" @click="stop">Pause</EcoButton>
 				<EcoButton variant="tertiary" size="sm" @click="reset">Reset</EcoButton>

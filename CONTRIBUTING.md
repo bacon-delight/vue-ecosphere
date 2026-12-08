@@ -12,6 +12,28 @@ The shipped stylesheet is `src/lib/styles/ecosphere.css` (the artifact's `bundle
 `tokens.css`. **Do not restyle components in Vue files.** A Vue component renders the artifact's
 markup and class names exactly; the stylesheet does the rest.
 
+### Where the library departs from the snapshot
+
+The snapshot dates from 1.0. A few components have since changed their markup to meet WCAG 2.2 AA,
+and the library is right where the two differ. Do not copy these back from `preview.html`:
+
+- **ListRow, RowItem.** The row has no `role="button"` or `tabindex`. Its title (`listrow__t`,
+  `rowitem__n`) is a `<button>` whose hit area covers the row, described by the rest of the row.
+- **TreeView, selectable.** `role="treeitem"` and its ARIA state sit on `tree__item`, the `<li>` is
+  `role="none"`, a branch's group is the row's sibling, and the item has no `aria-labelledby`.
+- **NumberField.** The steppers are decrease then increase, side by side, with `ri-subtract-line`
+  and `ri-add-line`.
+- **Select, SelectButton.** The trigger is named by `aria-labelledby`: the label, then what it
+  shows. A select button's trigger has no `aria-label`.
+- **DatePicker, TimePicker.** The input is `role="combobox"`.
+- **Table, Thread.** While a scroll area overflows it is `tabindex="0"`, `role="group"` and named.
+- **Menus.** A closed `menu` is `display:none`, and an open one is kept inside the viewport.
+- **Touch hit areas.** Below 1024px every control that carries the invisible 44px `::before` hit
+  area is `position:relative`. The snapshot leaves `pg` and `btn--sm` static, which puts their hit
+  area on an ancestor, where it covers their neighbours. The steppers, the split button's caret,
+  the sort button, `search__x` and `rangebtn` carry the hit area too, and `cbox` has a 24px one at
+  every width.
+
 ## Component conventions
 
 - One SFC per component: `src/lib/components/<group>/Eco<Name>.vue`, `<script setup lang="ts">`,

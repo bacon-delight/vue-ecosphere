@@ -191,6 +191,7 @@ const props = [
 	{ name: "manualSort", type: "boolean", default: "false", description: "Leave rows in the given order (server-side sorting); still emits update:sort.", react: { description: "Leave rows in the given order (server-side sorting); still calls onSortChange." } },
 	{ name: "loading", type: "boolean", default: "false", description: "Skeleton rows and aria-busy." },
 	{ name: "caption", type: "string", description: "Visually hidden caption." },
+	{ name: "scrollLabel", type: "string", default: '"Table"', description: "Name of the scroll area when there is no caption. While the table scrolls, its wrapper is a tab stop, so the arrow keys scroll it without a mouse." },
 	{ name: "#empty", type: "—", description: "Shown in a full-width row when there are no rows. Say how rows will arrive." },
 ];
 </script>

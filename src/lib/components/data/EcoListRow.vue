@@ -4,8 +4,12 @@
  * block that truncates, a status badge, meta and an overflow button. Unread by default;
  * `read` settles it back. Order inside the body is fixed: title, unread dot, subtitle,
  * em-dash, preview — only the preview truncates.
+ *
+ * The title is the row's button: it takes Tab, Enter and Space, is described by the unread state,
+ * subtitle, status and time, and its hit area is stretched over the whole row in CSS. The row itself
+ * has no role and no handler, so its star and overflow buttons stay real buttons to a screen reader.
  */
-import { useSlots } from "vue";
+import { computed, useSlots } from "vue";
 import { useEcoId } from "../../composables/useEcoId";
 import type { EcoDataBadgeTone } from "./types";
 
@@ -46,13 +50,6 @@ const emit = defineEmits<{
 	more: [event: MouseEvent];
 }>();
 
-function onKey(e: KeyboardEvent) {
-	if (e.target !== e.currentTarget) return;
-	if (e.key === "Enter" || e.key === " ") {
-		e.preventDefault();
-		emit("open", e);
-	}
-}
 function onClick(e: MouseEvent) {
 	emit("open", e);
 }
@@ -68,10 +65,26 @@ const titleId = `${uid}-t`;
 const starId = `${uid}-star`;
 const moreId = `${uid}-more`;
 const slotTitle = () => !!slots.title;
+const unreadId = `${uid}-u`;
+const subId = `${uid}-s`;
+const badgeId = `${uid}-b`;
+const metaId = `${uid}-m`;
+/** What the title button is described by: the rest of the row, less the preview. */
+const describedby = computed(
+	() =>
+		[
+			!props.read && unreadId,
+			(props.subtitle || slots.subtitle) && subId,
+			!slots.badge && props.status && props.statusLabel && badgeId,
+			(props.meta || slots.meta) && metaId,
+		]
+			.filter(Boolean)
+			.join(" ") || undefined,
+);
 </script>
 
 <template>
-	<div class="listrow" :class="{ 'is-read': read, 'is-sel': selected }" role="button" tabindex="0" @click="onClick" @keydown="onKey">
+	<div class="listrow" :class="{ 'is-read': read, 'is-sel': selected }">
 		<button
 			v-if="starrable"
 			class="iconbtn iconbtn--sm iconbtn--star listrow__lead"
@@ -90,20 +103,29 @@ const slotTitle = () => !!slots.title;
 			<span v-if="initials" class="avatar avatar--sm" aria-hidden="true">{{ initials }}</span>
 		</slot>
 		<span class="listrow__b">
-			<span class="listrow__t" :id="slotTitle() ? titleId : undefined"><slot name="title">{{ title }}</slot></span>
-			<template v-if="!read"><span class="listrow__dot" aria-hidden="true"></span><span class="sr">Unread</span></template>
-			<span v-if="subtitle || $slots.subtitle" class="listrow__s"><slot name="subtitle">{{ subtitle }}</slot></span>
+			<button
+				class="listrow__t"
+				type="button"
+				:id="slotTitle() ? titleId : undefined"
+				:aria-describedby="describedby"
+				:aria-current="selected ? 'true' : undefined"
+				@click="onClick"
+			>
+				<slot name="title">{{ title }}</slot>
+			</button>
+			<template v-if="!read"><span class="listrow__dot" aria-hidden="true"></span><span :id="unreadId" class="sr">Unread</span></template>
+			<span v-if="subtitle || $slots.subtitle" :id="subId" class="listrow__s"><slot name="subtitle">{{ subtitle }}</slot></span>
 			<template v-if="preview || $slots.preview">
 				<span class="listrow__dash" aria-hidden="true">—</span>
 				<span class="listrow__p"><slot name="preview">{{ preview }}</slot></span>
 			</template>
 		</span>
 		<slot name="badge">
-			<span v-if="status && statusLabel" class="badge" :class="`badge--${status}`"
+			<span v-if="status && statusLabel" :id="badgeId" class="badge" :class="`badge--${status}`"
 				><span v-if="statusDot" class="badge__dot" aria-hidden="true"></span>{{ statusLabel }}</span
 			>
 		</slot>
-		<span v-if="meta || $slots.meta" class="listrow__meta"><slot name="meta">{{ meta }}</slot></span>
+		<span v-if="meta || $slots.meta" :id="metaId" class="listrow__meta"><slot name="meta">{{ meta }}</slot></span>
 		<button
 			v-if="moreButton"
 			class="iconbtn iconbtn--sm listrow__more"

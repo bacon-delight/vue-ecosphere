@@ -1,6 +1,6 @@
 {
 	"name": "vue-ecosphere",
-	"version": "1.5.0",
+	"version": "1.6.0",
 	"description": "Ecosphere Design System for Vue 3: an accessible UI component library for data-heavy apps, with data tables, charts, forms, design tokens and a dark theme.",
 	"title": "Vue Ecosphere Design System",
 	"type": "module",

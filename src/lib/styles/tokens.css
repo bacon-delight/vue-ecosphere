@@ -13,7 +13,7 @@
   --scrim-blur: 6px;
   --text-primary: #12202f;
   --text-secondary: #5a6069;
-  --text-muted: #727578;
+  --text-muted: #676a6d;
   --text-disabled: #a2a5a8;
   --accent: #1d57a6;
   --accent-hover: #16468a;
@@ -58,6 +58,8 @@
   --sc-6-b: #c3c8d0;
   --text-on-accent: #ffffff;
   --text-accent: #1d57a6;
+  --text-accent-hover: #16468a;
+  --text-danger: #9b2c4e;
   --veil: rgba(246,247,249,.88);
   --scrim: rgba(14,37,71,.5);
   --ink-plate: rgba(18,32,47,.78);

@@ -45,7 +45,7 @@ const props = [
 	{ name: "tone", type: "1 | 2 | 3 | 4 | 5 | 6", default: "1", description: "Band dot (dot1…dot6); also the default score step of its rows." },
 	{ name: "level", type: "2 | 3 | 4", default: "2", description: "Heading level of the band title." },
 	{ name: "items", type: "EcoRowItemData[]", description: "Rows as data: id, initials, name, hint, score, scoreTone, status, saved. Or put EcoRowItems in the default slot.", react: { description: "Rows as data: id, initials, name, hint, score, scoreTone, status, saved. Or put EcoRowItems in children." } },
-	{ name: "@open / @save / @action", type: "(item) => void", description: "Row opened (click, Enter), bookmark toggled, primary clicked." },
+	{ name: "@open / @save / @action", type: "(item) => void", description: "Row opened (a click anywhere on it, or Enter / Space on its name, a button that covers the row), bookmark toggled, primary clicked." },
 	{ name: "#actions", type: "{ item }", description: "Replace a row’s badge and buttons." },
 	{ name: "EcoRowItem", type: "component", description: "name, hint, initials, score, scoreTone, status, saveButton, saved, actionLabel (default “Open”), selected.", react: { description: "name, hint, initials, score, scoreTone, status, saveButton, saved, actionLabel (default “Open”), selected; avatar and actions (ReactNode); onOpen, onSave, onAction." } },
 ];
