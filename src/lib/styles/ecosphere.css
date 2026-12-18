@@ -1621,6 +1621,11 @@ svg.urow__go{width:13px;height:13px}
 .dtable__top.is-sel .dtable__t{color:var(--text-accent)}
 .dtable__end{display:flex;align-items:center;gap:8px;margin-left:auto}
 .dtable__scroll{--dtable-sel-w:44px;position:relative;overflow:auto;max-height:420px;contain:inline-size}
+/* A table that fills the page (`fill`): the frame takes the height down to the bottom of the
+   window, the rows scroll inside it, and an empty state sits in the middle of the space. */
+.dtable--fill>.dtable__scroll{flex:1 1 auto;min-height:0;max-height:none}
+.dtable--fill>.empty{flex:1 1 auto;justify-content:center}
+.card--fill>.card__body:has(>.empty:only-child){display:flex;flex-direction:column;justify-content:center}
 .dtable__foot{display:flex;align-items:center;justify-content:space-between;gap:12px;
      padding:10px 14px;border-top:1px solid var(--border)}
 .dtable .table{border-collapse:separate;border-spacing:0}
@@ -5044,7 +5049,7 @@ body.is-rail :is(.brand__w,.navsec),.sidebar.is-rail :is(.brand__w,.navsec){disp
 .selbtn:disabled .selbtn__c{color:var(--text-disabled)}
 .selbtn[aria-invalid="true"]{border-color:var(--danger)}
 .selbtn[aria-invalid="true"]:focus-visible{border-color:var(--danger);box-shadow:var(--ring-danger)}
-.menu--select{width:100%;min-width:180px;max-width:none}
+.menu--select{width:max-content;min-width:max(100%,180px);max-width:min(360px,calc(100vw - 20px))}
 .menu--select .menu__opt{gap:8px}
 .menu__opt.is-hi,.menu__opt[data-highlighted]{background:var(--surface-sunken);color:var(--text-primary);outline:none}
 .menu__opt[aria-selected="true"]{color:var(--text-primary);font-weight:500}

@@ -80,6 +80,7 @@ const rows = [
 	{ name: "as", type: '"h2" | "h3" | "h4"', default: '"h2"', description: "Heading level of the title." },
 	{ name: "tag", type: "string", default: '"div"', react: { type: "ElementType" }, description: "Element to render (use section for a landmark card)." },
 	{ name: "flush", type: "boolean", default: "false", description: "No body padding, for tables and timetables that run to the edge." },
+	{ name: "fill", type: "boolean", default: "false", description: "Grow to the bottom of the window when the page is short, for a screen that only shows this card; longer content grows past it. A lone empty state is centred in the space." },
 	{ name: "bodyStyle", type: "StyleValue", default: "—", react: { type: "CSSProperties" }, description: "Inline style on card__body (the stat card trims its top padding to 6px under the head)." },
 	{ name: "#head", type: "slot", description: "More content under the eyebrow on the left of the head (a stat value).", react: { name: "head", type: "ReactNode" } },
 	{ name: "#actions", type: "slot", description: "Controls on the right of the head: a link, a range picker, icon buttons.", react: { name: "actions", type: "ReactNode" } },

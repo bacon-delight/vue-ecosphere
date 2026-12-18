@@ -40,9 +40,21 @@ export function usePopover(
 	return { close };
 }
 
-/** Scroll an element into view inside its scrolling list, if the platform supports it. */
+/**
+ * Scroll an option into view inside its own list. Only the list moves: `scrollIntoView` would also
+ * scroll every area around it, a table or a dialog body, under the open menu.
+ */
 export function scrollIntoList(el: Element | null | undefined) {
-	(el as HTMLElement | null | undefined)?.scrollIntoView?.({
-		block: "nearest",
-	});
+	const item = el as HTMLElement | null | undefined;
+	// The nearest scrolling ancestor inside the panel (a time picker nests its options in groups).
+	let list = item?.parentElement;
+	while (list && !/auto|scroll/.test(getComputedStyle(list).overflowY)) {
+		if (list.classList.contains("menu")) return;
+		list = list.parentElement;
+	}
+	if (!item || !list) return;
+	const l = list.getBoundingClientRect();
+	const i = item.getBoundingClientRect();
+	if (i.top < l.top) list.scrollTop -= l.top - i.top;
+	else if (i.bottom > l.bottom) list.scrollTop += i.bottom - l.bottom;
 }
