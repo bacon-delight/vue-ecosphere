@@ -5665,3 +5665,28 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 @media (prefers-reduced-transparency: reduce){
   :is(.scrim--drawer,.dlgscrim,.cscrim,.dscrim){-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* ── 1.7.0 additions: heatmap ── */
+/* Heatmap: one amount across two categories (weekday by hour), a grid of cells shaded on the chart
+   ramp. Step 0 is zero (--p0); steps 1–4 are the quartiles of the values above zero (--p2…--p5),
+   skipping --p1 so that any activity stands clear of none. Each row is a subgrid of the grid, so
+   the row headers share one column and every row keeps role="row". The tooltip is a ctip. */
+.heatmap{position:relative;min-width:0}
+/* Below 18px a cell (and its column header) no longer reads: the grid scrolls sideways inside its
+   own box instead of the page (WCAG 1.4.10), with room around it for the focus ring. */
+.heatmap__scroll{overflow-x:auto;margin:calc(var(--sp-4) * -1);padding:var(--sp-4)}
+.heatmap__grid{display:grid;grid-template-columns:max-content repeat(var(--heatmap-cols,24),minmax(18px,1fr));gap:var(--sp-2)}
+.heatmap__row{display:grid;grid-column:1 / -1;grid-template-columns:subgrid;align-items:center}
+.heatmap__head{padding-right:var(--sp-8);font:400 11.5px/1 var(--font-ui);color:var(--text-secondary);white-space:nowrap}
+.heatmap__col{padding-bottom:var(--sp-4);overflow:hidden;text-align:center;white-space:nowrap;
+     font:400 11px/1 var(--font-num);font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.heatmap__cell{height:24px;border-radius:3px;background:var(--p0);forced-color-adjust:none}
+.heatmap__cell--1{background:var(--p2)}
+.heatmap__cell--2{background:var(--p3)}
+.heatmap__cell--3{background:var(--p4)}
+.heatmap__cell--4{background:var(--p5)}
+/* No value (a ragged row): an outline, never the empty step, so missing data does not read as zero. */
+.heatmap__cell--blank{box-sizing:border-box;border:1px dashed var(--border-strong);background:none}
+.heatmap__cell:focus{outline:none}
+.heatmap__cell:hover{outline:1px solid var(--text-secondary);outline-offset:1px}
+.heatmap__cell:focus-visible{outline:2px solid var(--border-focus);outline-offset:1px}

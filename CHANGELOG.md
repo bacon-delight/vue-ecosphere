@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`EcoHeatmap`**: one amount across two categories, such as requests by weekday and hour. Props
+  `rows` and `columns` (the header labels), `values` (`rows.length` × `columns.length` numbers),
+  `label` (the grid's accessible name, default `"Heatmap"`) and `format` (the figure in the tooltip
+  and in each cell's name). It is a CSS grid of cells with the row and column headers shown, shaded
+  on the chart ramp in five steps: zero takes the empty step (`--p0`), and the values above zero are
+  split by quartile into steps 1–4 (`--p2`…`--p5`), so a few busy cells never wash out the rest.
+  The grid is `role="grid"` and one tab stop: the arrow keys move between cells, Home and End to the
+  ends of a row, Ctrl+Home and Ctrl+End to the first and last cell. Each cell is a `gridcell`
+  named "<row> <column>: <value>", and the cell under the pointer or focus opens a chart tooltip.
+  A row of values shorter or longer than `columns` (or a missing row) warns in the console and
+  never throws: its missing cells render blank, outlined rather than shaded, so missing data never
+  reads as zero. Below 18px a cell the grid scrolls sideways inside its own box, not the page.
+- Stylesheet: the `heatmap` classes (`heatmap__scroll`, `heatmap__grid`, `heatmap__row`,
+  `heatmap__corner`, `heatmap__col`, `heatmap__head`, and `heatmap__cell` with `--0`…`--4` and
+  `--blank`). The chart ramp tokens' notes in
+  `tokens.json` name the heatmap steps they colour.
+
 ## 1.6.0 — 2026-12-18
 
 ### Added

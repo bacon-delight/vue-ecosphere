@@ -55,6 +55,7 @@ const FIXTURES: Record<string, Props> = {
 	},
 	EcoBarChart: { labels: ["Mon", "Tue", "Wed"], data: [3, 5, 4] },
 	EcoAreaChart: { labels: ["Mon", "Tue", "Wed"], data: [3, 5, 4] },
+	EcoHeatmap: { rows: ["Mon", "Tue"], columns: ["9", "10"], values: [[0, 3], [5, 1]] },
 };
 
 /** An empty but valid value for a required prop, from its runtime type. */

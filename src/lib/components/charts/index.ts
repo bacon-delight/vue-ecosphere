@@ -9,4 +9,5 @@ export { default as EcoBarList } from "./EcoBarList.vue";
 export { default as EcoPieChart } from "./EcoPieChart.vue";
 export { default as EcoDonutChart } from "./EcoDonutChart.vue";
 export { default as EcoRadarChart } from "./EcoRadarChart.vue";
+export { default as EcoHeatmap } from "./EcoHeatmap.vue";
 export type * from "./types";
