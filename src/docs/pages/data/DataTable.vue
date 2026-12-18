@@ -246,6 +246,7 @@ const props = [
 	{ name: "sticky / nowrap / rowHeader", type: "boolean", default: "true", description: "The frame’s defaults: sticky header, one line per row, first column as row header." },
 	{ name: "pinFirst / pinLast / compact", type: "boolean", default: "false", description: "Freeze the name (and selection) column and the action column; compact rows." },
 	{ name: "maxHeight", type: "string", description: "Height of dtable__scroll (stylesheet default 420px). is-scrolled is set while scrolled sideways." },
+	{ name: "fill", type: "boolean", default: "false", description: "For a screen that only shows this table: the frame takes the page down to the bottom of the window (never under 320px), the rows scroll inside it and the footer stays in view. An empty state sits in the middle of the space." },
 	{ name: "loading", type: "boolean", default: "false", description: "Header stays, skeleton rows in the body, aria-busy." },
 	{ name: "error / errorTitle", type: "string", default: '— / "Rows did not load."', description: "A notice with Retry (@retry) instead of the table. #error-actions overrides the buttons.", react: { description: "A notice with Retry (onRetry) instead of the table. errorActions (ReactNode) replaces the buttons." } },
 	{ name: "#tools / #bar / #footer", type: "—", description: "Toolbar end, search and filter bar (dtable__bar), and pager (dtable__foot)." },

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.0 — 2026-12-08
+## 1.6.0 — 2026-12-18
 
 ### Added
 
@@ -9,9 +9,24 @@
   lighter in the dark one, where `danger` and `accent` are fills.
 - `EcoTable` prop `scrollLabel` (default `"Table"`): the name of the table's scroll area when it has
   no `caption`.
+- **Tables that fill the page.** `EcoDataTable`, `EcoTable` and `EcoCard` take `fill`, for a screen
+  that only shows that table or card. `EcoDataTable` takes the page down to the bottom of the window
+  (never under 320px): its rows scroll inside the frame, the footer stays in view, and an empty
+  state sits in the middle. `EcoTable` and `EcoCard` grow to the bottom when the page is short and
+  grow past it with longer content. The composable behind them, `useFillHeight`, is exported.
 
 ### Fixed
 
+- **Menus are no longer cut off by the table or dialog that holds them.** An open select, menu,
+  date or time picker floated inside its trigger's box, so a table's scroll area or a dialog's body
+  clipped it, and keeping the highlighted option in view scrolled the table under the menu. The
+  open panel is now fixed in place over the page at its trigger: under it, or over it when there is
+  more room above, with its list shortened when it fits neither way. It follows its trigger when
+  anything scrolls. Its markup does not move, so focus, outside clicks and a dialog's focus trap work
+  as before. Keeping the highlight in view scrolls only the list.
+- Escape in an open select or menu inside a dialog closes the select, not the dialog.
+- A select's menu grows to fit its options, up to 360px (never narrower than the field), so a
+  long label or hint is no longer cut short in a narrow field.
 - **Contrast of muted text (WCAG 1.4.3).** `--text-muted` is `#676a6d` (was `#727578`), so meta
   text holds 4.5:1 on the canvas, on sunken surfaces and on the tints, not only on `surface`.
 - **Contrast in the dark theme.** Accent and danger text use `--text-accent` and `--text-danger`:

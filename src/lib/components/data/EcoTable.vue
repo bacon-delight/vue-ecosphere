@@ -12,6 +12,7 @@
 import { computed, ref, watchEffect } from "vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { useScrollable } from "../../composables/useScrollable";
+import { useFillHeight } from "../../composables/useFillHeight";
 import type {
 	EcoRowExpandable,
 	EcoRowKey,
@@ -58,6 +59,8 @@ const props = withDefaults(
 		selectAllLabel?: string;
 		/** Accessible name of the scroll wrapper while it scrolls, when there is no `caption`. */
 		scrollLabel?: string;
+		/** Grow to the bottom of the window when the page is short, for a screen that only shows this table. */
+		fill?: boolean;
 		/**
 		 * Rows that open a detail row (`#expanded`) under them: `true` for every row, or a function
 		 * picking them. Adds a toggle column after the selection column; bind `v-model:expanded`.
@@ -208,6 +211,7 @@ const SKEL = ["58%", "71%", "44%", "66%", "52%", "63%"];
 /* While the wrapper scrolls it is a tab stop, so the arrow keys can scroll it. */
 const wrap = ref<HTMLElement | null>(null);
 const scrollable = useScrollable(wrap);
+useFillHeight(wrap, () => (props.fill ? "min" : false));
 
 const scrolled = ref(false);
 function onScroll(e: Event) {
@@ -218,7 +222,7 @@ function onScroll(e: Event) {
 <template>
 	<div
 		ref="wrap"
-		:class="[wrapClass, { 'is-scrolled': scrolled }]"
+		:class="[wrapClass, { 'is-scrolled': scrolled, 'tablewrap--fill': fill }]"
 		:tabindex="scrollable ? 0 : undefined"
 		:role="scrollable ? 'group' : undefined"
 		:aria-label="scrollable ? caption || scrollLabel : undefined"

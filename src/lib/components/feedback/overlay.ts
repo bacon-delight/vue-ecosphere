@@ -71,6 +71,8 @@ export function useModalOverlay(
 	function onKeydown(e: KeyboardEvent) {
 		if (stack[stack.length - 1] !== id) return;
 		if (e.key === "Escape") {
+			// A control inside the modal (an open select or menu) already used this Escape to close itself.
+			if (e.defaultPrevented) return;
 			e.preventDefault();
 			opts.onEscape();
 			return;
@@ -191,19 +193,137 @@ export function fitToViewport(panel: HTMLElement | null | undefined, margin = 8)
 	if (Math.round(dx)) panel.style.setProperty("translate", `${Math.round(dx)}px 0`);
 }
 
+/** True when `el` makes itself the containing block of its `position: fixed` descendants. */
+function holdsFixed(el: HTMLElement): boolean {
+	const s = getComputedStyle(el);
+	const set = (v: string | undefined) => !!v && v !== "none";
+	const backdrop = (s as CSSStyleDeclaration & { webkitBackdropFilter?: string }).webkitBackdropFilter;
+	return (
+		set(s.transform) ||
+		set(s.translate) ||
+		set(s.scale) ||
+		set(s.rotate) ||
+		set(s.perspective) ||
+		set(s.filter) ||
+		set(s.backdropFilter) ||
+		set(backdrop) ||
+		/paint|layout|strict|content/.test(s.contain || "") ||
+		/transform|perspective|filter/.test(s.willChange || "") ||
+		(!!s.containerType && s.containerType !== "normal")
+	);
+}
+
+/** The ancestor a `position: fixed` panel is placed against, or `null` for the viewport. */
+function fixedContainer(panel: HTMLElement): HTMLElement | null {
+	for (let a = panel.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+		if (holdsFixed(a)) return a;
+	}
+	return null;
+}
+
+const FLOAT_PROPS = ["position", "top", "bottom", "left", "width", "min-width"];
+
+/**
+ * Float an open menu panel above every scroll area that holds it (a table, a dialog body): it is
+ * laid out once where its stylesheet puts it, then fixed at that left edge and width, under its
+ * trigger, or over it when there is more room above. A panel that fits neither way keeps the side
+ * with more room and shortens its scrolling list to fit. Its DOM stays where it is, so focus,
+ * outside clicks and a modal's focus trap work as before.
+ */
+export function floatPanel(panel: HTMLElement | null | undefined, margin = 8): void {
+	if (!panel || typeof document === "undefined") return;
+	const st = panel.style;
+	FLOAT_PROPS.forEach((p) => st.removeProperty(p));
+	st.removeProperty("translate");
+	const list = panel.querySelector<HTMLElement>(".menu__list,.menu__scroll");
+	list?.style.removeProperty("max-height");
+
+	const anchor = (panel.offsetParent as HTMLElement | null) ?? panel.parentElement;
+	if (!anchor) return;
+	const r = panel.getBoundingClientRect();
+	const a = anchor.getBoundingClientRect();
+	const vh = document.documentElement.clientHeight;
+	if (!r.width || !r.height || !vh) return;
+
+	// Which side the stylesheet opens it on, and how far from the trigger (`top: calc(100% + 8px)`).
+	const cs = getComputedStyle(panel);
+	const usedTop = parseFloat(cs.top);
+	const downward = !(usedTop < 0);
+	const sideGap = downward ? usedTop - anchor.clientHeight : parseFloat(cs.bottom) - anchor.clientHeight;
+	const gap = sideGap >= 0 && sideGap <= 24 ? sideGap : 8;
+
+	const below = vh - margin - (a.bottom + gap);
+	const above = a.top - gap - margin;
+	const fits = (room: number) => r.height <= room;
+	const down = downward ? fits(below) || below >= above : !(fits(above) || above >= below);
+	const room = down ? below : above;
+	if (list && r.height > room) {
+		const lh = list.getBoundingClientRect().height;
+		if (lh) list.style.maxHeight = `${Math.max(96, Math.floor(lh - (r.height - room)))}px`;
+	}
+
+	// Coordinates of the box `position: fixed` resolves against: the viewport, or a transformed
+	// ancestor such as an open dialog.
+	const box = fixedContainer(panel);
+	let ox = 0;
+	let oy = 0;
+	let bottomEdge = vh;
+	if (box) {
+		const b = box.getBoundingClientRect();
+		ox = b.left + box.clientLeft;
+		oy = b.top + box.clientTop;
+		bottomEdge = oy + (box.clientHeight || b.height);
+	}
+	st.position = "fixed";
+	st.left = `${Math.round(r.left - ox)}px`;
+	st.width = `${Math.round(r.width)}px`;
+	// Percentages (a select menu's `min-width: max(100%, 180px)`) would now resolve against the window.
+	st.minWidth = st.width;
+	if (down) {
+		st.top = `${Math.round(a.bottom + gap - oy)}px`;
+		st.bottom = "auto";
+	} else {
+		st.top = "auto";
+		st.bottom = `${Math.round(bottomEdge - (a.top - gap))}px`;
+	}
+}
+
 /** The open panels a popover root can hold. */
 const OPEN_PANELS = ".menu.is-open,.menu[data-open],.notif.is-open";
 
 /**
  * Fit the open panel inside `root` to the viewport each time `open` changes to something truthy,
- * and again while the window resizes. `open` may be a flag or the key of the panel that is open.
+ * and again while the window resizes or anything scrolls. A menu panel floats over the scroll
+ * areas that hold it (`floatPanel`); every panel is then kept inside the viewport's width.
+ * `open` may be a flag or the key of the panel that is open.
  */
 export function useViewportFit(open: Ref<unknown>, root: Ref<HTMLElement | null | undefined>) {
-	const fit = () => root.value?.querySelectorAll<HTMLElement>(OPEN_PANELS).forEach((panel) => fitToViewport(panel));
+	const fit = () =>
+		root.value?.querySelectorAll<HTMLElement>(OPEN_PANELS).forEach((panel) => {
+			if (panel.classList.contains("menu")) floatPanel(panel);
+			fitToViewport(panel);
+		});
+	let frame = 0;
+	function onScroll(e: Event) {
+		// Scrolling the menu's own list moves nothing else.
+		const t = e.target;
+		if (t instanceof Node && root.value?.querySelector(OPEN_PANELS)?.contains(t)) return;
+		if (frame) return;
+		frame = 1;
+		nextFrame(() => {
+			frame = 0;
+			fit();
+		});
+	}
 	function listen(on: boolean) {
 		if (typeof window === "undefined") return;
-		if (on) window.addEventListener("resize", fit);
-		else window.removeEventListener("resize", fit);
+		if (on) {
+			window.addEventListener("resize", fit);
+			document.addEventListener("scroll", onScroll, true);
+		} else {
+			window.removeEventListener("resize", fit);
+			document.removeEventListener("scroll", onScroll, true);
+		}
 	}
 	watch(
 		open,

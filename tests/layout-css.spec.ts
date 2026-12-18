@@ -28,3 +28,13 @@ describe("topbar styles", () => {
 		expect(css).toMatch(/\.work:not\(:has\(> :is\(\.work__top,\.split,\.listpane,\.page,\.mast\)\)\)\{padding-top:22px/);
 	});
 });
+
+describe("select menu width", () => {
+	it("grows to fit its options, never narrower than the field, never past 360px or the screen", () => {
+		// A field-wide menu cut long labels short (a currency code squeezed by its name).
+		const select = rule(".menu--select");
+		expect(select).toContain("width:max-content");
+		expect(select).toContain("min-width:max(100%,180px)");
+		expect(select).toContain("max-width:min(360px,calc(100vw - 20px))");
+	});
+});

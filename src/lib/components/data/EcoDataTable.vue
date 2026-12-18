@@ -11,8 +11,9 @@
  * a row's secondary facts, and nest rows with `EcoTreeTable` instead.
  * Put any other table (e.g. `EcoTreeTable`) in the default slot to frame it instead.
  */
-import { computed, useSlots } from "vue";
+import { computed, ref, useSlots } from "vue";
 import EcoTable from "./EcoTable.vue";
+import { useFillHeight } from "../../composables/useFillHeight";
 import type {
 	EcoRowExpandable,
 	EcoRowKey,
@@ -47,6 +48,11 @@ const props = withDefaults(
 		loading?: boolean;
 		/** Scroll area height, e.g. "330px" (the stylesheet default is 420px). */
 		maxHeight?: string;
+		/**
+		 * Fill the page down to the bottom of the window, for a screen that only shows this table:
+		 * the rows scroll inside the frame and the footer stays in view. Never shorter than 320px.
+		 */
+		fill?: boolean;
 		rowLabel?: (row: EcoTableRow) => string;
 		/** Message for a failed load; shows a notice with Retry instead of the table. */
 		error?: string;
@@ -101,12 +107,14 @@ const forwarded = computed(() =>
 function clear() {
 	selected.value = [];
 }
+const frame = ref<HTMLElement | null>(null);
+useFillHeight(frame, () => (props.fill ? "height" : false));
 const scrollStyle = computed(() => (props.maxHeight ? { maxHeight: props.maxHeight } : undefined));
 const isEmpty = computed(() => !props.loading && !props.rows.length && !!slots.empty && !slots.default);
 </script>
 
 <template>
-	<section class="dtable" :aria-label="label ?? title" :aria-busy="loading || undefined">
+	<section ref="frame" class="dtable" :class="{ 'dtable--fill': fill }" :aria-label="label ?? title" :aria-busy="loading || undefined">
 		<div v-if="selected.length" class="dtable__top is-sel">
 			<span class="dtable__t" aria-live="polite">{{ selected.length }} selected</span>
 			<span class="dtable__end">
