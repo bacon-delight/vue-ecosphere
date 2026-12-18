@@ -494,7 +494,10 @@ body[data-rail] .nav-item:hover::after{opacity:1;transform:translateY(-50%) scal
 /* topbarStyle none: no topbar on desktop; the user sits in the sidebar foot beside the rail button. */
 .topbar--none{display:none}
 .sidebar__me{display:flex;align-items:center;gap:8px}
-.sidebar__user{flex:1;min-width:0;display:flex;align-items:center;gap:10px;overflow:hidden}
+.sidebar__user{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+/* An account menu in the sidebar foot opens upward, away from the bottom of the screen. */
+.sidebar__me .menu{top:auto;bottom:calc(100% + 8px);transform:translateY(4px)}
+.sidebar__me .menu.is-open{transform:none}
 body[data-rail] .sidebar__me{flex-direction:column;gap:6px}
 body[data-rail] .sidebar__user{flex:0 0 auto;width:40px;justify-content:center}
 .work{flex:1;min-height:0;width:100%;max-width:var(--content-max);

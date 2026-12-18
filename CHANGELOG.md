@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.1 — 2026-12-18
+
+### Fixed
+
+- **An account menu fits the no-topbar shell.** With `topbarStyle="none"`, the `#user` slot sits in
+  the sidebar foot, which used to clip anything wider than its box, so a menu there was cut off.
+  It no longer clips, and a menu in the sidebar foot opens upward instead of off the bottom of the
+  screen. Text you put beside the avatar is yours to hide in the rail, for example under
+  `body[data-rail]`.
+
 ## 1.5.0 — 2026-12-04
 
 ### Changed
