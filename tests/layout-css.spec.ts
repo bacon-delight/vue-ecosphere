@@ -21,6 +21,10 @@ describe("topbar styles", () => {
 		expect(lifted).toContain("backdrop-filter:blur(18px)");
 		expect(lifted).toContain("box-shadow:inset 0 1px 0");
 		expect(rule(".topbar--none")).toContain("display:none");
+		// With no topbar the account menu sits at the bottom of the sidebar: nothing clips it, and it opens upward.
+		expect(rule(".sidebar__user")).not.toContain("overflow:hidden");
+		expect(rule(".sidebar__me .menu")).toMatch(/top:auto;bottom:calc\(100% \+ 8px\)/);
+		expect(rule(".sidebar__me .menu.is-open")).toContain("transform:none");
 		expect(css).toMatch(/\.work:not\(:has\(> :is\(\.work__top,\.split,\.listpane,\.page,\.mast\)\)\)\{padding-top:22px/);
 	});
 });
