@@ -2,8 +2,9 @@
 /**
  * Card — the resting surface: `--el-rest` and nothing more, and it does not lift on hover.
  * An optional head carries an eyebrow, a card title and a muted one-line subtitle on the left and
- * controls on the right (`#actions`); the body holds the content. `#footer` sits after the body,
- * edge to edge. Keep the eyebrow to a short label: a sentence about the card is its subtitle.
+ * controls on the right (`#actions`); the body holds the content. `#footer` sits after the body in
+ * `card__foot`, inset like the body (a button or link there is padded, laid out in a row). `flushFooter`
+ * drops that padding for a bar that brings its own (a pager bar). Keep the eyebrow to a short label: a sentence about the card is its subtitle.
  */
 import { computed, ref, useSlots, type StyleValue } from "vue";
 import { useFillHeight } from "../../composables/useFillHeight";
@@ -31,8 +32,10 @@ const props = withDefaults(
 		fill?: boolean;
 		/** Inline style on `card__body`, as the artifact uses for a chart under a stat head (`padding-top: 6px`). */
 		bodyStyle?: StyleValue;
+		/** Run the `#footer` edge to edge, with no padding, for a bar that brings its own (`EcoPagination form="bar"`). */
+		flushFooter?: boolean;
 	}>(),
-	{ as: "h2", tag: "div", flush: false, fill: false },
+	{ as: "h2", tag: "div", flush: false, fill: false, flushFooter: false },
 );
 const root = ref<HTMLElement | null>(null);
 useFillHeight(root, () => (props.fill ? "min" : false));
@@ -56,6 +59,8 @@ const hasHead = computed(() => !!(slots.head || slots.eyebrow || slots.title || 
 		<div class="card__body" :style="flush ? [bodyStyle, { padding: 0 }] : bodyStyle">
 			<slot />
 		</div>
-		<slot name="footer" />
+		<div v-if="$slots.footer" class="card__foot" :class="{ 'card__foot--flush': flushFooter }">
+			<slot name="footer" />
+		</div>
 	</component>
 </template>

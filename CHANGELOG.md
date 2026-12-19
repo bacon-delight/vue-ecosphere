@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.10.0 — 2026-12-20
+
+### Added
+
+- **`EcoCard` pads its `#footer`.** The slot rendered raw after the body, edge to edge, so a button
+  or link put there sat flush against the card's left, right and bottom edges. It now renders inside
+  `div.card__foot` (only when the slot is used): the body's 20px side inset and 20px bottom inset,
+  no top padding (the body's own bottom padding is the gap, so the two read as one section), and
+  its children in a wrapping row with a 12px gap.
+- **`flushFooter` prop.** Keeps the old edge-to-edge footer for a bar that brings its own padding,
+  such as `EcoPagination form="bar"`. The wrapper takes `card__foot--flush` (no padding, block).
+
+### Changed
+
+- A card with a `#footer` gains the `card__foot` wrapper in its markup. A footer that is a bar with
+  its own padding needs `flushFooter` to look as before.
+
 ## 1.9.1 — 2026-12-19
 
 ### Fixed
