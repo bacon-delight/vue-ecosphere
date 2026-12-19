@@ -36,7 +36,9 @@
 	.doc-prose h2, .demo .demo__t { font-size: 21px; }
 }
 .doc-prose code, .doc-code-inline {
-	overflow-wrap: anywhere;
+	/* break-word, not anywhere: a long token still wraps, but it does not shrink a table column's
+	   minimum width to one character. clone keeps the chip's padding and radius on each line. */
+	overflow-wrap: break-word; -webkit-box-decoration-break: clone; box-decoration-break: clone;
 	font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
 	background: var(--surface-sunken); border-radius: 6px; padding: 1px 5px; color: var(--text-primary);
 }
@@ -77,11 +79,31 @@
 	border-radius: 0 0 var(--r-lg) var(--r-lg);
 }
 
-.props-table { width: 100%; }
-.props-table td { vertical-align: top; }
-.props-table td:first-child { white-space: nowrap; }
-.props-table td:nth-child(2) { max-width: 260px; overflow-wrap: anywhere; }
-.props-table td:last-child { min-width: 220px; }
+/* API tables share one set of column proportions, so every page reads the same and a long name or
+   type wraps inside its own column instead of starving the next one. Narrow screens scroll the table
+   sideways (.tablewrap) rather than crush it. */
+.props-table { width: 100%; min-width: 720px; table-layout: fixed; }
+.props-table .pt-name { width: 24%; }
+.props-table .pt-type { width: 24%; }
+.props-table .pt-default { width: 14%; }
+.table.props-table td { vertical-align: top; overflow-wrap: break-word; }
+.props-table td code { line-height: 1.7; }
+/* Phones: one block per row (name and type, then default and description), so nothing hides
+   off to the side. */
+@media (max-width: 640px) {
+	.props-table { min-width: 0; table-layout: auto; }
+	.props-table :is(colgroup, thead) { display: none; }
+	.props-table :is(tbody, tr, td) { display: block; }
+	.table.props-table tr { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+	.table.props-table tr:last-child { border-bottom: 0; }
+	.table.props-table td { padding: 0; border: 0; }
+	.props-table td:nth-child(1), .props-table td:nth-child(2) { display: inline; margin-right: 6px; }
+	.props-table td.pt-notype { display: none; }
+	.props-table td:nth-child(3) { margin-top: 6px; color: var(--text-secondary); }
+	.props-table td:nth-child(3)::before { content: "Default: "; }
+	.props-table td.pt-nodefault { display: none; }
+	.props-table td:nth-child(4) { margin-top: 4px; }
+}
 /* A live readout under a demo ("Value: …") sits apart from the component it reports on. */
 .demo__stage > .caption:last-child { margin-top: 4px; }
 

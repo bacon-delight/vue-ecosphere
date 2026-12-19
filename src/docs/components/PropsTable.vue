@@ -25,6 +25,12 @@ const shown = computed(() =>
 		<h2 class="display-3 demo__t">{{ title ?? "API" }}</h2>
 		<div class="tablewrap">
 			<table class="table table--compact props-table">
+				<colgroup>
+					<col class="pt-name" />
+					<col class="pt-type" />
+					<col class="pt-default" />
+					<col />
+				</colgroup>
 				<thead>
 					<tr>
 						<th scope="col">Name</th>
@@ -36,8 +42,8 @@ const shown = computed(() =>
 				<tbody>
 					<tr v-for="r in shown" :key="r.name">
 						<td><code class="doc-code-inline">{{ r.name }}</code></td>
-						<td><code class="doc-code-inline">{{ r.type }}</code></td>
-						<td>{{ r.default ?? "—" }}</td>
+						<td :class="{ 'pt-notype': !r.type || r.type === '—' }"><code class="doc-code-inline">{{ r.type }}</code></td>
+						<td :class="{ 'pt-nodefault': r.default == null }">{{ r.default ?? "—" }}</td>
 						<td>{{ r.description }}</td>
 					</tr>
 				</tbody>
