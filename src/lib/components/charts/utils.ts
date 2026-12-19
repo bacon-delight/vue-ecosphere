@@ -381,3 +381,54 @@ export function prepareSlices(
 		end: angles[i].end,
 	}));
 }
+
+// ---------------------------------------------------------------- heatmap
+
+/**
+ * Quartile cut points of the distinct values above zero, interpolated as d3.quantile does (R-7):
+ * heatCuts([0, 1, 10, 100]) → [5.5, 10, 55]. Empty when no value is above zero. Each value counts
+ * once, however many cells hold it, so a run of equal low counts cannot pull every cut down onto
+ * the smallest value: thirty 1s, five 2s and one 50 give [1.5, 2, 26], not [1, 1, 1].
+ */
+export function heatCuts(values: number[]): number[] {
+	const xs = [...new Set(values.filter((v) => Number.isFinite(v) && v > 0))].sort((a, b) => a - b);
+	if (!xs.length) return [];
+	return [0.25, 0.5, 0.75].map((p) => {
+		const i = (xs.length - 1) * p;
+		const lo = Math.floor(i);
+		const hi = Math.min(lo + 1, xs.length - 1);
+		return xs[lo] + (xs[hi] - xs[lo]) * (i - lo);
+	});
+}
+
+/**
+ * The step a heatmap cell is shaded in: 0 (the empty step) for zero and below, otherwise 1 plus
+ * the number of `heatCuts` at or under the value, so 1–4 by quartile of the distinct values above
+ * zero. The largest value is always step 4; the smallest is step 1 unless it is the only one.
+ */
+export function heatStep(value: number, cuts: number[]): number {
+	if (!(value > 0) || !cuts.length) return 0;
+	return 1 + cuts.filter((c) => value >= c).length;
+}
+
+/**
+ * What is wrong with the shape of a heatmap's values, as a console warning, or null when there is
+ * one row of values per row label and one value per column.
+ */
+export function heatmapProblem(
+	rows: string[],
+	columns: number,
+	values: readonly (readonly unknown[] | null | undefined)[] | null | undefined,
+): string | null {
+	const list = values ?? [];
+	const found: string[] = [];
+	if (list.length !== rows.length)
+		found.push(`${list.length} rows of values for ${rows.length} row labels`);
+	rows.forEach((name, r) => {
+		const n = list[r]?.length ?? 0;
+		if (r < list.length && n !== columns)
+			found.push(`row ${r} ("${name}") has ${n} values for ${columns} columns`);
+	});
+	if (!found.length) return null;
+	return `EcoHeatmap: values should be ${rows.length} rows × ${columns} columns, but ${found.join("; ")}. Missing cells are blank and extra values are ignored.`;
+}
