@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EcoCard, EcoStat } from "vue-ecosphere";
+import { EcoButton, EcoCard, EcoStat } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
@@ -89,6 +89,20 @@ const subReact = `<EcoCard
   <EcoStat label="This month" value="$1,284" delta="4%" trend="down" />
 </EcoCard>`;
 
+const foot = `<EcoCard title="Applications" subtitle="Products this workspace can open.">
+  Campus is active.
+  <template #footer>
+    <EcoButton variant="secondary" size="sm">View details</EcoButton>
+  </template>
+</EcoCard>`;
+const footReact = `<EcoCard
+  title="Applications"
+  subtitle="Products this workspace can open."
+  footer={<EcoButton variant="secondary" size="sm">View details</EcoButton>}
+>
+  Campus is active.
+</EcoCard>`;
+
 const rows = [
 	{ name: "eyebrow", type: "string", description: "Small caps label at the top of the head. #eyebrow slot overrides it.", react: { type: "ReactNode", description: "Small caps label at the top of the head: text or a node." } },
 	{ name: "title", type: "string", description: "Card title (card-title). #title slot overrides it.", react: { type: "ReactNode", description: "Card title (card-title): text or a node." } },
@@ -101,7 +115,8 @@ const rows = [
 	{ name: "#head", type: "slot", description: "More content under the eyebrow on the left of the head (a stat value).", react: { name: "head", type: "ReactNode" } },
 	{ name: "#actions", type: "slot", description: "Controls on the right of the head: a link, a range picker, icon buttons.", react: { name: "actions", type: "ReactNode" } },
 	{ name: "default", type: "slot", description: "The body (card__body).", react: { name: "children", type: "ReactNode" } },
-	{ name: "#footer", type: "slot", description: "After the body, edge to edge.", react: { name: "footer", type: "ReactNode" } },
+	{ name: "flushFooter", type: "boolean", default: "false", react: { name: "flushFooter" }, description: "Run the footer edge to edge with no padding, for a bar that brings its own (EcoPagination form=\"bar\"). Without it the footer is inset like the body." },
+	{ name: "#footer", type: "slot", description: "After the body, in card__foot: padded like the body, children in a row. Use for a button or link; flushFooter for a bar.", react: { name: "footer", type: "ReactNode" } },
 ];
 </script>
 
@@ -171,6 +186,23 @@ const rows = [
 			<div style="max-width: 420px; width: 100%">
 				<EcoCard eyebrow="Platform" title="Running cost" subtitle="What the platform costs to run, before any tenant.">
 					<EcoStat label="This month" value="$1,284" delta="4%" trend="down" />
+				</EcoCard>
+			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Footer"
+			description="A button or link under the body is inset like the body and sits in a row. Set flushFooter for a bar that brings its own padding, such as a pager."
+			:code="foot"
+			:react="footReact"
+			canvas
+		>
+			<div style="max-width: 420px; width: 100%">
+				<EcoCard title="Applications" subtitle="Products this workspace can open.">
+					Campus is active.
+					<template #footer>
+						<EcoButton variant="secondary" size="sm">View details</EcoButton>
+					</template>
 				</EcoCard>
 			</div>
 		</DemoBlock>

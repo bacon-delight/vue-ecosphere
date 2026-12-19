@@ -250,3 +250,34 @@ describe("a list of rows in a narrow container", () => {
 		expect(stacked).toContain(".listrow__s,.listrow__p{white-space:normal;overflow:visible;text-overflow:clip");
 	});
 });
+
+describe("EcoCard footer", () => {
+	it("wraps the footer in card__foot after the body, padded like the body", () => {
+		const w = attach(mount(EcoCard, { props: { title: "Applications" }, slots: { default: "Body", footer: "<button>View details</button>" }, attachTo: document.body }));
+		const kids = w.findAll(".card > *").map((e) => e.classes()[0]);
+		expect(kids).toEqual(["card__head", "card__body", "card__foot"]);
+		const foot = w.get(".card__foot");
+		expect(foot.classes()).not.toContain("card__foot--flush");
+		expect(foot.get("button").text()).toBe("View details");
+		const body = style(w.get(".card__body").element);
+		const f = style(foot.element);
+		expect(f.paddingLeft).toBe(body.paddingLeft);
+		expect(f.paddingRight).toBe(body.paddingRight);
+		expect(f.paddingBottom).toBe(body.paddingBottom);
+		expect(f.paddingTop).toBe("0px");
+		expect(f.display).toBe("flex");
+	});
+
+	it("flushFooter gives the edge-to-edge variant with no padding", () => {
+		const w = attach(mount(EcoCard, { props: { flushFooter: true }, slots: { default: "Body", footer: "<nav>pager</nav>" }, attachTo: document.body }));
+		const foot = w.get(".card__foot");
+		expect(foot.classes()).toContain("card__foot--flush");
+		const f = style(foot.element);
+		expect([f.paddingLeft, f.paddingRight, f.paddingBottom, f.paddingTop]).toEqual(["0px", "0px", "0px", "0px"]);
+	});
+
+	it("renders no footer wrapper without the slot", () => {
+		const w = mount(EcoCard, { props: { title: "Applications" }, slots: { default: "Body" } });
+		expect(w.find(".card__foot").exists()).toBe(false);
+	});
+});
