@@ -171,11 +171,13 @@ describe("an empty state inside a container", () => {
 	});
 });
 
-describe("a table cell's secondary line", () => {
-	it("wraps inside its column in a nowrap table, while the name, figures and headers stay on one line", () => {
+describe("a table cell's name and secondary line", () => {
+	it("wrap inside their column in a nowrap table, while figures and headers stay on one line", () => {
 		// Every cell of a table--nowrap table is nowrap, so a long table__s line widened its column
 		// and pushed the table into sideways scroll.
 		expect(rule(".table__s")).toContain("white-space:normal");
+		// The same goes for the name: one long name forced its column wide at 1440px.
+		expect(rule(".table__t")).toContain("white-space:normal");
 		const w = attach(
 			mount(EcoDataTable, {
 				props: {
@@ -194,7 +196,7 @@ describe("a table cell's secondary line", () => {
 		);
 		expect(w.get(".table").classes()).toContain("table--nowrap");
 		expect(style(w.get(".table__s").element).whiteSpace).toBe("normal");
-		expect(style(w.get(".table__t").element).whiteSpace).toBe("nowrap");
+		expect(style(w.get(".table__t").element).whiteSpace).toBe("normal");
 		expect(style(w.get("tbody td.col-num").element).whiteSpace).toBe("nowrap");
 		expect(style(w.get("thead th").element).whiteSpace).toBe("nowrap");
 	});
