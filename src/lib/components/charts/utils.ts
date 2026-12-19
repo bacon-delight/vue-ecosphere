@@ -215,23 +215,35 @@ export interface Pt {
 }
 
 /**
- * The smoothed curve the system's cards draw: a Catmull–Rom spline written as cubic Béziers,
- * control points a sixth of the neighbour span away, end tangents clamped.
+ * The smoothed curve the system's cards draw: monotone cubic interpolation (Fritsch–Carlson, as
+ * d3's `curveMonotoneX`), written as cubic Béziers with control points a third of the span away.
+ * Each curve stays between its two points: a run of zeros never dips under the baseline and a
+ * peak never overshoots its value. Points run left to right.
  */
 export function smoothPath(pts: Pt[]): string {
-	if (!pts.length) return "";
-	if (pts.length === 1) return `M${r1(pts[0].x)} ${r1(pts[0].y)}`;
+	const n = pts.length;
+	if (!n) return "";
 	let d = `M${r1(pts[0].x)} ${r1(pts[0].y)}`;
-	for (let i = 0; i < pts.length - 1; i++) {
-		const p0 = pts[Math.max(0, i - 1)];
+	if (n === 1) return d;
+	// The width and slope of each span.
+	const h = pts.slice(1).map((p, i) => p.x - pts[i].x);
+	const s = h.map((w, i) => (w ? (pts[i + 1].y - pts[i].y) / w : 0));
+	// The tangent at each point: flat where the line turns or levels off, otherwise the weighted
+	// mean of the two slopes, held to twice the shallower one so neither curve overshoots.
+	const m = pts.map(() => 0);
+	for (let i = 1; i < n - 1; i++) {
+		if (s[i - 1] * s[i] <= 0) continue;
+		const mean = (s[i - 1] * h[i] + s[i] * h[i - 1]) / (h[i - 1] + h[i]);
+		m[i] = Math.sign(s[i]) * Math.min(2 * Math.abs(s[i - 1]), 2 * Math.abs(s[i]), Math.abs(mean));
+	}
+	// The ends take a one-sided tangent; two points make a straight line.
+	m[0] = n === 2 ? s[0] : (3 * s[0] - m[1]) / 2;
+	m[n - 1] = n === 2 ? s[0] : (3 * s[n - 2] - m[n - 2]) / 2;
+	for (let i = 0; i < n - 1; i++) {
 		const p1 = pts[i];
 		const p2 = pts[i + 1];
-		const p3 = pts[Math.min(pts.length - 1, i + 2)];
-		const c1x = p1.x + (p2.x - p0.x) / 6;
-		const c1y = p1.y + (p2.y - p0.y) / 6;
-		const c2x = p2.x - (p3.x - p1.x) / 6;
-		const c2y = p2.y - (p3.y - p1.y) / 6;
-		d += `C${r1(c1x)} ${r1(c1y)},${r1(c2x)} ${r1(c2y)},${r1(p2.x)} ${r1(p2.y)}`;
+		const dx = h[i] / 3;
+		d += `C${r1(p1.x + dx)} ${r1(p1.y + m[i] * dx)},${r1(p2.x - dx)} ${r1(p2.y - m[i + 1] * dx)},${r1(p2.x)} ${r1(p2.y)}`;
 	}
 	return d;
 }

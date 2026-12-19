@@ -47,6 +47,8 @@ and the library is right where the two differ. Do not copy these back from `prev
 - **List rows.** `.listrows` is an inline-size container (`listrows`, except inside `.split`), and
   `@container listrows` rules repeat the list-row rules of the 1180px and 767px media blocks at
   720px and 520px. Change both together (`tests/hierarchy-css.spec.ts` compares them).
+- **AreaChart curve.** Monotone cubic (Fritsch–Carlson), so its control points differ from
+  `preview.html`, whose Catmull–Rom curve dipped under the baseline and overshot peaks.
 
 ## Component conventions
 

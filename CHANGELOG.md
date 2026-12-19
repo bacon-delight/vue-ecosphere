@@ -43,6 +43,12 @@
   shrink-to-fit box (a flex row item with no width, an inline-block). In the stacked form (in a
   narrow container or window), a row with neither a star nor an avatar no longer keeps the gaps of
   their two empty columns, which indented it 22px.
+- **`EcoAreaChart`'s curve no longer overshoots.** The Catmull–Rom smoothing dipped below the
+  baseline (the series `[0, 0, 0, 0, 5]` drew under the zero line between the last two zeros) and
+  could rise above a peak. The curve (`smoothPath`) is now monotone cubic interpolation
+  (Fritsch–Carlson, as d3's `curveMonotoneX`): each piece stays between its two points, flat where
+  the line turns. The points and the area's baseline are unchanged; the curve between them is a
+  little different.
 
 ## 1.8.0 — 2026-12-19
 
