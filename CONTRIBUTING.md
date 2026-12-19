@@ -35,6 +35,18 @@ and the library is right where the two differ. Do not copy these back from `prev
   every width.
 - **TaskRow.** The title (`taskrow__t`) shrinks and wraps (`flex:0 1 auto`, `min-width:0`,
   `overflow-wrap:anywhere`). The snapshot's `flex:0 0 auto` ran a long title under the actions.
+- **Card head.** A card title after an eyebrow has a 6px gap (`.card__head .eyebrow + .card-title`),
+  and a `card__head` anywhere inside a card body (an `EcoStat`'s) is flush, not only a direct child,
+  unless it is a nested card's own head. The snapshot put the eyebrow on the title and indented a
+  stat in a card 20px from the card's title.
+- **Empty state in a card or data table.** Inside `card__body` or `dtable` it is compact (40px and
+  32px of padding, the 72px well, an 18px headline). The snapshot's 26px headline outranked the
+  container's title.
+- **Table secondary line.** `table__s` is `white-space:normal`, so it wraps in a `table--nowrap`
+  table instead of widening its column.
+- **List rows.** `.listrows` is an inline-size container (`listrows`, except inside `.split`), and
+  `@container listrows` rules repeat the list-row rules of the 1180px and 767px media blocks at
+  720px and 520px. Change both together (`tests/hierarchy-css.spec.ts` compares them).
 
 ## Component conventions
 

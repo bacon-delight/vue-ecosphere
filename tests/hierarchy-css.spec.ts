@@ -1,0 +1,250 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { mount, type VueWrapper } from "@vue/test-utils";
+import { h } from "vue";
+import { EcoCard } from "../src/lib/components/layout";
+import { EcoDataTable, EcoStat } from "../src/lib/components/data";
+import { EcoEmptyState } from "../src/lib/components/display";
+
+// The stylesheet, applied to the test document, so computed styles follow the real cascade.
+const css = readFileSync(resolve(process.cwd(), "src/lib/styles/ecosphere.css"), "utf8");
+const rule = (selector: string) => css.match(new RegExp("(?:^|\\})\\s*" + selector.replace(/[.-]/g, "\\$&") + "\\{([^}]*)\\}", "m"))?.[1] ?? "";
+
+let sheet: HTMLStyleElement;
+beforeAll(() => {
+	sheet = document.createElement("style");
+	sheet.textContent = css;
+	document.head.append(sheet);
+});
+afterAll(() => sheet.remove());
+
+const mounted: VueWrapper[] = [];
+afterEach(() => mounted.splice(0).forEach((w) => w.unmount()));
+const attach = <W extends VueWrapper>(w: W): W => (mounted.push(w), w);
+
+const style = (el: Element) => getComputedStyle(el);
+const padding = (el: Element) => {
+	const s = style(el);
+	return [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].join(" ");
+};
+
+describe("EcoCard head", () => {
+	it("spaces an eyebrow from the title under it", () => {
+		// Both had margin 0, so the uppercase eyebrow sat on the title.
+		const w = attach(mount(EcoCard, { props: { eyebrow: "Platform", title: "Running cost" }, attachTo: document.body }));
+		expect(style(w.get(".card-title").element).marginTop).toBe("6px");
+		// A title with nothing above it keeps its place at the top of the head.
+		const plain = attach(mount(EcoCard, { props: { title: "Running cost" }, attachTo: document.body }));
+		expect(style(plain.get(".card-title").element).marginTop).toBe("0px");
+	});
+
+	it("renders a subtitle under the title, in the head's text block", () => {
+		const w = mount(EcoCard, { props: { title: "Running cost", subtitle: "What the platform costs to run, before any tenant" } });
+		const text = w.get(".card__head > div");
+		expect(text.findAll(":scope > *").map((e) => e.classes()[0])).toEqual(["card-title", "card__sub"]);
+		expect(text.get("p.card__sub").text()).toBe("What the platform costs to run, before any tenant");
+
+		const withEyebrow = mount(EcoCard, { props: { eyebrow: "Platform", title: "Running cost", subtitle: "Before any tenant" } });
+		expect(withEyebrow.findAll(".card__head > div > *").map((e) => e.classes()[0])).toEqual(["eyebrow", "card-title", "card__sub"]);
+	});
+
+	it("takes the subtitle from the #subtitle slot, and renders the head for a subtitle alone", () => {
+		const slotted = mount(EcoCard, { props: { title: "Running cost", subtitle: "prop" }, slots: { subtitle: () => h("b", "From the slot") } });
+		expect(slotted.get("p.card__sub").html()).toContain("<b>From the slot</b>");
+
+		const alone = mount(EcoCard, { props: { subtitle: "Before any tenant" }, slots: { default: "Body" } });
+		expect(alone.get(".card__head > div > p.card__sub").text()).toBe("Before any tenant");
+		expect(alone.find(".card-title").exists()).toBe(false);
+		const slotAlone = mount(EcoCard, { slots: { subtitle: "Slot only" } });
+		expect(slotAlone.get(".card__head p.card__sub").text()).toBe("Slot only");
+	});
+
+	it("leaves the head's markup as it was without a subtitle", () => {
+		const w = mount(EcoCard, { props: { title: "Upcoming" } });
+		expect(w.get(".card__head").html()).toBe('<div class="card__head">\n  <h2 class="card-title">Upcoming</h2>\n</div>');
+		expect(w.find(".card__sub").exists()).toBe(false);
+	});
+
+	it("styles the subtitle as one muted caption line", () => {
+		const sub = rule(".card__sub");
+		expect(sub).toContain("margin:4px 0 0");
+		expect(sub).toContain("font:var(--text-caption)");
+		expect(sub).toContain("color:var(--text-muted)");
+		const w = attach(mount(EcoCard, { props: { eyebrow: "Platform", title: "Running cost", subtitle: "Before any tenant" }, attachTo: document.body }));
+		expect(style(w.get(".card__sub").element).marginTop).toBe("4px");
+	});
+});
+
+describe("a head inside a card body", () => {
+	it("gives an EcoStat in a card body no second padding, so it lines up with the card's title", () => {
+		// .card__body > .card__head matched a direct child only; EcoStat wraps its head in a div.
+		const w = attach(
+			mount(EcoCard, {
+				props: { title: "Spend" },
+				slots: { default: () => h(EcoStat, { label: "Requests closed", value: 18 }) },
+				attachTo: document.body,
+			}),
+		);
+		const heads = w.findAll(".card__head");
+		expect(padding(heads[0].element)).toBe("20px 20px 0px 20px");
+		expect(padding(heads[1].element)).toBe("0px 0px 0px 0px");
+	});
+
+	it("does the same for a stat inside any wrapper in the body", () => {
+		const w = attach(
+			mount(EcoCard, {
+				props: { title: "Spend" },
+				slots: { default: () => h("div", { class: "grid" }, [h("section", [h(EcoStat, { label: "Requests closed", value: 18 })])]) },
+				attachTo: document.body,
+			}),
+		);
+		expect(padding(w.findAll(".card__head")[1].element)).toBe("0px 0px 0px 0px");
+		// A head straight in the body, as before.
+		const direct = attach(mount(EcoCard, { slots: { default: () => h("div", { class: "card__head" }, "Head") }, attachTo: document.body }));
+		expect(padding(direct.get(".card__body > .card__head").element)).toBe("0px 0px 0px 0px");
+	});
+
+	it("keeps a nested card's own head padding", () => {
+		const w = attach(
+			mount(EcoCard, {
+				props: { title: "Outer" },
+				slots: { default: () => h("div", [h(EcoCard, { title: "Inner" }, () => "Body")]) },
+				attachTo: document.body,
+			}),
+		);
+		const inner = w.findAll(".card .card .card__head");
+		expect(inner).toHaveLength(1);
+		expect(padding(inner[0].element)).toBe("20px 20px 0px 20px");
+	});
+
+	it("keeps a chart's head flush, in a card body and on its own", () => {
+		const w = attach(
+			mount(EcoCard, {
+				slots: { default: () => h("div", { class: "chart" }, [h("div", { class: "card__head" }, "Head")]) },
+				attachTo: document.body,
+			}),
+		);
+		expect(padding(w.get(".chart > .card__head").element)).toBe("0px 0px 0px 0px");
+		const bare = document.createElement("div");
+		bare.innerHTML = '<div class="chart"><div class="card__head">Head</div></div>';
+		document.body.append(bare);
+		expect(padding(bare.querySelector(".card__head")!)).toBe("0px 0px 0px 0px");
+		bare.remove();
+	});
+});
+
+describe("an empty state inside a container", () => {
+	const contained = (root: VueWrapper) => {
+		const empty = root.get(".empty").element;
+		expect(style(empty).paddingTop).toBe("40px");
+		expect(style(empty).paddingBottom).toBe("32px");
+		const ico = style(root.get(".empty__ico").element);
+		expect([ico.width, ico.height]).toEqual(["72px", "72px"]);
+		expect(style(root.get(".empty__t").element).fontSize).toBe("18px");
+	};
+	const empty = () => h(EcoEmptyState, { icon: "inbox-line", title: "No invoices yet", text: "Invoices appear after the first billing run." });
+
+	it("is compact inside a card body, so it never outranks the card's title", () => {
+		contained(attach(mount(EcoCard, { props: { title: "Invoices" }, slots: { default: empty }, attachTo: document.body })));
+		// Wrapped in the body, too.
+		contained(attach(mount(EcoCard, { props: { title: "Invoices" }, slots: { default: () => h("div", [empty()]) }, attachTo: document.body })));
+	});
+
+	it("is compact inside a data table, under the table's 20px title", () => {
+		contained(
+			attach(
+				mount(EcoDataTable, {
+					props: { title: "Invoices", columns: [{ key: "n", label: "Name" }], rows: [] },
+					slots: { empty },
+					attachTo: document.body,
+				}),
+			),
+		);
+	});
+
+	it("keeps the full size on a page", () => {
+		const w = attach(mount({ render: empty }, { attachTo: document.body }));
+		expect(style(w.get(".empty").element).paddingTop).toBe("96px");
+		expect(style(w.get(".empty__ico").element).width).toBe("96px");
+		expect(style(w.get(".empty__t").element).fontSize).toBe("26px");
+	});
+});
+
+describe("a table cell's secondary line", () => {
+	it("wraps inside its column in a nowrap table, while the name, figures and headers stay on one line", () => {
+		// Every cell of a table--nowrap table is nowrap, so a long table__s line widened its column
+		// and pushed the table into sideways scroll.
+		expect(rule(".table__s")).toContain("white-space:normal");
+		const w = attach(
+			mount(EcoDataTable, {
+				props: {
+					title: "Deliveries",
+					columns: [
+						{ key: "to", label: "Recipient" },
+						{ key: "n", label: "Attempts", numeric: true },
+					],
+					rows: [{ id: 1, to: "ines@northwind.test", n: 3 }],
+				},
+				slots: {
+					"cell-to": () => [h("span", { class: "table__t" }, "ines@northwind.test"), h("span", { class: "table__s" }, "Permanent: mailbox does not exist")],
+				},
+				attachTo: document.body,
+			}),
+		);
+		expect(w.get(".table").classes()).toContain("table--nowrap");
+		expect(style(w.get(".table__s").element).whiteSpace).toBe("normal");
+		expect(style(w.get(".table__t").element).whiteSpace).toBe("nowrap");
+		expect(style(w.get("tbody td.col-num").element).whiteSpace).toBe("nowrap");
+		expect(style(w.get("thead th").element).whiteSpace).toBe("nowrap");
+	});
+});
+
+describe("a list of rows in a narrow container", () => {
+	/** The bodies of every top-level block that opens with `head` (an @media or @container rule). */
+	const blocks = (head: string) => {
+		const out: string[] = [];
+		for (let i = css.indexOf(head + "{"); i >= 0; i = css.indexOf(head + "{", i + 1)) {
+			let depth = 0;
+			const start = i + head.length + 1;
+			for (let j = start - 1; j < css.length; j++) {
+				if (css[j] === "{") depth++;
+				else if (css[j] === "}" && --depth === 0) {
+					out.push(css.slice(start, j));
+					break;
+				}
+			}
+		}
+		return out;
+	};
+	/** The list-row rules in those blocks, one "selector{declarations}" string each, whitespace folded. */
+	const listrowRules = (head: string) =>
+		blocks(head)
+			.join("")
+			.replace(/\/\*[\s\S]*?\*\//g, "")
+			.split("}")
+			.map((r) => r.replace(/\s+/g, " ").replace(/ ?([{,;:]) ?/g, "$1").trim())
+			.filter((r) => r.includes(".listrow") && r.includes("{"));
+
+	it("makes every list of rows a container, except the app shell's split list", () => {
+		// The rows answered to the window only, so a 300px card on a wide screen kept the one-line
+		// inbox layout and cut every preview to a few words.
+		expect(rule(".listrows")).toContain("container:listrows / inline-size");
+		expect(rule(".split .listrows")).toContain("container-type:normal");
+	});
+
+	it("drops the preview in a narrow container, as in a narrow window", () => {
+		const windowRules = listrowRules("@media (max-width:1180px)");
+		expect(windowRules).toContain(".listrow__dash,.listrow__p{display:none");
+		expect(listrowRules("@container listrows (max-width:720px)")).toEqual(windowRules);
+	});
+
+	it("stacks the rows in a narrower container with the phone layout's rules", () => {
+		const phone = listrowRules("@media (max-width:767px)");
+		expect(phone.length).toBeGreaterThan(10);
+		const stacked = listrowRules("@container listrows (max-width:520px)");
+		expect(stacked).toEqual(phone);
+		expect(stacked).toContain(".listrow__b{grid-area:body;min-width:0;flex-direction:column;align-items:stretch;gap:2px");
+		expect(stacked).toContain(".listrow__s,.listrow__p{white-space:normal;overflow:visible;text-overflow:clip");
+	});
+});

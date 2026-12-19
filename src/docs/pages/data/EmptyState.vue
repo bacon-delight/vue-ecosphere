@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EcoEmptyState } from "vue-ecosphere";
+import { EcoCard, EcoEmptyState } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
@@ -39,6 +39,21 @@ const noneReact = `<EcoEmptyState
   actionIcon="refresh-line"
   onAction={clearFilters}
 />`;
+
+const inCard = `<EcoCard title="Invoices">
+  <EcoEmptyState
+    icon="file-list-3-line"
+    title="No invoices yet"
+    text="Invoices appear here after the first billing run."
+  />
+</EcoCard>`;
+const inCardReact = `<EcoCard title="Invoices">
+  <EcoEmptyState
+    icon="file-list-3-line"
+    title="No invoices yet"
+    text="Invoices appear here after the first billing run."
+  />
+</EcoCard>`;
 
 const rows = [
 	{ name: "icon", type: "string", default: '"inbox-line"', description: "RemixIcon in the round well." },
@@ -84,6 +99,20 @@ const rows = [
 			>
 				<template #title>No matches for <em>that filter</em>.</template>
 			</EcoEmptyState>
+		</DemoBlock>
+
+		<DemoBlock
+			title="In a card or a data table"
+			description="Inside a card body or a data table the empty state is compact: less air, a smaller well and an 18px headline, so it never outranks the title of the frame that holds it."
+			:code="inCard"
+			:react="inCardReact"
+			canvas
+		>
+			<div style="max-width: 420px; width: 100%">
+				<EcoCard title="Invoices">
+					<EcoEmptyState icon="file-list-3-line" title="No invoices yet" text="Invoices appear here after the first billing run." />
+				</EcoCard>
+			</div>
 		</DemoBlock>
 
 		<PropsTable :rows="rows" />

@@ -236,7 +236,10 @@ button.link{line-height:1.3;text-align:start}
 .notice__a{flex:0 0 auto;margin-left:4px}
 .notice__a .link{color:var(--warning)}
 .notice__a .link:hover{color:#7f3413}
-.listrows{padding-top:2px}
+.listrows{padding-top:2px;container:listrows / inline-size}
+/* The app shell's split list keeps answering to the window (its rows have their own open-state
+   form); every other list of rows answers to its own width too (the @container rules below). */
+.split .listrows{container-type:normal}
 .listrow{position:relative;display:flex;align-items:center;gap:12px;width:100%;
       height:48px;padding:0 12px;
       border:0;background:none;border-radius:var(--r-md);text-align:left;cursor:pointer;
@@ -614,6 +617,9 @@ body[data-rail] .sidebar__user{flex:0 0 auto;width:40px;justify-content:center}
         grid-template-columns:auto auto minmax(0,1fr) auto;
         grid-template-areas:"star av body date"
                             "star av badge badge"}
+/* With no star and no avatar, their empty columns would still take two gaps and indent the row. */
+.listrow:not(:has(> .listrow__lead,> .avatar)){grid-template-columns:minmax(0,1fr) auto;
+        grid-template-areas:"body date" "badge badge"}
 .listrow__lead{grid-area:star;margin:0}
 .listrow .avatar{grid-area:av}
 .listrow__b{grid-area:body;min-width:0;flex-direction:column;align-items:stretch;gap:2px}
@@ -855,6 +861,10 @@ button,
 input{font:inherit;color:inherit}
 .eyebrow--onfill{color:rgba(255,255,255,.60)}
 .card-title{margin:0;font:500 14px/1.4 var(--font-ui);letter-spacing:-.006em}
+/* An eyebrow over a card title keeps a gap, as `mast__eyebrow` does over the page title. */
+.card__head .eyebrow + .card-title{margin-top:6px}
+/* A card's subtitle: one muted caption line under its title. */
+.card__sub{margin:4px 0 0;font:var(--text-caption);color:var(--text-muted)}
 .note{font-size:12px;line-height:1.45;color:var(--text-muted)}
 .btn--wide{width:100%}
 .link:hover .arr{transform:translateX(2px)}
@@ -1095,6 +1105,42 @@ body[data-rail] .railbtn:hover{background:var(--surface-sunken)}
 .taskrow{flex-wrap:wrap}
 .taskrow__act{width:100%;padding-left:47px}
 .notif{position:fixed;top:var(--topbar-h);left:8px;right:8px;width:auto}
+}
+/* A list of rows in a narrow container (a card in a grid, a side panel) takes the narrow-window
+   forms at its own width, not only the window's: the preview drops out as below 1180px, and the
+   rows stack, title over a wrapping subtitle, as below 768px. Same rules as those media blocks. */
+@container listrows (max-width:720px){
+.listrow__dash,
+.listrow__p{display:none}
+}
+@container listrows (max-width:520px){
+.listrow{height:auto;min-height:68px;padding:11px 10px;
+        display:grid;column-gap:11px;row-gap:5px;align-items:center;
+        grid-template-columns:auto auto minmax(0,1fr) auto;
+        grid-template-areas:"star av body date"
+                            "star av badge badge"}
+/* With no star and no avatar, their empty columns would still take two gaps and indent the row. */
+.listrow:not(:has(> .listrow__lead,> .avatar)){grid-template-columns:minmax(0,1fr) auto;
+        grid-template-areas:"body date" "badge badge"}
+.listrow__lead{grid-area:star;margin:0}
+.listrow .avatar{grid-area:av}
+.listrow__b{grid-area:body;min-width:0;flex-direction:column;align-items:stretch;gap:2px}
+.listrow__meta{grid-area:date;min-width:0;align-self:center}
+.listrow .badge{grid-area:badge;justify-self:start;align-self:center}
+.listrow__t{max-width:none;line-height:1.35}
+.listrow__s{max-width:none;font-size:13px;line-height:1.35;color:var(--text-secondary)}
+.listrow.is-read .listrow__s{color:var(--text-muted)}
+.listrow__dot{position:absolute;top:10px;right:10px;margin:0;align-self:auto}
+.listrow__more{display:none}
+.listrow__top{flex-wrap:wrap;row-gap:6px}
+.listrow__meta{order:1;margin-left:auto}
+.listrow__top .badge{order:2}
+.listrow__b{min-width:0}
+.listrow__t{max-width:none;flex:0 1 auto;min-width:0}
+.listrow__av,
+.listrow__meta{margin:0;padding:0}
+.listrow__s,
+.listrow__p{white-space:normal;overflow:visible;text-overflow:clip}
 }
 .dot1{background:var(--sc-1)}
 .dot2{background:var(--sc-2)}
@@ -1576,7 +1622,9 @@ svg.urow__go{width:13px;height:13px}
 .table tbody tr.is-sel,.table tbody tr.is-sel:hover{background:linear-gradient(90deg,
      var(--accent) 0 3px,var(--brand-violet-tint) 3px)}
 .table__t{font-weight:500}
-.table__s{display:block;margin-top:2px;font-size:12px;color:var(--text-secondary)}
+/* A secondary line wraps inside its column, even in a `table--nowrap` table: a long status or note
+   under the name must not widen the column and push the table into sideways scroll. */
+.table__s{display:block;margin-top:2px;font-size:12px;color:var(--text-secondary);white-space:normal}
 .table :is(th,td).col-num{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums}
 .table td.col-num{letter-spacing:0}
 .table :is(th,td).col-sel{width:44px;padding-right:0}
@@ -1687,7 +1735,9 @@ svg.urow__go{width:13px;height:13px}
 .chart__fig g:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
 .legend--row{flex-direction:row;flex-wrap:wrap;gap:6px 18px}
 .chart > .legend{margin-top:2px}
-.chart > .card__head,.card__body > .card__head{padding:0}
+/* A head inside a card body (a stat, a chart) is flush with the body, however deep it sits; a
+   nested card's own head (its parent is `.card`) keeps its padding. */
+.chart > .card__head,.card__body > .card__head,.card__body :not(.card) > .card__head{padding:0}
 .legend--row .legend__label{color:var(--text-primary)}
 .legend--row .legend__n{color:var(--text-secondary)}
 .s-rest{color:var(--p1)}
@@ -5110,8 +5160,12 @@ a.tab{text-decoration:none}
 .table .col-act [data-tip]::after{inset:0 calc(100% + 8px) 0 auto;height:fit-content;margin-block:auto}
 .table .skel{height:10px}
 .dtable>.notice{margin:14px}
-.dtable>.empty{padding:56px 20px 48px}
-.dtable>.empty .empty__ico{width:72px;height:72px;margin-bottom:20px}
+/* An empty state inside a card body or a data table is the contained form: less air, the smaller
+   well and an 18px headline, so it never outranks the title of the frame that holds it. A page-level
+   empty state keeps the full size. */
+.card__body .empty,.dtable .empty{padding:40px 20px 32px}
+.card__body .empty__ico,.dtable .empty__ico{width:72px;height:72px;margin-bottom:20px}
+.card__body .empty__t,.dtable .empty__t{font-size:18px;line-height:1.25}
 .dtable__foot>.pager{flex:1;margin:0;padding:0}
 
 /* ── One Wheels additions, batches 2 and 3 (2026-11): charts, tree, steps, upload, loading, disclosure, KPI, facts, lists ── */
