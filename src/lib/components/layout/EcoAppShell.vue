@@ -47,6 +47,12 @@ const props = withDefaults(
 		 */
 		topbarStyle?: "static" | "inset" | "island" | "none";
 		/**
+		 * Where the `#user` slot goes. `auto` (default): the sidebar foot beside the rail button when
+		 * `topbarStyle` is `none`, the end of the topbar otherwise. `sidebar`: always the foot, even
+		 * with a topbar. `topbar`: always the topbar.
+		 */
+		userPlacement?: "auto" | "sidebar" | "topbar";
+		/**
 		 * With `inset` or `island`: hide the bar while scrolling down, show it on any scroll up.
 		 * Turn it on per page (long reading, long forms), for example from the route's meta.
 		 */
@@ -63,12 +69,13 @@ const props = withDefaults(
 		navLabel: "Primary",
 		contentTag: "main",
 		topbarStyle: "inset",
+		userPlacement: "auto",
 		topbarAutoHide: false,
 		scroller: null,
 	},
 );
 
-/** `#user`: the signed-in user (avatar, account menu): end of the topbar, or the sidebar foot with `topbarStyle="none"`. */
+/** `#user`: the signed-in user (avatar, account menu): end of the topbar, or the sidebar foot with `topbarStyle="none"` or `userPlacement="sidebar"`. */
 const slots = useSlots();
 
 /** Collapsed to the rail. Mirrored onto `document.body` as `data-rail`. */
@@ -130,6 +137,10 @@ function onNavClick(e: MouseEvent) {
 }
 
 /* Floating topbar: lifted once the page leaves the top; hidden while scrolling down. */
+/** Whether `#user` sits in the sidebar foot (else in the topbar). */
+const userInSidebar = computed(() =>
+	props.userPlacement === "sidebar" || (props.userPlacement === "auto" && props.topbarStyle === "none"),
+);
 const floating = computed(() => props.topbarStyle === "inset" || props.topbarStyle === "island");
 const lifted = ref(false);
 const hidden = ref(false);
@@ -221,7 +232,7 @@ onBeforeUnmount(() => {
 		<div class="sidebar__spacer"></div>
 		<div class="sidebar__foot">
 			<slot name="sidebar-foot" />
-			<div v-if="topbarStyle === 'none' && slots.user" class="sidebar__me">
+			<div v-if="userInSidebar && slots.user" class="sidebar__me">
 				<div class="sidebar__user"><slot name="user" /></div>
 				<button
 					class="railbtn"
@@ -267,7 +278,7 @@ onBeforeUnmount(() => {
 				<p class="topbar__where">{{ where }}</p>
 			</slot>
 			<slot name="topbar-end" />
-			<slot v-if="topbarStyle !== 'none'" name="user" />
+			<slot v-if="!userInSidebar" name="user" />
 		</header>
 		<component :is="contentTag" class="work">
 			<slot />
