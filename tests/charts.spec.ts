@@ -18,6 +18,7 @@ import {
 	barWidth,
 	bands,
 	columnPath,
+	donutPath,
 	heatCuts,
 	heatStep,
 	labelledIndices,
@@ -482,6 +483,22 @@ describe("EcoPieChart and EcoDonutChart", () => {
 		);
 		expect(w.get("text.donut__n").text()).toBe("100");
 		expect(w.get("text.donut__l").text()).toBe("Requests");
+	});
+	it("donut: a full ring is two whole circles with no radial edge", () => {
+		const d = donutPath(110, 110, 104, 68, 0, 360);
+		expect(d).not.toContain("L");
+		expect(d.match(/M/g)).toHaveLength(2);
+		expect(d.match(/Z/g)).toHaveLength(2);
+		expect(d).toBe(
+			"M110.00 6.00A104.00 104.00 0 1 1 110.00 214.00A104.00 104.00 0 1 1 110.00 6.00Z" +
+				"M110.00 42.00A68.00 68.00 0 1 0 110.00 178.00A68.00 68.00 0 1 0 110.00 42.00Z",
+		);
+	});
+	it("donut: a single slice at 100% renders one path with no radial edge", () => {
+		const w = mount(EcoDonutChart, { props: { data: [{ label: "Active", value: 1 }] } });
+		const paths = w.findAll("path.pie__s");
+		expect(paths).toHaveLength(1);
+		expect(paths[0].attributes("d")).not.toContain("L");
 	});
 	it("empty data shows chart__empty", () => {
 		expect(

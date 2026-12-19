@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.10.1 — 2026-12-20
+
+### Fixed
+
+- **A donut with one slice at 100% shows no divider lines.** `donutPath` drew a full ring as two half
+  rings, whose straight radial edges at 12 and 6 o'clock took the slice's `--surface` stroke, so a
+  donut with a single slice (one tenant, one status) showed two lines across the ring. A full ring
+  is now one path of two whole circles (outer clockwise, inner counter-clockwise, so the hole stays
+  empty) with no radial edge. Partial slices are unchanged.
+
 ## 1.10.0 — 2026-12-20
 
 ### Added
