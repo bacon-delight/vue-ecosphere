@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { EcoAppShell, EcoNavItem, EcoNavSection, EcoButton, EcoPageHeader, EcoSegmented, EcoSwitch } from "vue-ecosphere";
+import { EcoAccountMenu, EcoAppShell, EcoNavItem, EcoNavSection, EcoButton, EcoPageHeader, EcoSegmented, EcoSwitch } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
@@ -38,6 +38,21 @@ const floatReact = `{/* "inset" (default, recommended) | "island" | "static" | "
   nav={…}
   topbarEnd={<button className="iconbtn" type="button" aria-label="Notifications"><i className="ri-notification-3-line"></i></button>}
   user={<button className="avatar avatar--sm" type="button" aria-label="Account, Alex Jordan">AJ</button>}
+>
+  <Outlet />
+</EcoAppShell>`;
+const placeCode = `<!-- the topbar stays; the account sits beside the rail button -->
+<EcoAppShell user-placement="sidebar" where="Requests">
+  <template #nav>…</template>
+  <template #user><EcoAccountMenu name="Alex Jordan" detail="Owner" :items="items" /></template>
+  <RouterView />
+</EcoAppShell>`;
+const placeReact = `{/* the topbar stays; the account sits beside the rail button */}
+<EcoAppShell
+  userPlacement="sidebar"
+  where="Requests"
+  nav={…}
+  user={<EcoAccountMenu name="Alex Jordan" detail="Owner" items={items} />}
 >
   <Outlet />
 </EcoAppShell>`;
@@ -132,9 +147,10 @@ const shellRows = [
 	{ name: "sidebarLabel / navLabel", type: "string", default: '"Main" / "Primary"', description: "Accessible names of the sidebar landmark and the navigation." },
 	{ name: "contentTag", type: '"main" | "div"', default: '"main"', description: "Element of the work area. `main` is the screen's main landmark; use `div` only when the slot renders its own `<main>`." },
 	{ name: "topbarStyle", type: '"inset" | "island" | "static" | "none"', default: '"inset"', description: "inset (recommended): sticky, transparent at rest, lifts into a floating glass bar once the page scrolls (a lit hairline, no shadow). island: the same, as a centred glass capsule. static: the older in-flow frosted bar. none: no topbar on desktop; #user moves to the sidebar foot beside the rail button, and below 1024px a slim bar keeps the burger." },
+	{ name: "userPlacement", type: '"auto" | "sidebar" | "topbar"', default: '"auto"', description: "Where #user goes. auto: the sidebar foot beside the rail button with topbarStyle none, the topbar otherwise. sidebar: always the foot, even with a topbar (a topbar that carries a logo, say). topbar: always the topbar." },
 	{ name: "topbarAutoHide", type: "boolean", default: "false", description: "With inset or island: slide the bar away while scrolling down, bring it back on any scroll up. It stays while focus is inside it. Turn it on for the pages that need the room (long reading, long forms), not app-wide: bind it to the route, as in :topbar-auto-hide=\"!!route.meta.autoHide\"." },
 	{ name: "scroller", type: "HTMLElement | string | null", default: "null", description: "The element that scrolls (or a selector), for the floating topbar to follow. Omit for the document." },
-	{ name: "#user", type: "slot", description: "The signed-in user (avatar, account menu): after #topbar-end, or in the sidebar foot with topbarStyle none.", react: { name: "user", type: "ReactNode" } },
+	{ name: "#user", type: "slot", description: "The signed-in user (avatar, account menu): after #topbar-end, or in the sidebar foot with topbarStyle none or userPlacement sidebar.", react: { name: "user", type: "ReactNode" } },
 	{ name: "#brand", type: "slot", description: "Replace the lockup with your own mark.", react: { name: "lockup", type: "ReactNode" } },
 	{ name: "#nav", type: "slot", description: "EcoNavSection and EcoNavItem children.", react: { name: "nav", type: "ReactNode" } },
 	{ name: "#sidebar-foot", type: "slot", description: "Content in the sidebar foot, before the rail button.", react: { name: "sidebarFoot", type: "ReactNode" } },
@@ -270,6 +286,26 @@ const itemRows = [
 				<EcoNavItem icon="table-line" label="Activity" href="#" @click.prevent />
 				<EcoNavItem icon="mail-line" label="Requests" href="#" active :count="4" @click.prevent />
 			</nav>
+		</DemoBlock>
+
+		<DemoBlock
+			title="User in the sidebar foot, with a topbar"
+			description="userPlacement sidebar keeps the topbar (for a logo, a search, actions) and still puts the account beside the rail button. With auto, only topbarStyle none does that."
+			:code="placeCode"
+			:react="placeReact"
+			flush
+		>
+			<div style="transform: translateZ(0); height: 360px; overflow: hidden; width: 100%; background: var(--app-canvas)">
+				<EcoAppShell user-placement="sidebar" brand="Ecosphere" brand-suffix="Campus" where="Requests">
+					<template #nav>
+						<EcoNavSection>Work</EcoNavSection>
+						<EcoNavItem icon="mail-line" label="Requests" href="#" active :count="4" @click.prevent />
+					</template>
+					<template #user>
+						<EcoAccountMenu name="Alex Jordan" detail="Owner" :items="[{ label: 'Profile', icon: 'user-line' }, { type: 'separator' }, { label: 'Sign out', icon: 'logout-box-r-line', danger: true }]" />
+					</template>
+				</EcoAppShell>
+			</div>
 		</DemoBlock>
 
 		<p class="body-sm" style="color: var(--text-secondary); max-width: 68ch">

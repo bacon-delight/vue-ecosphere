@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.12.0 — 2026-12-20
+
+### Added
+
+- **`EcoAppShell` takes `userPlacement`** (`"auto" | "sidebar" | "topbar"`, default `"auto"`). It
+  decides where the `#user` slot goes. `auto` is today's behaviour: the sidebar foot beside the rail
+  button when `topbarStyle` is `none`, the end of the topbar otherwise. `sidebar` always puts it in
+  the foot (`.sidebar__me`, beside the `.railbtn`) and never in the topbar, so an app that keeps a
+  topbar for a logo or actions still gets the one-row account foot. `topbar` always puts it in the
+  topbar. The markup and classes are those of the existing sidebar case; the rail and the drawer
+  behave as before.
+
 ## 1.11.0 — 2026-12-20
 
 ### Added

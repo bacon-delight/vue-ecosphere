@@ -108,6 +108,31 @@ describe("EcoAppShell", () => {
 		expect(w.findAll(".railbtn")).toHaveLength(1);
 		expect(w.find(".sidebar__me .railbtn").exists()).toBe(true);
 	});
+
+	it("userPlacement puts #user in the sidebar foot, the topbar, or follows topbarStyle (auto)", () => {
+		const slots = { user: '<button class="avatar">AJ</button>' };
+		const where = (props: Record<string, unknown>) => {
+			const w = mount(EcoAppShell, { props, slots });
+			return { sidebar: w.find(".sidebar__me .sidebar__user .avatar").exists(), topbar: w.find(".topbar .avatar").exists(), rail: w.findAll(".sidebar .railbtn").length, w };
+		};
+		// auto (the default): the foot only with topbarStyle none.
+		expect(where({})).toMatchObject({ sidebar: false, topbar: true, rail: 1 });
+		expect(where({ userPlacement: "auto" })).toMatchObject({ sidebar: false, topbar: true });
+		expect(where({ topbarStyle: "none" })).toMatchObject({ sidebar: true, topbar: false, rail: 1 });
+		// sidebar: always the foot beside the rail button, never the topbar, whatever the style.
+		for (const topbarStyle of ["inset", "island", "static", "none"]) {
+			const r = where({ userPlacement: "sidebar", topbarStyle });
+			expect(r).toMatchObject({ sidebar: true, topbar: false, rail: 1 });
+			expect(r.w.find(".sidebar__me .railbtn").exists()).toBe(true);
+		}
+		// topbar: always the topbar.
+		expect(where({ userPlacement: "topbar" })).toMatchObject({ sidebar: false, topbar: true });
+		expect(where({ userPlacement: "topbar", topbarStyle: "none" })).toMatchObject({ sidebar: false, topbar: true });
+		// Without a #user slot the foot keeps the rail button alone.
+		const bare = mount(EcoAppShell, { props: { userPlacement: "sidebar" } });
+		expect(bare.find(".sidebar__me").exists()).toBe(false);
+		expect(bare.findAll(".sidebar .railbtn")).toHaveLength(1);
+	});
 });
 
 describe("EcoNavItem", () => {
