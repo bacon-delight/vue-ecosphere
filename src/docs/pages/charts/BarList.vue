@@ -28,6 +28,12 @@ const ups = [
 	{ name: "Planters", href: "#planters", detail: "$131K to $172K", value: 41, display: "+$41K" },
 ];
 const downs = [{ name: "Pour-over kettles", href: "#kettles", detail: "$634K to $510K", value: -124, display: "−$124K" }];
+const chartPages = [
+	{ name: "Bar chart", to: "/docs/charts/bar-chart", detail: "Amounts across categories", value: 2410 },
+	{ name: "Line chart", to: "/docs/charts/line-chart", detail: "A trend over time", value: 1870 },
+	{ name: "Donut chart", to: "/docs/charts/donut-chart", detail: "Parts of one whole", value: 960 },
+	{ name: "Heatmap", to: "/docs/charts/heatmap", detail: "One amount across two categories", value: 540 },
+];
 const expanded = ref(false);
 
 const top = `<section class="card" aria-labelledby="plT">
@@ -42,6 +48,12 @@ const top = `<section class="card" aria-labelledby="plT">
 
 const links = `<EcoBarList :items="[
   { name: 'North', href: '#north', detail: '14 stores · 21,960 orders', value: 2.1, display: '$2.10M', share: '43.6%' },
+  …
+]" />`;
+
+const routed = `<EcoBarList :items="[
+  { name: 'Bar chart', to: '/docs/charts/bar-chart', detail: 'Amounts across categories', value: 2410 },
+  { name: 'Line chart', to: { path: '/docs/charts/line-chart' }, detail: 'A trend over time', value: 1870 },
   …
 ]" />`;
 
@@ -72,6 +84,14 @@ const linksReact = `<EcoBarList items={[
   …
 ]} />`;
 
+const routedReact = `import { Link } from "react-router";
+
+<EcoBarList as={Link} items={[
+  { name: "Bar chart", to: "/docs/charts/bar-chart", detail: "Amounts across categories", value: 2410 },
+  { name: "Line chart", to: { pathname: "/docs/charts/line-chart" }, detail: "A trend over time", value: 1870 },
+  …
+]} />`;
+
 const groupsReact = `<EcoBarList title="Increases" items={ups} showShare={false} scaleMax={182} />
 <EcoBarList title="Decreases" items={downs} showShare={false} scaleMax={182} />`;
 
@@ -83,7 +103,17 @@ const emptyReact = `<section className="card" aria-labelledby="chT">
 </section>`;
 
 const rows = [
-	{ name: "items", type: "BarListItem[]", description: "Rows in rank order: name, detail, value, display, share, href." },
+	{ name: "items", type: "BarListItem[]", description: "Rows in rank order: name, detail, value, display, share, href, to." },
+	{
+		name: "item.href / item.to",
+		type: "string / string | RouteLocationRaw",
+		description: "Make the name a link. `to` renders through vue-router's RouterLink when the app has it installed (client-side navigation, aria-current on the current page) and takes precedence over href; without the router a string to is a plain link.",
+		react: {
+			name: "item.href / item.to, as",
+			type: "string / string | object, ElementType",
+			description: "Make the name a link. as is your router's link component (react-router's Link); a row with to renders through it. Without as, href or a string to is a plain link.",
+		},
+	},
 	{ name: "title", type: "string", description: "Group title (h4.barlist__t) for two related rankings." },
 	{ name: "limit", type: "number", description: "Show the top N and a “Show all” disclosure button." },
 	{
@@ -131,6 +161,17 @@ const rows = [
 					</div>
 				</div>
 				<div class="card__body"><EcoBarList :items="regions" /></div>
+			</section>
+		</DemoBlock>
+		<DemoBlock title="Each row a route" description="Give each item a to route. With vue-router installed, its name is an anchor with the resolved href that navigates without a page load. These rows open the chart pages." :code="routed" :react="routedReact">
+			<section class="card" aria-labelledby="doc-cpT" style="width: 420px; max-width: 100%">
+				<div class="card__head">
+					<div>
+						<h3 id="doc-cpT" class="card-title">Most-read chart pages, May</h3>
+						<p class="caption" style="margin-top: 4px">Open a page to see its demos.</p>
+					</div>
+				</div>
+				<div class="card__body"><EcoBarList :items="chartPages" /></div>
 			</section>
 		</DemoBlock>
 		<DemoBlock title="Two groups with a signed change, no share" description="Sign every value with a true minus and scale both groups to the largest absolute change." :code="groups" :react="groupsReact">

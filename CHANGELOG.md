@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- **`EcoBarList` items take `to`.** `BarListItem.to` (`NavTarget`: a path string or a route
+  location object) routes the item's name through vue-router's RouterLink when the app has it
+  installed, as `to` does on `EcoButton`, `EcoLink` and `EcoNavItem`: an anchor (`a.barlist__n`)
+  with the resolved href that navigates client-side, with `aria-current="page"` on the current
+  page. With the router it takes precedence over `href`; without it, a string `to` is a plain link
+  and an object leaves the name as text. `href` is unchanged, and an item with neither is not a
+  link.
+
 ### Fixed
 
 - **A long `EcoTaskRow` title wraps instead of running under the row's actions.** The title

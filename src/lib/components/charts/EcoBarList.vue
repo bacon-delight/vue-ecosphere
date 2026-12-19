@@ -4,9 +4,10 @@
  * and Meter's bar scaled to the largest item. A real `ol`, because the order is the ranking.
  * `limit` shows the top N with a "Show all" disclosure; `scaleMax` scales two related groups
  * (increases and decreases) to one largest absolute change. Bars are `aria-hidden`: the value and
- * the share are always in the row as text.
+ * the share are always in the row as text. An item's `href` makes its name a link; its `to` routes
+ * through vue-router's RouterLink when the app has it installed.
  */
-import { computed } from "vue";
+import { computed, getCurrentInstance, resolveComponent, type Component } from "vue";
 import { useEcoId } from "../../composables/useEcoId";
 import type { BarListItem, ChartFormat } from "./types";
 import { defaultFormat } from "./utils";
@@ -46,6 +47,12 @@ const largest = computed(() => props.scaleMax ?? Math.max(0, ...props.items.map(
 
 const trim = (n: number) => String(Number(n.toFixed(1)));
 
+// Resolve RouterLink only when the app registered it, so the package never needs vue-router.
+const instance = getCurrentInstance();
+const routerLink = computed<Component | null>(() =>
+	instance?.appContext.components.RouterLink ? (resolveComponent("RouterLink") as Component) : null,
+);
+
 const rows = computed(() =>
 	props.items.map((it, i) => {
 		const width = largest.value > 0 ? (Math.abs(it.value) / largest.value) * 100 : 0;
@@ -60,6 +67,10 @@ const rows = computed(() =>
 			key: `${i}-${it.name}`,
 			display: it.display ?? fmt.value(it.value),
 			share,
+			/** The name routes through RouterLink. */
+			routed: it.to != null && !!routerLink.value,
+			/** Plain href: `href`, or a string `to` when RouterLink is not available. */
+			link: it.href ?? (typeof it.to === "string" ? it.to : undefined),
 			width: `${trim(Math.min(100, width))}%`,
 			hidden: props.limit !== undefined && !expanded.value && i >= props.limit,
 		};
@@ -77,7 +88,10 @@ const hasMore = computed(() => props.limit !== undefined && props.items.length >
 			<ol :id="listId" class="barlist__list">
 				<li v-for="r in rows" :key="r.key" class="barlist__row" :hidden="r.hidden">
 					<span class="barlist__b">
-						<a v-if="r.href" class="barlist__n" :href="r.href">{{ r.name }}</a>
+						<component :is="routerLink" v-if="r.routed" v-slot="{ href: rHref, navigate, isExactActive }" :to="r.to" custom>
+							<a class="barlist__n" :href="rHref" :aria-current="isExactActive ? 'page' : undefined" @click="navigate">{{ r.name }}</a>
+						</component>
+						<a v-else-if="r.link" class="barlist__n" :href="r.link">{{ r.name }}</a>
 						<span v-else class="barlist__n">{{ r.name }}</span>
 						<span v-if="r.detail" class="barlist__h">{{ r.detail }}</span>
 					</span>
