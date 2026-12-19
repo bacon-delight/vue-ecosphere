@@ -272,6 +272,12 @@ const itemRows = [
 			</nav>
 		</DemoBlock>
 
+		<p class="body-sm" style="color: var(--text-secondary); max-width: 68ch">
+			The sidebar never scrolls as a whole: when the navigation is taller than the window, only the nav scrolls, and the brand
+			and the foot (the account and the rail button) stay in view. Put the account in the foot with
+			<code>topbarStyle="none"</code> and an <a href="/docs/layout/account-menu">EcoAccountMenu</a> in <code>#user</code>.
+		</p>
+
 		<PropsTable title="EcoAppShell" :rows="shellRows" />
 		<PropsTable title="EcoNavItem and EcoNavSection" :rows="itemRows" />
 	</DocPage>

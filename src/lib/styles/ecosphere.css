@@ -440,10 +440,14 @@ html:not([data-modality="pointer"]) .rowitem:has(.rowitem__n:focus-visible){outl
          flex-direction:column;padding:20px 12px;background:var(--app-canvas);
          border-right:1px solid var(--border);
          transition:transform var(--dur-hover) var(--ease-out)}
-.sidebar__brand{display:flex;align-items:center;height:26px;padding:2px 10px 0;margin-bottom:26px}
+.sidebar__brand{display:flex;align-items:center;height:26px;padding:2px 10px 0;margin-bottom:26px;flex-shrink:0}
 .sidebar__word{width:78px;height:auto;color:var(--text-primary)}
 .sidebar__glyph{display:none;width:19px;height:auto;color:var(--brand-violet)}
 .sidebar__nav{display:flex;flex-direction:column;gap:3px}
+/* Only the nav scrolls: the brand and the foot stay pinned. The 3px padding (undone by the margin) keeps
+   the items' focus rings from being clipped by the scroll box. */
+.sidebar > .sidebar__nav{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+                         padding:3px;margin:-3px}
 .sidebar__spacer{flex:1;min-height:20px}
 .nav-item{position:relative;display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;
           border-radius:var(--r-sm);font:400 14px/1 var(--font-ui);color:var(--text-muted);
@@ -460,7 +464,7 @@ html:not([data-modality="pointer"]) .rowitem:has(.rowitem__n:focus-visible){outl
   width:8px;height:8px;border-radius:50%;background:var(--accent);transform:translateY(-50%)}
 .nav-item.is-active :is(svg,i[class*="ri-"]){color:var(--accent-quiet);opacity:1}
 .nav-item.is-active .nav-item__n{color:var(--text-accent);margin-right:16px}
-.sidebar__foot{padding-top:12px;border-top:1px solid var(--border)}
+.sidebar__foot{padding-top:12px;border-top:1px solid var(--border);flex-shrink:0}
 .railbtn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;
          background:none;border-radius:var(--r-md);color:var(--text-muted);cursor:pointer;
          transition:color var(--dur-hover) var(--ease-ui),background var(--dur-hover) var(--ease-ui)}
@@ -483,6 +487,11 @@ body[data-rail] .nav-item::after{
   pointer-events:none;opacity:0;box-shadow:var(--el-popover);z-index:60;
   transition:opacity var(--dur-hover) var(--ease-ui),transform var(--dur-hover) var(--ease-ui)}
 body[data-rail] .nav-item:hover::after{opacity:1;transform:translateY(-50%) scale(1)}
+/* The rail's hover labels sit outside the 56px nav, which now scrolls and would clip them: the scroll box
+   reaches 160px past the rail (no scrollbar, no pointer events of its own) so the labels stay inside it. */
+body[data-rail] .sidebar > .sidebar__nav{padding-right:163px;margin-right:-163px;scrollbar-width:none;pointer-events:none}
+body[data-rail] .sidebar > .sidebar__nav::-webkit-scrollbar{display:none}
+body[data-rail] .sidebar > .sidebar__nav > *{pointer-events:auto}
 .main{position:relative;z-index:1;padding-left:var(--sidebar-w);height:100%;background:var(--app-canvas);
       display:flex;flex-direction:column}
 .topbar{flex:0 0 auto;z-index:40;height:var(--topbar-h);display:flex;align-items:center;gap:6px;
@@ -526,6 +535,20 @@ body[data-rail] .nav-item:hover::after{opacity:1;transform:translateY(-50%) scal
 /* An account menu in the sidebar foot opens upward, away from the bottom of the screen. */
 .sidebar__me .menu{top:auto;bottom:calc(100% + 8px);transform:translateY(4px)}
 .sidebar__me .menu.is-open{transform:none}
+/* An account menu: one compact row, the avatar then name over detail, a chevron at the end. */
+.acct{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 8px;border:0;
+      border-radius:var(--r-sm);background:none;color:var(--text-primary);text-align:left;cursor:pointer;
+      transition:background var(--dur-hover) var(--ease-ui)}
+.acct:hover,.acct[aria-expanded="true"]{background:var(--surface-sunken)}
+.acct .avatar{flex:0 0 auto}
+.acct__who{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.acct__name{font:var(--text-body);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct__detail{font:var(--text-caption);line-height:1.3;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct__chev{flex:0 0 auto;color:var(--text-muted)}
+.acct__head{display:flex;flex-direction:column;padding:8px 10px 10px}
+.acct__head .acct__name{font-weight:500}
+body[data-rail] .acct{justify-content:center;padding:0}
+body[data-rail] .acct__who,body[data-rail] .acct__chev{display:none}
 body[data-rail] .sidebar__me{flex-direction:column;gap:6px}
 body[data-rail] .sidebar__user{flex:0 0 auto;width:40px;justify-content:center}
 .work{flex:1;min-height:0;width:100%;max-width:var(--content-max);
