@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * Card — the resting surface: `--el-rest` and nothing more, and it does not lift on hover.
- * An optional head carries an eyebrow or a card title on the left and controls on the right
- * (`#actions`); the body holds the content. `#footer` sits after the body, edge to edge.
+ * An optional head carries an eyebrow, a card title and a muted one-line subtitle on the left and
+ * controls on the right (`#actions`); the body holds the content. `#footer` sits after the body,
+ * edge to edge. Keep the eyebrow to a short label: a sentence about the card is its subtitle.
  */
 import { computed, ref, useSlots, type StyleValue } from "vue";
 import { useFillHeight } from "../../composables/useFillHeight";
@@ -15,6 +16,8 @@ const props = withDefaults(
 		eyebrow?: string;
 		/** Card title (`card-title`). */
 		title?: string;
+		/** Muted one-line description under the title (`card__sub`). The `#subtitle` slot overrides it. */
+		subtitle?: string;
 		/** Heading level of the title. */
 		as?: "h2" | "h3" | "h4";
 		/** Element to render. */
@@ -35,15 +38,16 @@ const root = ref<HTMLElement | null>(null);
 useFillHeight(root, () => (props.fill ? "min" : false));
 
 const slots = useSlots();
-const hasHead = computed(() => !!(slots.head || slots.eyebrow || slots.title || slots.actions));
+const hasHead = computed(() => !!(slots.head || slots.eyebrow || slots.title || slots.subtitle || slots.actions));
 </script>
 
 <template>
 	<component :is="tag" ref="root" class="card" :class="{ 'card--fill': fill }">
-		<div v-if="hasHead || eyebrow || title" class="card__head">
-			<div v-if="eyebrow || $slots.eyebrow || $slots.head">
+		<div v-if="hasHead || eyebrow || title || subtitle" class="card__head">
+			<div v-if="eyebrow || $slots.eyebrow || subtitle || $slots.subtitle || $slots.head">
 				<p v-if="eyebrow || $slots.eyebrow" class="eyebrow"><slot name="eyebrow">{{ eyebrow }}</slot></p>
 				<component :is="as" v-if="title || $slots.title" class="card-title"><slot name="title">{{ title }}</slot></component>
+				<p v-if="subtitle || $slots.subtitle" class="card__sub"><slot name="subtitle">{{ subtitle }}</slot></p>
 				<slot name="head" />
 			</div>
 			<component :is="as" v-else-if="title || $slots.title" class="card-title"><slot name="title">{{ title }}</slot></component>

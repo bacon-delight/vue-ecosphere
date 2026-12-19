@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EcoCard } from "vue-ecosphere";
+import { EcoCard, EcoStat } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
@@ -74,9 +74,25 @@ const listReact = `<EcoCard
   …
 </EcoCard>`;
 
+const sub = `<EcoCard
+  eyebrow="Platform"
+  title="Running cost"
+  subtitle="What the platform costs to run, before any tenant."
+>
+  <EcoStat label="This month" value="$1,284" delta="4%" trend="down" />
+</EcoCard>`;
+const subReact = `<EcoCard
+  eyebrow="Platform"
+  title="Running cost"
+  subtitle="What the platform costs to run, before any tenant."
+>
+  <EcoStat label="This month" value="$1,284" delta="4%" trend="down" />
+</EcoCard>`;
+
 const rows = [
 	{ name: "eyebrow", type: "string", description: "Small caps label at the top of the head. #eyebrow slot overrides it.", react: { type: "ReactNode", description: "Small caps label at the top of the head: text or a node." } },
 	{ name: "title", type: "string", description: "Card title (card-title). #title slot overrides it.", react: { type: "ReactNode", description: "Card title (card-title): text or a node." } },
+	{ name: "subtitle", type: "string", description: "One muted line under the title (card__sub), saying what the card is for. #subtitle slot overrides it. Keep the eyebrow to a short label.", react: { type: "ReactNode", description: "One muted line under the title (card__sub), saying what the card is for: text or a node. Keep the eyebrow to a short label." } },
 	{ name: "as", type: '"h2" | "h3" | "h4"', default: '"h2"', description: "Heading level of the title." },
 	{ name: "tag", type: "string", default: '"div"', react: { type: "ElementType" }, description: "Element to render (use section for a landmark card)." },
 	{ name: "flush", type: "boolean", default: "false", description: "No body padding, for tables and timetables that run to the edge." },
@@ -141,6 +157,20 @@ const rows = [
 						<span class="urow__b"><span class="urow__n">{{ u.n }}</span><span class="urow__h">{{ u.h }}</span></span>
 						<i class="urow__go ri-arrow-right-s-line" aria-hidden="true"></i>
 					</button>
+				</EcoCard>
+			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Subtitle"
+			description="A short eyebrow, the title, and one muted line under it saying what the card is for. A stat in the body lines up with the title."
+			:code="sub"
+			:react="subReact"
+			canvas
+		>
+			<div style="max-width: 420px; width: 100%">
+				<EcoCard eyebrow="Platform" title="Running cost" subtitle="What the platform costs to run, before any tenant.">
+					<EcoStat label="This month" value="$1,284" delta="4%" trend="down" />
 				</EcoCard>
 			</div>
 		</DemoBlock>

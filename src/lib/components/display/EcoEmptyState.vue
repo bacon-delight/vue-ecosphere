@@ -4,7 +4,8 @@
  * copy and a different button: a list empty because nothing exists yet, and a list a filter
  * emptied. One `em` in the headline carries the accent (use the `title` slot for it). The help
  * line says what will fill the space or what to change — never "No data available". Inside a
- * card or section use one `body-sm` line instead; a full empty state there is out of proportion.
+ * card body or a data table it takes the compact form (less air, a smaller well, an 18px
+ * headline) so it never outranks the frame's title; in a small card one `body-sm` line is lighter.
  */
 import EcoButton from "../actions/EcoButton.vue";
 import EcoIcon from "../general/EcoIcon.vue";

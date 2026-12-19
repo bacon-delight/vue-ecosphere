@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
-import { EcoListRow, EcoListRows } from "vue-ecosphere";
+import { EcoCard, EcoListRow, EcoListRows } from "vue-ecosphere";
 import type { StatusTone } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
@@ -69,6 +69,41 @@ const slotCodeReact = `<EcoListRow
   badge={<span className="badge badge--danger"><span className="badge__dot" aria-hidden="true"></span>Needs review</span>}
 />`;
 
+const narrow = `<EcoCard title="Templates">
+  <EcoListRows>
+    <EcoListRow
+      v-for="t in templates"
+      :key="t.key"
+      :title="t.name"
+      :subtitle="t.description"
+      read
+      :starrable="false"
+      :more-button="false"
+      @open="select(t)"
+    />
+  </EcoListRows>
+</EcoCard>`;
+const narrowReact = `<EcoCard title="Templates">
+  <EcoListRows>
+    {templates.map((t) => (
+      <EcoListRow
+        key={t.key}
+        title={t.name}
+        subtitle={t.description}
+        read
+        starrable={false}
+        moreButton={false}
+        onOpen={() => select(t)}
+      />
+    ))}
+  </EcoListRows>
+</EcoCard>`;
+const templates = [
+	{ key: "invite", name: "Invite", description: "Sent when someone is invited to a workspace, with the link to set a password." },
+	{ key: "reset", name: "Password reset", description: "Sent when a user asks to reset their password." },
+	{ key: "digest", name: "Weekly digest", description: "A summary of the week’s activity, sent on Monday mornings." },
+];
+
 const props = [
 	{ name: "title / subtitle / preview", type: "string", description: "The body in fixed order. Only the preview truncates. Slots of the same names override.", react: { type: "ReactNode", description: "The body in fixed order. Only the preview truncates. A node renders as given; the star and overflow buttons are named from title only when it is a string." } },
 	{ name: "initials", type: "string", description: "Avatar initials. The #avatar slot overrides it.", react: { description: "Avatar initials. The avatar prop (ReactNode) overrides it." } },
@@ -124,6 +159,30 @@ const props = [
 					<template #badge><span class="badge badge--danger"><span class="badge__dot" aria-hidden="true"></span>Needs review</span></template>
 				</EcoListRow>
 			</EcoListRows>
+		</DemoBlock>
+
+		<DemoBlock
+			title="In a narrow card"
+			description="A list of rows answers to its own width as well as the window’s. Under 720px the preview drops out; under 520px the rows stack, the title over a subtitle that wraps. Put the line that must stay readable in subtitle."
+			:code="narrow"
+			:react="narrowReact"
+			canvas
+		>
+			<div style="max-width: 320px; width: 100%">
+				<EcoCard title="Templates">
+					<EcoListRows>
+						<EcoListRow
+							v-for="t in templates"
+							:key="t.key"
+							:title="t.name"
+							:subtitle="t.description"
+							read
+							:starrable="false"
+							:more-button="false"
+						/>
+					</EcoListRows>
+				</EcoCard>
+			</div>
 		</DemoBlock>
 
 		<PropsTable :rows="props" />

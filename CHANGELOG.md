@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.9.0 — 2026-12-19
+
+### Added
+
+- **`EcoCard` takes a `subtitle`.** The `subtitle` prop (or the `#subtitle` slot, which overrides
+  it) renders one muted line under the title, `p.card__sub`, inside the head's text block, after
+  the title and before the `#head` slot. It works with or without an eyebrow, and a subtitle alone
+  is enough to render the head. Caption type (`--text-caption`) in `--text-muted`, 4px under the
+  title. Use it for a sentence about what the card is for, and keep the eyebrow to a short label.
+  Without a subtitle the head's markup is unchanged.
+
+### Fixed
+
+- **An eyebrow over a card title has room.** Both had no margin, so the uppercase eyebrow sat on
+  the title. A card title after an eyebrow now has a 6px gap above it
+  (`.card__head .eyebrow + .card-title`).
+- **A stat inside a card body is no longer padded twice.** `EcoStat` wraps its head in a `div`, and
+  only a head that was a direct child of `card__body` lost its padding, so
+  `<EcoCard><EcoStat /></EcoCard>` (or a stat in any wrapper in a card body) sat 20px in from the
+  card's title. Any `card__head` inside a card body is now flush
+  (`.card__body :not(.card) > .card__head`), except a nested `EcoCard`'s own head, which keeps
+  its padding.
+- **An empty state inside a card or a data table no longer outranks its container.** Its 26px
+  headline was the largest text on the card, above the data table's 20px title and the card's
+  14px one. Inside a `card__body` or a `dtable` the empty state is compact: 40px of padding above
+  and 32px below, the 72px icon well the data table already used, and an 18px headline. A
+  page-level empty state keeps its full size.
+- **A table cell's secondary line wraps.** Every cell of a `table--nowrap` table (`EcoDataTable`'s
+  default) is `nowrap`, so a long `table__s` line, such as a delivery status under a badge,
+  widened its column and pushed the table into sideways scroll. `table__s` is now
+  `white-space:normal` and wraps inside its column; the name (`table__t`), figures and headers
+  stay on one line.
+- **A list of rows in a narrow container takes the narrow layouts.** `EcoListRow` answered to the
+  window only, so rows in a narrow card on a wide screen kept the one-line inbox layout and cut
+  every preview to a few words. `EcoListRows` (`.listrows`) is now an inline-size container named
+  `listrows`, and the rows take the narrow-window forms at its width as well: the preview and its
+  dash drop out at 720px and below (as in a window of 1180px or less), and at 520px and below the
+  rows stack, the title over a subtitle that wraps (as in a window under 768px). The window rules
+  are unchanged, and the app shell's split list (`.split .listrows`) still answers to the window
+  only. A list of rows now takes its width from its container, so give it one if it sits in a
+  shrink-to-fit box (a flex row item with no width, an inline-block). In the stacked form (in a
+  narrow container or window), a row with neither a star nor an avatar no longer keeps the gaps of
+  their two empty columns, which indented it 22px.
+- **`EcoAreaChart`'s curve no longer overshoots.** The Catmull–Rom smoothing dipped below the
+  baseline (the series `[0, 0, 0, 0, 5]` drew under the zero line between the last two zeros) and
+  could rise above a peak. The curve (`smoothPath`) is now monotone cubic interpolation
+  (Fritsch–Carlson, as d3's `curveMonotoneX`): each piece stays between its two points, flat where
+  the line turns. The points and the area's baseline are unchanged; the curve between them is a
+  little different.
+
 ## 1.8.0 — 2026-12-19
 
 ### Added
