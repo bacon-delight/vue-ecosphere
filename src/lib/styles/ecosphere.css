@@ -1024,7 +1024,7 @@ input{font:inherit;color:inherit}
 .taskrow:hover{background:var(--surface-sunken)}
 .taskrow__b{flex:1;min-width:0}
 .taskrow__top{display:flex;align-items:baseline;gap:9px;min-width:0}
-.taskrow__t{font:500 13.5px/1.4 var(--font-ui);flex:0 0 auto}
+.taskrow__t{font:500 13.5px/1.4 var(--font-ui);flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
 .taskrow__s{font-size:13px;line-height:1.4;color:var(--text-secondary);
            white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .taskrow__p{margin:3px 0 0;font-size:12.5px;line-height:1.45;color:var(--text-secondary);

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **A long `EcoTaskRow` title wraps instead of running under the row's actions.** The title
+  (`taskrow__t`) kept its one-line width, so in a narrow column it ran on under the primary and
+  icon buttons. It now shrinks with its column (`flex:0 1 auto`, `min-width:0`) and wraps, breaking
+  a long unbroken name where it must (`overflow-wrap:anywhere`); the actions keep their place.
+
 ## 1.7.0 — 2026-12-19
 
 ### Added
