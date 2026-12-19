@@ -1,4 +1,5 @@
 /** Types for the chart components (BarChart, LineChart, AreaChart, PieChart, ChartTooltip…). */
+import type { NavTarget } from "../layout/types";
 
 /**
  * A series slot: `1`…`6` map to `s1`…`s6` (`--cat-1`…`--cat-6`, in fixed order),
@@ -100,6 +101,12 @@ export interface BarListItem {
 	share?: string | number;
 	/** Makes the name a link. */
 	href?: string;
+	/**
+	 * The name's route: rendered through vue-router's RouterLink when the app has it installed
+	 * (client-side navigation, `aria-current="page"` on the current page), taking precedence over
+	 * `href`. Without the router, `href` or a string `to` is a plain link.
+	 */
+	to?: NavTarget;
 }
 
 /** One entry of a chart legend. */

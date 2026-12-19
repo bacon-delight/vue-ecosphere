@@ -50,6 +50,25 @@ const codeReact = `<EcoTaskRows>
   />
 </EcoTaskRows>`;
 
+const narrow = `<!-- A side column about 360px wide -->
+<EcoTaskRows>
+  <EcoTaskRow
+    media="03"
+    title="Rotate the signing key for billing-exports.eu-central.internal"
+    due="Jul 26"
+    action-label="Rotate"
+  />
+</EcoTaskRows>`;
+const narrowReact = `{/* A side column about 360px wide */}
+<EcoTaskRows>
+  <EcoTaskRow
+    media="03"
+    title="Rotate the signing key for billing-exports.eu-central.internal"
+    due="Jul 26"
+    actionLabel="Rotate"
+  />
+</EcoTaskRows>`;
+
 const props = [
 	{ name: "title / subtitle", type: "string", description: "The top line." },
 	{ name: "description", type: "string", description: "Body sentence; the default slot overrides it.", react: { description: "Body sentence; children override it." } },
@@ -95,6 +114,19 @@ const props = [
 				/>
 			</EcoTaskRows>
 			<p class="caption" aria-live="polite">{{ last || "Use a row’s actions." }}</p>
+		</DemoBlock>
+
+		<DemoBlock title="A long title in a narrow column" description="The title wraps, breaking a long name where it must, so the actions keep their place beside it." :code="narrow" :react="narrowReact" column>
+			<div style="width: 360px; max-width: 100%">
+				<EcoTaskRows>
+					<EcoTaskRow
+						media="03"
+						title="Rotate the signing key for billing-exports.eu-central.internal"
+						due="Jul 26"
+						action-label="Rotate"
+					/>
+				</EcoTaskRows>
+			</div>
 		</DemoBlock>
 
 		<PropsTable :rows="props" />

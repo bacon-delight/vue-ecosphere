@@ -33,6 +33,8 @@ and the library is right where the two differ. Do not copy these back from `prev
   area on an ancestor, where it covers their neighbours. The steppers, the split button's caret,
   the sort button, `search__x` and `rangebtn` carry the hit area too, and `cbox` has a 24px one at
   every width.
+- **TaskRow.** The title (`taskrow__t`) shrinks and wraps (`flex:0 1 auto`, `min-width:0`,
+  `overflow-wrap:anywhere`). The snapshot's `flex:0 0 auto` ran a long title under the actions.
 
 ## Component conventions
 

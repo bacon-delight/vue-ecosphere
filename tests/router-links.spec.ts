@@ -4,7 +4,7 @@ import { mount, flushPromises } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { createSSRApp } from "vue";
 import { renderToString } from "vue/server-renderer";
-import { EcoButton, EcoLink } from "../src/lib";
+import { EcoBarList, EcoButton, EcoLink } from "../src/lib";
 
 function makeRouter() {
 	const Page = defineComponent({ render: () => h("div") });
@@ -112,5 +112,74 @@ describe("`to` marks the current page", () => {
 
 		expect(mount(EcoLink, { props: { to: "/requests/7" }, global }).get("a").attributes("aria-current")).toBe("page");
 		expect(mount(EcoLink, { props: { to: "/" }, global }).get("a").attributes("aria-current")).toBeUndefined();
+	});
+});
+
+describe("EcoBarList item `to`", () => {
+	const regions = [
+		{ name: "North", to: { name: "request", params: { id: "7" } }, value: 2.1, display: "$2.10M" },
+		{ name: "South", href: "#south", value: 1.31, display: "$1.31M" },
+		{ name: "East", value: 0.86, display: "$0.86M" },
+	];
+
+	it("renders the name through RouterLink and navigates in the app", async () => {
+		const router = makeRouter();
+		await router.push("/");
+		const push = vi.spyOn(router, "push");
+		const w = mount(EcoBarList, { props: { items: regions }, global: { plugins: [router] } });
+		const a = w.findAll(".barlist__row")[0].get("a.barlist__n");
+		expect(a.attributes("href")).toBe("/requests/7");
+		expect(a.text()).toBe("North");
+
+		await a.trigger("click");
+		await flushPromises();
+		expect(push).toHaveBeenCalledOnce();
+		expect(router.currentRoute.value.fullPath).toBe("/requests/7");
+	});
+
+	it("marks the row on the current page", async () => {
+		const router = makeRouter();
+		await router.push("/requests/7");
+		const w = mount(EcoBarList, {
+			props: { items: [regions[0], { name: "West", to: "/requests/8", value: 0.55 }] },
+			global: { plugins: [router] },
+		});
+		const [here, elsewhere] = w.findAll("a.barlist__n");
+		expect(here.attributes("aria-current")).toBe("page");
+		expect(elsewhere.attributes("aria-current")).toBeUndefined();
+	});
+
+	it("leaves `href` a plain link and a row with neither unlinked", async () => {
+		const router = makeRouter();
+		await router.push("/");
+		const push = vi.spyOn(router, "push");
+		const w = mount(EcoBarList, { props: { items: regions }, global: { plugins: [router] } });
+		const [, south, east] = w.findAll(".barlist__row");
+		expect(south.get(".barlist__n").element.tagName).toBe("A");
+		expect(south.get(".barlist__n").attributes("href")).toBe("#south");
+		expect(south.get(".barlist__n").attributes("aria-current")).toBeUndefined();
+		await south.get("a").trigger("click");
+		expect(push).not.toHaveBeenCalled();
+		expect(east.find("a").exists()).toBe(false);
+		expect(east.get(".barlist__n").element.tagName).toBe("SPAN");
+	});
+
+	it("falls back to a plain link for a string `to` when vue-router is absent", () => {
+		const w = mount(EcoBarList, {
+			props: { items: [{ name: "North", to: "/regions/north", value: 2.1 }, { name: "East", to: { name: "east" }, value: 1 }] },
+		});
+		const [north, east] = w.findAll(".barlist__row");
+		expect(north.get("a.barlist__n").attributes("href")).toBe("/regions/north");
+		// An object needs the router to resolve: without it the name is text.
+		expect(east.find("a").exists()).toBe(false);
+	});
+
+	it("server-renders the resolved href", async () => {
+		const router = makeRouter();
+		const app = createSSRApp({ render: () => h(EcoBarList, { items: [regions[0]] }) });
+		app.use(router);
+		await router.push("/");
+		const html = await renderToString(app);
+		expect(html).toContain('<a class="barlist__n" href="/requests/7">North</a>');
 	});
 });

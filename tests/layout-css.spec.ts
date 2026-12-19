@@ -29,6 +29,20 @@ describe("topbar styles", () => {
 	});
 });
 
+describe("task row title", () => {
+	it("shrinks and wraps in a narrow column, so the actions stay clear of it", () => {
+		// The title kept its one-line width (flex:0 0 auto) and ran under the row's buttons.
+		const title = rule(".taskrow__t");
+		expect(title).toContain("flex:0 1 auto");
+		expect(title).toContain("min-width:0");
+		expect(title).toContain("overflow-wrap:anywhere");
+		// Its column can shrink, and the actions never do.
+		expect(rule(".taskrow__b")).toContain("min-width:0");
+		expect(rule(".taskrow__top")).toContain("min-width:0");
+		expect(rule(".taskrow__act")).toContain("flex:0 0 auto");
+	});
+});
+
 describe("select menu width", () => {
 	it("grows to fit its options, never narrower than the field, never past 360px or the screen", () => {
 		// A field-wide menu cut long labels short (a currency code squeezed by its name).
