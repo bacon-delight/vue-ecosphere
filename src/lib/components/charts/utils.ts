@@ -311,11 +311,13 @@ export function donutPath(
 	end: number,
 ): string {
 	if (end - start >= 359.999) {
-		// Two half rings so a single 100% slice still draws.
-		return (
-			donutPath(cx, cy, ro, ri, 0, 180) +
-			donutPath(cx, cy, ro, ri, 180, 360 - 1e-6)
-		);
+		// A single 100% slice: two whole circles in one path, with no radial edge for the slice's
+		// stroke to draw a divider on. The outer runs clockwise and the inner counter-clockwise, so
+		// the default nonzero fill leaves the hole empty.
+		const ring = (r: number, sweep: 0 | 1) =>
+			`M${r2(cx)} ${r2(cy - r)}A${r2(r)} ${r2(r)} 0 1 ${sweep} ${r2(cx)} ${r2(cy + r)}` +
+			`A${r2(r)} ${r2(r)} 0 1 ${sweep} ${r2(cx)} ${r2(cy - r)}Z`;
+		return ring(ro, 1) + ring(ri, 0);
 	}
 	const a = polar(cx, cy, ro, start);
 	const b = polar(cx, cy, ro, end);
