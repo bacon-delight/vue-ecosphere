@@ -89,3 +89,6 @@ export interface TimetableNow {
 	/** "H:MM"; also the label on the line. */
 	time: string;
 }
+
+/** One entry of an `EcoAccountMenu`: the same shape as an `EcoMenu` item. */
+export type { EcoMenuItem as AccountMenuItem } from "../feedback/types";

@@ -1,6 +1,7 @@
 // layout components — one export line per component.
 export { default as EcoAppShell } from "./EcoAppShell.vue";
 export { default as EcoNavItem } from "./EcoNavItem.vue";
+export { default as EcoAccountMenu } from "./EcoAccountMenu.vue";
 export { default as EcoNavSection } from "./EcoNavSection.vue";
 export { default as EcoMasthead } from "./EcoMasthead.vue";
 export { default as EcoPageHeader } from "./EcoPageHeader.vue";

@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.11.0 — 2026-12-20
+
+### Added
+
+- **`EcoAccountMenu`**, the signed-in user's control for the `EcoAppShell` `#user` slot. One compact
+  row, 44px tall, as the sidebar foot's trigger: `EcoAvatar` (small), the name over a muted detail
+  (both one line, ellipsis) and a trailing `ri-expand-up-down-line`. It opens an `EcoMenu` of `items`
+  (upward in the sidebar foot, downward elsewhere), headed by the name and detail or the `#head`
+  slot, and emits `select(value)`. Props: `name`, `detail`, `src`, `initials` (the first letters of
+  the first two words of `name` by default), `items`, `label` (`Account, <name>` by default). In the
+  rail only the avatar shows. Hover and radius match `EcoNavItem`; tokens only.
+
+### Fixed
+
+- **The app shell's sidebar scrolls.** When the navigation was taller than the window the bottom was
+  cut off and neither the account nor the rail button could be reached. Now only the nav scrolls
+  (`overflow-y:auto`, `overscroll-behavior:contain`); the brand and the foot stay pinned
+  (`flex-shrink:0`), and the spacer still pushes the foot down when there is room. The nav has 3px
+  of padding (undone by a margin) so focus rings are not clipped. In the rail the nav's scroll box
+  reaches past the rail, without a scrollbar or pointer events of its own, so the hover labels are
+  not clipped either. The drawer below 1024px uses the same sidebar.
+
 ## 1.10.1 — 2026-12-20
 
 ### Fixed
