@@ -2,8 +2,9 @@
 /**
  * Heatmap — one amount across two categories, such as requests by weekday and hour: a CSS grid of
  * cells with the row and column headers, each cell shaded on the chart ramp in five steps. Step 0
- * (`--p0`) is zero; steps 1–4 (`--p2`…`--p5`) are the quartiles of the values above zero, so a few
- * busy hours never wash out the rest. A missing value is a blank cell, never a zero.
+ * (`--p0`) is zero; steps 1–4 (`--p2`…`--p5`) are the quartiles of the distinct values above zero,
+ * so a few busy hours never wash out the rest and a run of equal low counts never takes the top
+ * step. A missing value is a blank cell, never a zero.
  * The grid is `role="grid"` and one tab stop: the arrow keys move between cells, Home and End to the
  * ends of a row, Ctrl+Home and Ctrl+End to the first and last cell. The cell under the pointer or
  * focus opens a ChartTooltip. Each cell is named "<row> <column>: <value>".
@@ -24,11 +25,11 @@ const props = withDefaults(
 		/** One row of values per row label, one value per column (`rows.length` × `columns.length`). */
 		values: number[][];
 		/** Accessible name of the grid: "Requests by weekday and hour". */
-		label?: string;
+		ariaLabel?: string;
 		/** Formats a value for the tooltip and each cell's label: `(v) => v + " requests"`. */
 		format?: ChartFormat;
 	}>(),
-	{ label: "Heatmap" },
+	{ ariaLabel: "Heatmap" },
 );
 
 interface Cell {
@@ -63,7 +64,7 @@ const problem = computed(() => heatmapProblem(props.rows, props.columns.length, 
 watch(
 	problem,
 	(msg) => {
-		if (msg) console.warn(msg);
+		if (msg) console.warn(`[vue-ecosphere] ${msg}`);
 	},
 	{ immediate: true },
 );
@@ -131,7 +132,7 @@ const tip = computed(() => {
 		<!-- The grid scrolls sideways inside itself when the cells reach their minimum width (a phone),
 		     never the page; the tooltip stays outside it, placed over the visible part. -->
 		<div class="heatmap__scroll">
-			<div class="heatmap__grid" role="grid" :aria-label="label" :style="{ '--heatmap-cols': columns.length }" @keydown="onKeydown">
+			<div class="heatmap__grid" role="grid" :aria-label="ariaLabel" :style="{ '--heatmap-cols': columns.length }" @keydown="onKeydown">
 				<div class="heatmap__row" role="row">
 					<div class="heatmap__corner" role="gridcell"></div>
 					<div v-for="(col, c) in columns" :key="c" class="heatmap__col" role="columnheader">{{ col }}</div>

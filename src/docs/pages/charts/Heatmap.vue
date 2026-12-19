@@ -37,7 +37,7 @@ const requestsText = (v: number) => (v === 1 ? "1 request" : \`\${v.toLocaleStri
       :rows="['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']"
       :columns="hours"
       :values="requests"
-      label="Requests by weekday and hour"
+      aria-label="Requests by weekday and hour"
       :format="requestsText"
     />
   </div>
@@ -57,7 +57,7 @@ const requestsText = (v: number) => (v === 1 ? "1 request" : \`\${v.toLocaleStri
       rows={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
       columns={hours}
       values={requests}
-      label="Requests by weekday and hour"
+      ariaLabel="Requests by weekday and hour"
       format={requestsText}
     />
   </div>
@@ -72,7 +72,7 @@ const sparse = `<EcoHeatmap
     [0, 0, 1, 0, 0, 0, 0, 2],
     [0, 3, 0, 0, 1, 0, 0, 0],
   ]"
-  label="Returns by region and month"
+  aria-label="Returns by region and month"
 />`;
 
 const sparseReact = `<EcoHeatmap
@@ -84,7 +84,7 @@ const sparseReact = `<EcoHeatmap
     [0, 0, 1, 0, 0, 0, 0, 2],
     [0, 3, 0, 0, 1, 0, 0, 0],
   ]}
-  label="Returns by region and month"
+  ariaLabel="Returns by region and month"
 />`;
 
 const rows = [
@@ -96,7 +96,7 @@ const rows = [
 		description:
 			"One row of values per row label, one value per column. Zero takes the empty step. A row that is short of columns warns in the console and its missing cells are blank (dashed), never zero.",
 	},
-	{ name: "label", type: "string", default: '"Heatmap"', description: "Accessible name of the grid: “Requests by weekday and hour”." },
+	{ name: "ariaLabel", type: "string", default: '"Heatmap"', description: "Accessible name of the grid: “Requests by weekday and hour”." },
 	{
 		name: "format",
 		type: "(v: number) => string",
@@ -126,18 +126,18 @@ const rows = [
 					</div>
 				</div>
 				<div class="card__body">
-					<EcoHeatmap :rows="days" :columns="hours" :values="requests" label="Requests by weekday and hour" :format="requestsText" />
+					<EcoHeatmap :rows="days" :columns="hours" :values="requests" aria-label="Requests by weekday and hour" :format="requestsText" />
 				</div>
 			</section>
 		</DemoBlock>
 		<DemoBlock
 			title="Sparse values: zero is its own step"
-			description="Zero takes the empty step. The four other steps are the quartiles of the values above zero, so one busy cell does not wash out the rest: the largest value always takes the strongest step, and 3 here reads as busy as 14."
+			description="Zero takes the empty step. The four other steps are the quartiles of the distinct values above zero, each counted once however many cells hold it, so neither one busy cell nor a run of equal low counts washes out the rest: here 1, 2, 3 and 14 each take a step of their own, and the largest value always takes the strongest."
 			:code="sparse"
 			:react="sparseReact"
 		>
 			<div style="width: 420px; max-width: 100%">
-				<EcoHeatmap :rows="regions" :columns="months" :values="returns" label="Returns by region and month" />
+				<EcoHeatmap :rows="regions" :columns="months" :values="returns" aria-label="Returns by region and month" />
 			</div>
 		</DemoBlock>
 		<PropsTable :rows="rows" />

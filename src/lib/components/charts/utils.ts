@@ -385,13 +385,13 @@ export function prepareSlices(
 // ---------------------------------------------------------------- heatmap
 
 /**
- * Quartile cut points of the values above zero, interpolated as d3.quantile does (R-7):
- * heatCuts([0, 1, 10, 100]) → [5.5, 10, 55]. Empty when no value is above zero.
+ * Quartile cut points of the distinct values above zero, interpolated as d3.quantile does (R-7):
+ * heatCuts([0, 1, 10, 100]) → [5.5, 10, 55]. Empty when no value is above zero. Each value counts
+ * once, however many cells hold it, so a run of equal low counts cannot pull every cut down onto
+ * the smallest value: thirty 1s, five 2s and one 50 give [1.5, 2, 26], not [1, 1, 1].
  */
 export function heatCuts(values: number[]): number[] {
-	const xs = values
-		.filter((v) => Number.isFinite(v) && v > 0)
-		.sort((a, b) => a - b);
+	const xs = [...new Set(values.filter((v) => Number.isFinite(v) && v > 0))].sort((a, b) => a - b);
 	if (!xs.length) return [];
 	return [0.25, 0.5, 0.75].map((p) => {
 		const i = (xs.length - 1) * p;
@@ -403,8 +403,8 @@ export function heatCuts(values: number[]): number[] {
 
 /**
  * The step a heatmap cell is shaded in: 0 (the empty step) for zero and below, otherwise 1 plus
- * the number of `heatCuts` at or under the value, so 1–4 by quartile of the values above zero.
- * The largest value is always step 4.
+ * the number of `heatCuts` at or under the value, so 1–4 by quartile of the distinct values above
+ * zero. The largest value is always step 4; the smallest is step 1 unless it is the only one.
  */
 export function heatStep(value: number, cuts: number[]): number {
 	if (!(value > 0) || !cuts.length) return 0;

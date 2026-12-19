@@ -5668,8 +5668,8 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 
 /* ── 1.7.0 additions: heatmap ── */
 /* Heatmap: one amount across two categories (weekday by hour), a grid of cells shaded on the chart
-   ramp. Step 0 is zero (--p0); steps 1–4 are the quartiles of the values above zero (--p2…--p5),
-   skipping --p1 so that any activity stands clear of none. Each row is a subgrid of the grid, so
+   ramp. Step 0 is zero (--p0); steps 1–4 are the quartiles of the distinct values above zero
+   (--p2…--p5), skipping --p1 so that any activity stands clear of none. Each row is a subgrid of the grid, so
    the row headers share one column and every row keeps role="row". The tooltip is a ctip. */
 .heatmap{position:relative;min-width:0}
 /* Below 18px a cell (and its column header) no longer reads: the grid scrolls sideways inside its

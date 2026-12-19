@@ -586,7 +586,7 @@ describe("EcoHeatmap", () => {
 
 	it("renders_rows_by_columns: 7 rows × 24 columns render 168 cells", () => {
 		const w = mount(EcoHeatmap, {
-			props: { rows: days, columns: hours, values: grid((r, c) => r + c), label: "Requests by hour" },
+			props: { rows: days, columns: hours, values: grid((r, c) => r + c), ariaLabel: "Requests by hour" },
 		});
 		expect(w.get("[role='grid']").attributes("aria-label")).toBe("Requests by hour");
 		expect(w.findAll("[role='row']")).toHaveLength(8);
@@ -611,6 +611,26 @@ describe("EcoHeatmap", () => {
 		expect(steps[0]).toBe(0);
 	});
 
+	it("tied_values_keep_distinct_steps: thirty 1s, five 2s and one 50 take steps 1, 3 and 4", () => {
+		const values = [[...Array<number>(30).fill(1), ...Array<number>(5).fill(2), 50]];
+		const columns = values[0].map((_, c) => String(c));
+		expect(heatCuts(values[0])).toEqual([1.5, 2, 26]);
+		const w = mount(EcoHeatmap, { props: { rows: ["Mon"], columns, values } });
+		const steps = new Map<number, Set<number | null>>();
+		w.findAll(".heatmap__cell").forEach((c, i) => {
+			const v = values[0][i];
+			steps.set(v, (steps.get(v) ?? new Set()).add(stepOf(c.classes())));
+		});
+		expect([...steps]).toEqual([
+			[1, new Set([1])],
+			[2, new Set([3])],
+			[50, new Set([4])],
+		]);
+		// One distinct value above zero, however many cells hold it, is the strongest step.
+		expect(heatStep(7, heatCuts([7, 7, 7]))).toBe(4);
+		expect(heatStep(7, heatCuts([0, 7]))).toBe(4);
+	});
+
 	it("aria_labels: the cell at Fri, 14 reads \"Fri 14: 3 requests\"", () => {
 		const w = mount(EcoHeatmap, {
 			props: {
@@ -633,7 +653,7 @@ describe("EcoHeatmap", () => {
 			const w = mount(EcoHeatmap, { props: { rows: days, columns: hours, values } });
 			expect(w.findAll(".heatmap__cell")).toHaveLength(168);
 			expect(warn).toHaveBeenCalled();
-			expect(String(warn.mock.calls[0][0])).toContain("EcoHeatmap");
+			expect(String(warn.mock.calls[0][0])).toMatch(/^\[vue-ecosphere\] EcoHeatmap: values should be 7 rows × 24 columns/);
 			const wed = w.findAll(".heatmap__row")[3].findAll(".heatmap__cell");
 			expect(wed.slice(20).map((c) => stepOf(c.classes()))).toEqual([null, null, null, null]);
 			expect(wed.slice(20).every((c) => c.classes("heatmap__cell--blank"))).toBe(true);
@@ -643,7 +663,7 @@ describe("EcoHeatmap", () => {
 		}
 	});
 
-	it("steps are quartiles of the values above zero; the largest is always step 4", () => {
+	it("steps are quartiles of the distinct values above zero; the largest is always step 4", () => {
 		expect(heatCuts([0, 1, 10, 100])).toEqual([5.5, 10, 55]);
 		expect(heatCuts([0, 0])).toEqual([]);
 		const cuts = heatCuts([0, 1, 10, 100]);
@@ -660,6 +680,7 @@ describe("EcoHeatmap", () => {
 		try {
 			const w = mount(EcoHeatmap, { props: { rows: ["Mon", "Tue"], columns: ["9", "10", "11"], values: [[1, 2, 3], [4]] } });
 			expect(w.get("[role='grid']").attributes("style")).toContain("--heatmap-cols: 3");
+			expect(w.get("[role='grid']").attributes("aria-label")).toBe("Heatmap");
 			expect(w.findAll(".heatmap__cell--blank").map((c) => c.attributes("aria-label"))).toEqual([
 				"Tue 10: no data",
 				"Tue 11: no data",
