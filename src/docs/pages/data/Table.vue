@@ -182,7 +182,7 @@ const props = [
 	{ name: "#cell-<key> / #head-<key>", type: "{ row, value, index } / { column }", description: "Override a cell or a header." },
 	{ name: "compact", type: "boolean", default: "false", description: "Dense rows, for scanning for one row among many." },
 	{ name: "sticky", type: "boolean", default: "false", description: "Header stays put while the body scrolls." },
-	{ name: "nowrap / fixed", type: "boolean", default: "false", description: "One line per row (table--nowrap), except a cell’s secondary line (table__s), which wraps inside its column; fixed layout (table--fixedw)." },
+	{ name: "nowrap / fixed", type: "boolean", default: "false", description: "One line per row (table--nowrap), except a cell’s name (table__t) and secondary line (table__s), which wrap inside their column past a measure of about 168px; fixed layout (table--fixedw)." },
 	{ name: "pinFirst / pinLast", type: "boolean", default: "false", description: "Freeze the identifying first column and the action column. Only when the table scrolls." },
 	{ name: "rowHeader", type: "boolean", default: "false", description: 'First column as th scope="row".' },
 	{ name: "selectable", type: "boolean", default: "false", description: "Checkbox column with a select-all header (indeterminate for a partial page)." },

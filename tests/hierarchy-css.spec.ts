@@ -244,6 +244,35 @@ describe("a table cell's name and secondary line", () => {
 		expect(style(w.get("tbody td.col-num").element).whiteSpace).toBe("nowrap");
 		expect(style(w.get("thead th").element).whiteSpace).toBe("nowrap");
 	});
+
+	it("keep a measure of their own, so a squeezed table never breaks a short name word by word", () => {
+		// With only white-space:normal, a table wider than its frame (it scrolls anyway) shrank the
+		// name column to its longest word: "Ananya / Sen / ananya- / sen". The name and the secondary
+		// line now size to their text, up to about 168px, and wrap only past that.
+		for (const [sel, cap] of [
+			[".table__t", "12em"],
+			[".table__s", "14em"],
+		]) {
+			expect(rule(sel)).toContain("width:max-content");
+			expect(rule(sel)).toContain(`max-width:${cap}`);
+			expect(rule(sel)).toContain("overflow-wrap:anywhere");
+		}
+		// A span name is an inline-block (an inline box has no width), a link name stays a link.
+		expect(rule(".table__t")).toContain("display:inline-block");
+		const w = attach(
+			mount(EcoDataTable, {
+				props: { title: "Advisors", columns: [{ key: "name", label: "Advisor" }], rows: [{ id: 1, name: "Ananya Sen" }] },
+				slots: {
+					"cell-name": () => [h("a", { class: "link table__t", href: "/advisors/1" }, "Ananya Sen"), h("span", { class: "table__t" }, "Kolkata")],
+				},
+				attachTo: document.body,
+			}),
+		);
+		const [link, span] = w.findAll(".table__t").map((x) => style(x.element));
+		expect(link.display).toBe("inline-flex");
+		expect(span.display).toBe("inline-block");
+		expect(span.maxWidth).not.toBe("none");
+	});
 });
 
 describe("a list of rows in a narrow container", () => {
