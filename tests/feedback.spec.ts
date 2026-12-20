@@ -240,6 +240,33 @@ describe("EcoDialog", () => {
 		document.body.innerHTML = "";
 	});
 
+	it("divides the header from the body once the body scrolls, and resets on reopen", async () => {
+		const w = mount(EcoDialog, {
+			props: { open: true, title: "New assessment" },
+			slots: { default: "<p>Long form</p>" },
+			attachTo: document.body,
+		});
+		await nextTick();
+		const head = document.querySelector(".dlg__h")!;
+		const body = document.querySelector(".dlg__body") as HTMLElement;
+		expect(head.classList.contains("is-scrolled")).toBe(false);
+		body.scrollTop = 80;
+		body.dispatchEvent(new Event("scroll"));
+		await nextTick();
+		expect(head.classList.contains("is-scrolled")).toBe(true);
+		body.scrollTop = 0;
+		body.dispatchEvent(new Event("scroll"));
+		await nextTick();
+		expect(head.classList.contains("is-scrolled")).toBe(false);
+		body.scrollTop = 80;
+		body.dispatchEvent(new Event("scroll"));
+		await w.setProps({ open: false });
+		await w.setProps({ open: true });
+		await nextTick();
+		expect(document.querySelector(".dlg__h")!.classList.contains("is-scrolled")).toBe(false);
+		w.unmount();
+	});
+
 	it("follows v-model:open, renders dlg + dlgscrim in body, and closes on Escape", async () => {
 		const w = mount(EcoDialog, {
 			props: {
