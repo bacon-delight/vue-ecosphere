@@ -408,6 +408,17 @@ describe("EcoCard flush body", () => {
 		expect(has(".card__body--flush > .listrows")).toBe("padding:2px 8px 8px");
 	});
 
+	it("insets a timetable legend inside a flush card", () => {
+		// The legend under the grid sat on the card's left edge.
+		const w = attach(mount(EcoCard, { props: { title: "Weekly timetable", flush: true }, slots: { default: () => h(EcoTimetable, { days: [{ label: "Mon" }], rows: [{ start: "09:00", end: "10:00" }], subjects: ["Maths"] }) }, attachTo: document.body }));
+		const legend = w.get(".ttwrap + .legend").element;
+		expect(padding(legend)).toBe("0px 16px 16px 16px");
+		expect(style(legend).marginTop).toBe("0px");
+		// Outside a card the legend keeps its own spacing.
+		const bare = attach(mount(EcoTimetable, { props: { days: [{ label: "Mon" }], rows: [{ start: "09:00", end: "10:00" }], subjects: ["Maths"] }, attachTo: document.body }));
+		expect(style(bare.get(".legend").element).marginTop).toBe("16px");
+	});
+
 	it("renders EcoTimetable's own card with the flush class", () => {
 		const w = attach(mount(EcoTimetable, { props: { card: true, days: [{ label: "Mon" }], rows: [{ start: "09:00", end: "10:00" }] }, attachTo: document.body }));
 		expect(w.get(".card__body").classes()).toContain("card__body--flush");

@@ -931,6 +931,9 @@ input{font:inherit;color:inherit}
 .card__body--flush + .card__foot{border-top:1px solid var(--border)}
 .card__body--flush + .card__foot:not(.card__foot--flush){padding-top:16px}
 .card__body--flush > .listrows{padding:2px 8px 8px}
+/* A timetable's legend inside a flush card keeps the grid's 16px inset, so it never sits on the
+   card's edge; the grid's own bottom padding is the gap above it. */
+.card__body--flush .ttwrap + .legend{margin-top:0;padding:0 16px 16px}
 .hero{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r-xl);color:#fff;
       background:#0e2547;display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:34px;
       padding:clamp(28px,2.6vw,38px);

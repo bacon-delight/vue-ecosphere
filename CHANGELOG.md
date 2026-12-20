@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.13.1 — 2026-12-20
+
+### Fixed
+
+- **A timetable's legend inside a flush card keeps the grid's inset.** An `EcoTimetable` (without
+  `card`) inside `EcoCard flush` put its legend on the card's left edge. The legend after the grid
+  (`.ttwrap + .legend`) now has the grid's 16px inset inside a flush body, with the grid's own
+  bottom padding as the gap above it. (#60)
+
 ## 1.13.0 — 2026-12-20
 
 ### Fixed
