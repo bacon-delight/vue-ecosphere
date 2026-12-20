@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { onBeforeUnmount, onMounted, toValue, watch, type ComponentPublicInstance, type MaybeRefOrGetter } from "vue";
 
 /**
  * How an element fills the page: `"min"` grows it to the bottom of the window and lets longer
@@ -30,19 +30,44 @@ function contentBottom(sc: HTMLElement): number {
 }
 
 /**
+ * The element behind a template ref: the element itself, or a component's root element (a card
+ * rendered as `tag="RouterLink"` gives its ref the RouterLink instance). Anything without a style
+ * (a fragment's text or comment node) is no element to fill.
+ */
+function elementOf(value: HTMLElement | ComponentPublicInstance | null | undefined): HTMLElement | null {
+	const node = (value && "$el" in value ? value.$el : value) as HTMLElement | null | undefined;
+	return node && node.nodeType === 1 && node.style ? node : null;
+}
+
+/**
  * Stretch `target` down to the bottom of the window, so a page that only shows a table (or a card)
  * has no empty band under it. Whatever follows it on the page (the page's own bottom spacing, a
  * footer) keeps its room. Re-fits when the window resizes and when the content above it changes.
+ * `target` is an element or a component (its root element is used). Only the height this sets is
+ * ever taken off again: an element that does not fill keeps its own `height` and `min-height`.
  */
 export function useFillHeight(
-	target: MaybeRefOrGetter<HTMLElement | null | undefined>,
+	target: MaybeRefOrGetter<HTMLElement | ComponentPublicInstance | null | undefined>,
 	mode: MaybeRefOrGetter<EcoFillMode>,
 ) {
+	/** The element and property this last set, with the inline value it had before. */
+	let set: { el: HTMLElement; prop: "height" | "min-height"; before: string } | undefined;
+	function unset() {
+		if (!set) return;
+		if (set.before) set.el.style.setProperty(set.prop, set.before);
+		else set.el.style.removeProperty(set.prop);
+		set = undefined;
+	}
+	function apply(el: HTMLElement, prop: "height" | "min-height", value: string) {
+		set = { el, prop, before: el.style.getPropertyValue(prop) };
+		el.style.setProperty(prop, value);
+	}
+
 	function fit() {
-		const el = toValue(target);
-		if (!el || typeof document === "undefined") return;
-		el.style.removeProperty("min-height");
-		el.style.removeProperty("height");
+		if (typeof document === "undefined") return;
+		unset();
+		const el = elementOf(toValue(target));
+		if (!el) return;
 		const how = toValue(mode);
 		if (!how) return;
 		const sc = scrollerOf(el);
@@ -54,8 +79,8 @@ export function useFillHeight(
 		const top = r.top - viewTop + scrolled;
 		const trailing = Math.max(0, contentBottom(sc) - r.bottom);
 		const want = Math.floor(viewHeight - top - trailing);
-		if (how === "height") el.style.height = `${Math.max(MIN_HEIGHT, want)}px`;
-		else if (want > r.height) el.style.minHeight = `${want}px`;
+		if (how === "height") apply(el, "height", `${Math.max(MIN_HEIGHT, want)}px`);
+		else if (want > r.height) apply(el, "min-height", `${want}px`);
 	}
 
 	let frame = 0;
@@ -77,7 +102,7 @@ export function useFillHeight(
 		window.addEventListener("resize", fit);
 		if (typeof ResizeObserver === "function") {
 			observer = new ResizeObserver(later);
-			const el = toValue(target);
+			const el = elementOf(toValue(target));
 			if (el?.parentElement) observer.observe(el.parentElement);
 			observer.observe(document.body);
 		}
