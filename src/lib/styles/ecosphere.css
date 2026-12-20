@@ -895,9 +895,14 @@ input{font:inherit;color:inherit}
       background:var(--surface);border:1px solid var(--border);
       border-radius:var(--r-lg);box-shadow:var(--el-rest);
       transition:border-color var(--dur-hover) var(--ease-ui)}
-.card__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+.card__head{display:flex;align-items:center;justify-content:flex-start;gap:12px;
             padding:20px 20px 0;flex:0 0 auto}
+/* The title block takes the free space, so every action sits together at the right (space-between
+   put a second one in the middle), and the title is centred on them. It may shrink and wrap. */
+.card__head > :first-child{margin-right:auto;min-width:0}
 .card__body{flex:1;min-height:0;padding:16px 20px 20px}
+/* A table under text in a card body keeps the body's 16px gap from it. */
+.card__body > * + :is(.tablewrap,.dtable){margin-top:16px}
 /* The footer continues the body's section: the body's bottom padding is the gap above it. */
 .card__foot{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:0 20px 20px}
 .card__foot--flush{display:block;padding:0}
@@ -4895,7 +4900,7 @@ body.is-rail :is(.brand__w,.navsec),.sidebar.is-rail :is(.brand__w,.navsec){disp
 .menu[data-open]{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
 .seg{display:inline-flex;gap:3px;padding:3px;border-radius:var(--r-pill);
      background:var(--surface-sunken);border:1px solid var(--border);
-     max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+     width:fit-content;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
 .seg button{flex:0 0 auto;height:28px;padding:0 14px;border:0;border-radius:var(--r-pill);background:none;
      white-space:nowrap;cursor:pointer;font:400 12.5px/1 var(--font-ui);color:var(--text-secondary);

@@ -52,3 +52,10 @@ describe("select menu width", () => {
 		expect(select).toContain("max-width:min(360px,calc(100vw - 20px))");
 	});
 });
+
+describe("segmented control width", () => {
+	it("hugs its options in a flex column or a grid, instead of stretching into an empty track", () => {
+		expect(rule(".seg")).toContain("width:fit-content");
+		expect(rule(".seg")).toContain("max-width:100%");
+	});
+});
