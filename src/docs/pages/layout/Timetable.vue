@@ -148,7 +148,7 @@ const apiRows = [
 	{ name: "slots", type: "{ day, start, end, label? }[]", default: "[]", description: "Empty periods as dashed targets (\"+ Free\")." },
 	{ name: "now", type: "{ day, time } | null", default: "null", description: "The now-line: a 1px danger rule with a dot and the time, which never eats a click." },
 	{ name: "subjects", type: "string[]", default: "[]", description: "Legend under the grid, in subj1…subj6 order." },
-	{ name: "card", type: "boolean", default: "false", description: "Wrap the grid in the flush card (card › card__body, no padding) with the legend under the card, as the artifact lays it out." },
+	{ name: "card", type: "boolean", default: "false", description: "Wrap the grid in the flush card (card › card__body card__body--flush, no padding) with the legend under the card, as the artifact lays it out." },
 	{ name: "@select / @slot", type: "event", description: "An event or an empty slot was clicked." },
 ];
 </script>

@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { h } from "vue";
-import { EcoCard } from "../src/lib/components/layout";
-import { EcoDataTable, EcoStat } from "../src/lib/components/data";
+import { EcoCard, EcoTimetable } from "../src/lib/components/layout";
+import { EcoDataTable, EcoStat, EcoTable } from "../src/lib/components/data";
 import { EcoEmptyState } from "../src/lib/components/display";
 
 // The stylesheet, applied to the test document, so computed styles follow the real cascade.
@@ -352,5 +352,65 @@ describe("EcoCard footer", () => {
 	it("renders no footer wrapper without the slot", () => {
 		const w = mount(EcoCard, { props: { title: "Applications" }, slots: { default: "Body" } });
 		expect(w.find(".card__foot").exists()).toBe(false);
+	});
+});
+
+describe("EcoCard flush body", () => {
+	const table = () => h(EcoTable, { columns: [{ key: "n", label: "Student" }, { key: "p", label: "Present", numeric: true }], rows: [{ id: 1, n: "Asha", p: 1 }], rowKey: "id" });
+
+	it("marks the body with a class, not an inline style, so its content can follow it", () => {
+		const w = attach(mount(EcoCard, { props: { title: "Year to date", flush: true }, slots: { default: table }, attachTo: document.body }));
+		const body = w.get(".card__body");
+		expect(body.classes()).toContain("card__body--flush");
+		expect(body.attributes("style")).toBeUndefined();
+		expect(padding(body.element)).toBe("0px 0px 0px 0px");
+		// Without flush the body keeps its padding and no modifier.
+		const plain = attach(mount(EcoCard, { props: { title: "Year to date" }, slots: { default: table }, attachTo: document.body }));
+		expect(plain.get(".card__body").classes()).not.toContain("card__body--flush");
+		expect(padding(plain.get(".card__body").element)).toBe("16px 20px 20px 20px");
+	});
+
+	it("keeps a gap under the head, above flush content", () => {
+		// The head's bottom padding was 0 and the flush body's top padding 0: the table sat on the title.
+		const w = attach(mount(EcoCard, { props: { title: "Year to date", flush: true }, slots: { default: table }, attachTo: document.body }));
+		expect(padding(w.get(".card__head").element)).toBe("20px 20px 16px 20px");
+		const plain = attach(mount(EcoCard, { props: { title: "Year to date" }, slots: { default: table }, attachTo: document.body }));
+		expect(padding(plain.get(".card__head").element)).toBe("20px 20px 0px 20px");
+	});
+
+	// jsdom drops a border shorthand that holds `var()`, so a computed border width proves nothing here:
+	// the frame rules are checked in the stylesheet, and the docs demo shows them in a browser.
+	const has = (selector: string) => {
+		const at = css.indexOf(selector + "{");
+		return at < 0 ? "" : css.slice(at + selector.length + 1, css.indexOf("}", at));
+	};
+
+	it("gives a table one frame: the card's, with a hairline under the head", () => {
+		// The table kept its own 1px border and 18px radius inside the card's: a double frame.
+		expect(has(".card__body--flush > :is(.tablewrap,.dtable,.taskrows)")).toBe("border:0;border-radius:0 0 calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px)");
+		expect(css).toContain(".card__head + .card__body--flush > :is(.tablewrap,.dtable,.taskrows):first-child,\n.card__body--flush > * + :is(.tablewrap,.dtable,.taskrows){border-top:1px solid var(--border)}");
+		// The first and last columns line up with the head's 20px inset; a padded card keeps 14px.
+		const w = attach(mount(EcoCard, { props: { title: "Year to date", flush: true }, slots: { default: table }, attachTo: document.body }));
+		expect(style(w.get("thead th").element).paddingLeft).toBe("20px");
+		expect(style(w.get("tbody td:last-child").element).paddingRight).toBe("20px");
+		const plain = attach(mount(EcoCard, { props: { title: "Year to date" }, slots: { default: table }, attachTo: document.body }));
+		expect(style(plain.get("thead th").element).paddingLeft).toBe("14px");
+	});
+
+	it("rounds a headless flush table to the card's inner radius and divides a footer under it", () => {
+		expect(has(".card__body--flush:first-child > :is(.tablewrap,.dtable,.taskrows):first-child")).toContain("border-top-left-radius:calc(var(--r-lg) - 1px)");
+		// A footer follows, so the bottom corners stay square and the footer brings the hairline.
+		expect(has(".card__body--flush:not(:last-child) > :is(.tablewrap,.dtable,.taskrows)")).toBe("border-bottom-left-radius:0;border-bottom-right-radius:0");
+		expect(has(".card__body--flush + .card__foot")).toBe("border-top:1px solid var(--border)");
+		const w = attach(mount(EcoCard, { props: { flush: true }, slots: { default: table, footer: () => h("button", "More") }, attachTo: document.body }));
+		expect(style(w.get(".card__foot").element).paddingTop).toBe("16px");
+		// A list of rows keeps a small inset inside the frame.
+		expect(has(".card__body--flush > .listrows")).toBe("padding:2px 8px 8px");
+	});
+
+	it("renders EcoTimetable's own card with the flush class", () => {
+		const w = attach(mount(EcoTimetable, { props: { card: true, days: [{ label: "Mon" }], rows: [{ start: "09:00", end: "10:00" }] }, attachTo: document.body }));
+		expect(w.get(".card__body").classes()).toContain("card__body--flush");
+		expect(w.get(".card__body").attributes("style")).toBeUndefined();
 	});
 });

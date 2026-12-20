@@ -34,9 +34,9 @@ const props = withDefaults(
 	{ events: () => [], slots: () => [], now: null, subjects: () => [], card: false },
 );
 
-/** The artifact's `<div class="card"><div class="card__body" style="padding:0">`, or nothing. */
+/** The artifact's `<div class="card"><div class="card__body card__body--flush">`, or nothing. */
 const CardShell: FunctionalComponent<{ on: boolean }> = (p, { slots }) =>
-	p.on ? h("div", { class: "card" }, h("div", { class: "card__body", style: { padding: 0 } }, slots.default?.())) : slots.default?.();
+	p.on ? h("div", { class: "card" }, h("div", { class: "card__body card__body--flush" }, slots.default?.())) : slots.default?.();
 CardShell.props = ["on"];
 
 const emit = defineEmits<{

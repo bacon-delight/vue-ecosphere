@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.13.0 — 2026-12-20
 
 ### Fixed
 
@@ -14,16 +14,31 @@
   now stays as typed, the input is `aria-invalid`, and the field shows a range error in the hint's
   place (“Enter a number from 0 to 50.”). Above a non-negative `max` it is flagged at once; below
   `min` once the field is left, so “1” on the way to “12” is not flagged mid-entry. (#58)
+- **A table in a flush card has one frame and room under the head.** `EcoCard flush` only zeroed
+  the body padding, so an `EcoTable` inside kept its own 1px border and 18px radius against the
+  card's (a double frame), and the head's 0 bottom padding put the table straight under the title.
+  The flush body now carries a class, `card__body--flush`, and content straight inside follows it:
+  - the head keeps the body's 16px gap above flush content;
+  - a table (`tablewrap`), data table (`dtable`) or task list (`taskrows`) drops its own border and
+    radius, sits under a hairline, and rounds to the card's inner radius where it meets the frame;
+  - a plain table's first and last columns line up with the head's 20px inset;
+  - a footer under flush content sits under a hairline with the body's 16px gap above it;
+  - a list of rows (`listrows`) keeps a small inset so a hover row stays inside the frame.
+  `EcoTimetable card` renders the same class. (#60)
 
 ### Added
 
 - `EcoNumberField` `clamp` (opt back in to pulling a figure to the nearest bound on blur) and
   `rangeError` (custom range message; an `error` prop still wins).
+- `card__body--flush`: the class a flush card body carries (written by `EcoCard flush` and
+  `EcoTimetable card`); content straight inside it shares the card's frame. (#60)
 
 ### Changed
 
 - The dialog body's top padding is 6px (was 20px) and the header's bottom padding 14px (was 0):
   the resting gap between the subtitle and the first field is the same.
+- `EcoCard flush` renders `class="card__body card__body--flush"` instead of `style="padding: 0"`
+  on the body; a `bodyStyle` is passed through unchanged. Plain-HTML pages write the class. (#60)
 
 ## 1.12.3 — 2026-12-20
 
