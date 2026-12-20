@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.12.3 — 2026-12-20
+
+### Fixed
+
+- **A squeezed table no longer breaks a short name word by word.** Since 1.9.0/1.9.1 a cell's
+  name (`table__t`) and secondary line (`table__s`) wrap, which is right for one long name, but in a
+  table that is wider than its frame anyway (it scrolls sideways regardless) the browser shrank the
+  name column to its longest word: "Ananya / Sen / ananya- / sen" on four lines while the table
+  still scrolled. Each now keeps a measure of its own: it is as wide as its text up to about 168px
+  (`width:max-content`, `max-width:12em` on the 14px name and `14em` on the 12px line), so a short
+  name stays on one line and only text past that measure wraps; a long unbroken value (an email, a
+  slug) breaks where it must (`overflow-wrap:anywhere`). One long name still cannot force sideways
+  scroll: "Bright Futures Montessori & Kindergarten Trust" wraps onto two lines. A name that is a
+  link (`link table__t`) stays `inline-flex`.
+
+### Changed
+
+- `.table__t` is an `inline-block` (it was inline), so it can hold its measure; on a link it stays
+  `inline-flex`.
+
 ## 1.12.2 — 2026-12-20
 
 ### Fixed

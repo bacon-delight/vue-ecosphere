@@ -1652,10 +1652,15 @@ svg.urow__go{width:13px;height:13px}
 .table tbody tr:hover{background:var(--surface-sunken)}
 .table tbody tr.is-sel,.table tbody tr.is-sel:hover{background:linear-gradient(90deg,
      var(--accent) 0 3px,var(--brand-violet-tint) 3px)}
-.table__t{font-weight:500;white-space:normal}
 /* The name and the secondary line wrap inside their column, even in a `table--nowrap` table: a long
-   name, status or note must not widen the column and push the table into sideways scroll. */
-.table__s{display:block;margin-top:2px;font-size:12px;color:var(--text-secondary);white-space:normal}
+   name, status or note must not widen the column and push the table into sideways scroll. Each keeps
+   a measure of its own, its text up to about 168px (12em of the 14px name, 14em of the 12px line),
+   so a table squeezed narrower than its frame never breaks a short name word by word; only text past
+   that measure wraps. A name that is a link (`link table__t`) stays inline-flex. */
+.table__t{display:inline-block;width:max-content;max-width:12em;font-weight:500;white-space:normal;overflow-wrap:anywhere}
+.link.table__t{display:inline-flex}
+.table__s{display:block;width:max-content;max-width:14em;margin-top:2px;font-size:12px;color:var(--text-secondary);
+  white-space:normal;overflow-wrap:anywhere}
 .table :is(th,td).col-num{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums}
 .table td.col-num{letter-spacing:0}
 .table :is(th,td).col-sel{width:44px;padding-right:0}
