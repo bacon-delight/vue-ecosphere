@@ -5,8 +5,11 @@
  * fractional; pass `inputmode` to choose), never `type="number"`. While the box holds text that is
  * not a number the model is `null` and the input is `aria-invalid`, so a form never saves a value
  * the box does not show. Use the steppers only where a person nudges the value; they disable at
- * the end of the range. A typed figure outside `min`/`max` is pulled back to the nearest bound when
- * the field is left. Say the range in the hint so the limit is known before the field refuses it.
+ * the end of the range. A typed figure outside `min`/`max` is kept as typed and flagged: the input is
+ * `aria-invalid` and the field shows a range error (`rangeError`, or a generated "Enter a number from
+ * 0 to 50."), so a typo is never silently turned into a different, valid-looking figure. The model
+ * still holds the typed figure; check the range before saving. Set `clamp` to pull a typed figure
+ * back to the nearest bound on blur instead. Say the range in the hint so the limit is known up front.
  */
 import { computed, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
@@ -35,8 +38,12 @@ const props = withDefaults(
 		unit?: string;
 		increaseLabel?: string;
 		decreaseLabel?: string;
+		/** Pull a typed figure outside `min`/`max` back to the nearest bound on blur, instead of flagging it. */
+		clamp?: boolean;
+		/** Error shown while the figure is outside `min`/`max`. Defaults to a sentence naming the range. */
+		rangeError?: string;
 	}>(),
-	{ step: 1, stepper: false, increaseLabel: "Increase", decreaseLabel: "Decrease" },
+	{ step: 1, stepper: false, increaseLabel: "Increase", decreaseLabel: "Decrease", clamp: false },
 );
 
 const model = defineModel<number | null>({ default: null });
@@ -64,7 +71,26 @@ const unparsable = computed(() => {
 	const t = clean(text.value);
 	return t !== "" && !/^-?\.?$/.test(t) && parse(t) == null;
 });
-const isInvalid = computed(() => props.invalid || !!props.error || unparsable.value);
+/* Out of range, judged once the person leaves the field ("1" on the way to "12" may sit below min),
+ * or at once above a non-negative max, which more digits can never bring back. */
+const focused = ref(false);
+const outOfRange = computed(() => {
+	const v = model.value;
+	if (v == null || props.clamp) return false;
+	const below = props.min != null && v < props.min;
+	const above = props.max != null && v > props.max;
+	if (focused.value) return above && props.max! >= 0;
+	return below || above;
+});
+const rangeText = computed(() => {
+	if (props.rangeError) return props.rangeError;
+	if (props.min != null && props.max != null) return `Enter a number from ${props.min} to ${props.max}.`;
+	if (props.min != null) return `Enter ${props.min} or more.`;
+	return `Enter ${props.max} or less.`;
+});
+/* The caller's own error wins; otherwise the range error takes the hint's line. */
+const shownError = computed(() => props.error || (outOfRange.value ? rangeText.value : undefined));
+const isInvalid = computed(() => props.invalid || !!shownError.value || unparsable.value);
 
 const decimals = computed(() => (String(props.step).split(".")[1] ?? "").length);
 const inputMode = computed(() => (decimals.value > 0 ? "decimal" : "numeric"));
@@ -93,10 +119,11 @@ function nudge(dir: 1 | -1) {
 	text.value = String(next);
 }
 
-// Typing is left alone mid-entry ("1" on the way to "12" may sit below min); the bound applies
-// once the person leaves the field, the way the steppers already respect it.
+// Typing is left alone mid-entry ("1" on the way to "12" may sit below min). With `clamp`, the
+// bound applies once the person leaves the field; otherwise the figure stays and is flagged.
 function onBlur() {
-	if (model.value == null) return;
+	focused.value = false;
+	if (!props.clamp || model.value == null) return;
 	const next = clamp(model.value);
 	if (next === model.value) return;
 	model.value = next;
@@ -124,7 +151,7 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 		:label="label"
 		:required="required"
 		:hint="hint"
-		:error="error"
+		:error="shownError"
 		:first="first"
 		:for="inputId"
 		:described-id="describedId"
@@ -143,9 +170,10 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 				:disabled="disabled"
 				:style="unit ? { paddingRight: stepper ? '108px' : '56px' } : undefined"
 				:aria-invalid="isInvalid ? 'true' : undefined"
-				:aria-describedby="describedBy(error || hint ? describedId : undefined)"
+				:aria-describedby="describedBy(shownError || hint ? describedId : undefined)"
 				@input="onInput"
 				@keydown="onKey"
+				@focus="focused = true"
 				@blur="onBlur"
 			/>
 			<span v-if="unit" class="input__unit" :style="stepper ? undefined : { right: '14px' }">{{ unit }}</span>
@@ -185,9 +213,10 @@ const wrapped = computed(() => props.stepper || !!props.unit);
 			:disabled="disabled"
 			:style="unit ? { paddingRight: stepper ? '108px' : '56px' } : undefined"
 			:aria-invalid="isInvalid ? 'true' : undefined"
-			:aria-describedby="describedBy(error || hint ? describedId : undefined)"
+			:aria-describedby="describedBy(shownError || hint ? describedId : undefined)"
 			@input="onInput"
 			@keydown="onKey"
+			@focus="focused = true"
 			@blur="onBlur"
 		/>
 	</EcoField>

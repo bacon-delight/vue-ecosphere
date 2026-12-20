@@ -835,11 +835,11 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(half.props("modelValue")).toBe(2.5);
 	});
 
-	it("pulls a typed figure back into min/max when the field is left", async () => {
+	it("with clamp, pulls a typed figure back into min/max when the field is left", async () => {
 		const blurs: FocusEvent[] = [];
 		const w = withModel(
 			EcoNumberField,
-			{ modelValue: 10, min: 1, max: 40 },
+			{ modelValue: 10, min: 1, max: 40, clamp: true },
 			{ attrs: { onBlur: (e: FocusEvent) => blurs.push(e) } },
 		);
 		const input = w.get("input");
@@ -867,6 +867,49 @@ describe("EcoSearchField / EcoNumberField", () => {
 
 		// The app's own blur listener still runs.
 		expect(blurs).toHaveLength(4);
+	});
+
+	it("flags a figure outside min/max instead of changing it", async () => {
+		const w = withModel(EcoNumberField, { modelValue: 10, min: 0, max: 50, label: "Marks", hint: "0–50" });
+		const input = w.get("input");
+		const el = input.element as HTMLInputElement;
+
+		// Above a non-negative max is wrong at once: more digits never bring it back.
+		await input.trigger("focus");
+		await input.setValue("55");
+		expect(w.props("modelValue")).toBe(55);
+		expect(input.attributes("aria-invalid")).toBe("true");
+		expect(w.text()).toContain("Enter a number from 0 to 50.");
+
+		await input.trigger("blur");
+		expect(w.props("modelValue")).toBe(55); // never silently becomes 50
+		expect(el.value).toBe("55");
+		expect(input.attributes("aria-invalid")).toBe("true");
+		const described = input.attributes("aria-describedby")!;
+		expect(w.get(`#${described.split(" ")[0]}`).text()).toBe("Enter a number from 0 to 50.");
+
+		await input.trigger("focus");
+		await input.setValue("42");
+		await input.trigger("blur");
+		expect(input.attributes("aria-invalid")).toBeUndefined();
+		expect(w.text()).toContain("0–50");
+	});
+
+	it("judges below min only once the field is left, and takes a custom range error", async () => {
+		const w = withModel(EcoNumberField, { modelValue: null, min: 10, rangeError: "At least 10 seats." });
+		const input = w.get("input");
+		await input.trigger("focus");
+		await input.setValue("1"); // on the way to "12"
+		expect(input.attributes("aria-invalid")).toBeUndefined();
+		await input.trigger("blur");
+		expect(input.attributes("aria-invalid")).toBe("true");
+		expect(w.text()).toContain("At least 10 seats.");
+	});
+
+	it("lets the caller's own error win over the range error", async () => {
+		const w = withModel(EcoNumberField, { modelValue: 99, max: 50, error: "Marks are locked." });
+		expect(w.text()).toContain("Marks are locked.");
+		expect(w.text()).not.toContain("Enter 50 or less.");
 	});
 
 	it("leaves a typed figure alone on blur without bounds", async () => {

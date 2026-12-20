@@ -1,9 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.13.0 — 2026-12-20
 
 ### Fixed
 
+- **A dialog's header now separates from a scrolled body.** The body scrolled flush against the
+  subtitle with no gap or divider, so a long form (a scrolled field, a section label) read as
+  sliding under the title. The header (`dlg__h`) now has the surface background and a little space
+  below it, and takes a 1px divider (`dlg__h.is-scrolled`) once the body is scrolled; the divider
+  resets when the dialog reopens. Plain-HTML users add `is-scrolled` themselves. (#58)
+- **`EcoNumberField` no longer silently clamps a typed figure outside `min`/`max`.** A typo of 55
+  in a field out of 50 used to become 50 on blur, a different and valid-looking value. The figure
+  now stays as typed, the input is `aria-invalid`, and the field shows a range error in the hint's
+  place (“Enter a number from 0 to 50.”). Above a non-negative `max` it is flagged at once; below
+  `min` once the field is left, so “1” on the way to “12” is not flagged mid-entry. (#58)
 - **A table in a flush card has one frame and room under the head.** `EcoCard flush` only zeroed
   the body padding, so an `EcoTable` inside kept its own 1px border and 18px radius against the
   card's (a double frame), and the head's 0 bottom padding put the table straight under the title.
@@ -14,12 +24,21 @@
   - a plain table's first and last columns line up with the head's 20px inset;
   - a footer under flush content sits under a hairline with the body's 16px gap above it;
   - a list of rows (`listrows`) keeps a small inset so a hover row stays inside the frame.
-  `EcoTimetable card` renders the same class.
+  `EcoTimetable card` renders the same class. (#60)
+
+### Added
+
+- `EcoNumberField` `clamp` (opt back in to pulling a figure to the nearest bound on blur) and
+  `rangeError` (custom range message; an `error` prop still wins).
+- `card__body--flush`: the class a flush card body carries (written by `EcoCard flush` and
+  `EcoTimetable card`); content straight inside it shares the card's frame. (#60)
 
 ### Changed
 
+- The dialog body's top padding is 6px (was 20px) and the header's bottom padding 14px (was 0):
+  the resting gap between the subtitle and the first field is the same.
 - `EcoCard flush` renders `class="card__body card__body--flush"` instead of `style="padding: 0"`
-  on the body; a `bodyStyle` is passed through unchanged. Plain-HTML pages write the class.
+  on the body; a `bodyStyle` is passed through unchanged. Plain-HTML pages write the class. (#60)
 
 ## 1.12.3 — 2026-12-20
 

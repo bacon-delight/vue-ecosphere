@@ -782,12 +782,15 @@ body[data-rail] .sidebar__user{flex:0 0 auto;width:40px;justify-content:center}
         transform:translate(-50%,-50%) translateY(14px) scale(.97);
         transition:opacity var(--dur-state) var(--ease-ui),transform var(--dur-state) var(--ease-ui)}
 .dlg.is-open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
-.dlg__h{position:relative;flex:0 0 auto;padding:26px 56px 0 26px}
+.dlg__h{position:relative;z-index:1;flex:0 0 auto;padding:26px 56px 14px 26px;background:var(--surface);
+        border-bottom:1px solid transparent;border-radius:var(--r-xl) var(--r-xl) 0 0;
+        transition:border-color var(--dur-state) var(--ease-ui)}
+.dlg__h.is-scrolled{border-bottom-color:var(--border)}
 .dlg__t{margin:0;font-family:var(--font-display);font-weight:500;font-size:22px;line-height:1.2;
            letter-spacing:-.011em;color:var(--text-primary)}
 .dlg__s{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--text-secondary);max-width:52ch}
 .dlg__x{position:absolute;top:24px;right:20px;width:30px;height:30px}
-.dlg__body{flex:1;min-height:120px;overflow:auto;overscroll-behavior:contain;padding:20px 26px 22px;
+.dlg__body{flex:1;min-height:120px;overflow:auto;overscroll-behavior:contain;padding:6px 26px 22px;
               scrollbar-width:thin;scrollbar-color:var(--scrollbar) transparent}
 .dlg__body::-webkit-scrollbar{width:9px}
 .dlg__body::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:99px;border:3px solid var(--surface)}
@@ -4966,7 +4969,7 @@ body.is-rail :is(.brand__w,.navsec),.sidebar.is-rail :is(.brand__w,.navsec){disp
 .dscrim.is-open,.dscrim[data-open],.dlgscrim[data-open]{opacity:1;pointer-events:auto}
 .dlg[data-open]{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
 .dlg--wide{width:min(720px,calc(100vw - 28px))}
-.dlg__b{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px 26px 22px;
+.dlg__b{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 26px 22px;
      scrollbar-width:thin;scrollbar-color:var(--scrollbar) transparent}
 .dlg__f{background:var(--surface-sunken);border-radius:0 0 var(--r-xl) var(--r-xl)}
 .dlg__f .sp{margin-left:auto}
