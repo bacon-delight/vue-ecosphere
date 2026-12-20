@@ -38,7 +38,9 @@ const rangeReact = `const [retries, setRetries] = useState<number | null>(14);
 const rows = [
 	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty or holds text that is not a number (the input is then aria-invalid)." },
 	{ name: "stepper", type: "boolean", default: "false", description: "Decrease and increase buttons, side by side, only where a person nudges the value. ArrowUp/ArrowDown step too." },
-	{ name: "min / max", type: "number", description: "Bounds. A stepper disables at the end of its range, and a typed figure outside them is pulled back to the nearest bound when the field is left." },
+	{ name: "min / max", type: "number", description: "Bounds. A stepper disables at the end of its range. A typed figure outside them stays as typed and is flagged: aria-invalid plus a range error in place of the hint. The model holds the typed figure, so check the range before saving." },
+	{ name: "clamp", type: "boolean", default: "false", description: "Pull a typed figure outside min/max back to the nearest bound when the field is left, instead of flagging it. Use only where a silent correction cannot mislead (a page size, a zoom level), never for data entry." },
+	{ name: "rangeError", type: "string", description: "The error shown while the figure is outside min/max. Defaults to “Enter a number from 0 to 50.”, “Enter 1 or more.” or “Enter 600 or less.”. An `error` prop wins over it." },
 	{ name: "step", type: "number", default: "1", description: "Stepper increment. A fractional step brings up the decimal keypad (inputmode=decimal)." },
 	{ name: "inputmode", type: "string", description: "Passed to the input and wins over the default (numeric, or decimal for a fractional step)." },
 	{ name: "unit", type: "string", description: "Unit inside the box (input__unit), never in the label." },

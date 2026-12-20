@@ -9,7 +9,7 @@
  * A dialog that must be answered (a consent gate, a required step) sets `closable` to false: no ×,
  * and Escape and the scrim do nothing, so only the footer's own buttons close it.
  */
-import { computed, ref, useSlots } from "vue";
+import { computed, ref, useSlots, watch } from "vue";
 import EcoButton from "../actions/EcoButton.vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { useModalOverlay } from "./overlay";
@@ -92,6 +92,15 @@ function confirm() {
 	emit("confirm");
 }
 
+/* Once the body scrolls, the header takes a divider so scrolled content never reads as running under the title. */
+const scrolled = ref(false);
+function onBodyScroll(e: Event) {
+	scrolled.value = (e.target as HTMLElement).scrollTop > 0;
+}
+watch(open, (v) => {
+	if (v) scrolled.value = false;
+});
+
 const { rendered, shown } = useModalOverlay(open, panel, { onEscape: dismiss, skipInitial: ".dlg__x" });
 
 /* The subtitle describes the dialog, so it is read with the title rather than only when reached. */
@@ -114,7 +123,7 @@ const hasFooter = computed(() => !!slots.footer || !!props.confirmLabel);
 				:aria-describedby="hasSubtitle ? subtitleId : undefined"
 				tabindex="-1"
 			>
-				<div class="dlg__h">
+				<div class="dlg__h" :class="{ 'is-scrolled': scrolled }">
 					<h2 :id="titleId" class="dlg__t"><slot name="title">{{ title }}</slot></h2>
 					<p v-if="hasSubtitle" :id="subtitleId" class="dlg__s"><slot name="subtitle">{{ subtitle }}</slot></p>
 					<button
@@ -128,7 +137,7 @@ const hasFooter = computed(() => !!slots.footer || !!props.confirmLabel);
 						<i class="ri-close-line" aria-hidden="true"></i>
 					</button>
 				</div>
-				<div v-if="$slots.default" class="dlg__body">
+				<div v-if="$slots.default" class="dlg__body" @scroll.passive="onBodyScroll">
 					<slot />
 				</div>
 				<div v-if="hasFooter" class="dlg__f" :class="{ 'dlg__f--end': !hasNote && !$slots.footer }">
