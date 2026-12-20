@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EcoButton, EcoCard, EcoStat } from "vue-ecosphere";
+import { EcoButton, EcoCard, EcoStat, EcoTable } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
@@ -103,6 +103,34 @@ const footReact = `<EcoCard
   Campus is active.
 </EcoCard>`;
 
+const actions = `<EcoCard title="Support sessions">
+  <template #actions>
+    <EcoButton icon="refresh-line">Refresh</EcoButton>
+    <EcoButton variant="primary" icon="external-link-line">Open app</EcoButton>
+  </template>
+  <p class="body-sm">Each session runs for one hour and is recorded in the activity log.</p>
+  <EcoTable :columns="sessionColumns" :rows="sessions" row-key="id" caption="Support sessions" />
+</EcoCard>`;
+const actionsReact = `<EcoCard
+  title="Support sessions"
+  actions={<>
+    <EcoButton icon="refresh-line">Refresh</EcoButton>
+    <EcoButton variant="primary" icon="external-link-line">Open app</EcoButton>
+  </>}
+>
+  <p className="body-sm">Each session runs for one hour and is recorded in the activity log.</p>
+  <EcoTable columns={sessionColumns} rows={sessions} rowKey="id" caption="Support sessions" />
+</EcoCard>`;
+const sessionColumns = [
+	{ key: "staff", label: "Staff" },
+	{ key: "app", label: "App" },
+	{ key: "ends", label: "Ends" },
+];
+const sessions = [
+	{ id: 1, staff: "Asha Rao", app: "Campus", ends: "11:24" },
+	{ id: 2, staff: "Ben Ito", app: "Dashboard", ends: "12:05" },
+];
+
 const rows = [
 	{ name: "eyebrow", type: "string", description: "Small caps label at the top of the head. #eyebrow slot overrides it.", react: { type: "ReactNode", description: "Small caps label at the top of the head: text or a node." } },
 	{ name: "title", type: "string", description: "Card title (card-title). #title slot overrides it.", react: { type: "ReactNode", description: "Card title (card-title): text or a node." } },
@@ -113,7 +141,7 @@ const rows = [
 	{ name: "fill", type: "boolean", default: "false", description: "Grow to the bottom of the window when the page is short, for a screen that only shows this card; longer content grows past it. A lone empty state is centred in the space." },
 	{ name: "bodyStyle", type: "StyleValue", default: "—", react: { type: "CSSProperties" }, description: "Inline style on card__body (the stat card trims its top padding to 6px under the head)." },
 	{ name: "#head", type: "slot", description: "More content under the eyebrow on the left of the head (a stat value).", react: { name: "head", type: "ReactNode" } },
-	{ name: "#actions", type: "slot", description: "Controls on the right of the head: a link, a range picker, icon buttons.", react: { name: "actions", type: "ReactNode" } },
+	{ name: "#actions", type: "slot", description: "Controls on the right of the head: a link, a range picker, icon buttons. Any number stay together at the right, centred on the title.", react: { name: "actions", type: "ReactNode" } },
 	{ name: "default", type: "slot", description: "The body (card__body).", react: { name: "children", type: "ReactNode" } },
 	{ name: "flushFooter", type: "boolean", default: "false", react: { name: "flushFooter" }, description: "Run the footer edge to edge with no padding, for a bar that brings its own (EcoPagination form=\"bar\"). Without it the footer is inset like the body." },
 	{ name: "#footer", type: "slot", description: "After the body, in card__foot: padded like the body, children in a row. Use for a button or link; flushFooter for a bar.", react: { name: "footer", type: "ReactNode" } },
@@ -172,6 +200,25 @@ const rows = [
 						<span class="urow__b"><span class="urow__n">{{ u.n }}</span><span class="urow__h">{{ u.h }}</span></span>
 						<i class="urow__go ri-arrow-right-s-line" aria-hidden="true"></i>
 					</button>
+				</EcoCard>
+			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Several actions"
+			description="The actions stay together at the right, however many there are, and the title is centred on them. A table under text in the body keeps the body's gap from it."
+			:code="actions"
+			:react="actionsReact"
+			canvas
+		>
+			<div style="max-width: 556px; width: 100%">
+				<EcoCard title="Support sessions">
+					<template #actions>
+						<EcoButton icon="refresh-line">Refresh</EcoButton>
+						<EcoButton variant="primary" icon="external-link-line">Open app</EcoButton>
+					</template>
+					<p class="body-sm">Each session runs for one hour and is recorded in the activity log.</p>
+					<EcoTable :columns="sessionColumns" :rows="sessions" row-key="id" caption="Support sessions" />
 				</EcoCard>
 			</div>
 		</DemoBlock>

@@ -76,6 +76,50 @@ describe("EcoCard head", () => {
 	});
 });
 
+describe("card head layout", () => {
+	const twoActions = () => [h("button", { class: "btn" }, "Refresh"), h("button", { class: "btn btn--primary" }, "Open app")];
+
+	it("keeps every action together at the right, however many there are", () => {
+		// The head spread its children with space-between, so a second action sat in the middle.
+		const w = attach(mount(EcoCard, { props: { title: "Support sessions" }, slots: { actions: twoActions }, attachTo: document.body }));
+		const head = w.get(".card__head").element;
+		expect(style(head).justifyContent).not.toBe("space-between");
+		expect(style(head.children[0]).marginRight).toBe("auto");
+		expect(style(head.children[1]).marginRight).not.toBe("auto");
+		expect(style(head.children[2]).marginRight).not.toBe("auto");
+	});
+
+	it("centres the title on the actions beside it", () => {
+		const w = attach(mount(EcoCard, { props: { title: "Access grants" }, slots: { actions: twoActions }, attachTo: document.body }));
+		expect(style(w.get(".card__head").element).alignItems).toBe("center");
+	});
+
+	it("does the same for a title block with a subtitle, and for a stat's head", () => {
+		const w = attach(mount(EcoCard, { props: { title: "Running cost", subtitle: "Before any tenant" }, slots: { actions: twoActions }, attachTo: document.body }));
+		expect(style(w.get(".card__head > div").element).marginRight).toBe("auto");
+		const stat = attach(mount(EcoStat, { props: { label: "Tenants", value: "12" }, slots: { actions: twoActions }, attachTo: document.body }));
+		expect(style(stat.get(".card__head > div").element).marginRight).toBe("auto");
+	});
+});
+
+describe("a table in a card body", () => {
+	it("keeps the body's gap from the text above it", () => {
+		const w = attach(mount(EcoCard, {
+			props: { title: "Access grants" },
+			slots: { default: () => [h("p", { class: "body-sm" }, "Standing access works on every tenant."), h("div", { class: "tablewrap" })] },
+			attachTo: document.body,
+		}));
+		expect(style(w.get(".tablewrap").element).marginTop).toBe("16px");
+	});
+
+	it("does the same for a data table, and adds nothing when the table comes first", () => {
+		const after = attach(mount(EcoCard, { slots: { default: () => [h("p", "Intro"), h("div", { class: "dtable" })] }, attachTo: document.body }));
+		expect(style(after.get(".dtable").element).marginTop).toBe("16px");
+		const first = attach(mount(EcoCard, { slots: { default: () => h("div", { class: "tablewrap" }) }, attachTo: document.body }));
+		expect(style(first.get(".tablewrap").element).marginTop).toBe("0px");
+	});
+});
+
 describe("a head inside a card body", () => {
 	it("gives an EcoStat in a card body no second padding, so it lines up with the card's title", () => {
 		// .card__body > .card__head matched a direct child only; EcoStat wraps its head in a div.

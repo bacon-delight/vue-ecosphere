@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.12.1 — 2026-12-20
+
+### Fixed
+
+- **A card's actions stay together at the right.** `.card__head` spread its children with
+  `space-between`, so a card with two actions (Refresh and Open app) put the first one in the
+  middle of the head. The title block now takes the free space (`margin-right:auto`, and it may
+  shrink and wrap), so any number of actions sit side by side at the right with the head's 12px gap.
+  The same holds for `EcoStat`'s head. When the head wraps on a phone, the actions start the next
+  line at the left.
+- **A card's title is centred on its actions.** The head aligned its items to the top, so a
+  one-line title sat above the middle of a 40px button. It now centres them (`align-items:center`).
+- **A table under text in a card body keeps the body's gap.** An intro line followed by `EcoTable`
+  or `EcoDataTable` touched the table's border. `.card__body > * + :is(.tablewrap,.dtable)` now has
+  a 16px top margin, the same gap as head to body; a table that comes first is unchanged.
+- **`EcoSegmented` never stretches.** In a flex column or a grid (a dialog's stack of fields) the
+  control was stretched to the full width, leaving its options at the left of an empty track.
+  `.seg` is now `width:fit-content` (still `max-width:100%`, scrolling when narrow).
+
 ## 1.12.0 — 2026-12-20
 
 ### Added
