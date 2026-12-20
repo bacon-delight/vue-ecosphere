@@ -906,6 +906,28 @@ input{font:inherit;color:inherit}
 /* The footer continues the body's section: the body's bottom padding is the gap above it. */
 .card__foot{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:0 20px 20px}
 .card__foot--flush{display:block;padding:0}
+/* A flush body (`flush`, `card__body--flush`) runs its content to the card's edge, and that content
+   shares the card's frame: one border, never a framed table set inside the card's own border.
+   - The head keeps the body's 16px gap above it.
+   - A table, data table or task list straight inside drops its own border and radius; a hairline
+     under the head (or under whatever sits above it) divides it, and its corners follow the card's
+     inner radius so a hover row never pokes past the rounded frame.
+   - A plain table's first and last columns line up with the head's 20px inset.
+   - A footer under flush content sits under a hairline, with the body's gap above its buttons.
+   - A list of rows keeps a small inset so a hover row stays inside the frame. */
+.card__body--flush{padding:0}
+.card__head:has(+ .card__body--flush){padding-bottom:16px}
+.card__body--flush > :is(.tablewrap,.dtable,.taskrows){border:0;border-radius:0 0 calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px)}
+.card__body--flush > * + :is(.tablewrap,.dtable,.taskrows){margin-top:0}
+.card__head + .card__body--flush > :is(.tablewrap,.dtable,.taskrows):first-child,
+.card__body--flush > * + :is(.tablewrap,.dtable,.taskrows){border-top:1px solid var(--border)}
+.card__body--flush:first-child > :is(.tablewrap,.dtable,.taskrows):first-child{border-top-left-radius:calc(var(--r-lg) - 1px);border-top-right-radius:calc(var(--r-lg) - 1px)}
+.card__body--flush:not(:last-child) > :is(.tablewrap,.dtable,.taskrows){border-bottom-left-radius:0;border-bottom-right-radius:0}
+.card__body--flush > .tablewrap > .table :is(th,td):first-child{padding-left:20px}
+.card__body--flush > .tablewrap > .table :is(th,td):last-child{padding-right:20px}
+.card__body--flush + .card__foot{border-top:1px solid var(--border)}
+.card__body--flush + .card__foot:not(.card__foot--flush){padding-top:16px}
+.card__body--flush > .listrows{padding:2px 8px 8px}
 .hero{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r-xl);color:#fff;
       background:#0e2547;display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:34px;
       padding:clamp(28px,2.6vw,38px);

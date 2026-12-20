@@ -121,6 +121,23 @@ const actionsReact = `<EcoCard
   <p className="body-sm">Each session runs for one hour and is recorded in the activity log.</p>
   <EcoTable columns={sessionColumns} rows={sessions} rowKey="id" caption="Support sessions" />
 </EcoCard>`;
+const flushCode = `<EcoCard title="Year to date" flush>
+  <EcoTable :columns="attendanceColumns" :rows="attendance" row-key="id" caption="Year to date" />
+</EcoCard>`;
+const flushReact = `<EcoCard title="Year to date" flush>
+  <EcoTable columns={attendanceColumns} rows={attendance} rowKey="id" caption="Year to date" />
+</EcoCard>`;
+const attendanceColumns = [
+	{ key: "name", label: "Student" },
+	{ key: "present", label: "Present", numeric: true },
+	{ key: "absent", label: "Absent", numeric: true },
+	{ key: "marked", label: "Marked", numeric: true },
+];
+const attendance = [
+	{ id: 1, name: "Asha Rao", present: 41, absent: 2, marked: 43 },
+	{ id: 2, name: "Ben Ito", present: 39, absent: 4, marked: 43 },
+	{ id: 3, name: "Chen Wei", present: 43, absent: 0, marked: 43 },
+];
 const sessionColumns = [
 	{ key: "staff", label: "Staff" },
 	{ key: "app", label: "App" },
@@ -137,7 +154,7 @@ const rows = [
 	{ name: "subtitle", type: "string", description: "One muted line under the title (card__sub), saying what the card is for. #subtitle slot overrides it. Keep the eyebrow to a short label.", react: { type: "ReactNode", description: "One muted line under the title (card__sub), saying what the card is for: text or a node. Keep the eyebrow to a short label." } },
 	{ name: "as", type: '"h2" | "h3" | "h4"', default: '"h2"', description: "Heading level of the title." },
 	{ name: "tag", type: "string", default: '"div"', react: { type: "ElementType" }, description: "Element to render (use section for a landmark card)." },
-	{ name: "flush", type: "boolean", default: "false", description: "No body padding, for tables and timetables that run to the edge." },
+	{ name: "flush", type: "boolean", default: "false", description: "No body padding (card__body--flush), for tables and timetables that run to the edge. A table, data table or task list straight inside drops its own border and radius and shares the card's frame, under a hairline below the head; the head keeps a 16px gap above it, and a table's first and last columns line up with the head." },
 	{ name: "fill", type: "boolean", default: "false", description: "Grow to the bottom of the window when the page is short, for a screen that only shows this card; longer content grows past it. A lone empty state is centred in the space." },
 	{ name: "bodyStyle", type: "StyleValue", default: "—", react: { type: "CSSProperties" }, description: "Inline style on card__body (the stat card trims its top padding to 6px under the head)." },
 	{ name: "#head", type: "slot", description: "More content under the eyebrow on the left of the head (a stat value).", react: { name: "head", type: "ReactNode" } },
@@ -219,6 +236,20 @@ const rows = [
 					</template>
 					<p class="body-sm">Each session runs for one hour and is recorded in the activity log.</p>
 					<EcoTable :columns="sessionColumns" :rows="sessions" row-key="id" caption="Support sessions" />
+				</EcoCard>
+			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Flush table"
+			description="A flush card runs its table to the edge. The table shares the card's frame: no second border or radius, a hairline under the head, a 16px gap above it, and the first and last columns in line with the title."
+			:code="flushCode"
+			:react="flushReact"
+			canvas
+		>
+			<div style="max-width: 556px; width: 100%">
+				<EcoCard title="Year to date" flush>
+					<EcoTable :columns="attendanceColumns" :rows="attendance" row-key="id" caption="Year to date" />
 				</EcoCard>
 			</div>
 		</DemoBlock>

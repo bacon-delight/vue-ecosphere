@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **A table in a flush card has one frame and room under the head.** `EcoCard flush` only zeroed
+  the body padding, so an `EcoTable` inside kept its own 1px border and 18px radius against the
+  card's (a double frame), and the head's 0 bottom padding put the table straight under the title.
+  The flush body now carries a class, `card__body--flush`, and content straight inside follows it:
+  - the head keeps the body's 16px gap above flush content;
+  - a table (`tablewrap`), data table (`dtable`) or task list (`taskrows`) drops its own border and
+    radius, sits under a hairline, and rounds to the card's inner radius where it meets the frame;
+  - a plain table's first and last columns line up with the head's 20px inset;
+  - a footer under flush content sits under a hairline with the body's 16px gap above it;
+  - a list of rows (`listrows`) keeps a small inset so a hover row stays inside the frame.
+  `EcoTimetable card` renders the same class.
+
+### Changed
+
+- `EcoCard flush` renders `class="card__body card__body--flush"` instead of `style="padding: 0"`
+  on the body; a `bodyStyle` is passed through unchanged. Plain-HTML pages write the class.
+
 ## 1.12.3 — 2026-12-20
 
 ### Fixed

@@ -23,7 +23,10 @@ const props = withDefaults(
 		as?: "h2" | "h3" | "h4";
 		/** Element to render. */
 		tag?: string;
-		/** Drop the body padding (tables, timetables and charts that run to the edge). */
+		/**
+		 * Drop the body padding (`card__body--flush`) for tables, timetables and charts that run to the
+		 * edge. A table, data table or task list straight inside drops its own frame and shares the card's.
+		 */
 		flush?: boolean;
 		/**
 		 * Grow to the bottom of the window when the page is short, for a screen that only shows this
@@ -56,7 +59,7 @@ const hasHead = computed(() => !!(slots.head || slots.eyebrow || slots.title || 
 			<component :is="as" v-else-if="title || $slots.title" class="card-title"><slot name="title">{{ title }}</slot></component>
 			<slot name="actions" />
 		</div>
-		<div class="card__body" :style="flush ? [bodyStyle, { padding: 0 }] : bodyStyle">
+		<div class="card__body" :class="{ 'card__body--flush': flush }" :style="bodyStyle">
 			<slot />
 		</div>
 		<div v-if="$slots.footer" class="card__foot" :class="{ 'card__foot--flush': flushFooter }">
