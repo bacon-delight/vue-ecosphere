@@ -202,4 +202,57 @@ describe("a table that fills the page", () => {
 		const c = mount(EcoCard, { props: { title: "Logs", fill: true } });
 		expect(c.get(".card").classes()).toContain("card--fill");
 	});
+
+	/** Stands in for vue-router's RouterLink: a component that renders an anchor. */
+	const LinkStub = defineComponent({
+		name: "RouterLink",
+		props: { to: { type: String, default: "" } },
+		setup(props, { slots }) {
+			return () => h("a", { href: props.to }, slots.default?.());
+		},
+	});
+
+	it("works on a card whose tag is a component (tag=\"RouterLink\")", async () => {
+		viewport(1200, 800);
+		const plain = mount(EcoCard, {
+			props: { title: "Campus", tag: "RouterLink" },
+			attrs: { to: "/products/campus" },
+			global: { components: { RouterLink: LinkStub } },
+			attachTo: document.body,
+		});
+		expect(plain.get("a.card").attributes("href")).toBe("/products/campus");
+		plain.unmount();
+
+		const filled = mount(EcoCard, {
+			props: { title: "Campus", tag: "RouterLink", fill: true },
+			attrs: { to: "/products/campus" },
+			global: { components: { RouterLink: LinkStub } },
+			attachTo: document.body,
+		});
+		const a = filled.get("a.card").element as HTMLElement;
+		page(a, 200, 100, 64);
+		window.dispatchEvent(new Event("resize"));
+		await nextTick();
+		expect(a.style.minHeight).toBe("536px");
+		filled.unmount();
+	});
+
+	it("leaves a card's own height alone unless it fills, and gives it back when fill goes off", async () => {
+		viewport(1200, 800);
+		const own = mount(EcoCard, { props: { title: "Plan" }, attrs: { style: "min-height: 240px; height: 50%" }, attachTo: document.body });
+		await nextTick();
+		expect((own.element as HTMLElement).style.minHeight).toBe("240px");
+		expect((own.element as HTMLElement).style.height).toBe("50%");
+		own.unmount();
+
+		const w = mount(EcoCard, { props: { title: "Logs", fill: true }, attrs: { style: "min-height: 240px" }, attachTo: document.body });
+		page(w.element as HTMLElement, 200, 100, 64);
+		window.dispatchEvent(new Event("resize"));
+		await nextTick();
+		expect((w.element as HTMLElement).style.minHeight).toBe("536px");
+		await w.setProps({ fill: false });
+		await nextTick();
+		expect((w.element as HTMLElement).style.minHeight).toBe("240px");
+		w.unmount();
+	});
 });
