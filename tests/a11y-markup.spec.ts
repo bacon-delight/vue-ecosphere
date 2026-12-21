@@ -250,6 +250,25 @@ describe("open panels stay inside the viewport", () => {
 		wide.restore();
 	});
 
+	it("in an app shell, keeps a panel in the page area, clear of the sidebar that lies over the rest", () => {
+		const shell = document.createElement("div");
+		shell.className = "main";
+		const work = document.createElement("main");
+		work.className = "work";
+		work.getBoundingClientRect = () => box(256, 1100);
+		shell.appendChild(work);
+		document.body.appendChild(shell);
+		const el = document.createElement("div");
+		el.getBoundingClientRect = () => box(135, 399);
+		work.appendChild(el);
+		const width = vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1100);
+		fitToViewport(el);
+		// The page area starts at 256: the panel's left edge moves from 135 to 8px inside it.
+		expect(dx(el)).toBe(129);
+		width.mockRestore();
+		shell.remove();
+	});
+
 	it("leaves a panel that fits alone, and clears an earlier nudge", () => {
 		const { el, restore } = panel(20, 284, 320);
 		el.style.setProperty("translate", "-50px 0");
