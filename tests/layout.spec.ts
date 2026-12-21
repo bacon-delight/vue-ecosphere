@@ -48,6 +48,21 @@ describe("EcoAppShell", () => {
 		expect(w.find(".sidebar").classes()).not.toContain("is-open");
 		w.unmount();
 	});
+	it("puts #banner across the whole page area, above the topbar and outside the work area", () => {
+		const w = mount(EcoAppShell, {
+			slots: { banner: '<div class="notice">Signed in as support</div>', default: "<p>Content</p>" },
+		});
+		const main = w.find(".main");
+		const banner = main.find(".main__banner");
+		expect(banner.exists()).toBe(true);
+		expect(banner.text()).toBe("Signed in as support");
+		expect(main.element.firstElementChild).toBe(banner.element);
+		expect(w.find(".work .main__banner").exists()).toBe(false);
+
+		const bare = mount(EcoAppShell, { slots: { default: "<p>Content</p>" } });
+		expect(bare.find(".main__banner").exists()).toBe(false);
+	});
+
 	it("renders the work area as the main landmark, or a div when the slot brings its own", () => {
 		const w = mount(EcoAppShell, { slots: { default: "<p>Content</p>" } });
 		expect(w.find("main.work").exists()).toBe(true);
