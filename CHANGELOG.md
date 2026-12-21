@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.14.1 — 2026-12-21
+
+### Fixed
+
+- **A menu inside a CSS container opens at its trigger.** An open menu, select or picker is fixed
+  in place, measured from the ancestor that fixed-position descendants are placed against. That
+  ancestor was guessed from styles, and any `container-type` one counted. Current Chrome does not
+  place fixed descendants against a container, so a menu in a card that is a container opened up
+  and to the left of its trigger, by the card's place on the page, and did not follow it when the
+  page scrolled. The box is now measured, so it is right in every browser, and for whatever makes
+  an ancestor hold fixed descendants (a transform, layout containment, `content-visibility`).
+- **A menu in an app shell stays clear of the sidebar.** A panel was kept inside the window, but
+  the sidebar lies over the left of it: a right-aligned menu on a control near the left of the page
+  opened half under the sidebar. Inside `EcoAppShell` the left limit is now the page area's edge.
+
 ## 1.14.0 — 2026-12-21
 
 ### Added

@@ -29,6 +29,17 @@ afterEach(() => {
 	document.body.innerHTML = "";
 });
 
+/**
+ * Stands in for the browser's layout: a fixed box with `inset: 0` fills the box that fixed
+ * descendants are placed against, which is the viewport unless an ancestor holds them.
+ */
+function fixedAgainst(box: DOMRect) {
+	const spy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+		return this.style.position === "fixed" && this.style.inset === "0px" ? box : rect(0, 0, 0, 0);
+	});
+	restores.push(() => spy.mockRestore());
+}
+
 /** `scroller > [container >] anchor > panel(.menu) > list(.menu__list)`, laid out by the given boxes. */
 function scene(o: { anchor: DOMRect; panel: DOMRect; list?: DOMRect; container?: { box: DOMRect; style: string } }) {
 	const scroller = document.createElement("div");
@@ -89,16 +100,81 @@ describe("an open menu floats above the scroll areas that hold it", () => {
 		expect(list.style.maxHeight).toBe("252px");
 	});
 
-	it("measures from a transformed ancestor, which holds fixed descendants (a dialog)", () => {
+	it("measures from the ancestor that holds fixed descendants (a transformed dialog)", () => {
 		viewport(1200, 800);
 		const { panel } = scene({
 			container: { box: rect(100, 200, 600, 500), style: "transform: translate(-50%, -50%)" },
 			anchor: rect(300, 260, 200, 32),
 			panel: rect(340, 260, 200, 150),
 		});
+		fixedAgainst(rect(100, 200, 600, 500));
 		floatPanel(panel);
 		expect(panel.style.top).toBe("240px");
 		expect(panel.style.left).toBe("60px");
+	});
+
+	it("opening upward there, measures from that ancestor's bottom edge", () => {
+		viewport(1200, 800);
+		const { panel } = scene({
+			container: { box: rect(100, 200, 600, 680), style: "transform: translate(-50%, -50%)" },
+			anchor: rect(700, 260, 200, 32),
+			panel: rect(740, 260, 200, 150),
+		});
+		fixedAgainst(rect(100, 200, 600, 680));
+		floatPanel(panel);
+		expect(panel.style.top).toBe("auto");
+		// The ancestor ends at 780; the panel's bottom edge sits 8px above the trigger, at 692.
+		expect(panel.style.bottom).toBe("88px");
+	});
+
+	it("stays at its trigger inside a container that does not hold fixed descendants", () => {
+		// A `container-type` ancestor holds fixed descendants in some browsers and not in others.
+		// Here it does not: the panel is placed against the window, so the card's place on the page
+		// must not be taken off the panel's.
+		viewport(1440, 900);
+		const { panel } = scene({
+			container: { box: rect(339, 281, 1126, 260), style: "container-type: inline-size" },
+			anchor: rect(459, 1289, 98, 32),
+			panel: rect(499, 1123, 264, 123),
+		});
+		fixedAgainst(rect(0, 0, 1440, 900));
+		floatPanel(panel);
+		expect(panel.style.top).toBe("499px");
+		expect(panel.style.left).toBe("1123px");
+	});
+
+	it("measures from a container in a browser where it does hold fixed descendants", () => {
+		viewport(1440, 900);
+		const { panel } = scene({
+			container: { box: rect(339, 281, 1126, 260), style: "container-type: inline-size" },
+			anchor: rect(459, 1289, 98, 32),
+			panel: rect(499, 1123, 264, 123),
+		});
+		fixedAgainst(rect(339, 281, 1126, 260));
+		floatPanel(panel);
+		expect(panel.style.top).toBe("160px");
+		expect(panel.style.left).toBe("842px");
+	});
+
+	it("measures from an ancestor that holds fixed descendants by a property the panel does not know", () => {
+		viewport(1200, 800);
+		const { panel } = scene({
+			container: { box: rect(100, 200, 600, 500), style: "content-visibility: auto" },
+			anchor: rect(300, 260, 200, 32),
+			panel: rect(340, 260, 200, 150),
+		});
+		fixedAgainst(rect(100, 200, 600, 500));
+		floatPanel(panel);
+		expect(panel.style.top).toBe("240px");
+		expect(panel.style.left).toBe("60px");
+	});
+
+	it("leaves nothing behind in the page after measuring", () => {
+		viewport(1200, 800);
+		const { panel } = scene({ anchor: rect(300, 100, 200, 32), panel: rect(340, 100, 200, 150) });
+		const before = document.body.innerHTML.replace(/ style="[^"]*"/g, "");
+		floatPanel(panel);
+		expect(document.body.innerHTML.replace(/ style="[^"]*"/g, "")).toBe(before);
 	});
 
 	it("leaves a panel with no box alone", () => {

@@ -178,8 +178,9 @@ export function useModalOverlay(
 
 /**
  * Keep a panel inside the viewport: if it would stick out of either side, nudge it back by that
- * much, so an open menu never makes a narrow page scroll sideways. Sets the `translate` property,
- * which leaves the panel's own open transition (a `transform`) alone.
+ * much, so an open menu never makes a narrow page scroll sideways. In an app shell the left limit
+ * is the page area's edge, not the window's: the sidebar lies over whatever reaches under it. Sets
+ * the `translate` property, which leaves the panel's own open transition (a `transform`) alone.
  */
 export function fitToViewport(panel: HTMLElement | null | undefined, margin = 8): void {
 	if (!panel || typeof document === "undefined") return;
@@ -187,38 +188,31 @@ export function fitToViewport(panel: HTMLElement | null | undefined, margin = 8)
 	const r = panel.getBoundingClientRect();
 	const vw = document.documentElement.clientWidth;
 	if (!r.width || !vw) return;
+	const page = panel.closest<HTMLElement>(".main > .work");
+	const min = Math.max(0, page ? page.getBoundingClientRect().left : 0) + margin;
 	let dx = 0;
 	if (r.right > vw - margin) dx = vw - margin - r.right;
-	if (r.left + dx < margin) dx = margin - r.left;
+	if (r.left + dx < min) dx = min - r.left;
 	if (Math.round(dx)) panel.style.setProperty("translate", `${Math.round(dx)}px 0`);
 }
 
-/** True when `el` makes itself the containing block of its `position: fixed` descendants. */
-function holdsFixed(el: HTMLElement): boolean {
-	const s = getComputedStyle(el);
-	const set = (v: string | undefined) => !!v && v !== "none";
-	const backdrop = (s as CSSStyleDeclaration & { webkitBackdropFilter?: string }).webkitBackdropFilter;
-	return (
-		set(s.transform) ||
-		set(s.translate) ||
-		set(s.scale) ||
-		set(s.rotate) ||
-		set(s.perspective) ||
-		set(s.filter) ||
-		set(s.backdropFilter) ||
-		set(backdrop) ||
-		/paint|layout|strict|content/.test(s.contain || "") ||
-		/transform|perspective|filter/.test(s.willChange || "") ||
-		(!!s.containerType && s.containerType !== "normal")
-	);
-}
-
-/** The ancestor a `position: fixed` panel is placed against, or `null` for the viewport. */
-function fixedContainer(panel: HTMLElement): HTMLElement | null {
-	for (let a = panel.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
-		if (holdsFixed(a)) return a;
-	}
-	return null;
+/**
+ * The box a `position: fixed` child of `parent` is placed against, in viewport coordinates: the
+ * padding box of an ancestor that holds fixed descendants (a transformed dialog, a card with layout
+ * containment), or `null` for the viewport. It is measured, with a fixed box that fills it, not read
+ * from the ancestors' styles: browsers differ on which properties make such an ancestor (a
+ * `container-type` one is in some and not in others), and a wrong guess moves the panel by that
+ * ancestor's place on the page.
+ */
+function fixedBox(parent: HTMLElement): DOMRect | null {
+	const probe = document.createElement("div");
+	probe.style.cssText =
+		"position:fixed;inset:0;width:auto;height:auto;margin:0;border:0;padding:0;transform:none;visibility:hidden;pointer-events:none";
+	parent.appendChild(probe);
+	const box = probe.getBoundingClientRect();
+	probe.remove();
+	// No box where nothing is laid out (a test DOM): the viewport's coordinates are used.
+	return box.width || box.height ? box : null;
 }
 
 const FLOAT_PROPS = ["position", "top", "bottom", "left", "width", "min-width"];
@@ -262,18 +256,12 @@ export function floatPanel(panel: HTMLElement | null | undefined, margin = 8): v
 		if (lh) list.style.maxHeight = `${Math.max(96, Math.floor(lh - (r.height - room)))}px`;
 	}
 
-	// Coordinates of the box `position: fixed` resolves against: the viewport, or a transformed
-	// ancestor such as an open dialog.
-	const box = fixedContainer(panel);
-	let ox = 0;
-	let oy = 0;
-	let bottomEdge = vh;
-	if (box) {
-		const b = box.getBoundingClientRect();
-		ox = b.left + box.clientLeft;
-		oy = b.top + box.clientTop;
-		bottomEdge = oy + (box.clientHeight || b.height);
-	}
+	// Coordinates of the box `position: fixed` resolves against: the viewport, or an ancestor that
+	// holds fixed descendants, such as an open dialog.
+	const box = panel.parentElement ? fixedBox(panel.parentElement) : null;
+	const ox = box ? box.left : 0;
+	const oy = box ? box.top : 0;
+	const bottomEdge = box ? box.bottom : vh;
 	st.position = "fixed";
 	st.left = `${Math.round(r.left - ox)}px`;
 	st.width = `${Math.round(r.width)}px`;
