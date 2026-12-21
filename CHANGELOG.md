@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.14.0 — 2026-12-21
+
+### Added
+
+- **`EcoThemeSwitch`: light, dark or match-device on one line.** Three layouts: `icons` (a strip of
+  three icons), `labels` (each icon with its name) and `inline` (the word "Theme" on the left, a
+  small icon strip on the right, for a settings row or an account menu). `block` fills the
+  container; `menu` makes the choices menu entries so an `EcoMenu`'s arrow keys reach them, and
+  picking one leaves the menu open. Outside a menu it is a radio group: one tab stop, arrows select.
+- **`useEcoTheme()`** reads the stored choice, sets `data-theme` on the root element, follows the
+  device while the choice is `"auto"`, and remembers a new one (`storageKey`, `fallback`, and
+  `cookieDomain` to share the choice across subdomains). It returns `theme`, `resolved`,
+  `setTheme` and `toggleTheme`, shared by every caller with the same key, and is safe on the server.
+
 ## 1.13.1 — 2026-12-20
 
 ### Fixed

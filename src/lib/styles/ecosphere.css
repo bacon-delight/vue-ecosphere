@@ -621,6 +621,7 @@ body[data-rail] .sidebar__user{flex:0 0 auto;width:40px;justify-content:center}
 }
 @media (pointer:coarse){
 .nav-item{height:44px}
+.themesw__seg button{height:36px;min-width:44px}
 .railbtn{width:44px;height:44px}
 .menu__opt{min-height:44px}
 .listrow{height:56px}
@@ -4946,6 +4947,22 @@ body.is-rail :is(.brand__w,.navsec),.sidebar.is-rail :is(.brand__w,.navsec){disp
 .seg button.on--a{color:var(--text-danger)}
 .seg button.on--l{color:var(--warning)}
 .seg--tight button{padding:0 10px}
+.themesw{display:inline-flex;align-items:center;gap:12px;max-width:100%}
+.themesw--block,.themesw--inline{display:flex}
+.themesw--inline{justify-content:space-between}
+.themesw__label{min-width:0;font:400 13.5px/1.35 var(--font-ui);color:var(--text-secondary)}
+.themesw__seg{flex:0 0 auto;overflow:visible}
+.themesw__seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+     width:auto;min-width:34px;min-height:0;padding:0 9px;color:var(--text-muted)}
+.themesw--labels .themesw__seg button{padding:0 12px;color:var(--text-secondary)}
+.themesw--block:not(.themesw--inline) .themesw__seg{flex:1 1 auto;width:auto}
+.themesw--block:not(.themesw--inline) .themesw__seg button{flex:1 1 0}
+.themesw__seg button.menu__opt:hover{background:none;color:var(--text-primary)}
+.themesw .themesw__seg button.on{background:var(--accent-tint);color:var(--text-accent);
+     box-shadow:inset 0 0 0 1px var(--accent-quiet)}
+.themesw .themesw__seg button > i[class*="ri-"]{font-size:16px;line-height:1;color:inherit}
+.menu > .themesw{padding:4px 4px 4px 11px}
+.menu > .themesw:not(.themesw--inline){padding:2px 6px 6px}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pills .pill{display:grid;place-items:center;min-width:38px;height:38px;padding:0 12px;
      border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--surface);

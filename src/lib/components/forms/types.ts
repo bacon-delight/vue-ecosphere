@@ -33,6 +33,12 @@ export interface EcoSegmentedOption<V = string | number> extends EcoOption<V> {
 	mark?: "p" | "a" | "l";
 }
 
+/** A look for the page: light, dark, or whatever the device is set to. */
+export type EcoTheme = "light" | "dark" | "auto";
+
+/** Layout of EcoThemeSwitch: an icon strip, icons with their names, or a labelled row. */
+export type EcoThemeSwitchVariant = "icons" | "labels" | "inline";
+
 /** One dial code in EcoPhoneField's menu. */
 export interface EcoDialCode {
 	/** "+91" */

@@ -15,6 +15,7 @@ export { default as EcoSelect } from "./EcoSelect.vue";
 export { default as EcoSelectButton } from "./EcoSelectButton.vue";
 export { default as EcoChoicePills } from "./EcoChoicePills.vue";
 export { default as EcoSegmented } from "./EcoSegmented.vue";
+export { default as EcoThemeSwitch } from "./EcoThemeSwitch.vue";
 export { default as EcoCycleSelect } from "./EcoCycleSelect.vue";
 export { default as EcoDatePicker } from "./EcoDatePicker.vue";
 export { default as EcoTimePicker } from "./EcoTimePicker.vue";
