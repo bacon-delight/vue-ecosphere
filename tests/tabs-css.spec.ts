@@ -29,4 +29,12 @@ describe("tab row overflow", () => {
 	it("leaves header tabs on the header's own baseline", () => {
 		expect(rule(".hdr .tabs")).toContain("box-shadow:none");
 	});
+
+	it("puts the same space under page tabs whether or not they render the panel", () => {
+		// The gap belongs to the tab row, so content placed after it (a table filtered by
+		// the tabs) is spaced like a panel is; the panel then adds nothing of its own.
+		expect(rule(".tabs--page")).toContain("margin-bottom:var(--sp-24)");
+		expect(rule(".tabs--page~.tabpanel")).toContain("padding-top:0");
+		expect(rule(".tabpanel")).toContain("padding-top:var(--sp-16)");
+	});
 });

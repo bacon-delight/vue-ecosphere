@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.15.1 — 2026-12-21
+
+### Fixed
+
+- **Page tabs keep a gap before what follows them.** `EcoTabs size="page"` now carries a 24px gap
+  under the tab row itself, so content placed after a tab bar used as a filter (a table the tabs
+  narrow) no longer sits flush against the underline. With panels the gap is the same: the panel
+  drops its own top padding after page tabs. A gap added by the app had no reliable hook: the
+  component renders the tab row and its panels as siblings, so a scoped class on it never reached
+  the row.
+
 ## 1.15.0 — 2026-12-21
 
 ### Added
