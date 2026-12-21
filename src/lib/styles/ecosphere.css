@@ -494,6 +494,9 @@ body[data-rail] .sidebar > .sidebar__nav::-webkit-scrollbar{display:none}
 body[data-rail] .sidebar > .sidebar__nav > *{pointer-events:auto}
 .main{position:relative;z-index:1;padding-left:var(--sidebar-w);height:100%;background:var(--app-canvas);
       display:flex;flex-direction:column}
+/* #banner: a session-wide notice, flush across the page area from the sidebar's edge. */
+.main__banner{flex:0 0 auto;position:relative;z-index:41}
+.main__banner > .notice{margin:0;border-radius:0;padding-left:var(--page-x);padding-right:var(--page-x)}
 .topbar{flex:0 0 auto;z-index:40;height:var(--topbar-h);display:flex;align-items:center;gap:6px;
         padding:0 var(--page-x);background:var(--veil-surface);
         -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);

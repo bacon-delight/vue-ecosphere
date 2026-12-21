@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.15.0 — 2026-12-21
+
+### Added
+
+- **`EcoAppShell` `#banner`: a notice for the whole session.** For what holds on every page (signed
+  in as support, read-only access, a trial ending): it runs the full width of the page area, from
+  the sidebar's edge to the window's, above the topbar. An `EcoNotice` in it sits flush, with no
+  margin or rounded corners and the page's gutter inside it. Before, such a notice could only go in
+  the work area, which starts a gutter to the right of the sidebar.
+
 ## 1.14.1 — 2026-12-21
 
 ### Fixed

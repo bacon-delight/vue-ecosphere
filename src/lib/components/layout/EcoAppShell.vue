@@ -13,6 +13,11 @@
  * you scroll down and brings it back the moment you scroll up: turn it on for the pages that need
  * the room (long reading, long forms), not app-wide. `none` drops the topbar on desktop: the `#user` slot moves to the
  * sidebar foot, beside the rail button (below 1024px a slim bar keeps the burger).
+ *
+ * `#banner` is for a notice about the whole session, not one page (signed in as support, a
+ * read-only workspace, a trial ending): it runs the full width of the page area, from the
+ * sidebar's edge to the window's, above the topbar, and an `EcoNotice` in it loses its own
+ * margin and rounded corners so it sits flush.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from "vue";
 import EcoIcon from "../general/EcoIcon.vue";
@@ -262,6 +267,7 @@ onBeforeUnmount(() => {
 	</aside>
 	<div class="scrim" :class="{ 'is-open': open }" aria-hidden="true" @click="close"></div>
 	<div class="main" v-bind="$attrs">
+		<div v-if="slots.banner" class="main__banner"><slot name="banner" /></div>
 		<header class="topbar" :class="topbarClass">
 			<button
 				ref="burgerEl"
