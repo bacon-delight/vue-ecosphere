@@ -67,10 +67,14 @@ const pending = ref(false);
 const visit = ref(0);
 /* Guards against a `beforeStep` that settles after another step change, a close or an unmount. */
 let turn = 0;
-/* The element the card points at, the lookup waiting for it and the observer of its size. */
+/* The element the card points at, the lookup waiting for it and the loop watching where it is. */
 let target: HTMLElement | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
-let observer: ResizeObserver | undefined;
+let frame = 0;
+/* How many frames a target must hold still to count as at rest. */
+const REST_FRAMES = 5;
+/* Where the card and the cut-out are. Kept after closing, so both fade out where they were. */
+const spot = ref<{ top: number; left: number; side: TourSide; hole: TourRect | null } | null>(null);
 
 /* The overlay locks scrolling and takes the keyboard, so it opens only with a step to show. */
 const active = computed(() => open.value && ready.value && !!props.steps[index.value]);
@@ -79,6 +83,8 @@ const opening = computed(() => open.value && pending.value && !ready.value);
 
 function show(to: number) {
 	pending.value = false;
+	// A new opening starts with no place, not the last one's.
+	if (!ready.value) spot.value = null;
 	index.value = to;
 	ready.value = true;
 	visit.value++;
@@ -161,9 +167,6 @@ const { rendered, shown } = useModalOverlay(active, panel, {
 	skipInitial: ".tour__skip, .tour__back, .tour__snd",
 });
 
-/* Where the card and the cut-out are. Kept after closing, so both fade out where they were. */
-const spot = ref<{ top: number; left: number; side: TourSide; hole: TourRect | null } | null>(null);
-
 function find(wanted: EcoTourStep["target"]): HTMLElement | null {
 	try {
 		if (typeof wanted === "string") return document.querySelector<HTMLElement>(wanted);
@@ -196,21 +199,50 @@ function place() {
 	};
 }
 
-function spotlight(el: HTMLElement) {
-	target = el;
+function scrollToTarget(el: HTMLElement) {
 	const r = el.getBoundingClientRect();
 	if (r.top < 0 || r.left < 0 || r.bottom > window.innerHeight || r.right > window.innerWidth)
 		el.scrollIntoView({ block: "center", inline: "nearest" });
-	if (typeof ResizeObserver !== "undefined") {
-		observer = new ResizeObserver(place);
-		observer.observe(el);
-	}
+}
+function whereabouts(el: HTMLElement) {
+	if (!visible(el)) return "gone";
+	const { top, left, width, height } = el.getBoundingClientRect();
+	return `${top} ${left} ${width} ${height}`;
+}
+
+/*
+ * A target can move or go with no event to say so (a drawer sliding in, content loading above it),
+ * so it is looked at every frame, and the card is placed again only when something changed.
+ */
+function follow(el: HTMLElement) {
+	let last = whereabouts(el);
+	let still = 0;
+	const tick = () => {
+		// Booked first: placing may drop this target, which cancels it.
+		frame = requestAnimationFrame(tick);
+		const now = whereabouts(el);
+		if (now !== last) {
+			last = now;
+			still = 0;
+			place();
+		} else if (++still === REST_FRAMES && now !== "gone" && !pending.value) {
+			// Come to rest, perhaps out of view. Once per rest, so a target too big to fit is left be.
+			scrollToTarget(el);
+		}
+	};
+	frame = requestAnimationFrame(tick);
+}
+
+function spotlight(el: HTMLElement) {
+	target = el;
+	scrollToTarget(el);
+	follow(el);
 	place();
 }
 
 function unaim() {
 	clearTimeout(timer);
-	observer?.disconnect();
+	cancelAnimationFrame(frame);
 	target = null;
 }
 

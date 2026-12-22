@@ -27,6 +27,10 @@ function openTour(props: Record<string, unknown> = {}) {
 	});
 	return w;
 }
+const frames = async (n = 3) => {
+	for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
+	await nextTick();
+};
 const q = (sel: string) => document.querySelector<HTMLElement>(sel);
 
 function place(el: HTMLElement, r: { top: number; left: number; width: number; height: number }) {
@@ -327,20 +331,31 @@ describe("EcoTour", () => {
 		expect(missing).toHaveBeenCalledTimes(looked);
 	});
 
-	it("removes its listeners and observer when unmounted", async () => {
-		const disconnect = vi.fn();
-		vi.stubGlobal("ResizeObserver", class { observe() {} disconnect = disconnect; });
+	it.each([
+		["closed", (w: ReturnType<typeof openTour>) => w.setProps({ open: false })],
+		["unmounted", (w: ReturnType<typeof openTour>) => w.unmount()],
+	])("removes its listeners and stops watching the target when %s", async (_, end) => {
 		const add = vi.spyOn(window, "addEventListener");
 		const remove = vi.spyOn(window, "removeEventListener");
 		page();
+		const nav = document.getElementById("nav")!;
+		const read = vi.fn(nav.getBoundingClientRect);
+		nav.getBoundingClientRect = read;
 		const w = openTour({ steps: TARGETED }); await flush();
 		const added = add.mock.calls.filter(([type]) => type === "resize" || type === "scroll");
 		expect(added.map(([type]) => type).sort()).toEqual(["resize", "scroll"]);
-		disconnect.mockClear();
-		w.unmount();
+		// Capture, so that a scroll in any panel of the page is heard.
+		expect(added.find(([type]) => type === "scroll")![2]).toEqual({ capture: true, passive: true });
+		const watched = read.mock.calls.length;
+		await frames();
+		expect(read.mock.calls.length).toBeGreaterThan(watched);
+
+		await end(w);
 		for (const [type, listener] of added)
 			expect(remove.mock.calls.some(([t, l]) => t === type && l === listener)).toBe(true);
-		expect(disconnect).toHaveBeenCalled();
+		const stopped = read.mock.calls.length;
+		await frames();
+		expect(read).toHaveBeenCalledTimes(stopped);
 	});
 
 	it("stops waiting for a target when unmounted", async () => {
@@ -364,6 +379,7 @@ describe("EcoTour", () => {
 
 	it("measures the card after the new step's text is in it", async () => {
 		page(); place(document.getElementById("nav")!, { top: 500, left: 200, width: 200, height: 40 });
+		const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
 		Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
 			configurable: true,
 			get(this: HTMLElement) { return this.textContent!.includes("Short") ? 100 : 200; },
@@ -378,7 +394,121 @@ describe("EcoTour", () => {
 			q(".tour__next")!.click(); await flush();
 			expect(q(".tour")!.style.top).toBe("288px");
 		} finally {
-			delete (HTMLElement.prototype as { offsetHeight?: number }).offsetHeight;
+			if (own) Object.defineProperty(HTMLElement.prototype, "offsetHeight", own);
+			else delete (HTMLElement.prototype as { offsetHeight?: number }).offsetHeight;
 		}
+	});
+
+	it("follows a target that moves or goes with no event to say so", async () => {
+		page();
+		const nav = document.getElementById("nav")!;
+		openTour({ steps: TARGETED }); await flush();
+		place(nav, { top: 400, left: 300, width: 200, height: 40 }); await frames();
+		expect(q(".tour__hole")!.style.top).toBe("394px");
+		expect(q(".tour__hole")!.style.left).toBe("294px");
+		nav.remove(); await frames();
+		expect(q(".tour__hole")).toBeNull();
+		expect(q(".tour")!.classList.contains("tour--center")).toBe(true);
+	});
+
+	it("spotlights a lost target again when it comes back", async () => {
+		page(); openTour({ steps: TARGETED }); await flush();
+		document.getElementById("nav")!.remove(); await frames();
+		expect(q(".tour__hole")).toBeNull();
+		page(); await new Promise((r) => setTimeout(r, 150)); await frames();
+		expect(q(".tour__hole")!.style.top).toBe("94px");
+	});
+
+	it("writes nothing while the target holds still", async () => {
+		page(); openTour({ steps: TARGETED }); await flush();
+		const changes = vi.fn();
+		const seen = new MutationObserver(changes);
+		seen.observe(document.body, { subtree: true, attributes: true, childList: true, characterData: true });
+		const size = vi.fn(() => 0);
+		Object.defineProperty(q(".tour")!, "offsetHeight", { configurable: true, get: size });
+		await frames(10);
+		seen.disconnect();
+		expect(size).not.toHaveBeenCalled();
+		expect(changes).not.toHaveBeenCalled();
+	});
+
+	it("scrolls an off-screen target into view once", async () => {
+		page();
+		const nav = document.getElementById("nav")!;
+		place(nav, { top: 5000, left: 200, width: 200, height: 40 });
+		const scroll = vi.fn(() => {
+			place(nav, { top: 300, left: 200, width: 200, height: 40 });
+			nav.scrollIntoView = scroll;
+		});
+		nav.scrollIntoView = scroll;
+		openTour({ steps: TARGETED }); await flush(); await frames(10);
+		expect(scroll).toHaveBeenCalledTimes(1);
+		expect(scroll).toHaveBeenCalledWith({ block: "center", inline: "nearest" });
+		expect(q(".tour__hole")!.style.top).toBe("294px");
+	});
+
+	it("scrolls again, once, to a target that comes to rest outside the viewport", async () => {
+		page();
+		const nav = document.getElementById("nav")!;
+		openTour({ steps: TARGETED }); await flush();
+		const scroll = vi.fn();
+		const moveTo = (top: number) => {
+			place(nav, { top, left: 200, width: 200, height: 40 });
+			nav.scrollIntoView = scroll;
+		};
+		// Still on its way: no scrolling yet.
+		for (let top = 2000; top < 2600; top += 100) { moveTo(top); await frames(1); }
+		expect(scroll).not.toHaveBeenCalled();
+		await frames(15);
+		expect(scroll).toHaveBeenCalledTimes(1);
+	});
+
+	it("lets the latest of two slow steps win", async () => {
+		const release: Record<number, () => void> = {};
+		const beforeStep = (i: number) => (i ? new Promise<void>((r) => (release[i] = r)) : undefined);
+		const w = openTour({ beforeStep }); await flush();
+		await w.setProps({ step: 1 }); await w.setProps({ step: 2 }); await flush();
+		release[1](); await flush();
+		expect(q(".tour__t")!.textContent).toBe("Welcome to Campus");
+		release[2](); await flush();
+		expect(q(".tour__t")!.textContent).toBe("Help");
+	});
+
+	it("ignores the beforeStep of an earlier opening", async () => {
+		const release: (() => void)[] = [];
+		const w = openTour({ beforeStep: () => new Promise<void>((r) => release.push(r)) }); await flush();
+		await w.setProps({ open: false }); await w.setProps({ open: true }); await flush();
+		release[0](); await flush();
+		expect(q(".tour")).toBeNull();
+		release[1](); await flush();
+		expect(q(".tour")).not.toBeNull();
+	});
+
+	it("shows no card when reopened during the fade until beforeStep settles", async () => {
+		let n = 0;
+		let release = () => {};
+		const beforeStep = () => (n++ ? new Promise<void>((r) => (release = r)) : undefined);
+		const w = openTour({ beforeStep }); await flush();
+		await w.setProps({ open: false }); await flush();
+		expect(q(".tour")).not.toBeNull();
+		await w.setProps({ open: true }); await flush();
+		expect(q(".tour")).toBeNull();
+		release(); await flush();
+		expect(q(".tour")).not.toBeNull();
+	});
+
+	it("does not start a new opening at the old one's place", async () => {
+		page();
+		const w = openTour({ steps: TARGETED }); await flush();
+		expect(q(".tour")!.style.top).not.toBe("");
+		await w.setProps({ open: false }); await flush();
+		const before: string[] = [];
+		// Read as the card is measured, before it is given its new place.
+		Object.defineProperty(q(".tour")!, "offsetHeight", {
+			configurable: true,
+			get() { before.push((this as HTMLElement).style.top); return 0; },
+		});
+		await w.setProps({ open: true, step: 2 }); await flush();
+		expect(before[0]).toBe("");
 	});
 });
