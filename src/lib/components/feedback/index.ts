@@ -10,6 +10,7 @@ export { default as EcoNotifications } from "./EcoNotifications.vue";
 export { default as EcoSpinner } from "./EcoSpinner.vue";
 export { default as EcoConfirmHost } from "./EcoConfirmHost.vue";
 export { default as EcoTooltip } from "./EcoTooltip.vue";
+export { default as EcoTour } from "./EcoTour.vue";
 export { useToast } from "./useToast";
 export { useConfirm } from "./useConfirm";
 export type * from "./types";

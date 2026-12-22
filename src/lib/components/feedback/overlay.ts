@@ -1,5 +1,5 @@
 /**
- * Internal helpers shared by the feedback overlays (Dialog, Drawer, ComposeModal, Menu, Toast).
+ * Internal helpers shared by the feedback overlays (Dialog, Drawer, ComposeModal, Tour, Menu, Toast).
  * Not exported from the package: each component exposes its behaviour through v-model.
  */
 import { nextTick, onBeforeUnmount, ref, watch, type Ref } from "vue";
@@ -41,8 +41,37 @@ function unlockScroll() {
 	if (--locks === 0) document.body.style.overflow = savedOverflow;
 }
 
-/* Only the top-most modal answers Escape and traps Tab. */
-const stack: symbol[] = [];
+interface Modal {
+	panel: Ref<HTMLElement | null>;
+	/** What had focus when it opened, and gets it back. */
+	returnTo: HTMLElement | null;
+	raisable: boolean;
+	onTop: Ref<boolean>;
+	focusFirst: () => void;
+}
+/* The open modals, the top-most last: only that one answers Escape and traps Tab. */
+const stack: Modal[] = [];
+const topmost = (): Modal | undefined => stack[stack.length - 1];
+/* Put `modal` on top of the stack, or take it out. */
+function restack(modal: Modal, on: boolean) {
+	const i = stack.indexOf(modal);
+	if (i >= 0) stack.splice(i, 1);
+	if (on) stack.push(modal);
+	for (const m of stack) m.onTop.value = m === topmost();
+}
+const holds = (modal: Modal, el: Element | null) => !!el && !!modal.panel.value?.contains(el);
+
+/*
+ * Modals open and close like brackets, so each may return focus to where it came from. One that was
+ * raised may close before or after those it was raised over: whichever would return focus into the
+ * one that is closing takes over where that one came from.
+ */
+function handOver(closing: Modal) {
+	for (const m of stack) {
+		if (!(m.raisable || closing.raisable) || !m.returnTo || holds(m, closing.returnTo)) continue;
+		if (!m.returnTo.isConnected || holds(closing, m.returnTo)) m.returnTo = closing.returnTo;
+	}
+}
 
 export interface ModalOverlayOptions {
 	/** Called on Escape (and by the caller on scrim clicks). */
@@ -50,11 +79,14 @@ export interface ModalOverlayOptions {
 	/** Selector of elements to skip when choosing the first focus target (e.g. the × button). */
 	skipInitial?: string;
 	lockScroll?: boolean;
+	/** It calls `raise()`, so it and the modals around it may close in any order. */
+	raisable?: boolean;
 }
 
 /**
  * Mount/animate/trap lifecycle for a modal panel.
  * `rendered` keeps the DOM alive through the exit transition; `shown` drives the `is-open` class.
+ * `onTop` is false while another modal is over it; `raise()` puts it back on top (needs `raisable`).
  */
 export function useModalOverlay(
 	open: Ref<boolean>,
@@ -63,13 +95,13 @@ export function useModalOverlay(
 ) {
 	const rendered = ref(false);
 	const shown = ref(false);
-	const id = Symbol("eco-modal");
-	let returnTo: HTMLElement | null = null;
+	const onTop = ref(true);
+	const self: Modal = { panel, returnTo: null, raisable: !!opts.raisable, onTop, focusFirst };
 	let hideTimer: ReturnType<typeof setTimeout> | undefined;
 	let active = false;
 
 	function onKeydown(e: KeyboardEvent) {
-		if (stack[stack.length - 1] !== id) return;
+		if (topmost() !== self) return;
 		if (e.key === "Escape") {
 			// A control inside the modal (an open select or menu) already used this Escape to close itself.
 			if (e.defaultPrevented) return;
@@ -103,13 +135,27 @@ export function useModalOverlay(
 		}
 	}
 
+	function focusFirst() {
+		const el = panel.value;
+		if (!el) return;
+		const auto = el.querySelector<HTMLElement>("[autofocus]");
+		const all = focusables(el);
+		const skip = opts.skipInitial;
+		const target =
+			auto ??
+			(skip ? all.find((x) => !x.matches(skip)) : undefined) ??
+			all[0] ??
+			el;
+		target.focus({ preventScroll: true });
+	}
+
 	function activate() {
 		if (active) return;
 		active = true;
 		clearTimeout(hideTimer);
-		returnTo = (document.activeElement as HTMLElement | null) ?? null;
+		self.returnTo = (document.activeElement as HTMLElement | null) ?? null;
 		rendered.value = true;
-		stack.push(id);
+		restack(self, true);
 		document.addEventListener("keydown", onKeydown);
 		if (opts.lockScroll !== false) lockScroll();
 		nextTick(() => {
@@ -117,36 +163,37 @@ export function useModalOverlay(
 				if (!active) return;
 				shown.value = true;
 			});
-			const el = panel.value;
-			if (!el) return;
-			const auto = el.querySelector<HTMLElement>("[autofocus]");
-			const all = focusables(el);
-			const skip = opts.skipInitial;
-			const target =
-				auto ??
-				(skip ? all.find((x) => !x.matches(skip)) : undefined) ??
-				all[0] ??
-				el;
-			target.focus({ preventScroll: true });
+			focusFirst();
 		});
+	}
+
+	function returnFocus() {
+		const { returnTo } = self;
+		const back =
+			returnTo &&
+			typeof returnTo.focus === "function" &&
+			document.contains(returnTo)
+				? returnTo
+				: null;
+		const top = topmost();
+		if (top && (top.raisable || opts.raisable)) {
+			// What is still open keeps the focus, or gets it: never the page behind it.
+			if (holds(top, document.activeElement)) return;
+			if (!holds(top, back)) return top.focusFirst();
+		}
+		back?.focus({ preventScroll: true });
 	}
 
 	function deactivate() {
 		if (!active) return;
 		active = false;
 		shown.value = false;
-		const i = stack.indexOf(id);
-		if (i >= 0) stack.splice(i, 1);
+		restack(self, false);
+		handOver(self);
 		document.removeEventListener("keydown", onKeydown);
 		if (opts.lockScroll !== false) unlockScroll();
-		if (
-			returnTo &&
-			typeof returnTo.focus === "function" &&
-			document.contains(returnTo)
-		) {
-			returnTo.focus({ preventScroll: true });
-		}
-		returnTo = null;
+		returnFocus();
+		self.returnTo = null;
 		hideTimer = setTimeout(() => {
 			if (!active) rendered.value = false;
 		}, STATE_MS);
@@ -166,14 +213,19 @@ export function useModalOverlay(
 		clearTimeout(hideTimer);
 		if (active) {
 			active = false;
-			const i = stack.indexOf(id);
-			if (i >= 0) stack.splice(i, 1);
+			restack(self, false);
+			handOver(self);
 			document.removeEventListener("keydown", onKeydown);
 			if (opts.lockScroll !== false) unlockScroll();
 		}
 	});
 
-	return { rendered, shown };
+	/** Put it above the modals opened since, or only above one that holds `within`. */
+	function raise(within?: Element) {
+		if (active && (!within || holds(topmost()!, within))) restack(self, true);
+	}
+
+	return { rendered, shown, onTop, raise };
 }
 
 /**

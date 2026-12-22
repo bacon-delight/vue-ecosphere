@@ -62,7 +62,7 @@ const refSnippet = `const input = useRef<HTMLInputElement>(null);
 	<DocPage
 		group="Get started"
 		title="Using React"
-		summary="react-ecosphere is the same design system for React 18.2 and 19: the same 98 components, the same props and the same markup, styled by the same stylesheet. This page explains how the Vue API you see on other pages maps to React props."
+		summary="react-ecosphere is the same design system for React 18.2 and 19: the same components, props and markup, styled by the same stylesheet. This page explains how the Vue API you see on other pages maps to React props."
 	>
 		<div class="doc-prose">
 			<p>
@@ -72,7 +72,8 @@ const refSnippet = `const input = useRef<HTMLInputElement>(null);
 			</p>
 			<p>
 				The two packages share versions: react-ecosphere 1.1 matches vue-ecosphere 1.1, component for component.
-				Patch releases are independent.
+				Patch releases are independent. New components reach react-ecosphere after the Vue release, so for a while
+				these docs may show one that it does not have yet.
 			</p>
 		</div>
 
