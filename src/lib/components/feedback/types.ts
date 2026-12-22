@@ -27,6 +27,27 @@ export type EcoNoticeTone = "warning" | "info" | "success" | "danger";
 /** Side of the trigger an `EcoTooltip` opens on; `start` / `end` follow the writing direction. */
 export type EcoTooltipPlacement = "top" | "bottom" | "start" | "end";
 
+/** Where an EcoTour card sits beside its target. `auto` takes the first side with room. */
+export type EcoTourPlacement = "auto" | "top" | "bottom" | "start" | "end";
+
+/** One step of an EcoTour. */
+export interface EcoTourStep {
+	/** The card's heading. */
+	title: string;
+	/** The card's text. With `audio`, this is the clip's caption. */
+	text: string;
+	/** What to point at: a CSS selector, an element, or a function that returns one. Leave out for a centred card. */
+	target?: string | HTMLElement | (() => HTMLElement | null) | null;
+	placement?: EcoTourPlacement;
+	/** URL of a narration clip for this step. */
+	audio?: string;
+	/** An opening card: left out of "Step n of m". */
+	intro?: boolean;
+	/** This step's own button labels. */
+	nextLabel?: string;
+	skipLabel?: string;
+}
+
 export interface EcoToastOptions {
 	/** A fact, not a sentence: "Rotation failed". */
 	title: string;
