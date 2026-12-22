@@ -138,8 +138,9 @@ onMounted(() => {
 	if (pendingText.value) toEnd();
 });
 
-/* Disabling the focused box drops focus to the page, so give it back on unlock. Both reads
-   run before the DOM is patched, while the box still says where focus was. */
+/* Disabling the focused box drops focus to the page, so give it back on unlock, unless the person
+   has since moved to another control. The read on locking runs before the DOM is patched, while
+   the box still holds focus. */
 let refocus = false;
 watch(
 	() => props.disabled,
@@ -147,7 +148,8 @@ watch(
 		if (locked) refocus = !!input.value && document.activeElement === input.value;
 		else if (refocus) {
 			await nextTick();
-			input.value?.focus();
+			const at = document.activeElement;
+			if (!at || at === document.body) input.value?.focus();
 		}
 	},
 );

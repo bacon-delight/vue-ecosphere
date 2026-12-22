@@ -325,7 +325,7 @@ describe("EcoThread", () => {
 		vi.unstubAllGlobals();
 	});
 
-	it("gives focus back to the message box when it is unlocked", async () => {
+	it("gives focus back to the message box on unlock when it was lost to the page", async () => {
 		const w = mount(EcoThread, { props: { name: "A", disabled: false }, attachTo: document.body });
 		const box = w.get("textarea").element;
 		box.focus();
@@ -335,6 +335,19 @@ describe("EcoThread", () => {
 		await nextTick();
 		expect(document.activeElement).toBe(box);
 		w.unmount();
+	});
+
+	it("leaves focus where the person moved it during the lock", async () => {
+		const other = document.body.appendChild(document.createElement("button"));
+		const w = mount(EcoThread, { props: { name: "A", disabled: false }, attachTo: document.body });
+		w.get("textarea").element.focus();
+		await w.setProps({ disabled: true });
+		other.focus();
+		await w.setProps({ disabled: false });
+		await nextTick();
+		expect(document.activeElement).toBe(other);
+		w.unmount();
+		other.remove();
 	});
 
 	it("takes no focus on unlock when the message box did not have it", async () => {
