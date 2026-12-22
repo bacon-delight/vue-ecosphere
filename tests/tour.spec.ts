@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { nextTick } from "vue";
+import { defineComponent, h, nextTick, reactive } from "vue";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
-import { EcoTour, type EcoTourStep } from "../src/lib";
+import { EcoDialog, EcoDrawer, EcoTour, type EcoTourStep } from "../src/lib";
 
 const flush = async () => {
 	await nextTick();
@@ -123,10 +123,10 @@ describe("EcoTour", () => {
 		expect(document.activeElement).toBe(q(".tour__next"));
 		expect(q(".tour")!.getAttribute("aria-labelledby")).toBe(q(".tour__t")!.id);
 		expect(q(".tour")!.getAttribute("aria-describedby")).toBe(`${q(".tour__b")!.id} ${q(".tour__n")!.id}`);
-		const said = q(".tour__said")!;
-		expect(said.getAttribute("aria-live")).toBe("polite");
-		expect(said.getAttribute("aria-atomic")).toBe("true");
-		expect([...said.children].map((el) => el.textContent)).toEqual([
+		const live = q(".tour__said > [aria-live]")!;
+		expect(live.getAttribute("aria-live")).toBe("polite");
+		expect(live.getAttribute("aria-atomic")).toBe("true");
+		expect([...live.children].map((el) => el.textContent)).toEqual([
 			"Navigation",
 			"Everything you can use is listed here.",
 			"Step 1 of 2",
@@ -298,13 +298,221 @@ describe("EcoTour", () => {
 		expect(document.activeElement).toBe(q(".tour__next"));
 	});
 
-	it("does not pull focus out of what beforeStep opened", async () => {
+	it("takes focus back from a page that focuses a field of its own", async () => {
 		page();
 		const field = document.body.appendChild(document.createElement("input"));
 		openTour({ steps: TARGETED, beforeStep: (i: number) => { if (i === 1) field.focus(); } }); await flush();
 		q(".tour__next")!.click(); await flush();
 		expect(q(".tour__t")!.textContent).toBe("Missing");
+		expect(document.activeElement).toBe(q(".tour__next"));
+		field.focus(); // late, as after a page's own loading
+		expect(document.activeElement).toBe(q(".tour__next"));
+		q(".tour__skip")!.focus(); // inside the card it stays
+		expect(document.activeElement).toBe(q(".tour__skip"));
+	});
+
+	it("leaves focus in a toast", async () => {
+		openTour(); await flush();
+		const toasts = document.body.appendChild(document.createElement("div"));
+		toasts.className = "toasts";
+		const undo = toasts.appendChild(document.createElement("button"));
+		undo.focus();
+		expect(document.activeElement).toBe(undo);
+	});
+
+	it("does not wrestle with another focus trap for ever", async () => {
+		openTour(); await flush();
+		const other = document.body.appendChild(document.createElement("button"));
+		const trap = vi.fn(() => other.focus());
+		document.addEventListener("focusin", trap);
+		try {
+			other.focus();
+			expect(trap.mock.calls.length).toBeLessThan(5);
+		} finally {
+			document.removeEventListener("focusin", trap);
+		}
+	});
+
+	it("lets the page have focus again once it closes", async () => {
+		const w = openTour(); await flush();
+		const field = document.body.appendChild(document.createElement("input"));
+		await w.setProps({ open: false });
+		field.focus();
 		expect(document.activeElement).toBe(field);
+	});
+
+	describe("with panels", () => {
+		const PLAIN: EcoTourStep[] = [{ title: "One", text: "1" }, { title: "Two", text: "2", target: "#two" }, { title: "Three", text: "3" }];
+		const tab = (shiftKey = false) =>
+			document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true }));
+		const inside = (sel: string) => !!document.activeElement?.closest(sel);
+
+		/* A page with an opener, a drawer that the steps in `drawerOn` need, and a dialog of the app's. */
+		async function started(drawerOn: number[] = [1]) {
+			const opener = document.body.appendChild(document.createElement("button"));
+			const state = reactive({ open: false, step: 0, drawer: false, dialog: false });
+			const sent = vi.fn();
+			const skipped = vi.fn();
+			mount(defineComponent({
+				setup: () => () => [
+					h(EcoDrawer, { title: "Panel", open: state.drawer, "onUpdate:open": (v: boolean) => (state.drawer = v) }, () => [
+						h("input", { id: "field" }),
+						h("button", { id: "send", onClick: sent }, "Send"),
+					]),
+					h(EcoDialog, { title: "Session ending", open: state.dialog, "onUpdate:open": (v: boolean) => (state.dialog = v) }, () => h("input", { id: "code" })),
+					h(EcoTour, {
+						steps: PLAIN,
+						open: state.open, "onUpdate:open": (v: boolean) => (state.open = v),
+						step: state.step, "onUpdate:step": (v: number) => (state.step = v),
+						beforeStep: (i: number) => { state.drawer = drawerOn.includes(i); },
+						onSkip: skipped,
+					}),
+				],
+			}), { attachTo: document.body });
+			opener.focus();
+			state.open = true; await flush();
+			return { state, opener, sent, skipped };
+		}
+		const next = async () => { q(".tour__next")!.click(); await flush(); };
+
+		it("keeps the keyboard when beforeStep opens a panel", async () => {
+			const { state, sent, skipped } = await started();
+			await next();
+			expect(q(".drawer")).not.toBeNull();
+			expect(document.activeElement).toBe(q(".tour__next")); // what Enter presses
+			for (let i = 0; i < 6; i++) { tab(i > 2); expect(inside(".tour")).toBe(true); }
+			q("#send")!.focus();
+			expect(document.activeElement).toBe(q(".tour__next"));
+			press("Escape"); await flush();
+			expect(skipped).toHaveBeenCalledWith(1);
+			expect(state.open).toBe(false);
+			expect(state.drawer).toBe(true);
+			expect(sent).not.toHaveBeenCalled();
+		});
+
+		it.each([["the second", [1], 1], ["the first", [0], 0]] as const)(
+			"returns focus and scrolling when the tour closes before the panel of %s step",
+			async (_, drawerOn, at) => {
+				const { state, opener } = await started([...drawerOn]);
+				if (at) await next();
+				expect(document.body.style.overflow).toBe("hidden");
+				press("Escape"); await flush();
+				expect(state.open).toBe(false);
+				expect(inside(".drawer")).toBe(true); // the panel still up, not the page behind it
+				expect(document.body.style.overflow).toBe("hidden");
+				press("Escape"); await flush();
+				expect(state.drawer).toBe(false);
+				expect(document.activeElement).toBe(opener);
+				expect(document.body.style.overflow).toBe("");
+			},
+		);
+
+		it.each([["the second", [1], 1], ["the first", [0], 0]] as const)(
+			"returns focus and scrolling when the panel of %s step closes before the tour",
+			async (_, drawerOn, at) => {
+				const { state, opener } = await started([...drawerOn]);
+				if (at) await next();
+				state.drawer = false; await flush();
+				expect(inside(".tour")).toBe(true);
+				await new Promise((r) => setTimeout(r, 360)); // the panel's own DOM is gone
+				expect(q(".drawer")).toBeNull();
+				expect(document.body.style.overflow).toBe("hidden");
+				press("Escape"); await flush();
+				expect(document.activeElement).toBe(opener);
+				expect(document.body.style.overflow).toBe("");
+			},
+		);
+
+		it("returns focus to the opener when the button that had it left with its step", async () => {
+			const { state, opener } = await started([0]);
+			await next();
+			expect(state.drawer).toBe(false);
+			q(".tour__back")!.focus(); q(".tour__back")!.click(); await flush(); // opens the drawer again
+			expect(state.drawer).toBe(true);
+			expect(q(".tour__back")).toBeNull();
+			press("Escape"); await flush();
+			press("Escape"); await flush();
+			expect(state.drawer).toBe(false);
+			expect(document.activeElement).toBe(opener);
+		});
+
+		it("returns focus when the tour and the panel close together", async () => {
+			const { state, opener } = await started();
+			await next();
+			state.open = false; state.drawer = false; await flush();
+			expect(document.activeElement).toBe(opener);
+			expect(document.body.style.overflow).toBe("");
+		});
+
+		it("steps below a dialog the app opens in the middle of a step", async () => {
+			const { state, skipped } = await started();
+			await next();
+			const under = () => [".tour", ".tour__scrim"].map((sel) => q(sel)!.classList.contains("is-under"));
+			expect(under()).toEqual([false, false]);
+			state.dialog = true; await flush();
+			expect(under()).toEqual([true, true]);
+			expect(inside(".dlg")).toBe(true);
+			for (let i = 0; i < 6; i++) { tab(i > 2); expect(inside(".dlg")).toBe(true); }
+			q("#code")!.focus();
+			expect(document.activeElement).toBe(q("#code"));
+			press("Escape"); await flush();
+			expect(state.dialog).toBe(false);
+			expect(state.open).toBe(true);
+			expect(skipped).not.toHaveBeenCalled();
+			expect(under()).toEqual([false, false]);
+			expect(document.activeElement).toBe(q(".tour__next"));
+		});
+
+		it("leaves focus in that dialog when the tour closes beneath it", async () => {
+			const { state, opener } = await started([]);
+			state.dialog = true; await flush();
+			const x = q(".dlg__x")!; // not where the dialog puts focus itself
+			x.focus();
+			state.open = false; await flush();
+			expect(document.activeElement).toBe(x);
+			state.dialog = false; await flush();
+			expect(document.activeElement).toBe(opener);
+			expect(document.body.style.overflow).toBe("");
+		});
+
+		it("goes over a panel that opens after the step showed, once its target is found in it", async () => {
+			const state = reactive({ drawer: false });
+			mount(() => [
+				h(EcoDrawer, { title: "Panel", open: state.drawer }, () => h("button", { id: "late" }, "Late")),
+				h(EcoTour, { open: true, steps: [{ title: "Late", text: "1", target: () => {
+					const el = q("#late");
+					if (el) place(el, { top: 100, left: 200, width: 200, height: 40 });
+					return el;
+				} }] }),
+			], { attachTo: document.body });
+			await flush();
+			state.drawer = true; await flush();
+			await new Promise((r) => setTimeout(r, 150)); await frames();
+			expect(q(".tour__hole")!.style.top).toBe("94px");
+			expect(q(".tour")!.classList.contains("is-under")).toBe(false);
+			expect(document.activeElement).toBe(q(".tour__next"));
+		});
+
+		it("stays under a dialog when its target is found late behind that dialog", async () => {
+			const { state } = await started([]);
+			state.step = 1; await flush();
+			state.dialog = true; await flush();
+			const late = document.body.appendChild(document.createElement("div"));
+			late.id = "two";
+			place(late, { top: 100, left: 200, width: 200, height: 40 });
+			await new Promise((r) => setTimeout(r, 150)); await frames();
+			expect(q(".tour__hole")).not.toBeNull();
+			expect(q(".tour")!.classList.contains("is-under")).toBe(true);
+			expect(inside(".dlg")).toBe(true);
+		});
+
+		it("goes back on top when it shows another step", async () => {
+			const { state } = await started([]);
+			state.dialog = true; await flush();
+			state.step = 1; await flush();
+			expect(q(".tour")!.classList.contains("is-under")).toBe(false);
+			expect(document.activeElement).toBe(q(".tour__next"));
+		});
 	});
 
 	it("keeps the card and hole in place while fading out, and stops looking", async () => {
@@ -448,20 +656,251 @@ describe("EcoTour", () => {
 		expect(q(".tour__hole")!.style.top).toBe("294px");
 	});
 
-	it("scrolls again, once, to a target that comes to rest outside the viewport", async () => {
+	it("scrolls once to a target that is still moving as its step shows and comes to rest outside the viewport", async () => {
 		page();
 		const nav = document.getElementById("nav")!;
-		openTour({ steps: TARGETED }); await flush();
 		const scroll = vi.fn();
-		const moveTo = (top: number) => {
-			place(nav, { top, left: 200, width: 200, height: 40 });
-			nav.scrollIntoView = scroll;
+		nav.scrollIntoView = scroll;
+		let top = 100;
+		let moving = true;
+		// Another place at every look, so it is never at rest.
+		const rect = () => {
+			if (moving) top = top === 100 ? 110 : 100;
+			return { top, left: 200, width: 200, height: 40, right: 400, bottom: top + 40, x: 200, y: top } as DOMRect;
 		};
-		// Still on its way: no scrolling yet.
-		for (let top = 2000; top < 2600; top += 100) { moveTo(top); await frames(1); }
+		nav.getBoundingClientRect = rect;
+		openTour({ steps: TARGETED }); await flush(); await frames(10);
 		expect(scroll).not.toHaveBeenCalled();
-		await frames(15);
+		moving = false; top = 2000;
+		await frames(20);
 		expect(scroll).toHaveBeenCalledTimes(1);
+	});
+
+	describe("a target out of sight", () => {
+		const nav = () => document.getElementById("nav")!;
+		/* Move the target, and hear when it is scrolled to. */
+		function put(r: { top?: number; left?: number; width?: number; height?: number }, scroll: () => void = () => {}) {
+			place(nav(), { top: 100, left: 200, width: 200, height: 40, ...r });
+			nav().scrollIntoView = scroll;
+		}
+		const centred = () => {
+			expect(q(".tour__hole")).toBeNull();
+			expect(q(".tour__scrim")!.classList.contains("tour__scrim--full")).toBe(true);
+			expect(q(".tour")!.classList.contains("tour--center")).toBe(true);
+		};
+		const resize = async () => { window.dispatchEvent(new Event("resize")); await flush(); await frames(10); };
+		/* A scroll area over y 300 to 500 and x 100 to 600, holding the target. */
+		function scroller(style: Partial<CSSStyleDeclaration> = { overflowX: "auto", overflowY: "auto" }) {
+			const box = document.body.appendChild(document.createElement("div"));
+			Object.assign(box.style, style);
+			place(box, { top: 300, left: 100, width: 500, height: 200 });
+			box.append(nav());
+			return box;
+		}
+
+		it.each([["left", { left: -200 }], ["right", { left: 1024 }], ["above", { top: -60 }], ["below", { top: 768 }]])(
+			"centres the card for a target parked outside the window (%s), and points at it once it is back",
+			async (_, away) => {
+				page(); put(away);
+				openTour({ steps: TARGETED, targetTimeout: 0 }); await flush(); await frames(10);
+				centred();
+				put({}); await frames();
+				expect(q(".tour__hole")!.style.left).toBe("194px");
+				expect(q(".tour__hole")!.style.top).toBe("94px");
+				put(away); await frames();
+				centred();
+			},
+		);
+
+		it("keeps the last card's place until a target that is out of sight has come to rest", async () => {
+			page(); put({ left: 1024 });
+			openTour({ steps: [{ title: "First", text: "1", target: () => first }, TARGETED[0]] });
+			const first = document.body.appendChild(document.createElement("div"));
+			place(first, { top: 300, left: 200, width: 100, height: 40 });
+			await new Promise((r) => setTimeout(r, 150)); await frames();
+			const at = q(".tour")!.getAttribute("style");
+			expect(q(".tour__hole")).not.toBeNull();
+			q(".tour__next")!.click(); await nextTick(); await nextTick(); await nextTick();
+			expect(q(".tour__t")!.textContent).toBe("Navigation");
+			expect(q(".tour")!.getAttribute("style")).toBe(at);
+			await frames(12);
+			centred();
+		});
+
+		it("scrolls the target back after a resize that pushed it out", async () => {
+			page();
+			openTour({ steps: TARGETED }); await flush(); await frames(10);
+			const scroll = vi.fn(() => put({ top: 300 }, scroll));
+			put({ top: 5000 }, scroll);
+			await resize();
+			expect(scroll).toHaveBeenCalledTimes(1);
+			expect(q(".tour__hole")!.style.top).toBe("294px");
+			await resize();
+			expect(scroll).toHaveBeenCalledTimes(1); // in view: left alone
+		});
+
+		it("never scrolls between a step showing and a resize, so it cannot fight the user", async () => {
+			page();
+			openTour({ steps: TARGETED }); await flush(); await frames(10);
+			const scroll = vi.fn();
+			put({ top: 5000 }, scroll); await frames(20);
+			expect(scroll).not.toHaveBeenCalled();
+			centred();
+		});
+
+		it("tries only so often with a target it cannot bring into view", async () => {
+			page();
+			const scroll = vi.fn();
+			put({ left: -300 }, scroll);
+			openTour({ steps: TARGETED }); await flush(); await frames(10);
+			const tries = scroll.mock.calls.length;
+			expect(tries).toBeLessThan(3);
+			await frames(20);
+			expect(scroll).toHaveBeenCalledTimes(tries);
+		});
+
+		it("scrolls to a target cut off by its own scroll area, and cuts out only the part that shows", async () => {
+			page(); scroller();
+			const scroll = vi.fn();
+			put({ top: 480 }, scroll);
+			openTour({ steps: TARGETED }); await flush(); await frames();
+			expect(scroll).toHaveBeenCalledWith({ block: "center", inline: "nearest" });
+			const hole = q(".tour__hole")!.style;
+			expect([hole.top, hole.height, hole.left, hole.width]).toEqual(["474px", "32px", "194px", "212px"]);
+		});
+
+		it("scrolls sideways without moving the page up or down", async () => {
+			page(); scroller();
+			const scroll = vi.fn(() => put({ top: 380 }, scroll));
+			put({ top: 380, left: 900 }, scroll);
+			openTour({ steps: TARGETED }); await flush(); await frames(10);
+			expect(scroll.mock.calls).toEqual([[{ block: "nearest", inline: "nearest" }]]);
+			expect(q(".tour__hole")!.style.top).toBe("374px");
+		});
+
+		it("treats a target scrolled out of its area as out of sight, though it is within the window", async () => {
+			page(); scroller();
+			put({ top: 600 });
+			openTour({ steps: TARGETED }); await flush(); await frames(10);
+			centred();
+			put({ top: 320 }); await frames();
+			expect(q(".tour__hole")!.style.top).toBe("314px");
+		});
+
+		it.each([
+			["shows what overflows it", {}, "static"],
+			["does not hold a fixed target", { overflowY: "auto" }, "fixed"],
+			["does not hold an absolute target", { overflowY: "hidden" }, "absolute"],
+		])("ignores an ancestor that %s", async (_, style, position) => {
+			page(); scroller(style);
+			const scroll = vi.fn();
+			put({ top: 600 }, scroll);
+			nav().style.position = position;
+			openTour({ steps: TARGETED }); await flush(); await frames(10);
+			expect(q(".tour__hole")!.style.top).toBe("594px");
+			expect(scroll).not.toHaveBeenCalled();
+		});
+
+		it("is clipped by a positioned ancestor of an absolute target", async () => {
+			page(); scroller({ overflowY: "hidden", position: "relative" });
+			put({ top: 600 });
+			nav().style.position = "absolute";
+			openTour({ steps: TARGETED }); await flush(); await frames(10);
+			centred();
+		});
+
+		it("is clipped by a scroll area around the box an absolute target is placed against", async () => {
+			page();
+			const box = scroller();
+			const card = box.appendChild(document.createElement("div"));
+			card.style.position = "relative";
+			card.append(nav());
+			put({ top: 600 });
+			nav().style.position = "absolute";
+			openTour({ steps: TARGETED }); await flush(); await frames(10);
+			centred();
+		});
+
+		describe("under something else", () => {
+			/* What is painted at the target's centre, top first. jsdom has no `elementsFromPoint`. */
+			const painted = (list: () => Element[]) =>
+				Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: list });
+			afterEach(() => { delete (document as { elementsFromPoint?: unknown }).elementsFromPoint; });
+
+			it("scrolls to a target that a floating bar covers, once", async () => {
+				page();
+				const bar = document.body.appendChild(document.createElement("header"));
+				let covered = true;
+				painted(() => [q(".tour__scrim"), ...(covered ? [bar] : []), nav(), document.body].filter((el) => !!el));
+				const scroll = vi.fn(() => { covered = false; });
+				put({}, scroll);
+				openTour({ steps: TARGETED }); await flush(); await frames(10);
+				expect(scroll.mock.calls).toEqual([[{ block: "center", inline: "center" }]]);
+			});
+
+			it("does not scroll for the tour itself, or what is inside or around the target", async () => {
+				page();
+				const label = nav().appendChild(document.createElement("span"));
+				let top: Element = label;
+				painted(() => [q(".tour__scrim"), q(".tour"), q(".tour__b"), top].filter((el) => !!el) as Element[]);
+				const scroll = vi.fn();
+				put({}, scroll);
+				openTour({ steps: TARGETED }); await flush(); await frames(10);
+				top = document.body; // around it, as where the target takes no pointer events
+				await resize();
+				expect(scroll).not.toHaveBeenCalled();
+			});
+		});
+	});
+
+	it("follows the writing direction for a step's start and end", async () => {
+		page(); place(document.getElementById("nav")!, { top: 300, left: 450, width: 100, height: 40 });
+		vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(300);
+		const steps: EcoTourStep[] = [{ title: "A", text: "a", target: "#nav", placement: "start" }];
+		openTour({ steps }); await flush();
+		expect(q(".tour")!.style.left).toBe("138px"); // 450 - 12 - 300
+		q(".tour")!.style.direction = "rtl"; // as inherited from the page: jsdom does not inherit it
+		window.dispatchEvent(new Event("resize")); await flush();
+		expect(q(".tour")!.style.left).toBe("562px"); // 550 + 12
+		expect(q(".tour")!.classList.contains("tour--start")).toBe(true);
+	});
+
+	it("takes a selector's first visible match", async () => {
+		page();
+		const hidden = document.createElement("div");
+		const unseen = document.createElement("div");
+		document.body.prepend(hidden, unseen);
+		for (const el of [hidden, unseen, document.getElementById("nav")!]) el.dataset.tour = "nav";
+		place(hidden, { top: 0, left: 0, width: 0, height: 0 }); // display: none
+		place(unseen, { top: 300, left: 200, width: 100, height: 40 });
+		unseen.style.visibility = "hidden";
+		openTour({ steps: [{ title: "A", text: "a", target: "[data-tour=nav]" }] }); await flush();
+		expect(q(".tour__hole")!.style.top).toBe("94px");
+	});
+
+	it("takes a match that is not visible yet when there is no other: the panel holding it may be about to slide in", async () => {
+		page();
+		document.getElementById("nav")!.style.visibility = "hidden";
+		openTour({ steps: TARGETED }); await flush();
+		expect(q(".tour__hole")!.style.top).toBe("94px");
+	});
+
+	it("accepts an SVG element, a function that finds nothing, and a beforeStep that returns a router's promise", async () => {
+		const push = (to: string): Promise<{ to: string } | undefined> => Promise.resolve({ to });
+		const mark = document.body.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg"));
+		place(mark as unknown as HTMLElement, { top: 100, left: 200, width: 20, height: 20 });
+		const steps: EcoTourStep[] = [
+			{ title: "A", text: "a", target: mark },
+			{ title: "B", text: "b", target: () => undefined },
+			{ title: "C", text: "c", target: () => document.querySelector("svg") },
+		];
+		const w = mount(EcoTour, { props: { open: true, steps, beforeStep: (i) => push(`/${i}`) }, attachTo: document.body });
+		await flush();
+		expect(q(".tour__hole")!.style.top).toBe("94px");
+		await w.setProps({ step: 1 }); await flush();
+		expect(q(".tour__hole")).toBeNull();
+		await w.setProps({ step: 2 }); await flush();
+		expect(q(".tour__hole")).not.toBeNull();
 	});
 
 	it("lets the latest of two slow steps win", async () => {
@@ -544,14 +983,24 @@ describe("EcoTour", () => {
 
 		it("measures again for each step, keeping the one live region", async () => {
 			const w = openTour({ steps: LONG }); await flush();
-			const region = said();
+			const region = q(".tour [aria-live]")!;
 			await w.setProps({ step: 1 }); await flush();
-			expect(said()).toBe(region);
-			expect(region.getAttribute("tabindex")).toBe("0");
-			expect(region.getAttribute("aria-live")).toBe("polite");
-			expect(region.getAttribute("aria-atomic")).toBe("true");
+			expect(said().getAttribute("tabindex")).toBe("0");
+			expect(q(".tour [aria-live]")).toBe(region);
+			expect(region.textContent).toContain("A very long explanation.");
 			await w.setProps({ step: 2 }); await flush();
-			expect(region.hasAttribute("tabindex")).toBe(false);
+			expect(said().hasAttribute("tabindex")).toBe(false);
+			expect(q(".tour [aria-live]")).toBe(region);
+		});
+
+		it("keeps the live region apart from the named group, so the title is not read twice", async () => {
+			openTour({ steps: LONG, step: 1 }); await flush();
+			const region = q(".tour [aria-live]")!;
+			expect(document.querySelectorAll(".tour [aria-live], .tour [aria-atomic]")).toHaveLength(1);
+			expect(region.parentElement).toBe(said());
+			expect(region.getAttribute("aria-atomic")).toBe("true");
+			for (const name of ["tabindex", "role", "aria-labelledby"]) expect(region.hasAttribute(name)).toBe(false);
+			for (const part of [".tour__t", ".tour__b", ".tour__n"]) expect(region.contains(q(part))).toBe(true);
 		});
 
 		it("is part of the focus trap", async () => {

@@ -12,6 +12,7 @@ import { useEcoId } from "../../composables/useEcoId";
 import { useScrollable } from "../../composables/useScrollable";
 import { useModalOverlay } from "./overlay";
 import { holeRect, placeTour, type TourRect, type TourSide } from "./tourPosition";
+import { covered, firstVisible, hasBox, sight } from "./tourTarget";
 import type { EcoTourStep } from "./types";
 
 defineOptions({ name: "EcoTour" });
@@ -33,7 +34,7 @@ const props = withDefaults(
 		/** How long, in ms, to wait for a step's target to appear. */
 		targetTimeout?: number;
 		/** Runs before a step shows, e.g. to open the page or panel its target is on. */
-		beforeStep?: (index: number, step: EcoTourStep) => void | Promise<void>;
+		beforeStep?: (index: number, step: EcoTourStep) => void | Promise<unknown>;
 	}>(),
 	{
 		nextLabel: "Next",
@@ -72,11 +73,17 @@ const visit = ref(0);
 /* Guards against a `beforeStep` that settles after another step change, a close or an unmount. */
 let turn = 0;
 /* The element the card points at, the lookup waiting for it and the loop watching where it is. */
-let target: HTMLElement | null = null;
+let target: Element | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let frame = 0;
 /* How many frames a target must hold still to count as at rest. */
 const REST_FRAMES = 5;
+let still = 0;
+/*
+ * True from a step showing, or the window changing size, until its target is at rest. Only then is
+ * the target scrolled to: at any other time that would undo the user's own scrolling.
+ */
+let arriving = false;
 /* Where the card and the cut-out are. Kept after closing, so both fade out where they were. */
 const spot = ref<{ top: number; left: number; side: TourSide; hole: TourRect | null } | null>(null);
 
@@ -213,62 +220,79 @@ function toggleSound() {
 	muted.value = !muted.value;
 }
 
-const { rendered, shown } = useModalOverlay(active, panel, {
+const { rendered, shown, onTop, raise } = useModalOverlay(active, panel, {
 	onEscape: skip,
 	skipInitial: ".tour__said, .tour__skip, .tour__back, .tour__snd",
+	raisable: true,
 });
 
-function find(wanted: EcoTourStep["target"]): HTMLElement | null {
+/*
+ * While the tour is on top its scrim keeps the mouse off everything else, so focus may not go there
+ * either: not into a panel that `beforeStep` opened, nor a field that a new page focuses. A toast is
+ * above the scrim. A modal the app opens later is above the tour, and keeps its own focus.
+ */
+let returning = false;
+function keepFocus() {
+	const at = document.activeElement;
+	if (returning || !active.value || !onTop.value || panel.value?.contains(at) || at?.closest(".toasts")) return;
+	// Another focus trap may answer at once by taking focus back: that one is let be.
+	returning = true;
+	nextButton.value?.focus({ preventScroll: true });
+	returning = false;
+}
+
+function find(wanted: EcoTourStep["target"]): Element | null {
 	try {
-		if (typeof wanted === "string") return document.querySelector<HTMLElement>(wanted);
+		if (typeof wanted === "string") return firstVisible(wanted);
 		return (typeof wanted === "function" ? wanted() : wanted) ?? null;
 	} catch {
 		return null; // A selector that does not parse, or a function that throws.
 	}
 }
-function visible(el: HTMLElement) {
-	if (!el.isConnected || !el.getClientRects().length) return false;
-	const { width, height } = el.getBoundingClientRect();
-	return width > 0 && height > 0;
-}
 
 function place() {
 	const el = panel.value;
 	if (!active.value || !el) return;
-	if (target && !visible(target)) {
+	if (target && !hasBox(target)) {
 		// While the next step is on its way, the card stays as it is.
 		if (!pending.value) aim();
 		return;
 	}
+	const seen = target && sight(target).seen;
+	// Out of sight, but it may be sliding in: no jump to the centre and back.
+	if (target && !seen && spot.value && (arriving || pending.value)) return;
 	const viewport = { width: window.innerWidth, height: window.innerHeight };
-	const rect = target?.getBoundingClientRect() ?? null;
 	// The offset size, which the opening transition's scale does not shrink.
 	const size = { width: el.offsetWidth, height: el.offsetHeight };
+	const rtl = getComputedStyle(el).direction === "rtl";
 	spot.value = {
-		...placeTour(rect, size, viewport, card.value?.step.placement),
-		hole: rect && holeRect(rect, viewport),
+		...placeTour(seen, size, viewport, card.value?.step.placement, { rtl }),
+		hole: seen && holeRect(seen, viewport),
 	};
 }
 
-function scrollToTarget(el: HTMLElement) {
-	const r = el.getBoundingClientRect();
-	if (r.top < 0 || r.left < 0 || r.bottom > window.innerHeight || r.right > window.innerWidth)
-		el.scrollIntoView({ block: "center", inline: "nearest" });
+function scrollToTarget(el: Element) {
+	const { seen, cutDown, cutAcross } = sight(el);
+	if (seen && covered(el, seen)) el.scrollIntoView({ block: "center", inline: "center" });
+	else if (cutDown || cutAcross) el.scrollIntoView({ block: cutDown ? "center" : "nearest", inline: "nearest" });
 }
-function whereabouts(el: HTMLElement) {
-	if (!visible(el)) return "gone";
+function whereabouts(el: Element) {
+	if (!hasBox(el)) return "gone";
 	const { top, left, width, height } = el.getBoundingClientRect();
-	return `${top} ${left} ${width} ${height}`;
+	const { seen } = sight(el);
+	return [top, left, width, height, seen?.top, seen?.left, seen?.width, seen?.height].join(" ");
 }
 
 /*
  * A target can move or go with no event to say so (a drawer sliding in, content loading above it),
  * so it is looked at every frame, and the card is placed again only when something changed.
  */
-function follow(el: HTMLElement) {
-	if (typeof requestAnimationFrame !== "function") return; // Some test DOMs.
+function follow(el: Element) {
+	if (typeof requestAnimationFrame !== "function") {
+		arriving = false; // Some test DOMs.
+		return;
+	}
 	let last = whereabouts(el);
-	let still = 0;
 	const tick = () => {
 		// Booked first: placing may drop this target, which cancels it.
 		frame = requestAnimationFrame(tick);
@@ -277,24 +301,38 @@ function follow(el: HTMLElement) {
 			last = now;
 			still = 0;
 			place();
-		} else if (++still === REST_FRAMES && now !== "gone" && !pending.value) {
-			// Come to rest, perhaps out of view. Once per rest, so a target too big to fit is left be.
+		} else if (arriving && ++still >= REST_FRAMES && !pending.value) {
+			// Come to rest, perhaps out of view, under a bar, or parked where it cannot be scrolled to.
+			arriving = false;
 			scrollToTarget(el);
+			if (!sight(el).seen) place();
 		}
 	};
 	frame = requestAnimationFrame(tick);
 }
 
-function spotlight(el: HTMLElement) {
+function spotlight(el: Element) {
 	target = el;
+	arriving = true;
+	still = 0;
+	// Found late, in a panel that opened after the step showed: the tour is about that panel.
+	raise(el);
+	keepFocus();
 	scrollToTarget(el);
 	follow(el);
+	place();
+}
+
+function resized() {
+	arriving = !!target && !!frame;
+	still = 0;
 	place();
 }
 
 function unaim() {
 	clearTimeout(timer);
 	if (frame) cancelAnimationFrame(frame);
+	frame = 0;
 	target = null;
 }
 
@@ -305,7 +343,7 @@ function aim() {
 	let waited = 0;
 	const look = (first: boolean) => {
 		const el = wanted ? find(wanted) : null;
-		if (el && visible(el)) return spotlight(el);
+		if (el && hasBox(el)) return spotlight(el);
 		if (first) place();
 		if (!wanted || waited >= props.targetTimeout) return;
 		waited += 100;
@@ -319,16 +357,22 @@ watch(
 	[visit, card, panel],
 	([shownNow], [shownBefore]) => {
 		if (!active.value) return;
-		if (shownNow !== shownBefore) aim();
-		else place();
+		if (shownNow === shownBefore) return place();
+		// The next step's text is read from its start.
+		if (said.value) said.value.scrollTop = 0;
+		raise();
+		// Also when it was lost with the button that had it: Back, on the first step.
+		keepFocus();
+		aim();
 	},
 	{ flush: "post" },
 );
 
 function listen(on: boolean) {
 	const method = on ? "addEventListener" : "removeEventListener";
-	window[method]("resize", place);
+	window[method]("resize", resized);
 	window[method]("scroll", place, { capture: true, passive: true });
+	document[method]("focusin", keepFocus);
 }
 /* `active` turns true only in the browser. */
 watch(active, (on) => {
@@ -342,31 +386,16 @@ onBeforeUnmount(() => {
 	listen(false);
 	unaim();
 });
-
-/*
- * A step change can remove the focused button (Back, on the first step): put focus back in the
- * card. Only when it was lost, never out of something else that `beforeStep` opened.
- */
-watch(
-	index,
-	() => {
-		// The next step's text is read from its start.
-		if (said.value) said.value.scrollTop = 0;
-		const lost = !document.activeElement || document.activeElement === document.body;
-		if (active.value && lost) nextButton.value?.focus({ preventScroll: true });
-	},
-	{ flush: "post" },
-);
 </script>
 
 <template>
 	<Teleport to="body">
 		<template v-if="rendered && card && !opening">
-			<div class="tour__scrim" :class="{ 'is-open': shown, 'tour__scrim--full': !spot?.hole }"></div>
+			<div class="tour__scrim" :class="{ 'is-open': shown, 'is-under': !onTop, 'tour__scrim--full': !spot?.hole }"></div>
 			<div
 				v-if="spot?.hole"
 				class="tour__hole"
-				:class="{ 'is-open': shown }"
+				:class="{ 'is-open': shown, 'is-under': !onTop }"
 				:style="{
 					top: `${spot.hole.top}px`,
 					left: `${spot.hole.left}px`,
@@ -378,7 +407,7 @@ watch(
 			<div
 				ref="panel"
 				class="tour"
-				:class="[spot && `tour--${spot.side}`, { 'is-open': shown }]"
+				:class="[spot && `tour--${spot.side}`, { 'is-open': shown, 'is-under': !onTop }]"
 				:style="spot && { top: `${spot.top}px`, left: `${spot.left}px` }"
 				role="dialog"
 				aria-modal="true"
@@ -386,19 +415,21 @@ watch(
 				:aria-describedby="card.progress ? `${textId} ${progressId}` : textId"
 				tabindex="-1"
 			>
-				<!-- Announced as a whole on a step change: focus stays on a button whose name may not change. -->
 				<div
 					ref="said"
 					class="tour__said"
 					:tabindex="scrollable ? 0 : undefined"
 					:role="scrollable ? 'group' : undefined"
 					:aria-labelledby="scrollable ? titleId : undefined"
-					aria-live="polite"
-					aria-atomic="true"
 				>
-					<h2 :id="titleId" class="tour__t">{{ card.step.title }}</h2>
-					<p :id="textId" class="tour__b">{{ card.step.text }}</p>
-					<span v-if="card.progress" :id="progressId" class="tour__n">{{ card.progress }}</span>
+					<!-- Announced as a whole on a step change: focus stays on a button whose name may not
+					     change. Inside the group, whose name is the title: one element that was both would
+					     be read twice. -->
+					<div aria-live="polite" aria-atomic="true">
+						<h2 :id="titleId" class="tour__t">{{ card.step.title }}</h2>
+						<p :id="textId" class="tour__b">{{ card.step.text }}</p>
+						<span v-if="card.progress" :id="progressId" class="tour__n">{{ card.progress }}</span>
+					</div>
 				</div>
 				<div class="tour__f">
 					<button class="btn btn--tertiary btn--sm tour__skip" type="button" @click="skip">

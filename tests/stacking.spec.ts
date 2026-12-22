@@ -26,4 +26,12 @@ describe("overlay stacking", () => {
 		}
 		expect(z(".toasts")).toBeGreaterThan(z(".tour"));
 	});
+
+	it("puts a tour below a modal the app opens over it, and above the page", () => {
+		for (const dim of [".tour__scrim.is-under,.tour__hole.is-under"]) {
+			for (const modal of [".cscrim", ".dscrim", ".scrim--drawer", ".dlgscrim"]) expect(z(".tour.is-under")).toBeLessThan(z(modal));
+			expect(z(".tour.is-under")).toBeGreaterThan(z(dim));
+			expect(z(dim)).toBeGreaterThan(z(".sidebar"));
+		}
+	});
 });

@@ -5830,7 +5830,8 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 .heatmap__cell:focus-visible{outline:2px solid var(--border-focus);outline-offset:1px}
 
 /* ── 1.16.0 additions: tour ── */
-/* Above dialogs (85), so a step can point into one; below toasts (95). The scrim takes the clicks.
+/* Above dialogs (85), so a step can point into one; below toasts (95). Under a modal that opens over
+   it (from 70), so that one can be used; still above the page. The scrim takes the clicks.
    It dims only while there is no cut-out, and swaps at once, so the page is never dimmed twice or
    left bright between a target and a centred step. */
 .tour__scrim{position:fixed;inset:0;z-index:88;opacity:0;pointer-events:none;transition:opacity var(--dur-state) var(--ease-ui)}
@@ -5850,6 +5851,8 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
      opacity:0;pointer-events:none;transform:translateY(8px) scale(.98);
      transition:opacity var(--dur-state) var(--ease-ui),transform var(--dur-state) var(--ease-ui)}
 .tour.is-open{opacity:1;pointer-events:auto;transform:none}
+.tour__scrim.is-under,.tour__hole.is-under{z-index:66}
+.tour.is-under{z-index:67}
 .tour__said{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px 22px 16px;
      overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:var(--scrollbar) transparent}
 .tour__said:focus-visible{outline-offset:-2px}
