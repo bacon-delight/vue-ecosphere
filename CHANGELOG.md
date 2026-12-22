@@ -7,9 +7,10 @@
 - **`EcoThread` can carry an assistant conversation.** A message takes a `note`, a muted line under
   its text (`bubble__note`), for what a reply was based on. `pending` adds a bubble on the other
   side for a reply still on its way (`bubble--pending`, three dots and "Working…" or your own
-  text), announced politely, with the dots still under reduced motion. `disabled` locks the message
-  box and send, and `noAttach` hides the attach button. A thread that uses none of them renders as
-  before.
+  text), with the dots still under reduced motion. Pass `pending` from the start (`false` until a
+  reply is due): that renders the polite live region (`thread__live`) the text is announced from.
+  `disabled` locks the message box, attach and send, and `noAttach` hides the attach button. A
+  thread that uses none of them renders as before.
 
 ## 1.15.3 — 2026-12-22
 

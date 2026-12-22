@@ -61,6 +61,12 @@ describe("segmented control width", () => {
 });
 
 describe("thread pending bubble", () => {
+	it("takes no room while its live region is empty, without leaving the accessibility tree", () => {
+		expect(rule(".thread__live")).toBe("display:flex;flex-direction:column");
+		// Out of the flex flow, so `.chat` adds no gap for it. `display:none` would silence the region.
+		expect(css).toContain(".thread__live:empty{position:absolute}");
+	});
+
 	it("shows its avatar: the rule outranks the one hiding avatars inside a burst", () => {
 		expect(css).toContain(".bubble:not(.bubble--last) .avatar{visibility:hidden}");
 		expect(css).toContain(".bubble.bubble--pending .avatar{visibility:visible;margin-bottom:0}");

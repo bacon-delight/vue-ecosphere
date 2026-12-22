@@ -44,7 +44,11 @@ const props = withDefaults(
 		stamps?: boolean;
 		/** Composer placeholder; defaults to "Message <first name>". */
 		placeholder?: string;
-		/** A reply on its way: an extra bubble on the other side. A string is its text; `true` says "Working…". */
+		/**
+		 * A reply on its way: an extra bubble on the other side. A string is its text; `true` says "Working…".
+		 * Passing it at all, `false` included, renders the live region the bubble is announced from, so
+		 * pass it from the start: a region that arrives already filled is not reliably announced.
+		 */
 		pending?: boolean | string;
 		/** Lock the composer: nothing can be typed or sent. */
 		disabled?: boolean;
@@ -55,7 +59,8 @@ const props = withDefaults(
 		/** Height of the pane, e.g. "640px". Omit to size to the parent. */
 		height?: string;
 	}>(),
-	{ messages: () => [], statusTone: "neutral", myInitials: "Me", actions: true },
+	// `pending: undefined` keeps Vue from casting an absent boolean to `false`: absent means no live region.
+	{ messages: () => [], statusTone: "neutral", myInitials: "Me", actions: true, pending: undefined },
 );
 
 const emit = defineEmits<{
@@ -206,19 +211,21 @@ function onKey(e: KeyboardEvent) {
 								</article>
 							</template>
 						</slot>
-						<article v-if="pendingText" class="bubble bubble--pending" role="status" aria-live="polite">
-							<span class="avatar avatar--sm" aria-hidden="true">{{ theirInitials }}</span>
-							<div class="bubble__b">
-								<p class="bubble__t">
-									<span v-for="n in 3" :key="n" class="bubble__dot" aria-hidden="true"></span>{{ pendingText }}
-								</p>
+						<div v-if="pending !== undefined" class="thread__live" role="status" aria-live="polite">
+							<div v-if="pendingText" class="bubble bubble--pending">
+								<span class="avatar avatar--sm" aria-hidden="true">{{ theirInitials }}</span>
+								<div class="bubble__b">
+									<p class="bubble__t">
+										<span v-for="n in 3" :key="n" class="bubble__dot" aria-hidden="true"></span>{{ pendingText }}
+									</p>
+								</div>
 							</div>
-						</article>
+						</div>
 					</div>
 				</div>
 				<slot name="composer">
 					<div class="chatbox">
-						<button v-if="!noAttach" class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom: 2px" @click="emit('attach')">
+						<button v-if="!noAttach" class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom: 2px" :disabled="disabled" @click="emit('attach')">
 							<EcoIcon name="attachment-2" />
 						</button>
 						<textarea

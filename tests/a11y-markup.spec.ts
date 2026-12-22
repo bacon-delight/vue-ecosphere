@@ -219,8 +219,9 @@ describe("scroll containers are keyboard reachable while they scroll", () => {
 
 	it("EcoThread: a pending reply is a polite status with text, its dots hidden", () => {
 		const w = mount(EcoThread, { props: { name: "Kiara", pending: true } });
-		const p = w.get(".bubble--pending");
-		expect(p.attributes("role")).toBe("status");
+		const live = w.get('.thread__live[role="status"][aria-live="polite"]');
+		const p = live.get("div.bubble--pending");
+		expect(w.findAll('[role="status"], [aria-live]')).toHaveLength(1);
 		expect(p.text()).toContain("Working…");
 		const dots = p.findAll(".bubble__dot");
 		expect(dots).toHaveLength(3);

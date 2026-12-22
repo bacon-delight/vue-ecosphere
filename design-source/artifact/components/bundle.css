@@ -1312,6 +1312,8 @@ svg.urow__go{width:13px;height:13px}
 .chat--stamps .bubble .bubble__meta{display:flex}
 .chat--stamps .bubble--cont{margin-top:0}
 .bubble__note{margin:0;padding:0 4px;font:var(--text-caption);color:var(--text-muted)}
+.thread__live{display:flex;flex-direction:column}
+.thread__live:empty{position:absolute}
 .bubble.bubble--pending .avatar{visibility:visible;margin-bottom:0}
 .bubble--pending .bubble__t{color:var(--text-secondary)}
 .bubble__dot{display:inline-block;width:var(--sp-6);height:var(--sp-6);margin-right:var(--sp-4);

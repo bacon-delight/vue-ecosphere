@@ -248,20 +248,31 @@ describe("EcoThread", () => {
 
 	it("shows a pending reply on the other side, announced politely", () => {
 		const w = mount(EcoThread, { props: { name: "Ask Campus", messages: [{ text: "Hi", mine: true }], pending: "Reading marks" } });
-		const p = w.find("article.bubble--pending");
-		expect(p.attributes("role")).toBe("status");
-		expect(p.attributes("aria-live")).toBe("polite");
+		const live = w.find('.chat > .thread__live[role="status"][aria-live="polite"]');
+		expect(live.exists()).toBe(true);
+		expect(w.find(".chat").element.lastElementChild).toBe(live.element);
+		const p = live.find("div.bubble--pending");
 		expect(p.classes()).not.toContain("bubble--me");
+		expect(p.attributes("role")).toBeUndefined();
+		expect(p.attributes("aria-live")).toBeUndefined();
 		expect(p.find(".bubble__t").text()).toBe("Reading marks");
 		expect(p.findAll(".bubble__dot")).toHaveLength(3);
-		expect(w.findAll("article").at(-1)!.element).toBe(p.element);
 	});
 
-	it("says Working… for a bare pending, and nothing when it is off", async () => {
-		const w = mount(EcoThread, { props: { name: "Ask Campus", pending: true } });
-		expect(w.find(".bubble--pending .bubble__t").text()).toBe("Working…");
+	it("keeps an empty live region while pending is falsy, and fills that same one", async () => {
+		const w = mount(EcoThread, { props: { name: "Ask Campus", pending: false } });
+		const live = w.get(".thread__live").element;
+		expect(live.children).toHaveLength(0);
+		expect(live.textContent).toBe("");
+		await w.setProps({ pending: true });
+		expect(w.get(".thread__live").element).toBe(live);
+		expect(w.get(".thread__live .bubble__t").text()).toBe("Working…");
 		await w.setProps({ pending: false });
-		expect(w.find(".bubble--pending").exists()).toBe(false);
+		expect(live.children).toHaveLength(0);
+	});
+
+	it("renders no live region when pending is not passed", () => {
+		expect(mount(EcoThread, { props: { name: "Ask Campus" } }).find(".thread__live").exists()).toBe(false);
 	});
 
 	it("scrolls to the pending reply when it appears and when its text changes", async () => {
@@ -281,6 +292,7 @@ describe("EcoThread", () => {
 		const w = mount(EcoThread, { props: { name: "Ask Campus", disabled: true, draft: "hello" } });
 		const box = w.find("textarea");
 		expect(box.attributes("disabled")).toBeDefined();
+		expect(w.find('[aria-label="Attach a file"]').attributes("disabled")).toBeDefined();
 		expect(w.find(".chatbox__send").attributes("disabled")).toBeDefined();
 		await box.trigger("keydown", { key: "Enter" });
 		// test-utils drops events on disabled elements, so reach the handler directly too.
