@@ -37,16 +37,20 @@ function next() {
 	open.value = true;
 }
 
-function finish(ok: boolean) {
-	const req = active.value;
-	if (!req || !open.value) return;
+function dismiss() {
 	open.value = false;
 	busy.value = false;
-	settleConfirm(req, ok);
 	timer = setTimeout(() => {
 		active.value = null;
 		next();
 	}, STATE_MS);
+}
+
+function finish(ok: boolean) {
+	const req = active.value;
+	if (!req || !open.value) return;
+	dismiss();
+	settleConfirm(req, ok);
 }
 
 /* Cancel, ×, Escape and the scrim all arrive here (EcoDialog holds them while `busy`). */
@@ -59,17 +63,28 @@ async function onConfirm() {
 	if (!req || !open.value || busy.value) return;
 	if (!req.onConfirm) return finish(true);
 	busy.value = true;
+	req.running = true;
 	try {
 		await req.onConfirm();
 	} catch {
+		req.running = false;
+		if (withdrawn(req)) return req.resolve(false);
 		// The caller reports the failure; the dialog stays open for a retry or a cancel.
 		if (alive && active.value === req) busy.value = false;
 		return;
 	}
+	if (withdrawn(req)) return req.resolve(true);
 	if (alive && active.value === req) finish(true);
 }
 
-watch([owner, () => confirmQueue.length], next);
+/* Taken back by the page that asked (`confirm.close()`). */
+const withdrawn = (req: ConfirmRequest) => !confirmQueue.includes(req);
+
+/* The head, not the length: one question may be taken back and another asked in the same moment. */
+watch([owner, () => confirmQueue[0]], () => {
+	if (active.value && open.value && withdrawn(active.value)) dismiss();
+	next();
+});
 onMounted(() => {
 	addConfirmHost(id);
 	next();

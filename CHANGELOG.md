@@ -13,6 +13,14 @@
   Not in `react-ecosphere` yet.
 - **`unusableError`** on the three fields, and **`rangeError`** on `EcoDatePicker`, replace the
   sentences below. Not in `react-ecosphere` yet.
+- **`confirm.close()`: a page takes back the questions it asked.** A question from `useConfirm()` stayed
+  on screen when the page behind it had gone or turned to another record, and could be answered
+  there. `const confirm = useConfirm()` now also has `close()`: it withdraws what was asked through
+  that `confirm`, shown or still waiting, and nobody else's. The promise resolves `false` and the
+  focus returns as after Cancel. If `onConfirm` is already running, only the dialog goes and the
+  promise tells how the work ended. Nothing is withdrawn unless you ask for it: use
+  `onBeforeUnmount(confirm.close)`, or a `watch`. `useConfirm()` now returns a function of its own
+  for each call. Not in `react-ecosphere` yet.
 
 ### Changed
 
