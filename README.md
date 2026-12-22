@@ -28,7 +28,7 @@ blue on cool slate, quiet surfaces, and figures that never shift.
 - **Accessible.** WAI-ARIA keyboard patterns for tabs, menus, listboxes, dialogs, trees and grids. Focus is managed and restored, and every decorative icon is hidden from assistive tech.
 - **Typed and Vue-native.** Written in TypeScript with `<script setup>`, `v-model` on every value component, and slots wherever you'd want to take over.
 - **Self-contained.** Google Sans, Fraunces and the RemixIcon set ship inside the package. No CDN links, no runtime dependencies besides Vue.
-- **Vue or React.** The same 101 components ship for React 18.2 and 19 as [`react-ecosphere`](https://github.com/bacon-delight/react-ecosphere), with the same props, markup and stylesheet. And since every component is plain HTML with BEM classes on design tokens, the stylesheet works in any stack.
+- **Vue or React.** [`react-ecosphere`](https://github.com/bacon-delight/react-ecosphere) is the same system for React 18.2 and 19, with the same props, markup and stylesheet. New components reach it after their Vue release. And since every component is plain HTML with BEM classes on design tokens, the stylesheet works in any stack.
 
 | | Package | Repository |
 |---|---|---|

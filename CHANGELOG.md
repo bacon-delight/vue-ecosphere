@@ -6,10 +6,15 @@
 
 - **`EcoTour`: a guided tour that points at the page, one step at a time.** Give it a list of steps;
   each has a title, text and, optionally, a target to spotlight and a narration clip. The card sits
-  beside the target and stays in the viewport, or in the centre when there is no target or it is
-  not on the page. `beforeStep` lets the host change page before a step shows. Narration plays only
-  after the user has pressed a button in the tour, and a switch turns it off. Escape skips. The tour
-  never rewinds `step`: set it back to 0 before playing a tour again.
+  beside the target and stays in the viewport, or in the centre when there is no target or it cannot
+  be seen. A target is scrolled into view when its step shows, in its own scroll area too, and
+  followed when it moves; `placement: "start" | "end"` follows the writing direction. `beforeStep`
+  lets the host change page or open a panel before a step shows. The tour keeps the keyboard over
+  such a panel, and steps below a dialog the app opens during a step. Narration plays only after the
+  user has pressed a button in the tour, and a switch turns it off. Escape skips. The tour never
+  rewinds `step`: set it back to 0 before playing a tour again. Not in `react-ecosphere` yet.
+- **`.tour` is now a class of the global stylesheet** (with its `.tour__*` parts). An app with a
+  `.tour` class of its own should rename it.
 
 ## 1.15.3 — 2026-12-22
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { EcoButton, EcoSearchField, EcoSegmented, EcoTour, type EcoTourStep } from "vue-ecosphere";
+import { EcoButton, EcoNotice, EcoSearchField, EcoSegmented, EcoTour, type EcoTourStep } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
@@ -65,7 +65,8 @@ function startMove() {
 const leftNote = computed(() => (basicLeft.value ? `Last run: ${basicLeft.value}.` : ""));
 const introNote = computed(() => (introLeft.value ? `Last run: ${introLeft.value}.` : ""));
 
-const code = `const open = ref(false);
+const code = `const query = ref("");
+const open = ref(false);
 const step = ref(0);
 const steps: EcoTourStep[] = [
   { title: "Find anyone", text: "Search by name or email. The list narrows as you type.", target: '[data-tour="search"]' },
@@ -76,6 +77,7 @@ function start() {
   step.value = 0; // the tour never rewinds it
   open.value = true;
 }
+function remember() {} // yours: store that this person has seen the tour
 
 <EcoButton @click="start">Take the tour</EcoButton>
 <div data-tour="search"><EcoSearchField v-model="query" label="Search people" /></div>
@@ -88,12 +90,14 @@ const codeReact = `const steps: EcoTourStep[] = [
   { title: "Keep a copy", text: "Export downloads the list you see as a spreadsheet.", target: '[data-tour="export"]' },
   { title: "Add a person", text: "New people get an email with a link to sign in.", target: '[data-tour="add"]' },
 ];
+const [query, setQuery] = useState("");
 const [open, setOpen] = useState(false);
 const [step, setStep] = useState(0);
 function start() {
   setStep(0); // the tour never rewinds it
   setOpen(true);
 }
+function remember() {} // yours: store that this person has seen the tour
 
 <EcoButton onClick={start}>Take the tour</EcoButton>
 <div data-tour="search"><EcoSearchField value={query} onChange={setQuery} label="Search people" /></div>
@@ -110,11 +114,28 @@ const introCode = `const steps: EcoTourStep[] = [
     nextLabel: "Start tour",
     skipLabel: "Not now",
   },
-  { title: "Your inbox", text: "Requests waiting on you are listed here.", target: '[data-tour="inbox"]' },
-  { title: "Your settings", text: "Choose how often you hear about them.", target: '[data-tour="settings"]' },
+  {
+    title: "Your inbox",
+    text: "Requests waiting on you are listed here.",
+    target: '[data-tour="inbox"]',
+    audio: "/tour/inbox.mp3", // yours: someone reading the text above
+  },
+  {
+    title: "Your settings",
+    text: "Choose how often you hear about them.",
+    target: '[data-tour="settings"]',
+    audio: "/tour/settings.mp3",
+  },
 ];
+const open = ref(false);
+const step = ref(0);
+const muted = ref(false); // the sound switch changes it
 
-<EcoTour v-model:open="open" v-model:step="step" :steps="steps" />`;
+<EcoButton @click="step = 0; open = true">Show the welcome</EcoButton>
+<EcoButton data-tour="inbox">Inbox</EcoButton>
+<EcoButton data-tour="settings">Settings</EcoButton>
+
+<EcoTour v-model:open="open" v-model:step="step" v-model:muted="muted" :steps="steps" />`;
 const introCodeReact = `const steps: EcoTourStep[] = [
   {
     title: "Welcome to your workspace",
@@ -123,13 +144,33 @@ const introCodeReact = `const steps: EcoTourStep[] = [
     nextLabel: "Start tour",
     skipLabel: "Not now",
   },
-  { title: "Your inbox", text: "Requests waiting on you are listed here.", target: '[data-tour="inbox"]' },
-  { title: "Your settings", text: "Choose how often you hear about them.", target: '[data-tour="settings"]' },
+  {
+    title: "Your inbox",
+    text: "Requests waiting on you are listed here.",
+    target: '[data-tour="inbox"]',
+    audio: "/tour/inbox.mp3", // yours: someone reading the text above
+  },
+  {
+    title: "Your settings",
+    text: "Choose how often you hear about them.",
+    target: '[data-tour="settings"]',
+    audio: "/tour/settings.mp3",
+  },
 ];
+const [open, setOpen] = useState(false);
+const [step, setStep] = useState(0);
+const [muted, setMuted] = useState(false); // the sound switch changes it
 
-<EcoTour open={open} onOpenChange={setOpen} step={step} onStepChange={setStep} steps={steps} />`;
+<EcoButton onClick={() => { setStep(0); setOpen(true); }}>Show the welcome</EcoButton>
+<EcoButton data-tour="inbox">Inbox</EcoButton>
+<EcoButton data-tour="settings">Settings</EcoButton>
 
-const moveCode = `const router = useRouter();
+<EcoTour open={open} onOpenChange={setOpen} step={step} onStepChange={setStep} muted={muted} onMutedChange={setMuted} steps={steps} />`;
+
+const moveCode = `// In the app's layout, not in a page: the tour, open and step must outlive the route change.
+const open = ref(false);
+const step = ref(0);
+const router = useRouter();
 const pages = ["/people", "/reports"]; // one per step
 
 async function openPage(index: number) {
@@ -138,7 +179,10 @@ async function openPage(index: number) {
 }
 
 <EcoTour v-model:open="open" v-model:step="step" :steps="steps" :before-step="openPage" />`;
-const moveCodeReact = `const navigate = useNavigate(); // or your router's equivalent
+const moveCodeReact = `// In the app's layout, not in a page: the tour, open and step must outlive the route change.
+const [open, setOpen] = useState(false);
+const [step, setStep] = useState(0);
+const navigate = useNavigate(); // or your router's equivalent
 const pages = ["/people", "/reports"]; // one per step
 
 async function openPage(index: number) {
@@ -161,7 +205,7 @@ const rows = [
 	{ name: "muteLabel", type: "string", default: '"Turn narration off"', description: "Accessible name of the sound switch while narration is on." },
 	{ name: "unmuteLabel", type: "string", default: '"Turn narration on"', description: "Accessible name of the sound switch while narration is off." },
 	{ name: "targetTimeout", type: "number", default: "2000", description: "How long, in ms, to keep looking for a step's target." },
-	{ name: "beforeStep", type: "(index: number, step: EcoTourStep) => void | Promise<void>", description: "Runs before a step shows, to open the page or panel its target is on." },
+	{ name: "beforeStep", type: "(index: number, step: EcoTourStep) => void | Promise<unknown>", description: "Runs before a step shows, to open the page or panel its target is on." },
 	{ name: "@finish", type: "() => void", description: "The last step's button was pressed." },
 	{ name: "@skip", type: "(index: number) => void", description: "Left by the skip button or Escape, with the index of the card it was on." },
 ];
@@ -169,8 +213,8 @@ const rows = [
 const stepRows = [
 	{ name: "title", type: "string", description: "The card's heading; labels the dialog." },
 	{ name: "text", type: "string", description: "The card's text. With audio, this is the clip's caption." },
-	{ name: "target", type: "string | HTMLElement | (() => HTMLElement | null) | null", description: "What to spotlight: a CSS selector, an element, or a function that returns one. Leave it out for a centred card." },
-	{ name: "placement", type: '"auto" | "top" | "bottom" | "start" | "end"', default: '"auto"', description: "Side of the target for the card; start is its left and end its right. A side without room gives way to the first of bottom, top, end and start that has it, else the centre. Below 640px the card docks to the top or bottom edge, away from the target." },
+	{ name: "target", type: "string | Element | (() => Element | null | undefined) | null", description: "What to spotlight: a CSS selector (its first visible match), an element, or a function that returns one. Leave it out for a centred card." },
+	{ name: "placement", type: '"auto" | "top" | "bottom" | "start" | "end"', default: '"auto"', description: "Side of the target for the card. auto takes the first of bottom, top, end and start with room, and so does a side you name when it has none; with no room anywhere the card goes to the centre. start and end follow the writing direction: start is the left in English and the right in Arabic. Below 640px the card docks to the top or bottom edge, away from the target." },
 	{ name: "audio", type: "string", description: "URL of a narration clip." },
 	{ name: "intro", type: "boolean", default: "false", description: "An opening card: left out of “Step n of m”." },
 	{ name: "nextLabel", type: "string", description: "This step's own label for the button that moves on." },
@@ -185,6 +229,14 @@ const stepRows = [
 		summary="A guided walk through a page, one step card at a time, for showing someone around the first time."
 		:components="['EcoTour']"
 	>
+		<!-- For every reader: the page's markdown copy carries the React samples too. -->
+		<EcoNotice
+			tone="info"
+			title="EcoTour is not in react-ecosphere yet."
+			text="It ships for Vue first. The React samples and API on this page show how it will look there."
+			style="margin-bottom: var(--gap-section)"
+		/>
+
 		<DemoBlock title="A three-step tour" description="Each step spotlights a control. Next and Back move between them; Escape skips." :code="code" :react="codeReact">
 			<EcoButton variant="secondary" icon="compass-3-line" @click="startBasic">Take the tour</EcoButton>
 			<div data-tour="search" style="flex: 1; min-width: 200px"><EcoSearchField v-model="query" label="Search people" placeholder="Search people" /></div>
@@ -202,7 +254,7 @@ const stepRows = [
 
 		<DemoBlock
 			title="An opening card"
-			description="An intro step welcomes before anything is pointed at: it sits in the centre, is not counted, and names its own buttons."
+			description="A first step with no target sits in the centre. Mark it intro so it is not counted, and give it its own button labels. The code also gives the other steps narration clips, which this preview leaves out."
 			:code="introCode"
 			:react="introCodeReact"
 		>
@@ -221,7 +273,7 @@ const stepRows = [
 
 		<DemoBlock
 			title="Moving between pages"
-			description="beforeStep opens the page a step is about before its card shows. This preview swaps a panel; the code pushes a route."
+			description="beforeStep opens the page a step is about before its card shows. Put EcoTour, with its open and step, somewhere that outlives the route change, such as the app's layout: in a page, it would go with that page. This preview swaps a panel; the code pushes a route."
 			:code="moveCode"
 			:react="moveCodeReact"
 			column
@@ -247,11 +299,21 @@ const stepRows = [
 					<code class="doc-code-inline">beforeStep</code> runs before a step shows. Wait there until the page's content is ready, so that the card opens at its target instead
 					of in the centre first. If it rejects, the step still shows. On the first step nothing appears until it settles.
 				</li>
-				<li>A selector takes its first match on the page. Use a function when there may be a hidden copy.</li>
-				<li>A target that is not found within <code class="doc-code-inline">targetTimeout</code>, or that is removed, leaves the card in the centre. One that moves is followed.</li>
 				<li>
-					A narration clip should repeat its step's text, because the text is also announced to screen readers. Nothing plays until a button in the tour is pressed, so the
-					first card opens in silence, and the sound switch turns narration off.
+					A panel that <code class="doc-code-inline">beforeStep</code> opens lies under the tour, which keeps the keyboard, and it stays open when the tour is left. Close it from
+					<code class="doc-code-inline">beforeStep</code> on the other steps, and on finish and skip.
+				</li>
+				<li>
+					A target is scrolled into view when its step shows and followed when it moves. While it cannot be seen, or when it is not found within
+					<code class="doc-code-inline">targetTimeout</code>, the card is in the centre.
+				</li>
+				<li>
+					A step's text is its clip's caption, for anyone who cannot hear it or has narration off, and it is what a screen reader announces, so the clip should say the same
+					thing. Nothing plays until a button in the tour is pressed, so the first card opens in silence.
+				</li>
+				<li>
+					For fields of your own on a step, declare <code class="doc-code-inline">interface MyStep extends EcoTourStep { page: string }</code> and read them from your own array,
+					as in <code class="doc-code-inline">steps[index].page</code>.
 				</li>
 			</ul>
 		</section>
