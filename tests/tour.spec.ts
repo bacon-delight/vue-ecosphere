@@ -629,7 +629,7 @@ describe("EcoTour", () => {
 	});
 
 	it("writes nothing while the target holds still", async () => {
-		page(); openTour({ steps: TARGETED }); await flush();
+		page(); openTour({ steps: TARGETED }); await flush(); await frames(10);
 		const changes = vi.fn();
 		const seen = new MutationObserver(changes);
 		seen.observe(document.body, { subtree: true, attributes: true, childList: true, characterData: true });
@@ -652,7 +652,7 @@ describe("EcoTour", () => {
 		nav.scrollIntoView = scroll;
 		openTour({ steps: TARGETED }); await flush(); await frames(10);
 		expect(scroll).toHaveBeenCalledTimes(1);
-		expect(scroll).toHaveBeenCalledWith({ block: "center", inline: "nearest" });
+		expect(scroll).toHaveBeenCalledWith({ block: "center", inline: "nearest", behavior: "instant" });
 		expect(q(".tour__hole")!.style.top).toBe("294px");
 	});
 
@@ -707,7 +707,7 @@ describe("EcoTour", () => {
 				put({}); await frames();
 				expect(q(".tour__hole")!.style.left).toBe("194px");
 				expect(q(".tour__hole")!.style.top).toBe("94px");
-				put(away); await frames();
+				put(away); await frames(10);
 				centred();
 			},
 		);
@@ -739,24 +739,61 @@ describe("EcoTour", () => {
 			expect(scroll).toHaveBeenCalledTimes(1); // in view: left alone
 		});
 
-		it("never scrolls between a step showing and a resize, so it cannot fight the user", async () => {
+		it("scrolls the target back each time late content pushes it out", async () => {
 			page();
 			openTour({ steps: TARGETED }); await flush(); await frames(10);
-			const scroll = vi.fn();
-			put({ top: 5000 }, scroll); await frames(20);
-			expect(scroll).not.toHaveBeenCalled();
+			const scroll = vi.fn(() => put({ top: 300 }, scroll));
+			for (const [times, top] of [[1, 907], [2, 907], [3, 750]]) { // out of sight, again, and cut off
+				put({ top }, scroll); await frames(12);
+				expect(scroll).toHaveBeenCalledTimes(times);
+				expect(q(".tour__hole")!.style.top).toBe("294px");
+			}
+			await frames(20);
+			expect(scroll).toHaveBeenCalledTimes(3);
+		});
+
+		it("keeps the card in its place while a target that scrolled out comes to rest", async () => {
+			page();
+			openTour({ steps: TARGETED }); await flush(); await frames(10);
+			const before = q(".tour")!.getAttribute("style");
+			put({ top: 2000 }, vi.fn());
+			window.dispatchEvent(new Event("scroll")); await flush();
+			expect(q(".tour")!.getAttribute("style")).toBe(before);
+			await frames(2);
+			expect(q(".tour")!.getAttribute("style")).toBe(before);
+			await frames(10);
 			centred();
 		});
 
-		it("tries only so often with a target it cannot bring into view", async () => {
+		it("leaves a target that moves within view where it is", async () => {
+			page();
+			openTour({ steps: TARGETED }); await flush(); await frames(10);
+			const scroll = vi.fn();
+			put({ top: 500 }, scroll); await frames(20);
+			expect(scroll).not.toHaveBeenCalled();
+			expect(q(".tour__hole")!.style.top).toBe("494px");
+		});
+
+		it.each([
+			["parked outside the window", { left: -300 }, { left: -400 }],
+			["taller than the window", { top: -100, height: 2000 }, { top: -300, height: 2000 }],
+		])("tries once per rest with a target %s", async (_, at, later) => {
 			page();
 			const scroll = vi.fn();
-			put({ left: -300 }, scroll);
-			openTour({ steps: TARGETED }); await flush(); await frames(10);
-			const tries = scroll.mock.calls.length;
-			expect(tries).toBeLessThan(3);
-			await frames(20);
-			expect(scroll).toHaveBeenCalledTimes(tries);
+			put(at, scroll);
+			openTour({ steps: TARGETED }); await flush(); await frames(30);
+			expect(scroll).toHaveBeenCalledTimes(1);
+			put(later, scroll); await frames(30);
+			expect(scroll).toHaveBeenCalledTimes(2);
+		});
+
+		it("is not set off again by its own scrolling, even where every try moves the target", async () => {
+			page();
+			let top = 5000;
+			const scroll = vi.fn(() => put({ top: (top += 100) }, scroll));
+			put({ top }, scroll);
+			openTour({ steps: TARGETED }); await flush(); await frames(30);
+			expect(scroll).toHaveBeenCalledTimes(1);
 		});
 
 		it("scrolls to a target cut off by its own scroll area, and cuts out only the part that shows", async () => {
@@ -764,7 +801,7 @@ describe("EcoTour", () => {
 			const scroll = vi.fn();
 			put({ top: 480 }, scroll);
 			openTour({ steps: TARGETED }); await flush(); await frames();
-			expect(scroll).toHaveBeenCalledWith({ block: "center", inline: "nearest" });
+			expect(scroll).toHaveBeenCalledWith({ block: "center", inline: "nearest", behavior: "instant" });
 			const hole = q(".tour__hole")!.style;
 			expect([hole.top, hole.height, hole.left, hole.width]).toEqual(["474px", "32px", "194px", "212px"]);
 		});
@@ -774,7 +811,7 @@ describe("EcoTour", () => {
 			const scroll = vi.fn(() => put({ top: 380 }, scroll));
 			put({ top: 380, left: 900 }, scroll);
 			openTour({ steps: TARGETED }); await flush(); await frames(10);
-			expect(scroll.mock.calls).toEqual([[{ block: "nearest", inline: "nearest" }]]);
+			expect(scroll.mock.calls).toEqual([[{ block: "nearest", inline: "nearest", behavior: "instant" }]]);
 			expect(q(".tour__hole")!.style.top).toBe("374px");
 		});
 
@@ -835,7 +872,44 @@ describe("EcoTour", () => {
 				const scroll = vi.fn(() => { covered = false; });
 				put({}, scroll);
 				openTour({ steps: TARGETED }); await flush(); await frames(10);
-				expect(scroll.mock.calls).toEqual([[{ block: "center", inline: "center" }]]);
+				expect(scroll.mock.calls).toEqual([[{ block: "center", inline: "center", behavior: "instant" }]]);
+			});
+
+			it("scrolls to a target that comes to rest under a bar after moving", async () => {
+				page();
+				const bar = document.body.appendChild(document.createElement("header"));
+				const top = () => nav().getBoundingClientRect().top;
+				painted(() => (top() < 60 ? [bar, nav()] : [nav()]));
+				openTour({ steps: TARGETED }); await flush(); await frames(10);
+				const scroll = vi.fn(() => put({ top: 300 }, scroll));
+				put({ top: 10 }, scroll); await frames(15);
+				expect(scroll.mock.calls).toEqual([[{ block: "center", inline: "center", behavior: "instant" }]]);
+				expect(q(".tour__hole")!.style.top).toBe("294px");
+			});
+
+			it("scrolls to a target that a resize puts under a bar, though it did not move", async () => {
+				page();
+				const bar = document.body.appendChild(document.createElement("header"));
+				let narrow = false;
+				painted(() => (narrow ? [bar, nav()] : [nav()]));
+				const scroll = vi.fn();
+				put({}, scroll);
+				openTour({ steps: TARGETED }); await flush(); await frames(10);
+				expect(scroll).not.toHaveBeenCalled();
+				narrow = true;
+				window.dispatchEvent(new Event("resize")); await frames(30);
+				expect(scroll).toHaveBeenCalledTimes(1);
+			});
+
+			it("scrolls on at once when the first scroll leaves the target under something", async () => {
+				page(); scroller();
+				const pinned = document.body.appendChild(document.createElement("div"));
+				painted(() => (nav().getBoundingClientRect().left < 200 ? [pinned, nav()] : [nav()]));
+				const scroll = vi.fn((how: ScrollIntoViewOptions) => put({ top: 380, left: how.inline === "center" ? 250 : 100 }, scroll as never));
+				put({ top: 380, left: -150 }, scroll as never);
+				openTour({ steps: TARGETED }); await flush(); await frames(20);
+				expect(scroll.mock.calls.map(([how]) => how.inline)).toEqual(["nearest", "center"]);
+				expect(q(".tour__hole")!.style.left).toBe("244px");
 			});
 
 			it("does not scroll for the tour itself, or what is inside or around the target", async () => {

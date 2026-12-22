@@ -304,8 +304,8 @@ const stepRows = [
 					<code class="doc-code-inline">beforeStep</code> on the other steps, and on finish and skip.
 				</li>
 				<li>
-					A target is scrolled into view when its step shows and followed when it moves. While it cannot be seen, or when it is not found within
-					<code class="doc-code-inline">targetTimeout</code>, the card is in the centre.
+					A target is scrolled into view when its step shows and followed when it moves. If that takes it out of sight, as when content loads above it, it is scrolled back once
+					it is still. When it cannot be brought into view, or is not found within <code class="doc-code-inline">targetTimeout</code>, the card is in the centre.
 				</li>
 				<li>
 					A step's text is its clip's caption, for anyone who cannot hear it or has narration off, and it is what a screen reader announces, so the clip should say the same

@@ -80,10 +80,12 @@ let frame = 0;
 const REST_FRAMES = 5;
 let still = 0;
 /*
- * True from a step showing, or the window changing size, until its target is at rest. Only then is
- * the target scrolled to: at any other time that would undo the user's own scrolling.
+ * True from a step showing, its target moving or the window changing size, until the target is at
+ * rest. Then a target that is out of sight is scrolled to: the user cannot scroll under the scrim.
  */
 let arriving = false;
+/* Where the last scroll left the target. While it is still there, another would do no better. */
+let tried = "";
 /* Where the card and the cut-out are. Kept after closing, so both fade out where they were. */
 const spot = ref<{ top: number; left: number; side: TourSide; hole: TourRect | null } | null>(null);
 
@@ -271,10 +273,18 @@ function place() {
 	};
 }
 
+/* At once, even on a page that scrolls smoothly: `tried` is read straight after. */
 function scrollToTarget(el: Element) {
-	const { seen, cutDown, cutAcross } = sight(el);
-	if (seen && covered(el, seen)) el.scrollIntoView({ block: "center", inline: "center" });
-	else if (cutDown || cutAcross) el.scrollIntoView({ block: cutDown ? "center" : "nearest", inline: "nearest" });
+	const under = () => {
+		const { seen } = sight(el);
+		return !!seen && covered(el, seen);
+	};
+	const { cutDown, cutAcross } = sight(el);
+	if (!under() && (cutDown || cutAcross)) {
+		el.scrollIntoView({ block: cutDown ? "center" : "nearest", inline: "nearest", behavior: "instant" });
+	}
+	if (under()) el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+	tried = whereabouts(el);
 }
 function whereabouts(el: Element) {
 	if (!hasBox(el)) return "gone";
@@ -300,12 +310,13 @@ function follow(el: Element) {
 		if (now !== last) {
 			last = now;
 			still = 0;
+			arriving = true;
 			place();
 		} else if (arriving && ++still >= REST_FRAMES && !pending.value) {
 			// Come to rest, perhaps out of view, under a bar, or parked where it cannot be scrolled to.
 			arriving = false;
-			scrollToTarget(el);
-			if (!sight(el).seen) place();
+			if (now !== tried) scrollToTarget(el);
+			place();
 		}
 	};
 	frame = requestAnimationFrame(tick);
@@ -326,7 +337,12 @@ function spotlight(el: Element) {
 function resized() {
 	arriving = !!target && !!frame;
 	still = 0;
+	tried = "";
 	place();
+}
+/* With a target the loop does this, in the same frame, and knows whether it is still moving. */
+function scrolled() {
+	if (!frame) place();
 }
 
 function unaim() {
@@ -371,7 +387,7 @@ watch(
 function listen(on: boolean) {
 	const method = on ? "addEventListener" : "removeEventListener";
 	window[method]("resize", resized);
-	window[method]("scroll", place, { capture: true, passive: true });
+	window[method]("scroll", scrolled, { capture: true, passive: true });
 	document[method]("focusin", keepFocus);
 }
 /* `active` turns true only in the browser. */
