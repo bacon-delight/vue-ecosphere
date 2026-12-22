@@ -93,8 +93,22 @@ describe("EcoTour", () => {
 		openTour({ step: 1 }); await flush();
 		expect(document.activeElement).toBe(q(".tour__next"));
 		expect(q(".tour")!.getAttribute("aria-labelledby")).toBe(q(".tour__t")!.id);
+		expect(q(".tour")!.getAttribute("aria-describedby")).toBe(`${q(".tour__b")!.id} ${q(".tour__n")!.id}`);
+		const said = q(".tour__said")!;
+		expect(said.getAttribute("aria-live")).toBe("polite");
+		expect(said.getAttribute("aria-atomic")).toBe("true");
+		expect([...said.children].map((el) => el.textContent)).toEqual([
+			"Navigation",
+			"Everything you can use is listed here.",
+			"Step 1 of 2",
+		]);
+		expect(q(".tour__b")!.hasAttribute("aria-live")).toBe(false);
+	});
+
+	it("describes the dialog by its text alone when there is no progress", async () => {
+		openTour(); await flush();
 		expect(q(".tour")!.getAttribute("aria-describedby")).toBe(q(".tour__b")!.id);
-		expect(q(".tour__b")!.getAttribute("aria-live")).toBe("polite");
+		expect(q(".tour__said")!.contains(q(".tour__b"))).toBe(true);
 	});
 
 	it("renders nothing for an empty or out-of-range tour", async () => {

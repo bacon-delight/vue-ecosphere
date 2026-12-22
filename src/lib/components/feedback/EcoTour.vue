@@ -52,6 +52,7 @@ const panel = ref<HTMLElement | null>(null);
 const nextButton = ref<HTMLButtonElement | null>(null);
 const titleId = useEcoId("tour-t");
 const textId = useEcoId("tour-b");
+const progressId = useEcoId("tour-n");
 
 /* The index of the step on the card, kept apart from the `step` model: what is shown may lag it. */
 const index = ref(step.value);
@@ -130,13 +131,16 @@ watch(
 				role="dialog"
 				aria-modal="true"
 				:aria-labelledby="titleId"
-				:aria-describedby="textId"
+				:aria-describedby="card.progress ? `${textId} ${progressId}` : textId"
 				tabindex="-1"
 			>
-				<h2 :id="titleId" class="tour__t">{{ card.step.title }}</h2>
-				<p :id="textId" class="tour__b" aria-live="polite">{{ card.step.text }}</p>
+				<!-- Announced as a whole on a step change: focus stays on a button whose name may not change. -->
+				<div class="tour__said" aria-live="polite" aria-atomic="true">
+					<h2 :id="titleId" class="tour__t">{{ card.step.title }}</h2>
+					<p :id="textId" class="tour__b">{{ card.step.text }}</p>
+					<span v-if="card.progress" :id="progressId" class="tour__n">{{ card.progress }}</span>
+				</div>
 				<div class="tour__f">
-					<span v-if="card.progress" class="tour__n">{{ card.progress }}</span>
 					<button class="btn btn--tertiary btn--sm tour__skip" type="button" @click="skip">
 						{{ card.step.skipLabel ?? skipLabel }}
 					</button>
