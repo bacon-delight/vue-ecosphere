@@ -5836,9 +5836,11 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 .tour__scrim{position:fixed;inset:0;z-index:88;opacity:0;pointer-events:none;transition:opacity var(--dur-state) var(--ease-ui)}
 .tour__scrim--full{background:var(--scrim)}
 .tour__scrim.is-open{opacity:1;pointer-events:auto}
-/* The shadow is the dimming. Its geometry is set every frame while a target moves, so that transition stays short. */
-.tour__hole{position:fixed;z-index:88;pointer-events:none;border-radius:var(--r-sm);box-shadow:0 0 0 100vmax var(--scrim);
-     opacity:0;transition:opacity var(--dur-state) var(--ease-ui),top var(--dur-hover) var(--ease-ui),left var(--dur-hover) var(--ease-ui),width var(--dur-hover) var(--ease-ui),height var(--dur-hover) var(--ease-ui)}
+/* The wide shadow is the dimming, the thin one the cut-out's edge; forced colours drop both and
+   paint the transparent outline. Its place and
+   size are not eased: they are set every frame while a target moves, and easing would trail it. */
+.tour__hole{position:fixed;z-index:88;pointer-events:none;border-radius:var(--r-sm);box-shadow:0 0 0 1px var(--border-strong),0 0 0 100vmax var(--scrim);outline:2px solid transparent;
+     opacity:0;transition:opacity var(--dur-state) var(--ease-ui)}
 .tour__hole.is-open{opacity:1}
 /* The component places the card with inline top and left, centred or not, and measures it: the width
    is explicit, and nothing here moves it but the settle on opening. */
@@ -5851,7 +5853,7 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 .tour__said{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px 22px 16px;
      overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:var(--scrollbar) transparent}
 .tour__said:focus-visible{outline-offset:-2px}
-.tour__t{margin:0;font-family:var(--font-display);font-weight:400;font-size:20px;line-height:1.25;
+.tour__t{margin:0;font-family:var(--font-display);font-weight:500;font-size:20px;line-height:1.25;
      letter-spacing:-.008em;color:var(--text-primary);text-wrap:pretty}
 .tour__b{margin:8px 0 0;font:400 14px/1.6 var(--font-ui);color:var(--text-secondary);text-wrap:pretty}
 .tour__n{display:block;margin-top:12px;font:400 12px/1.45 var(--font-ui);color:var(--text-muted);
@@ -5859,10 +5861,10 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 /* Skip and the sound switch at the start, Back and Next at the end; wrapped rows stay at the end.
    Skip's own padding lines its words up with the text above. */
 .tour__f{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;
-     padding:12px 16px 12px 8px;border-top:1px solid var(--border)}
-.tour__skip{margin-right:auto}
-.tour__skip:has(+ .tour__snd){margin-right:0}
-.tour__snd{margin-right:auto}
+     padding-block:12px;padding-inline:8px 16px;border-top:1px solid var(--border)}
+.tour__skip{margin-inline-end:auto}
+.tour__skip:has(+ .tour__snd){margin-inline-end:0}
+.tour__snd{margin-inline-end:auto}
 @media (max-width:639px){
 .tour{width:calc(100vw - 24px)}
 }

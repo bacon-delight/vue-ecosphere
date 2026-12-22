@@ -9,6 +9,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useEcoId } from "../../composables/useEcoId";
+import { useScrollable } from "../../composables/useScrollable";
 import { useModalOverlay } from "./overlay";
 import { holeRect, placeTour, type TourRect, type TourSide } from "./tourPosition";
 import type { EcoTourStep } from "./types";
@@ -53,6 +54,7 @@ const emit = defineEmits<{ finish: []; skip: [index: number] }>();
 
 const panel = ref<HTMLElement | null>(null);
 const nextButton = ref<HTMLButtonElement | null>(null);
+const said = ref<HTMLElement | null>(null);
 const titleId = useEcoId("tour-t");
 const textId = useEcoId("tour-b");
 const progressId = useEcoId("tour-n");
@@ -167,6 +169,13 @@ const card = computed<{ step: EcoTourStep; first: boolean; last: boolean; narrat
 	},
 );
 
+/* Long text scrolls under the footer, so then it takes a place in the tab order. */
+const scrollable = useScrollable(said, () => card.value);
+/* Before the DOM drops it from the tab order: focus on it would be lost. */
+watch(scrollable, (on) => {
+	if (!on && active.value && document.activeElement === said.value) nextButton.value?.focus({ preventScroll: true });
+});
+
 /*
  * A second click can land before the host's `open` comes back false, and must not report twice.
  * Released after the update, so a host that keeps the tour open does not leave dead buttons.
@@ -206,7 +215,7 @@ function toggleSound() {
 
 const { rendered, shown } = useModalOverlay(active, panel, {
 	onEscape: skip,
-	skipInitial: ".tour__skip, .tour__back, .tour__snd",
+	skipInitial: ".tour__said, .tour__skip, .tour__back, .tour__snd",
 });
 
 function find(wanted: EcoTourStep["target"]): HTMLElement | null {
@@ -341,6 +350,8 @@ onBeforeUnmount(() => {
 watch(
 	index,
 	() => {
+		// The next step's text is read from its start.
+		if (said.value) said.value.scrollTop = 0;
 		const lost = !document.activeElement || document.activeElement === document.body;
 		if (active.value && lost) nextButton.value?.focus({ preventScroll: true });
 	},
@@ -376,7 +387,15 @@ watch(
 				tabindex="-1"
 			>
 				<!-- Announced as a whole on a step change: focus stays on a button whose name may not change. -->
-				<div class="tour__said" aria-live="polite" aria-atomic="true">
+				<div
+					ref="said"
+					class="tour__said"
+					:tabindex="scrollable ? 0 : undefined"
+					:role="scrollable ? 'group' : undefined"
+					:aria-labelledby="scrollable ? titleId : undefined"
+					aria-live="polite"
+					aria-atomic="true"
+				>
 					<h2 :id="titleId" class="tour__t">{{ card.step.title }}</h2>
 					<p :id="textId" class="tour__b">{{ card.step.text }}</p>
 					<span v-if="card.progress" :id="progressId" class="tour__n">{{ card.progress }}</span>

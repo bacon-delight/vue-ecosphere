@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
@@ -510,6 +511,97 @@ describe("EcoTour", () => {
 		});
 		await w.setProps({ open: true, step: 2 }); await flush();
 		expect(before[0]).toBe("");
+	});
+
+	describe("long text", () => {
+		const LONG: EcoTourStep[] = [
+			{ title: "Short", text: "Fits." },
+			{ title: "Long", text: "A very long explanation." },
+			{ title: "After", text: "Fits too." },
+		];
+		/* jsdom lays nothing out: only a card with the long text holds more than it shows. */
+		beforeEach(() => {
+			vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (this: Element) {
+				return this.textContent!.includes("very long") ? 600 : 0;
+			});
+		});
+		const said = () => q(".tour__said")!;
+		const tab = (shiftKey = false) =>
+			document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true }));
+
+		it("puts text that overflows in the tab order, named by the title, and leaves focus on Next", async () => {
+			openTour({ steps: LONG, step: 1 }); await flush();
+			expect(said().getAttribute("tabindex")).toBe("0");
+			expect(said().getAttribute("role")).toBe("group");
+			expect(said().getAttribute("aria-labelledby")).toBe(q(".tour__t")!.id);
+			expect(document.activeElement).toBe(q(".tour__next"));
+		});
+
+		it("leaves text that fits out of the tab order", async () => {
+			openTour({ steps: LONG }); await flush();
+			for (const name of ["tabindex", "role", "aria-labelledby"]) expect(said().hasAttribute(name)).toBe(false);
+		});
+
+		it("measures again for each step, keeping the one live region", async () => {
+			const w = openTour({ steps: LONG }); await flush();
+			const region = said();
+			await w.setProps({ step: 1 }); await flush();
+			expect(said()).toBe(region);
+			expect(region.getAttribute("tabindex")).toBe("0");
+			expect(region.getAttribute("aria-live")).toBe("polite");
+			expect(region.getAttribute("aria-atomic")).toBe("true");
+			await w.setProps({ step: 2 }); await flush();
+			expect(region.hasAttribute("tabindex")).toBe(false);
+		});
+
+		it("is part of the focus trap", async () => {
+			openTour({ steps: LONG, step: 1 }); await flush();
+			tab(); // from Next, the last: round to the first
+			expect(document.activeElement).toBe(said());
+			tab(true);
+			expect(document.activeElement).toBe(q(".tour__next"));
+		});
+
+		it("hands focus to Next when the focused text stops overflowing", async () => {
+			const w = openTour({ steps: LONG, step: 1 }); await flush();
+			said().focus();
+			await w.setProps({ step: 2 }); await flush();
+			expect(document.activeElement).toBe(q(".tour__next"));
+		});
+
+		it("starts each step's text at the top", async () => {
+			const w = openTour({ steps: LONG, step: 1 }); await flush();
+			said().scrollTop = 80;
+			await w.setProps({ step: 2 }); await flush();
+			expect(said().scrollTop).toBe(0);
+		});
+	});
+
+	describe("styles", () => {
+		const css = readFileSync("src/lib/styles/ecosphere.css", "utf8");
+		const tour = css.slice(css.indexOf("/* ── 1.16.0 additions: tour"));
+
+		it("lays the footer out with logical properties, so it mirrors right to left", () => {
+			expect(tour).not.toMatch(/(margin|padding)-(left|right)\s*:/);
+			expect(tour).toContain("padding-block:12px;padding-inline:8px 16px");
+			expect(tour).toContain(".tour__skip{margin-inline-end:auto}");
+			expect(tour).toContain(".tour__snd{margin-inline-end:auto}");
+		});
+
+		it("outlines the cut-out for forced colours and rings it before the dimming shadow", () => {
+			const hole = tour.match(/\.tour__hole\{[^}]*\}/)![0];
+			expect(hole).toContain("outline:2px solid transparent");
+			expect(hole).toMatch(/box-shadow:0 0 0 [12]px var\(--[\w-]+\),0 0 0 100vmax var\(--scrim\)/);
+		});
+
+		it("moves the cut-out with its target: no easing on its place or size", () => {
+			const hole = tour.match(/\.tour__hole\{[^}]*\}/)![0];
+			expect(hole).toContain("transition:opacity var(--dur-state) var(--ease-ui)}");
+		});
+
+		it("weighs the title like a dialog's", () => {
+			expect(tour.match(/\.tour__t\{[^}]*\}/)![0]).toContain("font-weight:500");
+		});
 	});
 
 	describe("narration", () => {
