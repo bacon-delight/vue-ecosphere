@@ -47,6 +47,10 @@
   new one. A press outside the field now commits the text first, before the click arrives. The focus
   and the on-screen keyboard stay where they are, a scroll commits nothing, and browsers that move
   the focus on a press behave as before. Not in `react-ecosphere` yet.
+- **The text in a select is whole.** The lower part of g, y and p and the accent on É or Å were cut
+  off in `EcoSelect`, in both sizes, and so were Hindi signs above and below the line. The same is
+  put right in the name and eyebrow of `EcoMasthead` and the column labels of `EcoHeatmap`. No box
+  and no text moves, and long text still ends in "…".
 
 ## 1.17.0 — 2026-12-22
 
