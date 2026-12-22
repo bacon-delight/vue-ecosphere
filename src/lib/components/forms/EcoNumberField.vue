@@ -108,7 +108,7 @@ function parse(s: string): number | null {
 	return NUMBER.test(t) ? Number(t.replace(/,/g, "")) : null;
 }
 const notNumber = computed(() => text.value.trim() !== "" && parse(text.value) == null);
-useUnusable(unusable, notNumber);
+useUnusable(unusable, notNumber, text);
 /* Marked at once when it can never be a number, otherwise once the person leaves the field. */
 const unparsable = computed(() => notNumber.value && !(focused.value && ON_ITS_WAY.test(text.value.trim())));
 /* Out of range, judged once the person leaves the field ("1" on the way to "12" may sit below min),

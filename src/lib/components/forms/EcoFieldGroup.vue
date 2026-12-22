@@ -7,7 +7,7 @@
  * element. Groups nest: a field counts for every group around it, so a form cannot miss one because
  * a part of it has a group of its own.
  */
-import { computed, provide, shallowReactive } from "vue";
+import { computed, provide, ref, shallowReactive } from "vue";
 import { FIELD_GROUP } from "./fieldGroup";
 import { useUnusable } from "./useUnusable";
 
@@ -18,8 +18,10 @@ defineOptions({ name: "EcoFieldGroup" });
 const unusable = defineModel<boolean>("unusable", { default: false });
 
 const bad = shallowReactive(new Set<symbol>());
+const changes = ref(0);
 provide(FIELD_GROUP, {
 	set(id, on) {
+		changes.value++;
 		if (on) bad.add(id);
 		else bad.delete(id);
 	},
@@ -28,6 +30,7 @@ provide(FIELD_GROUP, {
 useUnusable(
 	unusable,
 	computed(() => bad.size > 0),
+	changes,
 );
 </script>
 

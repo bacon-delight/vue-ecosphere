@@ -154,6 +154,43 @@ describe("confirm.close()", () => {
 		expect(q.answer).toBe(false);
 	});
 
+	describe("the host goes while the work runs, and another takes over", () => {
+		async function takeOver() {
+			const first = ref(true);
+			show(() => [first.value && h(EcoConfirmHost, { key: 1 }), h(EcoConfirmHost, { key: 2 })]);
+			const confirm = useConfirm();
+			let done!: () => void;
+			let fail!: (e: Error) => void;
+			const q = ask(confirm, "Delete?", () => new Promise<void>((a, b) => ((done = a), (fail = b))));
+			await press("Yes");
+			await wait();
+			first.value = false;
+			await sees("Delete?");
+			await wait(NEXT);
+			return { confirm, q, done, fail };
+		}
+
+		it("work that succeeds is the answer, and is not asked about again", async () => {
+			const { q, done } = await takeOver();
+			done();
+			await wait();
+			expect(q.answer).toBe(true);
+			expect(title()).toBeUndefined();
+		});
+
+		it("work that fails leaves the question, and close() still answers no", async () => {
+			const { confirm, q, fail } = await takeOver();
+			fail(new Error("503"));
+			await wait();
+			expect(title()).toBe("Delete?");
+			expect(q.answer).toBeUndefined();
+			confirm.close();
+			await wait();
+			expect(q.answer).toBe(false);
+			expect(title()).toBeUndefined();
+		});
+	});
+
 	it("does nothing when there is nothing to take back, or it is called again", async () => {
 		show(() => h(EcoConfirmHost));
 		const confirm = useConfirm();

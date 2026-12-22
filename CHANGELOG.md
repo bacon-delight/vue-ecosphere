@@ -7,47 +7,46 @@
 - **`EcoFieldGroup`: one flag for all the text a form cannot use.** A form had to bind
   `v-model:unusable` on every date, time and number field, and one that was forgotten saved its
   refused text as empty. Put the form's fields in `<EcoFieldGroup v-model:unusable="bad">` and block
-  saving on `bad`. It counts every `EcoDatePicker`, `EcoTimePicker` and `EcoNumberField` below it,
-  however deep, also in dialogs and drawers, until the text is corrected or the field is reset,
-  disabled or removed. It adds no element. Groups nest, and a field counts for every group around it.
-  Not in `react-ecosphere` yet.
+  saving on `bad`, in Save's handler too. It counts every `EcoDatePicker`, `EcoTimePicker` and
+  `EcoNumberField` below it, however deep, also in dialogs and drawers, until the text is corrected
+  or the field is reset, disabled or removed. It adds no element. Groups nest, and a field counts
+  for every group around it. Not in `react-ecosphere` yet.
 - **`unusableError`** on the three fields, and **`rangeError`** on `EcoDatePicker`, replace the
   sentences below. Not in `react-ecosphere` yet.
-- **`confirm.close()`: a page takes back the questions it asked.** A question from `useConfirm()` stayed
-  on screen when the page behind it had gone or turned to another record, and could be answered
-  there. `const confirm = useConfirm()` now also has `close()`: it withdraws what was asked through
-  that `confirm`, shown or still waiting, and nobody else's. The promise resolves `false` and the
-  focus returns as after Cancel. If `onConfirm` is already running, only the dialog goes and the
-  promise tells how the work ended. Nothing is withdrawn unless you ask for it: use
+- **`confirm.close()`: a page takes back the questions it asked.** A question from `useConfirm()`
+  stayed on screen when the page behind it had gone or turned to another record, and could be
+  answered there. `const confirm = useConfirm()` now also has `close()`: it withdraws what was asked
+  through that `confirm`, shown or still waiting, and nobody else's. The promise resolves `false`
+  and the focus returns as after Cancel. If `onConfirm` is already running, only the dialog goes and
+  the promise tells how the work ended. Nothing is withdrawn unless you ask for it: use
   `onBeforeUnmount(confirm.close)`, or a `watch`. `useConfirm()` now returns a function of its own
   for each call. Not in `react-ecosphere` yet.
 
 ### Changed
 
-- **A field with text it cannot use says so in words.** It had a red edge only, unless the page passed
-  an `error`. In place of the hint it now shows "Enter a number, as in 12." (with a fractional `step`
-  "Enter a number, with a point for decimals: 4.5."),
-  "Enter a date as in 31/12/2026.", "Enter a time as in 09:30 AM.", or the range that a date is
-  outside of. It appears together with the red edge, so not while "-" or "1,2" can still become a
-  number. An `error` from the page wins. A field without a hint grows by that line. After a press
-  elsewhere, the line, and the range error of `EcoNumberField`, waits until the press is over, so the
-  button pressed does not move away. Not in `react-ecosphere` yet.
-
-- **A date or time that is put right is usable at once.** The red edge and `unusable` stayed until the
-  field was left, so a Save that was off because of them did not take the first press. They now go
-  as soon as the text can be used or the box is empty. The value itself still follows when the field
-  is left, or by the press on Save. A page that clears the flag while the text is still there now
-  hears `true` again. Not in `react-ecosphere` yet.
+- **A field with text it cannot use says so in words.** It had a red edge only, unless the page
+  passed an `error`. In place of the hint it now shows "Enter a number, as in 12." (with a
+  fractional `step` "Enter a number, with a point for decimals: 4.5."), "Enter a date as in
+  31/12/2026.", "Enter a time as in 09:30 AM.", or the range that a date is outside of. It appears
+  together with the red edge, so not while "-" or "1,2" can still become a number. An `error` from
+  the page wins. A field without a hint grows by that line. After a press elsewhere, the line, and
+  the range error of `EcoNumberField`, waits until the press is over, so the button pressed does not
+  move away. Not in `react-ecosphere` yet.
+- **A date or time that is put right is usable at once.** The red edge and `unusable` stayed until
+  the field was left, so a Save that was off because of them did not take the first press. They now
+  go as soon as the text can be used or the box is empty. The value itself still follows when the
+  field is left, or by the press on Save. A page that clears the flag while the text is still there
+  now hears `true` once more. Not in `react-ecosphere` yet.
 
 ### Fixed
 
-- **A date, time or number typed just before a tap on Save is the one that is saved.** Safari on iPhone
-  and iPad may keep the focus in the field when a button is tapped. `EcoDatePicker`, `EcoTimePicker`
-  and the `clamp` of `EcoNumberField` waited for the field to lose the focus, so Save still found the
-  old value, or missed that the text cannot be used, while the field showed the new one. A press
-  outside the field now commits the text first, before the click arrives. The focus and the on-screen
-  keyboard stay where they are, a scroll commits nothing, and browsers that move the focus on a press
-  behave as before. Not in `react-ecosphere` yet.
+- **A date, time or number typed just before a tap on Save is the one that is saved.** Safari on
+  iPhone and iPad may keep the focus in the field when a button is tapped. `EcoDatePicker`,
+  `EcoTimePicker` and the `clamp` of `EcoNumberField` waited for the field to lose the focus, so
+  Save still found the old value, or missed that the text cannot be used, while the field showed the
+  new one. A press outside the field now commits the text first, before the click arrives. The focus
+  and the on-screen keyboard stay where they are, a scroll commits nothing, and browsers that move
+  the focus on a press behave as before. Not in `react-ecosphere` yet.
 
 ## 1.17.0 — 2026-12-22
 

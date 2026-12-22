@@ -1,8 +1,10 @@
 import { computed, onBeforeUnmount, ref, type Ref } from "vue";
 
 const EVENTS = ["pointerdown", "pointercancel", "mousedown", "click"] as const;
-/* The end of a press is not always heard: one released over an iframe, a right press, a drag. */
-const LONGEST_PRESS = 1000;
+/* The end of a press may never be heard: of a right press, or one that goes off the window or into an
+ * iframe. Any other is waited for, however long it is held, within reason. */
+const UNHEARD = 1000;
+const LAST_RESORT = 5000;
 
 /**
  * Internal: commit typed text when something outside the field is pressed, before the click arrives.
@@ -31,21 +33,30 @@ export function useCommitOnPress(commit: () => void, own?: Ref<HTMLElement | nul
 		else if (e.type === "mousedown" || pressed) {
 			pressed = false;
 			if (e.composedPath().includes(own?.value ?? input)) return;
-			if (e.type === "mousedown") hold();
+			if (e.type === "mousedown") hold(e as MouseEvent);
 			commit();
 		}
 	}
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	function release(after: number) {
 		clearTimeout(timer);
-		timer = setTimeout(() => (down.value = false), after);
+		timer = setTimeout(() => {
+			down.value = false;
+			window.removeEventListener("mouseup", onUp, true);
+			window.removeEventListener("mouseout", onOut, true);
+		}, after);
 	}
 	// The click follows the `mouseup` at once.
-	const onEnd = () => release(0);
-	function hold() {
+	const onUp = () => release(0);
+	function onOut(e: MouseEvent) {
+		const to = e.relatedTarget as Element | null;
+		if (!to || to.tagName === "IFRAME") release(UNHEARD);
+	}
+	function hold(e: MouseEvent) {
 		down.value = true;
-		release(LONGEST_PRESS);
-		window.addEventListener("mouseup", onEnd, { capture: true, once: true });
+		release(e.button ? UNHEARD : LAST_RESORT);
+		window.addEventListener("mouseup", onUp, true);
+		window.addEventListener("mouseout", onOut, true);
 	}
 	const steady = <T>(source: () => T) => computed<T>((old) => (down.value ? (old as T) : source()));
 	function start(e: FocusEvent) {

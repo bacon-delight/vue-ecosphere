@@ -73,8 +73,11 @@ async function onConfirm() {
 		if (alive && active.value === req) busy.value = false;
 		return;
 	}
+	req.running = false;
 	if (withdrawn(req)) return req.resolve(true);
 	if (alive && active.value === req) finish(true);
+	// This host has gone, and another one asks the question again: the work is done.
+	else settleConfirm(req, true);
 }
 
 /* Taken back by the page that asked (`confirm.close()`). */

@@ -99,7 +99,7 @@ const sections = computed(() => {
 
 const text = ref(format(model.value));
 const typedBad = ref(false);
-useUnusable(unusable, typedBad);
+useUnusable(unusable, typedBad, text);
 function showModel() {
 	text.value = format(model.value);
 	typedBad.value = false;

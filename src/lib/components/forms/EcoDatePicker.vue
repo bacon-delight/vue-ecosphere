@@ -92,7 +92,7 @@ const text = ref(display(model.value));
 const typedBad = ref(false);
 /* Why it is bad: a date, but outside `min`/`max`. */
 const typedOut = ref(false);
-useUnusable(unusable, typedBad);
+useUnusable(unusable, typedBad, text);
 function showModel() {
 	text.value = display(model.value);
 	typedBad.value = false;

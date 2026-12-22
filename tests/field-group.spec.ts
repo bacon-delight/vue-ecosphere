@@ -145,16 +145,75 @@ describe("the sentence comes and goes only once a press is over, so nothing move
 		expect(line()).toBeUndefined();
 	});
 
-	it("a press whose end is never heard (released over an iframe, a right press) is over after a second", async () => {
-		show(() => [h(EcoNumberField, { id: "f" }), h("button", { id: "save" })]);
-		await put("f", "4,");
-		send(document.getElementById("save")!, "mousedown");
-		box("f").blur();
-		await settled();
-		expect(line()).toBeUndefined();
-		await new Promise((done) => setTimeout(done, 1050));
-		expect(line()).toBeTruthy();
+	/** Unusable text, then a press that is not released; `at` moves the clock. */
+	async function held(button: number, body: (at: (ms: number) => Promise<void>, save: HTMLElement) => Promise<void>) {
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+		try {
+			show(() => [h(EcoNumberField, { id: "f" }), h("button", { id: "save" }), h("iframe")]);
+			const save = document.getElementById("save")!;
+			await put("f", "4,");
+			save.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true, button }));
+			box("f").blur();
+			await body(async (ms) => (vi.advanceTimersByTime(ms), await nextTick()), save);
+		} finally {
+			vi.useRealTimers();
+		}
+	}
+
+	it("a press that is held waits for its end", () =>
+		held(0, async (at, save) => {
+			await at(4500);
+			expect(line()).toBeUndefined();
+			send(save, "mouseup");
+			await at(1);
+			expect(line()).toBeTruthy();
+		}));
+
+	it("leaves no listener behind", async () => {
+		const live = new Map<string, number>();
+		const count = (by: number) => (type: string) => void live.set(type, (live.get(type) ?? 0) + by);
+		const add = window.addEventListener.bind(window);
+		const remove = window.removeEventListener.bind(window);
+		vi.spyOn(window, "addEventListener").mockImplementation((...args: Parameters<typeof add>) => (count(1)(args[0]), add(...args)));
+		vi.spyOn(window, "removeEventListener").mockImplementation((...args: Parameters<typeof remove>) => (count(-1)(args[0]), remove(...args)));
+		await held(0, async (at, save) => {
+			expect([live.get("mouseup"), live.get("mouseout")]).toEqual([1, 1]);
+			send(save, "mouseup");
+			await at(1);
+		});
+		vi.restoreAllMocks();
+		expect([live.get("mouseup"), live.get("mouseout")]).toEqual([0, 0]);
 	});
+
+	it("but no longer than five seconds", () =>
+		held(0, async (at) => {
+			await at(4999);
+			expect(line()).toBeUndefined();
+			await at(1);
+			expect(line()).toBeTruthy();
+		}));
+
+	it("a right press, whose end may never be heard, is over after a second", () =>
+		held(2, async (at) => {
+			await at(999);
+			expect(line()).toBeUndefined();
+			await at(1);
+			expect(line()).toBeTruthy();
+		}));
+
+	it.each(["the window", "an iframe"])("so is one that goes off into %s, but not one that only leaves the button", (where) =>
+		held(0, async (at, save) => {
+			const out = (to: Element | null) => save.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: to }));
+			out(document.body);
+			await at(2000);
+			expect(line()).toBeUndefined();
+			out(where === "an iframe" ? document.querySelector("iframe") : null);
+			await at(999);
+			expect(line()).toBeUndefined();
+			await at(1);
+			expect(line()).toBeTruthy();
+		}),
+	);
 
 	it("the time of one press does not end the next", async () => {
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -168,9 +227,10 @@ describe("the sentence comes and goes only once a press is over, so nothing move
 			await at(900);
 			await put("f", "4,");
 			send(save, "mousedown");
-			await at(200);
+			await at(4200);
 			expect(line()).toBeUndefined();
-			await at(800);
+			send(save, "mouseup");
+			await at(1);
 			expect(line()).toBeTruthy();
 		} finally {
 			vi.useRealTimers();
@@ -370,6 +430,30 @@ describe("EcoFieldGroup", () => {
 		expect([bad.value, own.value]).toEqual([true, true]);
 		await type("f", "4");
 		expect([bad.value, own.value]).toEqual([false, false]);
+	});
+
+	it("a page that answers every true with false hears it once more per wrong text, and does not loop", async () => {
+		for (const grouped of [true, false]) {
+			const flag = ref(false);
+			let heard = 0;
+			const on = { "onUpdate:unusable": (v: boolean) => {
+				flag.value = v;
+				if (v && ++heard < 50) void Promise.resolve().then(nextTick).then(() => (flag.value = false));
+			} };
+			const id = grouped ? "g" : "f";
+			show(() => grouped
+				? h(EcoFieldGroup, { unusable: flag.value, ...on }, () => h(EcoFieldGroup, null, () => h(EcoNumberField, { id })))
+				: h(EcoNumberField, { id, unusable: flag.value, ...on }));
+			await type(id, "4o");
+			await settled();
+			expect(heard, id).toBe(2);
+			await type(id, "4oo");
+			flag.value = true; // another wrong text: the page clears its flag again
+			await settled();
+			flag.value = false;
+			await settled();
+			expect(heard, id).toBe(3);
+		}
 	});
 
 	it("two fields on one flag, which they should not share, neither hang nor hide the one that is wrong", async () => {
