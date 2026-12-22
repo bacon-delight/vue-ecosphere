@@ -10,6 +10,8 @@
  * 0 to 50."), so a typo is never silently turned into a different, valid-looking figure. The model
  * still holds the typed figure; check the range before saving. Set `clamp` to pull a typed figure
  * back to the nearest bound on blur instead. Say the range in the hint so the limit is known up front.
+ * A comma is read only as a thousands sign in its place ("1,250", "12,34,567"). Any other comma
+ * ("4,5") cannot be used: whether it means 4.5 or 45 is not for the field to guess.
  * A figure the parent does not take is left alone while typing; once the field is left, or after a
  * step, the box shows the model again.
  */
@@ -62,8 +64,14 @@ const { rootAttrs, controlAttrs, describedBy } = useFieldAttrs();
 
 const textOf = (v: number | null) => (v == null ? "" : String(v));
 const text = ref(textOf(model.value));
+/* Being typed in: focused, or the parent is taking the last keystroke. */
+const focused = ref(false);
+let taking = false;
 watch(model, (v) => {
-	if (parse(text.value) !== v) text.value = textOf(v);
+	// Bad text and an empty model go together while typing. Afterwards an empty model is news from
+	// the parent, which had not taken it before, and the text goes.
+	const stale = notNumber.value && !focused.value && !taking;
+	if (stale || parse(text.value) !== v) text.value = textOf(v);
 });
 /** Put the model back over a figure, or an empty box, that the parent did not take. Text that is not
  * a number stays, flagged, so that a typo can be corrected. */
@@ -71,22 +79,34 @@ function showModel() {
 	if (!notNumber.value && parse(text.value) !== model.value) text.value = textOf(model.value);
 }
 const offer = useOffer(model, showModel);
+/** Show the model again, over text that was typed for something else. */
+function reset() {
+	if (notNumber.value) text.value = textOf(model.value);
+	else showModel();
+}
+watch(
+	() => props.disabled,
+	(off) => {
+		if (!off) return;
+		focused.value = false; // a browser sends no `blur` for this
+		reset();
+	},
+);
 
-function clean(s: string) {
-	return s.trim().replace(/,/g, "");
-}
+/* 1250 · 1,250 · 1,234,567 · 12,34,567 (India), each with or without decimals; or .5 */
+const NUMBER = /^-?((\d+|[1-9]\d{0,2}(,\d{3})+|[1-9]\d?(,\d{2})+,\d{3})(\.\d*)?|\.\d+)$/;
+/* What more digits can still turn into one: "-", ".", "1," and "1,25" before "1,250". */
+const ON_ITS_WAY = /^-?(\.?|([1-9]\d{0,2}(,\d{3})*|[1-9]\d?(,\d{2})*),\d{0,2})$/;
 function parse(s: string): number | null {
-	const t = clean(s);
-	if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return null;
-	return Number(t);
+	const t = s.trim();
+	return NUMBER.test(t) ? Number(t.replace(/,/g, "")) : null;
 }
-const notNumber = computed(() => clean(text.value) !== "" && parse(text.value) == null);
+const notNumber = computed(() => text.value.trim() !== "" && parse(text.value) == null);
 useUnusable(unusable, notNumber);
-/* Text that is not a number and is not on its way to one ("-", "." while typing). */
-const unparsable = computed(() => notNumber.value && !/^-?\.?$/.test(clean(text.value)));
+/* Marked at once when it can never be a number, otherwise once the person leaves the field. */
+const unparsable = computed(() => notNumber.value && !(focused.value && ON_ITS_WAY.test(text.value.trim())));
 /* Out of range, judged once the person leaves the field ("1" on the way to "12" may sit below min),
  * or at once above a non-negative max, which more digits can never bring back. */
-const focused = ref(false);
 const outOfRange = computed(() => {
 	const v = model.value;
 	if (v == null || props.clamp) return false;
@@ -113,9 +133,16 @@ function round(n: number) {
 /** Touch keypad: the numeric pad has no decimal point, so a fractional step needs `decimal`. */
 
 function onInput(e: Event) {
-	text.value = (e.target as HTMLInputElement).value;
+	const typed = (e.target as HTMLInputElement).value;
+	const v = parse(typed);
+	taking = true;
+	// The parent hears of bad text before the model is cleared, and of a new figure before "usable
+	// again", so it never believes that the shown text is the value it holds when it is not.
+	if (v == null) text.value = typed;
 	// Unparsable text clears the model rather than leaving the last valid number behind it.
-	model.value = parse(text.value);
+	model.value = v;
+	text.value = typed;
+	nextTick(() => (taking = false));
 }
 
 function clamp(n: number) {
@@ -128,8 +155,8 @@ function nudge(dir: 1 | -1) {
 	if (props.disabled) return;
 	const base = model.value ?? props.min ?? 0;
 	const next = clamp(round(base + dir * props.step));
-	text.value = String(next);
 	offer(next);
+	text.value = String(next);
 }
 
 // Typing is left alone mid-entry ("1" on the way to "12" may sit below min). With `clamp`, the
@@ -142,8 +169,8 @@ function onBlur() {
 		nextTick(showModel);
 		return;
 	}
-	text.value = String(next);
 	offer(next);
+	text.value = String(next);
 }
 
 function onKey(e: KeyboardEvent) {
@@ -159,6 +186,8 @@ function onKey(e: KeyboardEvent) {
 const atMax = computed(() => props.max != null && model.value != null && model.value >= props.max);
 const atMin = computed(() => props.min != null && model.value != null && model.value <= props.min);
 const wrapped = computed(() => props.stepper || !!props.unit);
+
+defineExpose({ reset });
 </script>
 
 <template>

@@ -7,12 +7,37 @@
 - **`update:unusable`: a field says when it shows text it cannot use.** "31/02" or a date outside
   `min`/`max` in `EcoDatePicker`, "25:00" in `EcoTimePicker` and "4o" in `EcoNumberField` were marked
   invalid, but the page was never told and saved the old value, or none. The event carries `true`
-  while such text is shown and `false` once it is corrected, the model changes or the field is
-  removed. Listen with `@update:unusable` or bind `v-model:unusable`, and block saving on it. A
-  number outside `min`/`max` is still the model's value, so it does not count. Nothing changes for
+  while such text is shown and `false` once it is corrected, the model changes to another value, or
+  the field is disabled or removed. Listen with `@update:unusable` or bind `v-model:unusable`, one
+  flag per field that only the field sets, and block saving on it. A number outside `min`/`max` is still the model's value, so it does not count. Nothing changes for
   an app that does not listen. Not in `react-ecosphere` yet.
+- **`reset()` on `EcoDatePicker`, `EcoTimePicker` and `EcoNumberField`** (through a template ref)
+  shows the model again and drops unusable text. Setting the value the model already holds, `null`
+  to `null`, is no change a field can see: give the fields of a form that is reused for another
+  record a `:key` per record, or call `reset()`. A field that becomes `disabled` does it by itself.
+  Not in `react-ecosphere` yet.
+
+### Changed
+
+- **A parent that takes a value late sees the old one meanwhile.** With `:model-value`, a date, time
+  or number that the parent stores only after a delay (a debounce, a router query, a question) used
+  to stay in the field from the start. Now the field shows the old value until the new one arrives.
+  A number field does this only once it is left; unusable text in it goes if the empty value is
+  stored after that. `v-model` stores the value at once and is not affected.
+- **`EcoTimePicker` takes a typed time when it loses the focus**, as `EcoDatePicker` does, even if the
+  browser sent no `change` event.
+- **`EcoNumberField` marks a lone "-" or "." as invalid once it is left.** It emptied the model
+  without a word.
+- **`EcoDatePicker` judges a typed date again when `min` or `max` changes.** A date that was outside
+  and is allowed now is offered to the parent, as if typed at that moment. A date the parent already
+  holds is left alone.
 
 ### Fixed
+
+- **`EcoNumberField` no longer turns "4,5" into 45.** Every comma was dropped, so "4,5" became 45 and
+  "1.250,50" became 1.2505. A comma is now read only as a thousands sign in its place ("1,250",
+  "1,234,567", "12,34,567", with or without decimals after a point). Any other comma makes the text
+  unusable: it is marked, the model is `null`, and nothing is guessed. Decimals take a point.
 
 - **`EcoDatePicker` never keeps a date its parent did not take.** With `:model-value` and
   `@update:model-value`, a parent may refuse a date, or ask a question first. The field went on
@@ -25,9 +50,10 @@
   parent does not take is left alone while typing, and gives way when the field is left; a refused
   step or `clamp` gives way at once. Choosing the current time, or applying the current date, now
   also replaces unusable text left in the field, and so does a change of `hour12`.
-- **`EcoSelect` without a label keeps the keyboard focus when an error appears.** The first `error`
-  or `hint` replaced the whole control, so focus fell to the page, from an open list's search box
-  too. The element now stays and becomes the field. The markup is the same as before.
+- **`EcoSelect` and `EcoSelectButton` without a label keep the keyboard focus when an error
+  appears.** The first `error` or `hint` replaced the whole control, so focus fell to the page, from
+  an open select's search box too. The element now stays and becomes the field. The markup is the
+  same as before.
 
 ## 1.16.2 — 2026-12-22
 

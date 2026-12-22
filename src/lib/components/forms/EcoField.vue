@@ -22,8 +22,9 @@ withDefaults(
 		/** Id given to the hint or error (for the control's `aria-describedby`). */
 		describedId?: string;
 		/**
-		 * Internal, for a control that is a plain `<div>` until it has a label, hint or error: leaves the
-		 * `field` classes off, so that the element, and the focus in it, stays when one appears.
+		 * For a control that is a plain `<div>` until it has a label, hint or error: leaves the `field`
+		 * classes off, so that the element, and the focus in it, stays when one appears.
+		 * @internal
 		 */
 		bare?: boolean;
 	}>(),

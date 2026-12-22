@@ -104,6 +104,10 @@ function showModel() {
 watch(model, showModel);
 const offer = useOffer(model, showModel);
 watch(() => props.hour12, showModel);
+watch(
+	() => props.disabled,
+	(off) => off && showModel(),
+);
 
 /** The list is one tab stop: the chosen time, or the first one. The arrow keys move between them. */
 const tabStop = computed(() => {
@@ -169,25 +173,30 @@ function onInputKey(e: KeyboardEvent) {
 
 function commitTyped() {
 	const t = text.value.trim();
-	if (!t) {
+	if (t === format(model.value)) {
 		typedBad.value = false;
-		if (model.value) offer("");
 		return;
 	}
-	const v = parseTyped(t);
-	typedBad.value = !v;
-	if (v) {
-		if (v !== model.value) offer(v);
+	const v = t ? parseTyped(t) : "";
+	// The new value goes first: a parent never hears "usable again" while it holds the old one.
+	if (v != null) {
+		if (v !== (model.value || "")) offer(v);
 		else text.value = format(v);
 	}
+	typedBad.value = v == null;
 }
 
 function onFocusOut(e: FocusEvent) {
+	// `change` does not fire when a script, an autofill or a browser extension set the text.
+	if (e.target === input.value) commitTyped();
 	const to = e.relatedTarget as Node | null;
 	if (open.value && to && root.value && !root.value.contains(to)) close(false);
 }
 
 const isInvalid = computed(() => props.invalid || !!props.error || typedBad.value);
+
+/** Show the model again, over text that was typed for something else. */
+defineExpose({ reset: showModel });
 </script>
 
 <template>

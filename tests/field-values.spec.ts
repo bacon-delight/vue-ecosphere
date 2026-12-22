@@ -494,3 +494,415 @@ describe("update:unusable: the shown text cannot be used, so it is not the model
 		expect(told).toEqual([true, false]);
 	});
 });
+
+describe("bad text does not outlive what it was typed for", () => {
+	const cases = [
+		{ name: "EcoDatePicker", field: EcoDatePicker as Component, held: "2026-12-22", holds: "22/12/2026", none: "", bad: "31/02/2026" },
+		{ name: "EcoTimePicker", field: EcoTimePicker as Component, held: "09:30", holds: "09:30 AM", none: "", bad: "25:00" },
+		{ name: "EcoNumberField", field: EcoNumberField as Component, held: 40, holds: "40", none: null, bad: "4o" },
+	];
+
+	/** A parent that can disable the field and reach its `reset()`. */
+	function screen(field: Component, initial: unknown, take: Take) {
+		const value = ref(initial);
+		const disabled = ref(false);
+		const told: boolean[] = [];
+		const offers: unknown[] = [];
+		const inner = ref<{ reset: () => void } | null>(null);
+		const w = mount(
+			defineComponent(
+				() => () =>
+					h(field, {
+						ref: inner,
+						modelValue: value.value,
+						disabled: disabled.value,
+						"onUpdate:unusable": (v: boolean) => told.push(v),
+						"onUpdate:modelValue": (v: unknown) => {
+							offers.push(v);
+							if (take === "at once") value.value = v;
+						},
+					}),
+			),
+			{ attachTo: document.body },
+		);
+		mounted.push(w);
+		const input = w.get("input") as DOMWrapper<HTMLInputElement>;
+		return { value, disabled, told, offers, input, shown: () => input.element.value, reset: () => inner.value!.reset() };
+	}
+
+	describe.each(cases)("$name", ({ field, held, holds, none, bad }) => {
+		it.each([
+			["a value", held, holds],
+			["nothing", none, ""],
+		])("disabled while the parent holds %s: shows that and is no longer unusable", async (_n, value, text) => {
+			const s = screen(field, value, "never");
+			await type(s.input, bad);
+			expect(s.told).toEqual([true]);
+			s.disabled.value = true;
+			await settled();
+			expect(s.shown()).toBe(text);
+			expect(s.told).toEqual([true, false]);
+			expect(s.input.attributes("aria-invalid")).toBeUndefined();
+		});
+
+		it("reset() shows the model, even when it has not changed", async () => {
+			for (const [value, text] of [[held, holds], [none, ""]] as const) {
+				const s = screen(field, value, "never");
+				await type(s.input, bad);
+				const offered = s.offers.length;
+				s.reset();
+				expect(s.told).toEqual([true, false]);
+				await settled();
+				expect(s.shown()).toBe(text);
+				expect(s.input.attributes("aria-invalid")).toBeUndefined();
+				expect(s.offers).toHaveLength(offered);
+			}
+		});
+
+		it("reset() in the same breath as a new value ends on the new value", async () => {
+			const s = screen(field, held, "never");
+			await type(s.input, bad);
+			s.value.value = none;
+			s.reset();
+			await settled();
+			expect(s.shown()).toBe("");
+			expect(s.told).toEqual([true, false]);
+		});
+
+		it("a parent that did not take the bad text's value and then empties the field empties it", async () => {
+			const s = screen(field, held, "never");
+			await type(s.input, bad);
+			s.value.value = none;
+			await settled();
+			expect(s.shown()).toBe("");
+			expect(s.told).toEqual([true, false]);
+		});
+
+		it("enabling again changes nothing", async () => {
+			const s = screen(field, held, "at once");
+			s.disabled.value = true;
+			await settled();
+			s.disabled.value = false;
+			await settled();
+			await type(s.input, bad);
+			expect(s.shown()).toBe(bad);
+			expect(s.told).toEqual([true]);
+		});
+	});
+
+	it("EcoNumberField: a figure being disabled (a form while it saves) keeps its thousands signs", async () => {
+		const s = screen(EcoNumberField, null, "at once");
+		await type(s.input, "1,250");
+		s.disabled.value = true;
+		await settled();
+		expect(s.shown()).toBe("1,250");
+	});
+
+	it("EcoNumberField: disabled while the focus is in it, it is judged as left", async () => {
+		const w = mount(EcoNumberField, { props: { modelValue: 5, min: 10 }, attachTo: document.body });
+		mounted.push(w);
+		(w.get("input").element as HTMLInputElement).focus();
+		await settled();
+		expect(w.get("input").attributes("aria-invalid")).toBeUndefined();
+		await w.setProps({ disabled: true });
+		expect(w.get("input").attributes("aria-invalid")).toBe("true");
+	});
+
+	it("EcoNumberField: a parent that takes the empty value late does not disturb typing", async () => {
+		const s = screen(EcoNumberField, 40, "later");
+		s.input.element.focus();
+		await put(s.input, "-");
+		await settled();
+		s.value.value = null;
+		await settled();
+		expect(s.shown()).toBe("-");
+	});
+});
+
+describe("EcoDatePicker judges a bad date again when min or max changes", () => {
+	/** The From/To pair of the docs: each end bounds the other. */
+	function range(take: Take = "at once") {
+		const from = ref("2026-08-01");
+		const to = ref("2026-08-31");
+		const offers: string[] = [];
+		const bad = ref(false);
+		const w = mount(
+			defineComponent(() => () => [
+				h(EcoDatePicker, {
+					min: "2026-01-01",
+					modelValue: from.value,
+					max: to.value,
+					"onUpdate:unusable": (v: boolean) => (bad.value = v),
+					"onUpdate:modelValue": (v: string) => {
+						offers.push(v);
+						if (take === "at once") from.value = v;
+					},
+				}),
+				h(EcoDatePicker, { modelValue: to.value, "onUpdate:modelValue": (v: string) => (to.value = v), min: from.value }),
+			]),
+			{ attachTo: document.body },
+		);
+		mounted.push(w);
+		const [a, b] = w.findAll("input") as DOMWrapper<HTMLInputElement>[];
+		return { from, to, offers, bad, a, b };
+	}
+
+	it("a date that is allowed now is offered, as if typed", async () => {
+		const r = range();
+		await type(r.a, "05/09/2026");
+		expect([r.bad.value, r.from.value, r.offers]).toEqual([true, "2026-08-01", []]);
+		await type(r.b, "30/09/2026");
+		await settled();
+		expect([r.bad.value, r.from.value, r.offers]).toEqual([false, "2026-09-05", ["2026-09-05"]]);
+		expect(r.a.element.value).toBe("05/09/2026");
+		expect(r.a.attributes("aria-invalid")).toBeUndefined();
+	});
+
+	it("offered and refused: the parent's date comes back", async () => {
+		const r = range("never");
+		await type(r.a, "05/09/2026");
+		await type(r.b, "30/09/2026");
+		await settled();
+		expect(r.offers).toEqual(["2026-09-05"]);
+		expect(r.a.element.value).toBe("01/08/2026");
+		expect(r.bad.value).toBe(false);
+	});
+
+	it("one that is still not allowed, or no date at all, stays unusable", async () => {
+		for (const text of ["05/12/2026", "31/02/2026"]) {
+			const r = range();
+			await type(r.a, text);
+			await type(r.b, "30/09/2026");
+			await settled();
+			expect([r.bad.value, r.a.element.value, r.offers]).toEqual([true, text, []]);
+		}
+	});
+
+	it("the model's own date is left alone when it falls outside", async () => {
+		const r = range();
+		r.to.value = "2026-07-01";
+		await settled();
+		expect([r.bad.value, r.a.element.value, r.offers]).toEqual([false, "01/08/2026", []]);
+		expect(r.a.attributes("aria-invalid")).toBeUndefined();
+	});
+
+	it("a new value arriving with the new limits wins over the bad text", async () => {
+		const r = range();
+		await type(r.a, "05/09/2026");
+		r.to.value = "2026-09-30";
+		r.from.value = "2026-09-01";
+		await settled();
+		expect([r.bad.value, r.a.element.value, r.offers]).toEqual([false, "01/09/2026", []]);
+	});
+
+	it("disabled together with new limits: nothing is offered", async () => {
+		const offers: string[] = [];
+		const w = mount(EcoDatePicker, {
+			attachTo: document.body,
+			props: { modelValue: "2026-08-01", max: "2026-08-31", "onUpdate:modelValue": (v: string) => offers.push(v) },
+		});
+		mounted.push(w);
+		const input = w.get("input") as DOMWrapper<HTMLInputElement>;
+		await type(input, "05/09/2026");
+		await w.setProps({ max: "2026-09-30", disabled: true });
+		await settled();
+		expect(offers).toEqual([]);
+		expect(input.element.value).toBe("01/08/2026");
+	});
+});
+
+describe("EcoNumberField reads a comma only as a thousands sign in its place", () => {
+	it.each([
+		["1,250", 1250],
+		["12,345", 12345],
+		["123,456", 123456],
+		["1,234,567", 1234567],
+		["12,34,567", 1234567],
+		["1,50,000", 150000],
+		["1,23,45,678", 12345678],
+		["-1,250", -1250],
+		["1,250.5", 1250.5],
+		["12,34,567.25", 1234567.25],
+		["1,250.", 1250],
+		[" 1,250 ", 1250],
+		["4.5", 4.5],
+		["1250", 1250],
+		["1234567", 1234567],
+	])("%s is %d", async (text, figure) => {
+		const told: boolean[] = [];
+		const { input, value, shown } = bound(EcoNumberField, null, "at once", { "onUpdate:unusable": (v: boolean) => told.push(v) });
+		await type(input, text);
+		expect(value.value).toBe(figure);
+		expect(shown()).toBe(text);
+		expect(told).toEqual([]);
+	});
+
+	it.each(["4,5", "1.250,50", "0,250", "0,5", ",5", "5,", "1250,5", "1,2500", "1234,567", "1,,250", "12,34", "123,45,678", "1,234,56,789", "1.5,000", "1 250"])(
+		"%s is unusable, never guessed",
+		async (text) => {
+			const told: boolean[] = [];
+			const { input, value, shown } = bound(EcoNumberField, 40, "at once", { "onUpdate:unusable": (v: boolean) => told.push(v) });
+			await type(input, text);
+			expect(value.value).toBeNull();
+			expect(shown()).toBe(text);
+			expect(told).toEqual([true]);
+			expect(input.attributes("aria-invalid")).toBe("true");
+		},
+	);
+
+	it("is not marked on the way to a thousand, though it cannot be used yet", async () => {
+		const told: boolean[] = [];
+		const { input } = bound(EcoNumberField, null, "at once", { "onUpdate:unusable": (v: boolean) => told.push(v) });
+		input.element.focus();
+		for (const text of ["1", "1,", "1,2", "1,25", "1,250", "1,250,", "1,250,0", "12,34", "12,34,5", "-1,2"]) {
+			await put(input, text);
+			expect(input.attributes("aria-invalid"), text).toBeUndefined();
+		}
+		// More digits cannot bring these right.
+		for (const text of ["1250,", "0,2", "1.5,", "1,2500"]) {
+			await put(input, text);
+			expect(input.attributes("aria-invalid"), text).toBe("true");
+		}
+	});
+
+	it("a lone minus or point is marked once the field is left", async () => {
+		for (const text of ["-", ".", "-."]) {
+			const { input } = bound(EcoNumberField, null, "at once");
+			input.element.focus();
+			await put(input, text);
+			expect(input.attributes("aria-invalid")).toBeUndefined();
+			input.element.blur();
+			await settled();
+			expect(input.attributes("aria-invalid")).toBe("true");
+		}
+	});
+});
+
+describe("the order in which a parent hears", () => {
+	it.each([
+		["EcoDatePicker", EcoDatePicker as Component, "31/02/2026", "05/01/2026", "2026-01-05"],
+		["EcoTimePicker", EcoTimePicker as Component, "25:00", "2pm", "14:00"],
+		["EcoNumberField", EcoNumberField as Component, "4o", "45", 45],
+	])("%s: bad first, and the new value before the all-clear", async (_n, field, bad, good, value) => {
+		const heard: unknown[] = [];
+		const w = mount(field, {
+			attachTo: document.body,
+			props: {
+				modelValue: field === EcoNumberField ? 40 : field === EcoDatePicker ? "2026-12-22" : "09:30",
+				"onUpdate:unusable": (v: boolean) => heard.push(v),
+				"onUpdate:modelValue": (v: unknown) => {
+					heard.push(v);
+					return w.setProps({ modelValue: v } as never);
+				},
+			} as never,
+		});
+		mounted.push(w);
+		const input = w.get("input") as DOMWrapper<HTMLInputElement>;
+		await type(input, bad);
+		expect(heard[0]).toBe(true);
+		heard.length = 0;
+		await type(input, good);
+		expect(heard).toEqual([value, false]);
+		await type(input, bad);
+		heard.length = 0;
+		await type(input, "");
+		expect(heard.at(-1)).toBe(false);
+	});
+});
+
+describe("EcoTimePicker takes a typed time when the field loses the focus", () => {
+	it("even when no change event came", async () => {
+		const { input, offers, shown } = bound(EcoTimePicker, "09:30", "at once");
+		input.element.focus();
+		await put(input, "2pm");
+		input.element.blur();
+		await settled();
+		expect(offers).toEqual(["14:00"]);
+		expect(shown()).toBe("02:00 PM");
+	});
+
+	it("and offers nothing when nothing was typed, whatever the parent holds", async () => {
+		for (const held of ["09:30", "9:30", "", "later today"]) {
+			const { w, input, offers } = bound(EcoTimePicker, held, "at once", { hour12: false });
+			input.element.focus();
+			await input.trigger("click");
+			await settled();
+			expect(document.activeElement).not.toBe(input.element);
+			await w.get(".timelist").trigger("keydown", { key: "Escape" });
+			input.element.blur();
+			await settled();
+			expect(offers, held).toEqual([]);
+		}
+	});
+});
+
+describe("small rules of the three fields", () => {
+	/** All in one go, as a script does it: no tick between the events. */
+	const now = (input: DOMWrapper<HTMLInputElement>, text: string, last: Event) => {
+		input.element.value = text;
+		input.element.dispatchEvent(new Event("input", { bubbles: true }));
+		input.element.dispatchEvent(last);
+	};
+
+	it("two different values in one tick are both offered", async () => {
+		const { input, offers, shown } = bound(EcoDatePicker, "2026-12-22", "at once");
+		now(input, "05/01/2026", new Event("change", { bubbles: true }));
+		now(input, "06/01/2026", new Event("change", { bubbles: true }));
+		await settled();
+		expect(offers).toEqual(["2026-01-05", "2026-01-06"]);
+		expect(shown()).toBe("06/01/2026");
+	});
+
+	it("EcoDatePicker: a date still being typed is not judged when the range changes", async () => {
+		const offers: string[] = [];
+		const w = mount(EcoDatePicker, {
+			attachTo: document.body,
+			props: { modelValue: "2026-08-01", max: "2026-08-31", "onUpdate:modelValue": (v: string) => offers.push(v) },
+		});
+		mounted.push(w);
+		const input = w.get("input") as DOMWrapper<HTMLInputElement>;
+		input.element.focus();
+		await put(input, "05/0");
+		await w.setProps({ max: "2026-09-30" });
+		expect(input.element.value).toBe("05/0");
+		expect(input.attributes("aria-invalid")).toBeUndefined();
+		expect(offers).toEqual([]);
+	});
+
+	it("EcoDatePicker: a new min counts as well as a new max", async () => {
+		const { w, input, offers } = alone(EcoDatePicker, { modelValue: "2026-08-10", min: "2026-08-05" });
+		await type(input, "01/08/2026");
+		expect(input.attributes("aria-invalid")).toBe("true");
+		await w.setProps({ min: "2026-08-01" } as never);
+		await settled();
+		expect(offers()).toEqual(["2026-08-01"]);
+	});
+
+	it.each([
+		["EcoDatePicker", EcoDatePicker as Component, "2026-12-22", "31/02/2026", "22/12/2026"],
+		["EcoTimePicker", EcoTimePicker as Component, "09:30", "25:00", "09:30 AM"],
+	])("%s: typing the parent's own value over a bad text clears the mark", async (_n, field, held, bad, own) => {
+		const told: boolean[] = [];
+		const { input, offers } = bound(field, held, "never", { "onUpdate:unusable": (v: boolean) => told.push(v) });
+		await type(input, bad);
+		await type(input, own);
+		expect(told).toEqual([true, false]);
+		expect(input.attributes("aria-invalid")).toBeUndefined();
+		expect(offers).toEqual([]);
+	});
+
+	it("EcoTimePicker: the parent's own time typed another way is shown its way", async () => {
+		const { input, offers, shown } = bound(EcoTimePicker, "09:30", "never");
+		await type(input, "9.30");
+		expect(shown()).toBe("09:30 AM");
+		expect(offers).toEqual([]);
+	});
+
+	it("EcoNumberField: leaving in the same breath as the last key keeps the text", async () => {
+		const { input, value, shown } = bound(EcoNumberField, 40, "at once");
+		now(input, "1,250", new FocusEvent("blur"));
+		await settled();
+		expect(value.value).toBe(1250);
+		expect(shown()).toBe("1,250");
+	});
+});

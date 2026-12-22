@@ -7,6 +7,7 @@ import {
 	EcoCheckbox,
 	EcoOtpField,
 	EcoSelect,
+	EcoSelectButton,
 	EcoDatePicker,
 	EcoTextarea,
 	EcoSearchField,
@@ -702,6 +703,24 @@ describe("EcoSelect keeps its element when a hint or an error comes and goes", (
 	});
 });
 
+describe("EcoSelectButton keeps its element when a hint or an error comes and goes", () => {
+	const options = [{ value: "a", label: "Alpha" }];
+
+	it.each([{}, { ariaLabel: "Team" }])("without a label, the trigger keeps the keyboard focus (%o)", async (named) => {
+		const w = track(mount(EcoSelectButton, { attachTo: document.body, props: { options, ...named } }));
+		const root = w.element;
+		expect(root.hasAttribute("class")).toBe(false);
+		const trigger = w.get("button.selbtn").element as HTMLButtonElement;
+		trigger.focus();
+		for (const line of [{ error: "Choose a team." }, { error: undefined }, { hint: "One only." }, { hint: undefined }]) {
+			await w.setProps(line);
+			expect(document.activeElement).toBe(trigger);
+			expect(w.element).toBe(root);
+			expect(w.classes()).toEqual(Object.values(line)[0] ? ["field"] : []);
+		}
+	});
+});
+
 describe("EcoDatePicker", () => {
 	it("emits the chosen day as an ISO date", async () => {
 		const w = track(
@@ -898,6 +917,7 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(w.props("modelValue")).toBe(1250);
 		expect(input.attributes("aria-invalid")).toBeUndefined();
 		// On the way to a number: empty model, but not flagged while typing.
+		await input.trigger("focus");
 		await input.setValue("-");
 		expect(w.props("modelValue")).toBeNull();
 		expect(input.attributes("aria-invalid")).toBeUndefined();
@@ -1138,7 +1158,6 @@ describe("forms fixes (1.2.1)", () => {
 	});
 
 	it("EcoSelectButton without a label names its menu", async () => {
-		const { EcoSelectButton } = await import("../src/lib/components/forms");
 		const options = [{ value: "a", label: "Alpha" }];
 		const named = track(mount(EcoSelectButton, { props: { options, ariaLabel: "Sort by" } }));
 		expect(named.get('[role="menu"]').attributes("aria-label")).toBe("Sort by");

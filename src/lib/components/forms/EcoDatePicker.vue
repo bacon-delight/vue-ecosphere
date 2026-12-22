@@ -90,8 +90,17 @@ function showModel() {
 	text.value = display(model.value);
 	typedBad.value = false;
 }
-watch(model, showModel);
 const offer = useOffer(model, showModel);
+/* One watcher, so that a new value arriving with new limits wins over text typed for the old ones.
+ * Otherwise a typed date refused for its range is judged again: allowed now, it is offered. */
+watch([model, () => props.min, () => props.max], ([v], [old]) => {
+	if (v !== old) showModel();
+	else if (typedBad.value && !props.disabled) commitTyped();
+});
+watch(
+	() => props.disabled,
+	(off) => off && showModel(),
+);
 
 const pending = ref<string>("");
 const focused = ref<string>("");
@@ -264,14 +273,11 @@ function commitTyped() {
 		typedBad.value = false;
 		return;
 	}
-	if (!t) {
-		typedBad.value = false;
-		if (model.value) offer("");
-		return;
-	}
-	const iso = parseTyped(t);
-	typedBad.value = !iso || outOfRange(iso);
-	if (iso && !typedBad.value && iso !== model.value) offer(iso);
+	const iso = t ? parseTyped(t) : "";
+	const bad = iso == null || (!!iso && outOfRange(iso));
+	// The new value goes first: a parent never hears "usable again" while it holds the old one.
+	if (!bad && iso !== (model.value || "")) offer(iso);
+	typedBad.value = bad;
 }
 
 function onFocusOut(e: FocusEvent) {
@@ -282,6 +288,9 @@ function onFocusOut(e: FocusEvent) {
 }
 
 const isInvalid = computed(() => props.invalid || !!props.error || typedBad.value);
+
+/** Show the model again, over text that was typed for something else. */
+defineExpose({ reset: showModel });
 </script>
 
 <template>
