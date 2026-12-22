@@ -4,6 +4,8 @@
  * first time. The host owns the steps and `v-model:open` / `v-model:step`; `finish` (the last step's
  * button) and `skip` (the Skip button or Escape) say how the user left, so it can be remembered.
  * Keep it short, and mark an opening "welcome" card `intro` so it is not counted as a step.
+ * A step's `audio` clip plays only once the user has pressed a button of the tour, and `v-model:muted`
+ * turns narration off; the step's text is its caption.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useEcoId } from "../../composables/useEcoId";
@@ -46,7 +48,7 @@ const props = withDefaults(
 
 const open = defineModel<boolean>("open", { default: false });
 const step = defineModel<number>("step", { default: 0 });
-defineModel<boolean>("muted", { default: false });
+const muted = defineModel<boolean>("muted", { default: false });
 const emit = defineEmits<{ finish: []; skip: [index: number] }>();
 
 const panel = ref<HTMLElement | null>(null);
@@ -76,6 +78,28 @@ const REST_FRAMES = 5;
 /* Where the card and the cut-out are. Kept after closing, so both fade out where they were. */
 const spot = ref<{ top: number; left: number; side: TourSide; hole: TourRect | null } | null>(null);
 
+/* One element for every clip, made on first need: a browser may have no `Audio` at all. */
+let audio: HTMLAudioElement | null = null;
+/* Set by Next, Back or the sound switch since the tour opened: browsers block unasked-for sound. */
+let touched = false;
+
+function hush() {
+	audio?.pause();
+}
+/* Play the clip of the step on the card, from its start. */
+function narrate() {
+	const clip = props.steps[index.value]?.audio;
+	if (!clip || muted.value || !touched || pending.value) return;
+	try {
+		audio ??= new Audio();
+		audio.src = clip;
+		audio.play().catch(() => {});
+	} catch {
+		/* No sound here: the text is the caption. */
+	}
+}
+watch(muted, (off) => (off ? hush() : narrate()));
+
 /* The overlay locks scrolling and takes the keyboard, so it opens only with a step to show. */
 const active = computed(() => open.value && ready.value && !!props.steps[index.value]);
 /* Reopened while still fading out: the old card must not stand in for the one on its way. */
@@ -88,6 +112,7 @@ function show(to: number) {
 	index.value = to;
 	ready.value = true;
 	visit.value++;
+	narrate();
 }
 
 async function settle(to: number, next: EcoTourStep) {
@@ -103,6 +128,9 @@ function arrive() {
 	const mine = ++turn;
 	clearTimeout(timer);
 	pending.value = false;
+	// Whatever is playing belongs to the step being left.
+	hush();
+	if (!open.value) touched = false;
 	const to = step.value;
 	const next = props.steps[to];
 	if (!open.value || !next) {
@@ -120,7 +148,7 @@ watch([open, step, () => !!props.steps[step.value]], arrive);
 onMounted(arrive);
 
 /* What the card shows. It holds its last value once inactive, so it can fade out unchanged. */
-const card = computed<{ step: EcoTourStep; first: boolean; last: boolean; progress: string } | null>(
+const card = computed<{ step: EcoTourStep; first: boolean; last: boolean; narrated: boolean; progress: string } | null>(
 	(previous) => {
 		if (!active.value) return previous ?? null;
 		const current = props.steps[index.value];
@@ -129,6 +157,7 @@ const card = computed<{ step: EcoTourStep; first: boolean; last: boolean; progre
 			step: current,
 			first: index.value === 0,
 			last: index.value === props.steps.length - 1,
+			narrated: props.steps.some((s) => !!s.audio),
 			progress: current.intro
 				? ""
 				: props.progressLabel
@@ -153,13 +182,26 @@ function leave(report: () => void) {
 function skip() {
 	leave(() => emit("skip", index.value));
 }
+/* A press on Next or Back: it allows sound, and ends the current clip without waiting. */
+function press() {
+	touched = true;
+	hush();
+}
 function next() {
 	if (!active.value || pending.value) return;
+	press();
 	if (card.value?.last) leave(() => emit("finish"));
 	else step.value = index.value + 1;
 }
 function back() {
-	if (active.value && !pending.value) step.value = index.value - 1;
+	if (!active.value || pending.value) return;
+	press();
+	step.value = index.value - 1;
+}
+function toggleSound() {
+	if (!active.value) return;
+	touched = true;
+	muted.value = !muted.value;
 }
 
 const { rendered, shown } = useModalOverlay(active, panel, {
@@ -286,6 +328,7 @@ watch(active, (on) => {
 });
 onBeforeUnmount(() => {
 	turn++;
+	hush();
 	if (typeof window === "undefined") return;
 	listen(false);
 	unaim();
@@ -341,6 +384,15 @@ watch(
 				<div class="tour__f">
 					<button class="btn btn--tertiary btn--sm tour__skip" type="button" @click="skip">
 						{{ card.step.skipLabel ?? skipLabel }}
+					</button>
+					<button
+						v-if="card.narrated"
+						class="iconbtn iconbtn--sm tour__snd"
+						type="button"
+						:aria-label="muted ? unmuteLabel : muteLabel"
+						@click="toggleSound"
+					>
+						<i :class="muted ? 'ri-volume-mute-line' : 'ri-volume-up-line'" aria-hidden="true"></i>
 					</button>
 					<button v-if="!card.first" class="btn btn--secondary btn--sm tour__back" type="button" @click="back">
 						{{ backLabel }}

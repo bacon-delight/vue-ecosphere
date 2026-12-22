@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { EcoTour, type EcoTourStep } from "../src/lib";
@@ -510,5 +510,232 @@ describe("EcoTour", () => {
 		});
 		await w.setProps({ open: true, step: 2 }); await flush();
 		expect(before[0]).toBe("");
+	});
+
+	describe("narration", () => {
+		class FakeAudio {
+			static made: FakeAudio[] = [];
+			static fail = false;
+			// Recorded as each call is made: one element is reused, so its `src` later is only the last one.
+			static heard: string[] = [];
+			src = ""; paused = true;
+			// Not a `vi.fn`: a mock handles the promise it returns, which would hide a missing `catch`.
+			play = () => { FakeAudio.heard.push(this.src); this.paused = false; return FakeAudio.fail ? Promise.reject(new Error("blocked")) : Promise.resolve(); };
+			pause = vi.fn(() => { this.paused = true; });
+			constructor() { FakeAudio.made.push(this); }
+		}
+		// The outer afterEach unstubs the globals.
+		beforeEach(() => { FakeAudio.made = []; FakeAudio.heard = []; FakeAudio.fail = false; vi.stubGlobal("Audio", FakeAudio); });
+
+		const NARRATED: EcoTourStep[] = [
+			{ title: "Welcome", text: "Hello.", intro: true, nextLabel: "Start tour" },
+			{ title: "One", text: "First.", audio: "/one.mp3" },
+			{ title: "Two", text: "Second.", audio: "/two.mp3" },
+		];
+		const played = () => FakeAudio.heard;
+		const silent = () => FakeAudio.made.every((a) => a.paused);
+		const click = async (sel: string) => { q(sel)!.click(); await flush(); };
+		/* A narrated tour on step "One" with its clip playing. */
+		async function playing(props: Record<string, unknown> = {}) {
+			const w = openTour({ steps: NARRATED, ...props }); await flush();
+			await click(".tour__next");
+			expect(played()).toEqual(["/one.mp3"]);
+			expect(silent()).toBe(false);
+			return w;
+		}
+
+		it("plays nothing until a button inside the tour is pressed", async () => {
+			openTour({ steps: NARRATED, step: 1 }); await flush();
+			expect(played()).toEqual([]);
+			expect(FakeAudio.made).toEqual([]);
+		});
+
+		it("plays each step's clip after Start", async () => {
+			openTour({ steps: NARRATED }); await flush();
+			await click(".tour__next");
+			expect(played()).toEqual(["/one.mp3"]);
+			await click(".tour__next");
+			expect(played()).toEqual(["/one.mp3", "/two.mp3"]);
+			expect(FakeAudio.made).toHaveLength(1);
+		});
+
+		it("plays nothing on a step that has no clip", async () => {
+			await playing({ steps: [...NARRATED.slice(0, 2), { title: "Quiet", text: "No clip." }] });
+			await click(".tour__next");
+			expect(q(".tour__t")!.textContent).toBe("Quiet");
+			expect(played()).toEqual(["/one.mp3"]);
+			expect(silent()).toBe(true);
+		});
+
+		it("counts Back as a press", async () => {
+			openTour({ steps: NARRATED, step: 2 }); await flush();
+			await click(".tour__back");
+			expect(played()).toEqual(["/one.mp3"]);
+		});
+
+		it("stops the clip when the tour closes", async () => {
+			const w = await playing();
+			await w.setProps({ open: false }); await flush();
+			expect(silent()).toBe(true);
+		});
+
+		it("stops the clip when unmounted", async () => {
+			const w = await playing();
+			w.unmount();
+			expect(silent()).toBe(true);
+		});
+
+		it("stops the clip on the last step's button at once, even if the host is slow to close", async () => {
+			await playing({ "onUpdate:open": () => {} });
+			await click(".tour__next");
+			expect(q(".tour__t")!.textContent).toBe("Two");
+			await click(".tour__next");
+			expect(silent()).toBe(true);
+		});
+
+		it("has a sound switch that mutes and unmutes", async () => {
+			const w = openTour({ steps: NARRATED, "onUpdate:muted": (v: boolean) => w.setProps({ muted: v }) }); await flush();
+			const snd = q(".tour__snd")!;
+			expect(snd.getAttribute("aria-label")).toBe("Turn narration off");
+			snd.click(); await flush();
+			expect(w.props("muted")).toBe(true);
+			expect(q(".tour__snd")!.getAttribute("aria-label")).toBe("Turn narration on");
+			q(".tour__next")!.click(); await flush();
+			expect(played()).toEqual([]);
+			q(".tour__snd")!.click(); await flush();
+			expect(played()).toEqual(["/one.mp3"]);
+		});
+
+		it("puts the sound switch beside Skip as an icon button, leaving the focus on Next", async () => {
+			openTour({ steps: NARRATED, step: 1 }); await flush();
+			const snd = q(".tour__snd")!;
+			expect(q(".tour__skip")!.nextElementSibling).toBe(snd);
+			expect(snd.getAttribute("type")).toBe("button");
+			expect(snd.classList.contains("iconbtn")).toBe(true);
+			const icon = () => q(".tour__snd i")!;
+			expect(icon().className).toBe("ri-volume-up-line");
+			expect(icon().getAttribute("aria-hidden")).toBe("true");
+			expect(document.activeElement).toBe(q(".tour__next"));
+			await click(".tour__snd");
+			expect(icon().className).toBe("ri-volume-mute-line");
+		});
+
+		it("pauses the clip when muted", async () => {
+			await playing();
+			await click(".tour__snd");
+			expect(silent()).toBe(true);
+		});
+
+		it("plays a step's clip once, however often its card is placed again", async () => {
+			page();
+			const nav = document.getElementById("nav")!;
+			const steps: EcoTourStep[] = [NARRATED[0], { ...NARRATED[1], target: "#nav" }];
+			const w = await playing({ steps });
+			const pauses = FakeAudio.made[0].pause.mock.calls.length;
+			place(nav, { top: 400, left: 300, width: 200, height: 40 }); await frames();
+			nav.remove(); await frames();
+			expect(q(".tour__hole")).toBeNull();
+			page(); await new Promise((r) => setTimeout(r, 150)); await frames();
+			expect(q(".tour__hole")).not.toBeNull();
+			await w.setProps({ steps: steps.map((s) => ({ ...s })) }); await flush();
+			window.dispatchEvent(new Event("resize")); await flush();
+			expect(played()).toEqual(["/one.mp3"]);
+			expect(FakeAudio.made[0].pause).toHaveBeenCalledTimes(pauses);
+		});
+
+		it.each([".tour__next", ".tour__back"])("pauses at once on %s, before the host has moved the step", async (button) => {
+			const w = openTour({ steps: NARRATED, step: 1, "onUpdate:step": () => {} }); await flush();
+			await click(".tour__snd"); await w.setProps({ muted: true }); await w.setProps({ muted: false }); await flush();
+			expect(silent()).toBe(false);
+			await click(button);
+			expect(silent()).toBe(true);
+		});
+
+		it("stays paused while a slow beforeStep is pending, also when unmuted then", async () => {
+			const { beforeStep, release } = held(2);
+			const w = await playing({ beforeStep });
+			await click(".tour__next");
+			expect(q(".tour__t")!.textContent).toBe("One");
+			expect(silent()).toBe(true);
+			await w.setProps({ muted: true }); await w.setProps({ muted: false }); await flush();
+			expect(played()).toEqual(["/one.mp3"]);
+			release(); await flush();
+			expect(played()).toEqual(["/one.mp3", "/two.mp3"]);
+		});
+
+		it("plays nothing for a step that arrives after the tour closed", async () => {
+			const { beforeStep, release } = held(2);
+			const w = await playing({ beforeStep });
+			await click(".tour__next");
+			await w.setProps({ open: false }); await flush();
+			release(); await flush();
+			expect(played()).toEqual(["/one.mp3"]);
+			expect(silent()).toBe(true);
+		});
+
+		it("plays the clip of a step the host moves to", async () => {
+			const { beforeStep, release } = held(2);
+			const w = await playing({ beforeStep });
+			await w.setProps({ step: 2 }); await flush();
+			expect(silent()).toBe(true);
+			release(); await flush();
+			expect(played()).toEqual(["/one.mp3", "/two.mp3"]);
+			await w.setProps({ step: 1 }); await flush();
+			expect(played()).toEqual(["/one.mp3", "/two.mp3", "/one.mp3"]);
+		});
+
+		it("plays nothing for a host's step change or unmuting before any press", async () => {
+			const w = openTour({ steps: NARRATED, step: 1, muted: true }); await flush();
+			await w.setProps({ muted: false }); await flush();
+			await w.setProps({ step: 2 }); await flush();
+			expect(played()).toEqual([]);
+		});
+
+		it("needs a new press after reopening, and one during the fade does not count", async () => {
+			const w = await playing();
+			await w.setProps({ open: false }); await flush();
+			await click(".tour__snd");
+			expect(w.emitted("update:muted")).toBeUndefined();
+			await w.setProps({ open: true }); await flush();
+			expect(q(".tour__t")!.textContent).toBe("One");
+			await w.setProps({ step: 2 }); await flush();
+			expect(played()).toEqual(["/one.mp3"]);
+			await click(".tour__back");
+			expect(played()).toEqual(["/one.mp3", "/one.mp3"]);
+		});
+
+		it("keeps the sound switch while the card fades out", async () => {
+			const w = openTour({ steps: NARRATED, step: 1 }); await flush();
+			await w.setProps({ open: false });
+			await w.setProps({ steps: [] }); await flush();
+			expect(q(".tour__snd")).not.toBeNull();
+		});
+
+		it("a clip that cannot play leaves the caption showing", async () => {
+			FakeAudio.fail = true;
+			const rejections: unknown[] = [];
+			const onReject = (e: PromiseRejectionEvent) => rejections.push(e.reason);
+			window.addEventListener("unhandledrejection", onReject);
+			openTour({ steps: NARRATED }); await flush();
+			q(".tour__next")!.click(); await flush();
+			expect(played()).toEqual(["/one.mp3"]);
+			expect(q(".tour__b")!.textContent).toBe("First.");
+			expect(rejections).toEqual([]);
+			window.removeEventListener("unhandledrejection", onReject);
+		});
+
+		it.each([
+			["there is no Audio", undefined],
+			["Audio cannot be made", class { constructor() { throw new Error("no audio"); } }],
+		])("still shows the tour where %s", async (_, broken) => {
+			vi.stubGlobal("Audio", broken);
+			const w = openTour({ steps: NARRATED }); await flush();
+			await click(".tour__next");
+			expect(q(".tour__b")!.textContent).toBe("First.");
+			await click(".tour__next");
+			expect(q(".tour__b")!.textContent).toBe("Second.");
+			await w.setProps({ open: false }); await flush();
+			expect(w.props("open")).toBe(false);
+		});
 	});
 });
