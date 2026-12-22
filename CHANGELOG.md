@@ -25,6 +25,9 @@
   parent does not take is left alone while typing, and gives way when the field is left; a refused
   step or `clamp` gives way at once. Choosing the current time, or applying the current date, now
   also replaces unusable text left in the field, and so does a change of `hour12`.
+- **`EcoSelect` without a label keeps the keyboard focus when an error appears.** The first `error`
+  or `hint` replaced the whole control, so focus fell to the page, from an open list's search box
+  too. The element now stays and becomes the field. The markup is the same as before.
 
 ## 1.16.2 — 2026-12-22
 

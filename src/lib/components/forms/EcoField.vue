@@ -21,13 +21,18 @@ withDefaults(
 		labelId?: string;
 		/** Id given to the hint or error (for the control's `aria-describedby`). */
 		describedId?: string;
+		/**
+		 * Internal, for a control that is a plain `<div>` until it has a label, hint or error: leaves the
+		 * `field` classes off, so that the element, and the focus in it, stays when one appears.
+		 */
+		bare?: boolean;
 	}>(),
-	{ required: false, first: false },
+	{ required: false, first: false, bare: false },
 );
 </script>
 
 <template>
-	<div class="field" :class="{ 'field--first': first }">
+	<div v-bind="bare ? {} : { class: ['field', { 'field--first': first }] }">
 		<label v-if="(label || $slots.label) && $props.for" :id="labelId" class="field__l" :for="$props.for"
 			><slot name="label">{{ label }}</slot><i v-if="required" class="req" aria-hidden="true">*</i></label
 		>

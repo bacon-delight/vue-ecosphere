@@ -658,6 +658,50 @@ describe("EcoSelect", () => {
 	});
 });
 
+describe("EcoSelect keeps its element when a hint or an error comes and goes", () => {
+	const options = [
+		{ value: "a", label: "Alpha" },
+		{ value: "b", label: "Beta" },
+	];
+
+	it("without a label, the trigger keeps the keyboard focus", async () => {
+		const w = track(mount(EcoSelect, { attachTo: document.body, props: { options, labelledby: "x" } }));
+		const root = w.element;
+		const trigger = w.get("button.selbtn").element as HTMLButtonElement;
+		trigger.focus();
+		for (const line of [{ error: "Choose a team." }, { error: undefined }, { hint: "One only." }, { hint: undefined }]) {
+			await w.setProps(line);
+			expect(w.get("button.selbtn").element).toBe(trigger);
+			expect(document.activeElement).toBe(trigger);
+			expect(w.element).toBe(root);
+		}
+	});
+
+	it("the search box of an open list keeps the focus and the query", async () => {
+		const w = track(mount(EcoSelect, { attachTo: document.body, props: { options, searchable: true } }));
+		await w.get("button.selbtn").trigger("click");
+		await nextTick();
+		const find = w.get(".menu__find input");
+		await find.setValue("be");
+		await w.setProps({ error: "Choose a team." });
+		expect(document.activeElement).toBe(find.element);
+		expect((find.element as HTMLInputElement).value).toBe("be");
+		expect(w.findAll(".menu__opt")).toHaveLength(1);
+	});
+
+	it("is a plain div on its own, and a field with its line once there is one", async () => {
+		const w = track(mount(EcoSelect, { props: { options, first: true, class: "mine" } }));
+		expect(w.element.outerHTML).toMatch(/^<div class="mine">/);
+		expect(w.findAll(".field, .field__l, .field__err, .field__hint")).toHaveLength(0);
+		await w.setProps({ error: "Choose a team." });
+		expect(w.classes().sort()).toEqual(["field", "field--first", "mine"]);
+		const by = w.get("button.selbtn").attributes("aria-describedby")!;
+		expect(w.get(`#${by}`).text()).toBe("Choose a team.");
+		await w.setProps({ error: undefined, class: undefined });
+		expect(w.element.hasAttribute("class")).toBe(false);
+	});
+});
+
 describe("EcoDatePicker", () => {
 	it("emits the chosen day as an ISO date", async () => {
 		const w = track(
