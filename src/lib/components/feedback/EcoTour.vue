@@ -5,9 +5,10 @@
  * button) and `skip` (the Skip button or Escape) say how the user left, so it can be remembered.
  * Keep it short, and mark an opening "welcome" card `intro` so it is not counted as a step.
  */
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { useModalOverlay } from "./overlay";
+import { holeRect, placeTour, type TourRect, type TourSide } from "./tourPosition";
 import type { EcoTourStep } from "./types";
 
 defineOptions({ name: "EcoTour" });
@@ -54,12 +55,63 @@ const titleId = useEcoId("tour-t");
 const textId = useEcoId("tour-b");
 const progressId = useEcoId("tour-n");
 
-/* The index of the step on the card, kept apart from the `step` model: what is shown may lag it. */
+/*
+ * The index of the step on the card, kept apart from the `step` model: it moves only once
+ * `beforeStep` has settled.
+ */
 const index = ref(step.value);
-watch(step, (v) => (index.value = v), { flush: "sync" });
+/* False until a first card may show, so a slow `beforeStep` cannot lock a page with nothing on it. */
+const ready = ref(false);
+const pending = ref(false);
+/* Counts the cards shown, so each one looks its target up afresh. */
+const visit = ref(0);
+/* Guards against a `beforeStep` that settles after another step change, a close or an unmount. */
+let turn = 0;
+/* The element the card points at, the lookup waiting for it and the observer of its size. */
+let target: HTMLElement | null = null;
+let timer: ReturnType<typeof setTimeout> | undefined;
+let observer: ResizeObserver | undefined;
 
 /* The overlay locks scrolling and takes the keyboard, so it opens only with a step to show. */
-const active = computed(() => open.value && !!props.steps[index.value]);
+const active = computed(() => open.value && ready.value && !!props.steps[index.value]);
+/* Reopened while still fading out: the old card must not stand in for the one on its way. */
+const opening = computed(() => open.value && pending.value && !ready.value);
+
+function show(to: number) {
+	pending.value = false;
+	index.value = to;
+	ready.value = true;
+	visit.value++;
+}
+
+async function settle(to: number, next: EcoTourStep) {
+	try {
+		await props.beforeStep?.(to, next);
+	} catch {
+		/* The step shows anyway: at worst its target is not found and the card is centred. */
+	}
+	await nextTick();
+}
+
+function arrive() {
+	const mine = ++turn;
+	clearTimeout(timer);
+	pending.value = false;
+	const to = step.value;
+	const next = props.steps[to];
+	if (!open.value || !next) {
+		if (open.value) index.value = to;
+		ready.value = false;
+		return;
+	}
+	if (!props.beforeStep) return show(to);
+	pending.value = true;
+	settle(to, next).then(() => {
+		if (mine === turn) show(to);
+	});
+}
+watch([open, step, () => !!props.steps[step.value]], arrive);
+onMounted(arrive);
 
 /* What the card shows. It holds its last value once inactive, so it can fade out unchanged. */
 const card = computed<{ step: EcoTourStep; first: boolean; last: boolean; progress: string } | null>(
@@ -96,12 +148,12 @@ function skip() {
 	leave(() => emit("skip", index.value));
 }
 function next() {
-	if (!active.value) return;
+	if (!active.value || pending.value) return;
 	if (card.value?.last) leave(() => emit("finish"));
 	else step.value = index.value + 1;
 }
 function back() {
-	if (active.value) step.value = index.value - 1;
+	if (active.value && !pending.value) step.value = index.value - 1;
 }
 
 const { rendered, shown } = useModalOverlay(active, panel, {
@@ -109,12 +161,112 @@ const { rendered, shown } = useModalOverlay(active, panel, {
 	skipInitial: ".tour__skip, .tour__back, .tour__snd",
 });
 
-/* A step change can remove the focused button (Back, on the first step): keep focus in the card. */
+/* Where the card and the cut-out are. Kept after closing, so both fade out where they were. */
+const spot = ref<{ top: number; left: number; side: TourSide; hole: TourRect | null } | null>(null);
+
+function find(wanted: EcoTourStep["target"]): HTMLElement | null {
+	try {
+		if (typeof wanted === "string") return document.querySelector<HTMLElement>(wanted);
+		return (typeof wanted === "function" ? wanted() : wanted) ?? null;
+	} catch {
+		return null; // A selector that does not parse, or a function that throws.
+	}
+}
+function visible(el: HTMLElement) {
+	if (!el.isConnected || !el.getClientRects().length) return false;
+	const { width, height } = el.getBoundingClientRect();
+	return width > 0 && height > 0;
+}
+
+function place() {
+	const el = panel.value;
+	if (!active.value || !el) return;
+	if (target && !visible(target)) {
+		// While the next step is on its way, the card stays as it is.
+		if (!pending.value) aim();
+		return;
+	}
+	const viewport = { width: window.innerWidth, height: window.innerHeight };
+	const rect = target?.getBoundingClientRect() ?? null;
+	// The offset size, which the opening transition's scale does not shrink.
+	const size = { width: el.offsetWidth, height: el.offsetHeight };
+	spot.value = {
+		...placeTour(rect, size, viewport, card.value?.step.placement),
+		hole: rect && holeRect(rect, viewport),
+	};
+}
+
+function spotlight(el: HTMLElement) {
+	target = el;
+	const r = el.getBoundingClientRect();
+	if (r.top < 0 || r.left < 0 || r.bottom > window.innerHeight || r.right > window.innerWidth)
+		el.scrollIntoView({ block: "center", inline: "nearest" });
+	if (typeof ResizeObserver !== "undefined") {
+		observer = new ResizeObserver(place);
+		observer.observe(el);
+	}
+	place();
+}
+
+function unaim() {
+	clearTimeout(timer);
+	observer?.disconnect();
+	target = null;
+}
+
+/* Look up the card's target; while it is missing, show the card centred and keep looking. */
+function aim() {
+	unaim();
+	const wanted = card.value?.step.target;
+	let waited = 0;
+	const look = (first: boolean) => {
+		const el = wanted ? find(wanted) : null;
+		if (el && visible(el)) return spotlight(el);
+		if (first) place();
+		if (!wanted || waited >= props.targetTimeout) return;
+		waited += 100;
+		timer = setTimeout(look, 100, false);
+	};
+	look(true);
+}
+
+/* After the DOM has the card's new text: its size changes from step to step. */
+watch(
+	[visit, card, panel],
+	([shownNow], [shownBefore]) => {
+		if (!active.value) return;
+		if (shownNow !== shownBefore) aim();
+		else place();
+	},
+	{ flush: "post" },
+);
+
+function listen(on: boolean) {
+	const method = on ? "addEventListener" : "removeEventListener";
+	window[method]("resize", place);
+	window[method]("scroll", place, { capture: true, passive: true });
+}
+/* `active` turns true only in the browser. */
+watch(active, (on) => {
+	listen(on);
+	if (!on) unaim();
+});
+onBeforeUnmount(() => {
+	turn++;
+	if (typeof window === "undefined") return;
+	listen(false);
+	unaim();
+});
+
+/*
+ * A step change can remove the focused button (Back, on the first step): put focus back in the
+ * card. Only when it was lost, never out of something else that `beforeStep` opened.
+ */
 watch(
 	index,
 	() => {
-		if (active.value && panel.value && !panel.value.contains(document.activeElement))
-			nextButton.value?.focus({ preventScroll: true });
+		const lost = !document.activeElement || document.activeElement === document.body;
+		if (active.value && lost) nextButton.value?.focus({ preventScroll: true });
 	},
 	{ flush: "post" },
 );
@@ -122,12 +274,25 @@ watch(
 
 <template>
 	<Teleport to="body">
-		<template v-if="rendered && card">
-			<div class="tour__scrim" :class="{ 'is-open': shown }"></div>
+		<template v-if="rendered && card && !opening">
+			<div class="tour__scrim" :class="{ 'is-open': shown, 'tour__scrim--full': !spot?.hole }"></div>
+			<div
+				v-if="spot?.hole"
+				class="tour__hole"
+				:class="{ 'is-open': shown }"
+				:style="{
+					top: `${spot.hole.top}px`,
+					left: `${spot.hole.left}px`,
+					width: `${spot.hole.width}px`,
+					height: `${spot.hole.height}px`,
+				}"
+				aria-hidden="true"
+			></div>
 			<div
 				ref="panel"
 				class="tour"
-				:class="{ 'is-open': shown }"
+				:class="[spot && `tour--${spot.side}`, { 'is-open': shown }]"
+				:style="spot && { top: `${spot.top}px`, left: `${spot.left}px` }"
 				role="dialog"
 				aria-modal="true"
 				:aria-labelledby="titleId"
