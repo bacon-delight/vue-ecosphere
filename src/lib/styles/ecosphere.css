@@ -5657,8 +5657,9 @@ a.barlist__n:hover{color:var(--text-accent-hover);text-decoration:underline;text
 .table tbody tr.is-open>:is(td,th){border-bottom-color:transparent}
 .table tbody tr.table__detail,.table tbody tr.table__detail:hover{background:var(--surface-sunken)}
 .table tbody tr.table__detail>td{padding-top:var(--sp-12);padding-bottom:var(--sp-16);
-     padding-left:calc(14px + var(--dtable-exp-w,44px));white-space:normal}
-.table tbody tr.table__detail--sel>td{padding-left:calc(14px + var(--dtable-sel-w,44px) + var(--dtable-exp-w,44px))}
+     padding-left:calc(14px + var(--dtable-exp-w,44px));padding-right:calc(14px + var(--dtable-exp-w,44px));white-space:normal}
+.table tbody tr.table__detail--sel>td{padding-left:calc(14px + var(--dtable-sel-w,44px) + var(--dtable-exp-w,44px));
+     padding-right:calc(14px + var(--dtable-sel-w,44px) + var(--dtable-exp-w,44px))}
 @media (prefers-reduced-motion:reduce){
 .select__x{transition:none}
 .table__tog :is(svg,i[class*="ri-"]){transition:none}

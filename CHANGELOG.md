@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.15.2 — 2026-12-22
+
+### Fixed
+
+- **A table's expanded row insets its content equally on both sides.** The detail cell kept its
+  left inset (the expander column, plus the selection column in a selectable table) but had only
+  the ordinary cell padding on the right, so a nested table or card shown in it sat off-centre.
+  The right inset now matches the left.
+
 ## 1.15.1 — 2026-12-21
 
 ### Fixed
