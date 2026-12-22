@@ -18,4 +18,12 @@ describe("overlay stacking", () => {
 		expect(z(".dlg")).toBeGreaterThan(z(".dlgscrim"));
 		expect(z(".toasts")).toBeGreaterThan(z(".dlg"));
 	});
+
+	it("puts a tour above dialogs and below toasts, with its card over the scrim and cut-out", () => {
+		for (const dim of [".tour__scrim", ".tour__hole"]) {
+			expect(z(dim)).toBeGreaterThan(z(".dlg"));
+			expect(z(".tour")).toBeGreaterThan(z(dim));
+		}
+		expect(z(".toasts")).toBeGreaterThan(z(".tour"));
+	});
 });
