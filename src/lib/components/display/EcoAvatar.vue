@@ -23,11 +23,10 @@ const props = withDefaults(
 );
 
 const initials = computed(() => {
-	const words = (props.name ?? "").trim().split(/\s+/).filter(Boolean);
-	if (!words.length) return "";
-	const first = words[0].charAt(0);
-	const last = words.length > 1 ? words[words.length - 1].charAt(0) : "";
-	return (first + last).toUpperCase();
+	// The first letter or digit of each word, so "(North)" gives N and a lone "&" gives nothing.
+	const letters = (props.name ?? "").split(/\s+/).flatMap((word) => word.match(/[\p{L}\p{N}]/u) ?? []);
+	if (!letters.length) return "";
+	return (letters[0] + (letters.length > 1 ? letters[letters.length - 1] : "")).toUpperCase();
 });
 
 const classes = computed(() => ["avatar", { [`avatar--${props.size}`]: props.size !== "md" }]);

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.16.0 — 2026-12-22
+## Unreleased
 
 ### Added
 
@@ -13,6 +13,53 @@
   thread that uses none of them renders as before. The avatar stays beside the text of a message
   with a note, and unlocking gives focus back to the message box if it had it and focus has not moved elsewhere. Not yet in
   react-ecosphere.
+
+## 1.16.2 — 2026-12-22
+
+### Fixed
+
+- **`EcoDrawer` takes the keyboard focus when it opens.** Focus stayed on the page behind it. The
+  drawer is `visibility: hidden` until it slides in, and a browser ignores `focus()` on anything
+  hidden. Focus now moves in as soon as the drawer shows: to its first control, or to × when there
+  is nothing else (WCAG 2.4.3). As before, Tab stays inside and closing returns to the opener.
+- **Send is a full pill when there is nothing to schedule.** `EcoComposer` and `EcoComposeModal`
+  with `:schedulable="false"` kept the square right side that joins the schedule chevron, and a
+  disabled Send had no right border. The split shape now applies only to a button with something
+  after it in `.split-btn`.
+- **`EcoThread` has an edge on both sides.** It drew only the app shell's left divider, which
+  stopped at the message box and was absent below 1024px. A thread now has the same 1px line on the
+  left and the right, for its full height and at every width. A detail pane beside a list keeps its
+  one divider.
+
+## 1.16.1 — 2026-12-22
+
+### Fixed
+
+- **A date typed into `EcoDatePicker` is kept.** A click on the field opened the calendar and moved
+  focus into it, so the date typed next went nowhere. The click now stays in the field and selects
+  its date, so typing replaces it, and ArrowDown moves into the calendar. The calendar follows a
+  complete typed date; before, it stayed on the old one, and Apply put that back. Enter now also
+  closes the calendar, and a typed date is taken when the field loses focus even if the browser sent
+  no `change` event.
+- **`EcoAvatar` initials skip punctuation.** "Riverside School (North)" gave "R("; it now gives
+  "RN".
+
+## 1.16.0 — 2026-12-22
+
+### Added
+
+- **`EcoTour`: a guided tour that points at the page, one step at a time.** Give it a list of steps;
+  each has a title, text and, optionally, a target to spotlight and a narration clip. The card sits
+  beside the target and stays in the viewport, or in the centre when there is no target or it cannot
+  be seen. A target is scrolled into view when its step shows, in its own scroll area too,
+  followed when it moves, and scrolled back when content loading above it pushes it out of sight.
+  `placement: "start" | "end"` follows the writing direction. `beforeStep` lets the host change page
+  or open a panel before a step shows. The tour keeps the keyboard over such a panel, and steps
+  below a dialog the app opens during a step. Narration plays only after the user has pressed a
+  button in the tour, and a switch turns it off. Escape skips. The tour never rewinds `step`: set it
+  back to 0 before playing a tour again. Not in `react-ecosphere` yet.
+- **`.tour` is now a class of the global stylesheet** (with its `.tour__*` parts). An app with a
+  `.tour` class of its own should rename it.
 
 ## 1.15.3 — 2026-12-22
 
