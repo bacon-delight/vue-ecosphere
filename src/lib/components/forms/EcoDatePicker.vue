@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * DatePicker — a date field with a calendar glyph, and the `cal` month grid that opens from it in
- * the popover layer. The typed field stays editable: typing is faster for a known date, the grid
- * for "a Tuesday near the end of the month". Write the format as the hint (`DD/MM/YYYY`).
+ * the popover layer. A click opens the grid and selects the date in the field, because typing is
+ * faster for a known date; the grid, which follows what is typed, is for "a Tuesday near the end of
+ * the month". ArrowDown moves into it. Write the format as the hint (`DD/MM/YYYY`).
  * `is-today` rings today, `is-sel` fills the chosen day; days outside `min`/`max` are disabled.
  * `v-model` is an ISO date string, `YYYY-MM-DD`.
  */
@@ -130,11 +131,29 @@ function prepare() {
 	setView(start);
 }
 
+/** Open the panel. Focus stays in the field, so a date can be typed straight away. */
 function show() {
 	if (props.disabled || open.value) return;
 	prepare();
+	followTyped();
 	open.value = true;
-	focusDay();
+}
+
+/** The click that opens the panel selects the date in the field, so typing replaces it. A second
+ * click puts the caret where it lands. */
+function onInputClick() {
+	if (open.value) return;
+	show();
+	input.value?.select();
+}
+
+/** Show a complete typed date in the open panel, so that Apply never puts the old one back. */
+function followTyped() {
+	const iso = parseTyped(text.value);
+	if (iso && !outOfRange(iso)) {
+		pending.value = focused.value = iso;
+		setView(iso);
+	}
 }
 
 // Opened from outside (`v-model:open`) rather than through `show`: set the panel up the same way,
@@ -217,19 +236,25 @@ function onPanelKey(e: KeyboardEvent) {
 }
 
 function onInputKey(e: KeyboardEvent) {
-	if (e.key === "ArrowDown" && !open.value) {
+	if (e.key === "ArrowDown") {
 		e.preventDefault();
 		show();
+		focusDay();
 	} else if (e.key === "Escape" && open.value) {
 		e.preventDefault();
 		close();
 	} else if (e.key === "Enter") {
 		commitTyped();
+		if (open.value && !typedBad.value) close();
 	}
 }
 
 function commitTyped() {
 	const t = text.value.trim();
+	if (t === display(model.value)) {
+		typedBad.value = false;
+		return;
+	}
 	if (!t) {
 		typedBad.value = false;
 		if (model.value) model.value = "";
@@ -241,6 +266,8 @@ function commitTyped() {
 }
 
 function onFocusOut(e: FocusEvent) {
+	// `change` does not fire when a script, an autofill or a browser extension set the text.
+	if (e.target === input.value) commitTyped();
 	const to = e.relatedTarget as Node | null;
 	if (open.value && to && root.value && !root.value.contains(to)) close(false);
 }
@@ -278,7 +305,8 @@ const isInvalid = computed(() => props.invalid || !!props.error || typedBad.valu
 					:aria-controls="dialogId"
 					:aria-invalid="isInvalid ? 'true' : undefined"
 					:aria-describedby="error || hint ? describedId : undefined"
-					@click="show"
+					@click="onInputClick"
+					@input="followTyped"
 					@change="commitTyped"
 					@keydown="onInputKey"
 				/>

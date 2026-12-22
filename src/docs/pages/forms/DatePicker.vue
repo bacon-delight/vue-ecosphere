@@ -38,7 +38,7 @@ const rows = [
 	{ name: "today", type: "string (ISO)", description: "Override today (is-today), e.g. for a fixed demo." },
 	{ name: "todayLabel / applyLabel", type: "string", default: '"Today" / "Apply"', description: "Footer actions. Apply commits the chosen day." },
 	{ name: "label / required / hint / error / invalid / first / disabled / placeholder / id", type: "—", description: "Field props. Put the format in the hint, not the placeholder." },
-	{ name: "Keyboard", type: "—", description: "ArrowDown opens; arrows move by day/week, Home/End the week, PageUp/PageDown the month (Shift: year), Enter picks, Escape closes." },
+	{ name: "Keyboard", type: "—", description: "ArrowDown moves into the calendar, opening it if needed; arrows move by day/week, Home/End the week, PageUp/PageDown the month (Shift: year), Enter picks, Escape closes." },
 ];
 </script>
 
@@ -51,7 +51,7 @@ const rows = [
 	>
 		<DemoBlock
 			title="Date field"
-			description="Click the field or press ArrowDown to open the calendar; pick a day and Apply. Typing a date works too."
+			description="Click the field or press ArrowDown to open the calendar; type a date, or pick a day and Apply."
 			:code="field" :react="fieldReact"
 			column
 		>

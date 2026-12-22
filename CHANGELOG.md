@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **A date typed into `EcoDatePicker` is kept.** A click on the field opened the calendar and moved
+  focus into it, so the date typed next went nowhere. The click now stays in the field and selects
+  its date, so typing replaces it, and ArrowDown moves into the calendar. The calendar follows a
+  complete typed date; before, it stayed on the old one, and Apply put that back. Enter now also
+  closes the calendar, and a typed date is taken when the field loses focus even if the browser sent
+  no `change` event.
+- **`EcoAvatar` initials skip punctuation.** "Riverside School (North)" gave "R("; it now gives
+  "RN".
+
 ## 1.16.0 — 2026-12-22
 
 ### Added
