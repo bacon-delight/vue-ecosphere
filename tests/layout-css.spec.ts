@@ -110,6 +110,15 @@ describe("split button shape", () => {
 		expect(squared(m.get(".split-btn .btn").element)).toBe(0);
 		m.unmount();
 	});
+
+	it("keeps Send a full pill at the end of the bar when attach is hidden too, locked or not", () => {
+		for (const disabled of [false, true]) {
+			const w = mount(EcoComposer, { props: { modelValue: "Hello", attachable: false, schedulable: false, disabled } });
+			expect(w.findAll(".comp__bar button")).toHaveLength(1);
+			expect(squared(w.get(".split-btn .btn").element)).toBe(0);
+		}
+		expect(rule(".comp__bar .split-btn")).toBe("margin-left:auto");
+	});
 });
 
 describe("thread edges", () => {
@@ -125,5 +134,16 @@ describe("thread edges", () => {
 		const shell = document.createElement("div");
 		shell.innerHTML = '<div class="split is-open"><div class="listpane"></div><section class="detail"></section></div>';
 		expect(shell.querySelector(".detail")!.matches(selector)).toBe(false);
+	});
+
+	it("keeps them with a noted message first and last, a pending reply at the end and a locked composer", () => {
+		const noted = { text: "71.4%", note: "Based on: Marks" };
+		const w = mount(EcoThread, {
+			props: { name: "Ask Campus", messages: [noted, { text: "And now?", mine: true }, noted], pending: true, disabled: true, noAttach: true },
+		});
+		const detail = w.get(".detail").element;
+		expect(detail.matches(".split.is-open > .detail:only-child")).toBe(true);
+		// Everything new stays in the pane, inside the edges.
+		for (const part of [".bubble__note", ".thread__live", ".chatbox"]) expect(detail.contains(w.get(part).element)).toBe(true);
 	});
 });
