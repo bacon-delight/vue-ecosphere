@@ -215,6 +215,7 @@ function whereabouts(el: HTMLElement) {
  * so it is looked at every frame, and the card is placed again only when something changed.
  */
 function follow(el: HTMLElement) {
+	if (typeof requestAnimationFrame !== "function") return; // Some test DOMs.
 	let last = whereabouts(el);
 	let still = 0;
 	const tick = () => {
@@ -242,7 +243,7 @@ function spotlight(el: HTMLElement) {
 
 function unaim() {
 	clearTimeout(timer);
-	cancelAnimationFrame(frame);
+	if (frame) cancelAnimationFrame(frame);
 	target = null;
 }
 
