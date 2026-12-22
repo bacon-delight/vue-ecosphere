@@ -169,7 +169,7 @@ function toMarkdown(html, docs, d) {
 	if (!article) throw new Error(`${d.path}: no <article> rendered`);
 	const out = [];
 	blocks(article, demoQueue(docs.blocks), out);
-	const note = `Source: ${SITE}${d.path} (Ecosphere ${MINOR}). Install \`vue-ecosphere\` for Vue 3 or \`react-ecosphere\` for React 18.2+/19: same components, props, markup and stylesheet.`;
+	const note = `Source: ${SITE}${d.path} (Ecosphere ${MINOR}). Install \`vue-ecosphere\` for Vue 3 or \`react-ecosphere\` for React 18.2+/19: same props, markup and stylesheet. New components reach React after their Vue release.`;
 	const [h1, ...rest] = out;
 	return `${[h1, note, ...rest].join("\n\n").replace(/\n{3,}/g, "\n\n")}\n`;
 }
