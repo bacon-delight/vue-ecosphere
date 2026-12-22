@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **`EcoDrawer` takes the keyboard focus when it opens.** Focus stayed on the page behind it. The
+  drawer is `visibility: hidden` until it slides in, and a browser ignores `focus()` on anything
+  hidden. Focus now moves in as soon as the drawer shows: to its first control, or to × when there
+  is nothing else (WCAG 2.4.3). As before, Tab stays inside and closing returns to the opener.
+- **Send is a full pill when there is nothing to schedule.** `EcoComposer` and `EcoComposeModal`
+  with `:schedulable="false"` kept the square right side that joins the schedule chevron, and a
+  disabled Send had no right border. The split shape now applies only to a button with something
+  after it in `.split-btn`.
+- **`EcoThread` has an edge on both sides.** It drew only the app shell's left divider, which
+  stopped at the message box and was absent below 1024px. A thread now has the same 1px line on the
+  left and the right, for its full height and at every width. A detail pane beside a list keeps its
+  one divider.
+
 ## 1.16.1 — 2026-12-22
 
 ### Fixed

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { mount } from "@vue/test-utils";
+import { EcoComposeModal, EcoComposer, EcoSplitButton, EcoThread } from "../src/lib";
 
 const css = readFileSync(resolve(process.cwd(), "src/lib/styles/ecosphere.css"), "utf8");
 const rule = (selector: string) => css.match(new RegExp("(?:^|\\})\\s*" + selector.replace(/[.-]/g, "\\$&") + "\\{([^}]*)\\}", "m"))?.[1] ?? "";
@@ -57,5 +59,50 @@ describe("segmented control width", () => {
 	it("hugs its options in a flex column or a grid, instead of stretching into an empty track", () => {
 		expect(rule(".seg")).toContain("width:fit-content");
 		expect(rule(".seg")).toContain("max-width:100%");
+	});
+});
+
+describe("split button shape", () => {
+	/* The selectors of every rule that squares a button's right corners or drops its right border. */
+	const flat = [...css.matchAll(/^(\.split-btn [^{]*)\{([^}]*)\}/gm)]
+		.filter(([, , body]) => /border-radius:var\(--r-pill\) 0 0 var\(--r-pill\)|border-right:0/.test(body))
+		.map(([, selector]) => selector);
+	// jsdom matches :disabled, so each state is checked on an enabled and a disabled button.
+	const squared = (btn: Element) => flat.filter((s) => btn.matches(s)).length;
+
+	it("squares the right side of the button only where a chevron joins it", () => {
+		expect(flat).toHaveLength(2);
+		const split = mount(EcoSplitButton, { props: { label: "Send", menuLabel: "Schedule send" } });
+		expect(squared(split.get(".btn").element)).toBe(1);
+		const off = mount(EcoSplitButton, { props: { label: "Send", menuLabel: "Schedule send", disabled: true } });
+		expect(squared(off.get(".btn").element)).toBe(2);
+	});
+
+	it("keeps Send a full pill in a composer that cannot schedule", () => {
+		for (const modelValue of ["", "Hello"]) {
+			const w = mount(EcoComposer, { props: { modelValue, schedulable: false } });
+			expect(w.find(".split-btn__c").exists()).toBe(false);
+			expect(squared(w.get(".split-btn .btn").element)).toBe(0);
+			expect(squared(mount(EcoComposer, { props: { modelValue } }).get(".split-btn .btn").element)).toBeGreaterThan(0);
+		}
+		const m = mount(EcoComposeModal, { props: { open: true, schedulable: false }, global: { stubs: { teleport: true } } });
+		expect(squared(m.get(".split-btn .btn").element)).toBe(0);
+		m.unmount();
+	});
+});
+
+describe("thread edges", () => {
+	it("draws the same line on both sides of a thread, over the composer and at every width", () => {
+		const selector = ".split.is-open > .detail:only-child";
+		const detail = mount(EcoThread, { props: { name: "Kiara" } }).get(".detail").element;
+		expect(detail.matches(selector)).toBe(true);
+		const body = css.split(`\n${selector}{`)[1]?.split("}")[0] ?? "";
+		// A border, not an inset shadow: the composer's own background would cover a shadow.
+		expect(body).toContain("border:solid var(--border);border-width:0 1px");
+		expect(body).toContain("box-shadow:none");
+		// In the app shell the pane sits between the list and the profile, and keeps its one divider.
+		const shell = document.createElement("div");
+		shell.innerHTML = '<div class="split is-open"><div class="listpane"></div><section class="detail"></section></div>';
+		expect(shell.querySelector(".detail")!.matches(selector)).toBe(false);
 	});
 });

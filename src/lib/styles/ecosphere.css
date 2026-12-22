@@ -88,7 +88,8 @@ html[data-modality="pointer"] :focus-visible{outline:none}
               border:1px solid var(--border);transform:none;box-shadow:none;cursor:not-allowed}
 .btn:hover .arr{transform:translateX(3px)}
 .split-btn{display:inline-flex;align-items:stretch;flex:0 0 auto}
-.split-btn .btn{border-radius:var(--r-pill) 0 0 var(--r-pill);padding-right:14px}
+/* Square only where the chevron joins: a composer that cannot schedule has Send alone, a full pill. */
+.split-btn .btn:not(:last-child){border-radius:var(--r-pill) 0 0 var(--r-pill);padding-right:14px}
 .split-btn .btn:hover{transform:none;box-shadow:none}
 .split-btn__c{display:grid;place-items:center;width:32px;border:0;cursor:pointer;
               border-radius:0 var(--r-pill) var(--r-pill) 0;
@@ -101,7 +102,8 @@ html[data-modality="pointer"] :focus-visible{outline:none}
 .split-btn__c[aria-expanded="true"] :is(svg,i[class*="ri-"]){transform:rotate(180deg)}
 .split-btn__c:disabled{background:var(--surface-sunken);color:var(--text-disabled);cursor:not-allowed;
                        box-shadow:inset 1px 0 0 var(--border)}
-.split-btn .btn:disabled{border:1px solid var(--border);border-right:0}
+.split-btn .btn:disabled{border:1px solid var(--border)}
+.split-btn .btn:disabled:not(:last-child){border-right:0}
 .iconbtn{position:relative;display:grid;place-items:center;width:36px;height:36px;flex:0 0 auto;
          border:0;border-radius:var(--r-pill);background:none;color:var(--text-muted);cursor:pointer;
          transition:color var(--dur-hover) var(--ease-ui),background var(--dur-hover) var(--ease-ui),
@@ -297,6 +299,9 @@ html:not([data-modality="pointer"]) .rowitem:has(.rowitem__n:focus-visible){outl
         box-shadow:inset 1px 0 0 transparent;
         transition:box-shadow var(--dur-state) var(--ease-ui)}
 .split.is-open .detail{box-shadow:inset 1px 0 0 var(--border)}
+/* A thread (EcoThread) is a pane with no list beside it, so it has an edge on both sides, at every
+   width. Borders, because the message box's background would cover an inset shadow. */
+.split.is-open > .detail:only-child{border:solid var(--border);border-width:0 1px;box-shadow:none}
 .detail__in{flex:1;min-height:0;min-width:400px;display:flex;flex-direction:column;
             opacity:0;transform:translateY(6px);
             transition:opacity 240ms var(--ease-out),transform 240ms var(--ease-out)}

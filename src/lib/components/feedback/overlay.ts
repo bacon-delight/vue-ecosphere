@@ -162,6 +162,11 @@ export function useModalOverlay(
 			nextFrame(() => {
 				if (!active) return;
 				shown.value = true;
+				// A panel that is `visibility: hidden` until `is-open` (the drawer) could not take the
+				// focus below, so it gets it now, unless another modal has opened over it.
+				nextTick(() => {
+					if (active && topmost() === self && !holds(self, document.activeElement)) focusFirst();
+				});
 			});
 			focusFirst();
 		});
