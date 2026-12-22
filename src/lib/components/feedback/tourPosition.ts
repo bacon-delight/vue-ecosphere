@@ -23,15 +23,18 @@ const SIDES = ["bottom", "top", "end", "start"] as const;
 const clamp = (value: number, min: number, max: number) =>
 	Math.max(min, Math.min(value, max));
 
-/** Where the card goes. `target` null means no target. */
+/**
+ * Where the card goes. `target` null means no target. `start` and `end` follow the writing
+ * direction: with `rtl`, start is the right side.
+ */
 export function placeTour(
 	target: TourRect | null,
 	card: TourSize,
 	viewport: TourSize,
 	placement: TourPlacement = "auto",
-	opts: { gap?: number; margin?: number; narrow?: number } = {},
+	opts: { gap?: number; margin?: number; narrow?: number; rtl?: boolean } = {},
 ): { top: number; left: number; side: TourSide } {
-	const { gap = 12, margin = 12, narrow = 640 } = opts;
+	const { gap = 12, margin = 12, narrow = 640, rtl = false } = opts;
 	const centred = {
 		top: (viewport.height - card.height) / 2,
 		left: (viewport.width - card.width) / 2,
@@ -54,17 +57,27 @@ export function placeTour(
 
 	const needHeight = card.height + gap + margin;
 	const needWidth = card.width + gap + margin;
+	const fitsLeft = target.left >= needWidth;
+	const fitsRight = viewport.width - (target.left + target.width) >= needWidth;
 	const fits = {
 		bottom: viewport.height - (target.top + target.height) >= needHeight,
 		top: target.top >= needHeight,
-		end: viewport.width - (target.left + target.width) >= needWidth,
-		start: target.left >= needWidth,
+		end: rtl ? fitsLeft : fitsRight,
+		start: rtl ? fitsRight : fitsLeft,
 	};
 	const order = placement === "auto" ? SIDES : [placement, ...SIDES];
 	const side = order.find((s) => fits[s]);
 	if (!side) return centred;
 
 	// Centred on the target along the other axis.
+	const toTheLeft = {
+		top: midY - card.height / 2,
+		left: target.left - gap - card.width,
+	};
+	const toTheRight = {
+		top: midY - card.height / 2,
+		left: target.left + target.width + gap,
+	};
 	const at = {
 		bottom: {
 			top: target.top + target.height + gap,
@@ -74,14 +87,8 @@ export function placeTour(
 			top: target.top - gap - card.height,
 			left: midX - card.width / 2,
 		},
-		end: {
-			top: midY - card.height / 2,
-			left: target.left + target.width + gap,
-		},
-		start: {
-			top: midY - card.height / 2,
-			left: target.left - gap - card.width,
-		},
+		end: rtl ? toTheLeft : toTheRight,
+		start: rtl ? toTheRight : toTheLeft,
 	}[side];
 
 	return {

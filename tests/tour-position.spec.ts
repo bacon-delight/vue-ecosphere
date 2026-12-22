@@ -23,6 +23,27 @@ describe("placeTour", () => {
 	it("ignores a requested side that does not fit", () => {
 		expect(placeTour({ top: 100, left: 1000, width: 100, height: 40 }, CARD, VP, "end").side).toBe("bottom");
 	});
+	it("puts start on the left and end on the right", () => {
+		const target = { top: 300, left: 500, width: 200, height: 40 };
+		expect(placeTour(target, CARD, VP, "start")).toEqual({ top: 240, left: 168, side: "start" });
+		expect(placeTour(target, CARD, VP, "end")).toEqual({ top: 240, left: 712, side: "end" });
+	});
+	it("swaps start and end where text runs right to left", () => {
+		const target = { top: 300, left: 500, width: 200, height: 40 };
+		expect(placeTour(target, CARD, VP, "start", { rtl: true })).toEqual({ top: 240, left: 712, side: "start" });
+		expect(placeTour(target, CARD, VP, "end", { rtl: true })).toEqual({ top: 240, left: 168, side: "end" });
+	});
+	it("tries end before start in either direction", () => {
+		const tall = { top: 20, left: 500, width: 200, height: 760 };
+		expect(placeTour(tall, CARD, VP)).toMatchObject({ left: 712, side: "end" });
+		expect(placeTour(tall, CARD, VP, "auto", { rtl: true })).toMatchObject({ left: 168, side: "end" });
+		// No room at the end, the left edge here.
+		expect(placeTour({ ...tall, left: 100 }, CARD, VP, "auto", { rtl: true })).toMatchObject({ left: 312, side: "start" });
+	});
+	it("keeps a card at the side inside the margin, top and bottom", () => {
+		expect(placeTour({ top: 20, left: 0, width: 240, height: 40 }, CARD, VP, "end")).toEqual({ top: 12, left: 252, side: "end" });
+		expect(placeTour({ top: 740, left: 0, width: 240, height: 40 }, CARD, VP, "end")).toEqual({ top: 628, left: 252, side: "end" });
+	});
 	it("centres when no side fits", () => {
 		expect(placeTour({ top: 0, left: 0, width: 1200, height: 800 }, CARD, VP)).toEqual({ top: 320, left: 440, side: "center" });
 	});
@@ -40,5 +61,10 @@ describe("holeRect", () => {
 	});
 	it("clips to the viewport", () => {
 		expect(holeRect({ top: 0, left: 0, width: 1200, height: 40 }, VP)).toEqual({ top: 0, left: 0, width: 1200, height: 46 });
+	});
+	it("has no width or height for a target outside the viewport", () => {
+		expect(holeRect({ top: 100, left: -300, width: 200, height: 40 }, VP)).toEqual({ top: 94, left: 0, width: 0, height: 52 });
+		expect(holeRect({ top: 100, left: 1300, width: 200, height: 40 }, VP)).toEqual({ top: 94, left: 1200, width: 0, height: 52 });
+		expect(holeRect({ top: 900, left: 500, width: 200, height: 40 }, VP)).toEqual({ top: 800, left: 494, width: 212, height: 0 });
 	});
 });
