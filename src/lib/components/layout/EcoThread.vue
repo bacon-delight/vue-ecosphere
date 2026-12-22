@@ -48,6 +48,7 @@ const props = withDefaults(
 		 * A reply on its way: an extra bubble on the other side. A string is its text; `true` says "Working…".
 		 * Passing it at all, `false` included, renders the live region the bubble is announced from, so
 		 * pass it from the start: a region that arrives already filled is not reliably announced.
+		 * An empty string counts as `true`, as Vue casts it; pass `false` when nothing is pending.
 		 */
 		pending?: boolean | string;
 		/** Lock the composer: nothing can be typed or sent. */
@@ -137,6 +138,37 @@ onMounted(() => {
 	if (pendingText.value) toEnd();
 });
 
+/* Disabling the focused box drops focus to the page, so give it back on unlock. Both reads
+   run before the DOM is patched, while the box still says where focus was. */
+let refocus = false;
+watch(
+	() => props.disabled,
+	async (locked) => {
+		if (locked) refocus = !!input.value && document.activeElement === input.value;
+		else if (refocus) {
+			await nextTick();
+			input.value?.focus();
+		}
+	},
+);
+
+/* The avatar rises by the note under a message's text (`--note-h` in the stylesheet). A note wraps
+   with the pane, so its height is measured; CSS has no way to name it. */
+const noteObservers = new WeakMap<Element, ResizeObserver>();
+const vNoteHeight = {
+	mounted(el: HTMLElement) {
+		const tell = () => el.closest<HTMLElement>(".bubble")?.style.setProperty("--note-h", `${el.offsetHeight}px`);
+		tell();
+		if (typeof ResizeObserver === "undefined") return;
+		const ro = new ResizeObserver(tell);
+		ro.observe(el);
+		noteObservers.set(el, ro);
+	},
+	unmounted(el: HTMLElement) {
+		noteObservers.get(el)?.disconnect();
+	},
+};
+
 function grow() {
 	const el = input.value;
 	if (!el) return;
@@ -205,7 +237,7 @@ function onKey(e: KeyboardEvent) {
 									<span class="avatar avatar--sm" aria-hidden="true">{{ r.av }}</span>
 									<div class="bubble__b">
 										<p class="bubble__t">{{ r.m.text }}</p>
-										<p v-if="r.m.note" class="bubble__note">{{ r.m.note }}</p>
+										<p v-if="r.m.note" v-note-height class="bubble__note">{{ r.m.note }}</p>
 										<p class="bubble__meta"><span class="bubble__who">{{ r.who }}</span><span v-if="r.m.time">{{ r.m.time }}</span></p>
 									</div>
 								</article>

@@ -20,11 +20,11 @@ Put these on the `chat` container:
 - `chat--stamps` — a timestamp on every message, not just the last in a burst.
 
 ## Notes and pending replies
-A `bubble__note` after `bubble__t` is a muted line under the message, for what a reply was based on.
+A `bubble__note` after `bubble__t` is a muted line under the message, for what a reply was based on. Set `--note-h` on that `bubble` to the note's height, so the avatar stays beside the text rather than the note; `EcoThread` measures it.
 
 A conversation that can wait for a reply ends its `chat` with `<div class="thread__live" role="status" aria-live="polite">`. Put it there from the start and leave it empty: screen readers only reliably announce text added to a live region that is already on the page. Empty, it takes no room.
 
-While a reply is on its way, fill it with one `<div class="bubble bubble--pending">` on the other party's side: the avatar, then three `bubble__dot` spans marked `aria-hidden="true"` and a short line of text ("Working…", "Reading attendance") in `bubble__t`. The dots stop under reduced motion.
+While a reply is on its way, fill it with one `<div class="bubble bubble--pending">` on the other party's side: the avatar, then three `bubble__dot` spans marked `aria-hidden="true"` and a short line of text ("Working…", "Reading attendance") in `bubble__t`. The dots stop under reduced motion. In vue-ecosphere the `pending` prop does this; an empty string counts as `true`, so pass `false` when nothing is pending.
 
 ## The message box
 `chatbox` is a message box, not an email composer: attach, a single growing textarea, and a round send. Enable send only when the field has text. Attach is optional. To lock the box, set `disabled` on the textarea, the send button and the attach button.

@@ -10,7 +10,9 @@
   text), with the dots still under reduced motion. Pass `pending` from the start (`false` until a
   reply is due): that renders the polite live region (`thread__live`) the text is announced from.
   `disabled` locks the message box, attach and send, and `noAttach` hides the attach button. A
-  thread that uses none of them renders as before.
+  thread that uses none of them renders as before. The avatar stays beside the text of a message
+  with a note, and unlocking gives focus back to the message box if it had it. Not yet in
+  react-ecosphere.
 
 ## 1.15.3 — 2026-12-22
 

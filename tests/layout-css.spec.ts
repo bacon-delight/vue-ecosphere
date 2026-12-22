@@ -60,6 +60,14 @@ describe("segmented control width", () => {
 	});
 });
 
+describe("thread note", () => {
+	it("raises the avatar by the note's measured height, on top of its usual offset", () => {
+		expect(css).toContain(".bubble .avatar{flex:0 0 auto;margin-bottom:22px}");
+		expect(css).toContain(".bubble__b{display:flex;flex-direction:column;gap:5px;min-width:0}");
+		expect(css).toContain(".bubble:has(.bubble__note) .avatar{margin-bottom:calc(22px + 5px + var(--note-h,0px))}");
+	});
+});
+
 describe("thread pending bubble", () => {
 	it("takes no room while its live region is empty, without leaving the accessibility tree", () => {
 		expect(rule(".thread__live")).toBe("display:flex;flex-direction:column");

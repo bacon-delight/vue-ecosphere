@@ -288,6 +288,71 @@ describe("EcoThread", () => {
 		height.mockRestore();
 	});
 
+	it("starts at the pending reply when it is mounted with one", () => {
+		const height = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(600);
+		expect(mount(EcoThread, { props: { name: "A", pending: "Reading marks" } }).get(".th__scroll").element.scrollTop).toBe(600);
+		expect(mount(EcoThread, { props: { name: "A", pending: false } }).get(".th__scroll").element.scrollTop).toBe(0);
+		height.mockRestore();
+	});
+
+	it("tells a noted bubble how tall its note is, and again when the note rewraps", () => {
+		let resize = () => {};
+		const disconnect = vi.fn();
+		vi.stubGlobal(
+			"ResizeObserver",
+			class {
+				constructor(private cb: () => void) {}
+				observe(el: Element) {
+					if (el.classList.contains("bubble__note")) resize = this.cb;
+				}
+				disconnect() {
+					if (resize === this.cb) disconnect();
+				}
+			},
+		);
+		const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(17);
+		const w = mount(EcoThread, { props: { name: "A", messages: [{ text: "t", note: "n" }, { text: "plain" }] } });
+		const [noted, plain] = w.findAll<HTMLElement>("article.bubble");
+		// The stylesheet's rule needs the variable on the bubble, above both the note and the avatar.
+		expect(noted.element.style.getPropertyValue("--note-h")).toBe("17px");
+		expect(plain.attributes("style")).toBeUndefined();
+		height.mockReturnValue(52);
+		resize();
+		expect(noted.element.style.getPropertyValue("--note-h")).toBe("52px");
+		w.unmount();
+		expect(disconnect).toHaveBeenCalled();
+		height.mockRestore();
+		vi.unstubAllGlobals();
+	});
+
+	it("gives focus back to the message box when it is unlocked", async () => {
+		const w = mount(EcoThread, { props: { name: "A", disabled: false }, attachTo: document.body });
+		const box = w.get("textarea").element;
+		box.focus();
+		await w.setProps({ disabled: true });
+		box.blur(); // A browser drops focus from a disabled control; jsdom does not.
+		await w.setProps({ disabled: false });
+		await nextTick();
+		expect(document.activeElement).toBe(box);
+		w.unmount();
+	});
+
+	it("takes no focus on unlock when the message box did not have it", async () => {
+		const w = mount(EcoThread, { props: { name: "A", disabled: false }, attachTo: document.body });
+		const box = w.get("textarea").element;
+		box.focus();
+		await w.setProps({ disabled: true });
+		box.blur();
+		await w.setProps({ disabled: false });
+		await nextTick();
+		box.blur(); // Focus restored once; the next lock starts without it.
+		await w.setProps({ disabled: true });
+		await w.setProps({ disabled: false });
+		await nextTick();
+		expect(document.activeElement).toBe(document.body);
+		w.unmount();
+	});
+
 	it("locks the composer", async () => {
 		const w = mount(EcoThread, { props: { name: "Ask Campus", disabled: true, draft: "hello" } });
 		const box = w.find("textarea");

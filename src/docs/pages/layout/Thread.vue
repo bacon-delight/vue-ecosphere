@@ -109,40 +109,22 @@ pending.value = "Reading attendance"; // when a reply is on its way
   { text: "The average mark in Class 2-B was 71.4%.", note: "Based on: Marks · Class 2-B", who: "Campus", time: "9:41 AM" },
   { text: "And how was attendance?", mine: true, time: "9:42 AM" },
 ]`;
-const assistantReact = `<EcoThread
-  name="Ask Campus"
-  myInitials="AJ"
-  messages={messages}
-  placeholder="Ask a question"
-  pending={pending}
-  disabled={!!pending}
-  noAttach
-  actions={false}
-/>
-
-const [pending, setPending] = useState(false); // passed from the start, so the reply is announced
-setPending("Reading attendance"); // when a reply is on its way
-
-// messages
-[
-  { text: "What was the average mark in Class 2-B last term?", mine: true, time: "9:41 AM" },
-  { text: "The average mark in Class 2-B was 71.4%.", note: "Based on: Marks · Class 2-B", who: "Campus", time: "9:41 AM" },
-  { text: "And how was attendance?", mine: true, time: "9:42 AM" },
-]`;
+const assistantReact = `// Not in react-ecosphere yet: a message's note and the pending, disabled
+// and noAttach props are vue-ecosphere only for now.`;
 
 const rows = [
 	{ name: "name / hint", type: "string", description: "The other party and their role · organisation, in the header." },
 	{ name: "initials / myInitials", type: "string", default: "from name / \"Me\"", description: "Avatar initials for their and your bubbles; a message's own initials win." },
-	{ name: "messages", type: "(ThreadMessage | { day })[]", default: "[]", description: "Oldest first. Consecutive messages from one side group into a burst: only the last shows the meta line and avatar. A message's `note` is a muted line under its text." },
+	{ name: "messages", type: "(ThreadMessage | { day })[]", default: "[]", description: "Oldest first. Consecutive messages from one side group into a burst: only the last shows the meta line and avatar. A message's `note` is a muted line under its text.", react: { description: "Oldest first. Consecutive messages from one side group into a burst: only the last shows the meta line and avatar. A message's note is not yet in react-ecosphere." } },
 	{ name: "status / statusTone / last", type: "string / StatusTone / string", description: "The status bar under the header (th__bar): a badge and muted last-activity text. #status slot overrides the badge.", react: { type: "ReactNode / StatusTone / string", description: "The status bar under the header (th__bar): a badge and muted last-activity text. A string is the badge's text; a node replaces the badge." } },
 	{ name: "stacked", type: "boolean", default: "false", description: "One column with name labels, for narrow panes (chat--stacked)." },
 	{ name: "tint", type: "boolean", default: "false", description: "Your bubbles in the accent tint with dark ink (chat--tint)." },
 	{ name: "noAvatars / stamps", type: "boolean", default: "false", description: "Hide bubble avatars; a timestamp on every message." },
 	{ name: "v-model:draft", type: "string", default: '""', description: "The message box. Send is enabled only when it has text; Enter sends, Shift+Enter adds a line." },
 	{ name: "placeholder", type: "string", default: '"Message <first name>"', description: "Composer placeholder and accessible name." },
-	{ name: "pending", type: "boolean | string", default: "false", description: "A reply on its way: an extra bubble on the other side. A string is its text; true says Working…. Pass it from the start (false until a reply is due), so that the polite live region exists before its text arrives; left out, there is none." },
-	{ name: "disabled", type: "boolean", default: "false", description: "Lock the composer: the message box, attach and send are disabled and Enter does nothing." },
-	{ name: "noAttach", type: "boolean", default: "false", description: "Hide the attach button." },
+	{ name: "pending", type: "boolean | string", default: "false", description: "A reply on its way: an extra bubble on the other side. A string is its text; true says Working…. Pass it from the start (false until a reply is due), so that the polite live region exists before its text arrives; left out, there is none. An empty string counts as true.", react: false as const },
+	{ name: "disabled", type: "boolean", default: "false", description: "Lock the composer: the message box, attach and send are disabled and Enter does nothing.", react: false as const },
+	{ name: "noAttach", type: "boolean", default: "false", description: "Hide the attach button.", react: false as const },
 	{ name: "actions", type: "boolean", default: "true", description: "Record details and close buttons in the header. #actions slot replaces them.", react: { type: "boolean | ReactNode", description: "Record details and close buttons in the header; false hides them, a node replaces them." } },
 	{ name: "height", type: "string", description: "Height of the pane. Omit to size to the parent." },
 	{ name: "@send / @attach / @details / @close", type: "event", description: "Send carries the trimmed text and clears the draft." },
@@ -194,7 +176,7 @@ const rows = [
 
 		<DemoBlock
 			title="Assistant reply with a source note and a pending state"
-			description="A note under a reply says where it came from. While the next one is on its way, a pending bubble says what is happening and the composer is locked. Pass pending from the start (false until then): screen readers only reliably announce text added to a live region that is already there."
+			description="A note under a reply says where it came from. While the next one is on its way, a pending bubble says what is happening and the composer is locked. Pass pending from the start (false until then): screen readers only reliably announce text added to a live region that is already there. Vue only for now: not yet in react-ecosphere."
 			:code="assistant"
 			:react="assistantReact"
 			canvas
