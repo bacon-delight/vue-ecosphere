@@ -246,6 +246,21 @@ describe("EcoThread", () => {
 		expect(w.find(".bubble__b .bubble__t + .bubble__note").text()).toBe("Based on: Marks · Class 2-B");
 	});
 
+	it("takes initials from letters and digits, as EcoAvatar does, on noted and pending bubbles too", () => {
+		const of = (name: string) => {
+			const w = mount(EcoThread, { props: { name, messages: [{ text: "71.4%", note: "Based on: Marks" }], pending: true } });
+			const all = w.findAll(".avatar").map((a) => a.text());
+			expect(all).toHaveLength(3); // The header, the noted message and the pending reply.
+			expect(new Set(all).size).toBe(1);
+			return all[0];
+		};
+		expect(of("Ask Campus")).toBe("AC");
+		expect(of("(North) Riverside")).toBe("NR");
+		expect(of("R & D desk")).toBe("RD");
+		expect(of("élan Vital")).toBe("ÉV");
+		expect(of("—")).toBe("");
+	});
+
 	it("shows a pending reply on the other side, announced politely", () => {
 		const w = mount(EcoThread, { props: { name: "Ask Campus", messages: [{ text: "Hi", mine: true }], pending: "Reading marks" } });
 		const live = w.find('.chat > .thread__live[role="status"][aria-live="polite"]');

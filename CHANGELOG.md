@@ -11,8 +11,13 @@
   reply is due): that renders the polite live region (`thread__live`) the text is announced from.
   `disabled` locks the message box, attach and send, and `noAttach` hides the attach button. A
   thread that uses none of them renders as before. The avatar stays beside the text of a message
-  with a note, and unlocking gives focus back to the message box if it had it and focus has not moved elsewhere. Not yet in
-  react-ecosphere.
+  with a note, and unlocking gives focus back to the message box if it had it and focus has not
+  moved elsewhere. Not in `react-ecosphere` yet.
+
+### Fixed
+
+- **`EcoThread` initials skip punctuation**, as `EcoAvatar`'s do since 1.16.1: "(North) Riverside"
+  gave "(R"; it now gives "NR".
 
 ## 1.16.2 — 2026-12-22
 

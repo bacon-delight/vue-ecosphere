@@ -74,13 +74,14 @@ const emit = defineEmits<{
 /** The composer's draft (`v-model:draft`). */
 const draft = defineModel<string>("draft", { default: "" });
 
+// The first letter or digit of the first two words that have one, so "(North)" gives N, as in EcoAvatar.
 const initialsOf = (n: string) =>
 	n
 		.split(/\s+/)
-		.filter(Boolean)
+		.flatMap((w) => w.match(/[\p{L}\p{N}]/u) ?? [])
 		.slice(0, 2)
-		.map((w) => w.charAt(0).toUpperCase())
-		.join("");
+		.join("")
+		.toUpperCase();
 
 const theirInitials = computed(() => props.initials ?? initialsOf(props.name));
 const firstName = computed(() => props.name.split(/\s+/)[0] ?? props.name);
