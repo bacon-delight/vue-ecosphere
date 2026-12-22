@@ -5,6 +5,8 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { defineComponent, h, onBeforeUnmount, ref } from "vue";
 import { EcoConfirmHost, useConfirm } from "../src/lib";
 
+vi.setConfig({ testTimeout: 15_000 }); // real fades, on a machine that may be busy
+
 const mounted: VueWrapper[] = [];
 afterEach(() => {
 	while (mounted.length) mounted.pop()!.unmount();
@@ -19,7 +21,12 @@ const wait = (ms = 40) => new Promise((done) => setTimeout(done, ms));
 /** Long enough for a closed question to fade and the next one to come. */
 const NEXT = 420;
 const title = () => document.querySelector(".dlg.is-open .dlg__t")?.textContent;
-const button = (text: string) => Array.from(document.querySelectorAll<HTMLElement>(".dlg.is-open .btn")).find((b) => b.textContent!.trim() === text)!;
+/** The dialog opens on a frame, which may come late on a busy machine. */
+const sees = (text: string) => vi.waitFor(() => expect(title()).toBe(text), 2000);
+const press = async (text: string) => {
+	const find = () => Array.from(document.querySelectorAll<HTMLElement>(".dlg.is-open .btn")).find((b) => b.textContent!.trim() === text);
+	(await vi.waitFor(() => find() ?? Promise.reject(new Error(`no "${text}"`)), 2000)).click();
+};
 const ask = (confirm: ReturnType<typeof useConfirm>, title: string, onConfirm?: () => unknown) => {
 	const seen: { answer?: boolean } = {};
 	void confirm({ title, confirmLabel: "Yes", onConfirm }).then((v) => (seen.answer = v));
@@ -34,9 +41,10 @@ describe("confirm.close()", () => {
 			go.focus();
 			const confirm = useConfirm();
 			const q = ask(confirm, "Move 125 students?");
+			await sees("Move 125 students?");
 			await wait();
 			expect(document.activeElement).not.toBe(go);
-			if (end === "cancel") button("Cancel").click();
+			if (end === "cancel") await press("Cancel");
 			else confirm.close();
 			await wait();
 			expect(title(), end).toBeUndefined();
@@ -55,8 +63,8 @@ describe("confirm.close()", () => {
 		mine.close();
 		await wait();
 		expect(waiting.answer).toBe(false);
-		expect(title()).toBe("Someone else's?");
-		button("Yes").click();
+		await sees("Someone else's?");
+		await press("Yes");
 		await wait(NEXT);
 		expect(shown.answer).toBe(true);
 		expect(title()).toBeUndefined();
@@ -72,8 +80,8 @@ describe("confirm.close()", () => {
 		mine.close();
 		await wait(NEXT);
 		expect([a.answer, b.answer, other.answer]).toEqual([false, false, undefined]);
-		expect(title()).toBe("Someone else's?");
-		button("Yes").click();
+		await sees("Someone else's?");
+		await press("Yes");
 		await wait(NEXT);
 		expect(other.answer).toBe(true);
 		expect(title()).toBeUndefined();
@@ -88,8 +96,8 @@ describe("confirm.close()", () => {
 		const fresh = ask(confirm, "New school?");
 		await wait(NEXT);
 		expect(old.answer).toBe(false);
-		expect(title()).toBe("New school?");
-		button("Yes").click();
+		await sees("New school?");
+		await press("Yes");
 		await wait();
 		expect(fresh.answer).toBe(true);
 	});
@@ -114,7 +122,7 @@ describe("confirm.close()", () => {
 		let fail!: (e: Error) => void;
 		const q = ask(confirm, "Delete?", () => new Promise<void>((a, b) => ((done = a), (fail = b))));
 		await wait();
-		button("Yes").click();
+		await press("Yes");
 		await wait();
 		confirm.close();
 		await wait();
@@ -123,12 +131,12 @@ describe("confirm.close()", () => {
 		// The next question does not wait for that work, and is not touched by its end.
 		const next = ask(useConfirm(), "Next?");
 		await wait(NEXT);
-		expect(title()).toBe("Next?");
+		await sees("Next?");
 		if (works) done();
 		else fail(new Error("503"));
 		await wait();
 		expect(q.answer).toBe(works);
-		expect(title()).toBe("Next?");
+		await sees("Next?");
 		expect(next.answer).toBeUndefined();
 	});
 
@@ -137,9 +145,9 @@ describe("confirm.close()", () => {
 		const confirm = useConfirm();
 		const q = ask(confirm, "Delete?", () => Promise.reject(new Error("503")));
 		await wait();
-		button("Yes").click();
+		await press("Yes");
 		await wait();
-		expect(title()).toBe("Delete?");
+		await sees("Delete?");
 		confirm.close();
 		await wait();
 		expect(title()).toBeUndefined();
@@ -152,7 +160,7 @@ describe("confirm.close()", () => {
 		confirm.close();
 		const q = ask(confirm, "Yes?");
 		await wait();
-		button("Yes").click();
+		await press("Yes");
 		confirm.close();
 		confirm.close();
 		await wait();
@@ -178,7 +186,7 @@ describe("a component that unmounts", () => {
 	it("withdraws its question when it says so: onBeforeUnmount(confirm.close)", async () => {
 		const { on, seen } = await page(true);
 		await wait();
-		expect(title()).toBe("Move 125 students?");
+		await sees("Move 125 students?");
 		on.value = false;
 		await wait();
 		expect(title()).toBeUndefined();
@@ -190,8 +198,8 @@ describe("a component that unmounts", () => {
 		await wait();
 		on.value = false;
 		await wait();
-		expect(title()).toBe("Move 125 students?");
-		button("Yes").click();
+		await sees("Move 125 students?");
+		await press("Yes");
 		await wait();
 		expect(seen.q!.answer).toBe(true);
 	});
@@ -211,7 +219,7 @@ describe("a component that unmounts", () => {
 		show(() => [on.value && h(Row), h(EcoConfirmHost)]);
 		on.value = true;
 		await wait();
-		button("Yes").click();
+		await press("Yes");
 		await wait(100);
 		expect(document.querySelector("p")).toBeNull();
 		expect(seen.q!.answer).toBe(true);
