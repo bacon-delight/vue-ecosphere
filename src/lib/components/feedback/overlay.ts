@@ -26,6 +26,42 @@ export function nextFrame(cb: () => void): void {
 	else setTimeout(cb, 16);
 }
 
+const KEY_EVENTS = ["keydown", "keypress", "keyup"] as const;
+
+/**
+ * Keeps the press of Enter or Space that opened a panel from answering it. The panel takes the focus
+ * while the key is still down, and the browser sends the rest of that press (`keypress`, the repeats
+ * of a held key, `keyup`) to the button that now has it, which counts as a click. So those events
+ * are dropped until the key has gone down anew since `start()`.
+ * `holds` is the panel. In `trigger`, which may keep the focus, only the repeats are dropped, so an
+ * Enter there still submits its form.
+ */
+export function openingPress(
+	holds: (el: Element) => boolean,
+	trigger: (el: Element) => boolean = () => false,
+) {
+	const pressed = new Set<string>();
+	function onKey(e: KeyboardEvent) {
+		if (e.key !== "Enter" && e.key !== " ") return;
+		if (e.type === "keydown" && !e.repeat) pressed.add(e.key);
+		if (pressed.has(e.key) || !(e.target instanceof Element)) return;
+		if (!holds(e.target) && !(e.type === "keydown" && trigger(e.target))) return;
+		e.preventDefault();
+		e.stopPropagation();
+	}
+	function stop() {
+		if (typeof window === "undefined") return;
+		// On the window, the first stop of every event: a panel opened by a keydown never hears that one.
+		for (const type of KEY_EVENTS) window.removeEventListener(type, onKey, true);
+	}
+	function start() {
+		if (typeof window === "undefined") return;
+		pressed.clear();
+		for (const type of KEY_EVENTS) window.addEventListener(type, onKey, true);
+	}
+	return { start, stop };
+}
+
 /* Body scroll lock, counted so nested modals unlock only when the last one closes. */
 let locks = 0;
 let savedOverflow = "";
@@ -99,6 +135,7 @@ export function useModalOverlay(
 	const self: Modal = { panel, returnTo: null, raisable: !!opts.raisable, onTop, focusFirst };
 	let hideTimer: ReturnType<typeof setTimeout> | undefined;
 	let active = false;
+	const opening = openingPress((el) => holds(self, el));
 
 	function onKeydown(e: KeyboardEvent) {
 		if (topmost() !== self) return;
@@ -157,6 +194,7 @@ export function useModalOverlay(
 		rendered.value = true;
 		restack(self, true);
 		document.addEventListener("keydown", onKeydown);
+		opening.start();
 		if (opts.lockScroll !== false) lockScroll();
 		nextTick(() => {
 			nextFrame(() => {
@@ -196,6 +234,7 @@ export function useModalOverlay(
 		restack(self, false);
 		handOver(self);
 		document.removeEventListener("keydown", onKeydown);
+		opening.stop();
 		if (opts.lockScroll !== false) unlockScroll();
 		returnFocus();
 		self.returnTo = null;
@@ -221,6 +260,7 @@ export function useModalOverlay(
 			restack(self, false);
 			handOver(self);
 			document.removeEventListener("keydown", onKeydown);
+			opening.stop();
 			if (opts.lockScroll !== false) unlockScroll();
 		}
 	});
@@ -380,6 +420,18 @@ export function useViewportFit(open: Ref<unknown>, root: Ref<HTMLElement | null 
 		{ flush: "post", immediate: true },
 	);
 	onBeforeUnmount(() => listen(false));
+}
+
+/**
+ * `openingPress` for a popover: `root` holds the trigger and the open panel. `open` may be a flag or
+ * the key of the panel that is open.
+ */
+export function useOpeningPress(open: Ref<unknown>, root: Ref<HTMLElement | null | undefined>) {
+	const inRoot = (el: Element) => !!root.value?.contains(el);
+	const { start, stop } = openingPress((el) => inRoot(el) && !!el.closest(OPEN_PANELS), inRoot);
+	// At once, before the panel takes the focus.
+	watch(open, (v) => (v ? start() : stop()), { flush: "sync", immediate: true });
+	onBeforeUnmount(stop);
 }
 
 /** Close a popover when a pointer goes down outside `root`. Active only while `open` is true. */
