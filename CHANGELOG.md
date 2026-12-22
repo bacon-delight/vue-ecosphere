@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.16.0 — 2026-12-22
+
+### Added
+
+- **`EcoTour`: a guided tour that points at the page, one step at a time.** Give it a list of steps;
+  each has a title, text and, optionally, a target to spotlight and a narration clip. The card sits
+  beside the target and stays in the viewport, or in the centre when there is no target or it is
+  not on the page. `beforeStep` lets the host change page before a step shows. Narration plays only
+  after the user has pressed a button in the tour, and a switch turns it off. Escape skips. The tour
+  never rewinds `step`: set it back to 0 before playing a tour again.
+
 ## 1.15.3 — 2026-12-22
 
 ### Changed
