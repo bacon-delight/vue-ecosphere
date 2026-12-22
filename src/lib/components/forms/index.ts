@@ -1,6 +1,7 @@
 // forms components — one export line per component.
 export { default as EcoField } from "./EcoField.vue";
 export { default as EcoFieldGrid } from "./EcoFieldGrid.vue";
+export { default as EcoFieldGroup } from "./EcoFieldGroup.vue";
 export { default as EcoTextField } from "./EcoTextField.vue";
 export { default as EcoTextarea } from "./EcoTextarea.vue";
 export { default as EcoCheckbox } from "./EcoCheckbox.vue";

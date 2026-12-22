@@ -23,7 +23,7 @@ blue on cool slate, quiet surfaces, and figures that never shift.
 
 ## Why Ecosphere
 
-- **Made for dense screens.** Tables with sorting, selection and frozen columns; tree views; timelines; nine data-driven SVG charts and a heatmap; forms down to OTP, phone and date-time pickers. 101 components in all.
+- **Made for dense screens.** Tables with sorting, selection and frozen columns; tree views; timelines; nine data-driven SVG charts and a heatmap; forms down to OTP, phone and date-time pickers. 102 components in all.
 - **Quiet by default.** One accent family, slate grounds, and status colour only where it means something. Numbers stay in the UI face with tabular figures, so a changing value never shifts its neighbours.
 - **Accessible.** WAI-ARIA keyboard patterns for tabs, menus, listboxes, dialogs, trees and grids. Focus is managed and restored, and every decorative icon is hidden from assistive tech.
 - **Typed and Vue-native.** Written in TypeScript with `<script setup>`, `v-model` on every value component, and slots wherever you'd want to take over.

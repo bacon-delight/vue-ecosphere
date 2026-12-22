@@ -3,8 +3,8 @@
  * NumberField — a figure you can edit (`input--num`, tabular figures), with optional steppers
  * and a unit inside the box. A text input with `inputmode="numeric"` (`"decimal"` when `step` is
  * fractional; pass `inputmode` to choose), never `type="number"`. While the box holds text that is
- * not a number the model is `null` and the input is `aria-invalid`, so a form never saves a value
- * the box does not show. Use the steppers only where a person nudges the value; they disable at
+ * not a number the model is `null`, the input is `aria-invalid` and the field says so
+ * (`unusableError`), so a form never saves a value the box does not show. Use the steppers only where a person nudges the value; they disable at
  * the end of the range. A typed figure outside `min`/`max` is kept as typed and flagged: the input is
  * `aria-invalid` and the field shows a range error (`rangeError`, or a generated "Enter a number from
  * 0 to 50."), so a typo is never silently turned into a different, valid-looking figure. The model
@@ -49,6 +49,8 @@ const props = withDefaults(
 		clamp?: boolean;
 		/** Error shown while the figure is outside `min`/`max`. Defaults to a sentence naming the range. */
 		rangeError?: string;
+		/** Error shown while the text is not a number. Defaults to a sentence with an example. */
+		unusableError?: string;
 	}>(),
 	{ step: 1, stepper: false, increaseLabel: "Increase", decreaseLabel: "Decrease", clamp: false },
 );
@@ -125,9 +127,7 @@ const rangeText = computed(() => {
 	if (props.min != null) return `Enter ${props.min} or more.`;
 	return `Enter ${props.max} or less.`;
 });
-/* The caller's own error wins; otherwise the range error takes the hint's line. */
-const shownError = computed(() => props.error || (outOfRange.value ? rangeText.value : undefined));
-const isInvalid = computed(() => props.invalid || !!shownError.value || unparsable.value);
+const isInvalid = computed(() => props.invalid || !!props.error || unparsable.value || outOfRange.value);
 
 const decimals = computed(() => (String(props.step).split(".")[1] ?? "").length);
 const inputMode = computed(() => (decimals.value > 0 ? "decimal" : "numeric"));
@@ -183,6 +183,12 @@ function leave() {
 	text.value = String(next);
 }
 const outsidePress = useCommitOnPress(leave);
+const ownError = outsidePress.steady(() => {
+	if (unparsable.value) return props.unusableError || "Enter a number, with a point for decimals: 4.5.";
+	return outOfRange.value ? rangeText.value : undefined;
+});
+/* The caller's own error wins; otherwise the field's takes the hint's line. */
+const shownError = computed(() => props.error || ownError.value);
 function onFocus(e: FocusEvent) {
 	focused.value = true;
 	outsidePress.start(e);

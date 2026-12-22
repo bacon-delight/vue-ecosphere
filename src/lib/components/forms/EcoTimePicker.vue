@@ -35,6 +35,8 @@ const props = withDefaults(
 		end?: string;
 		/** Show "09:30 AM" rather than "09:30". */
 		hour12?: boolean;
+		/** Error shown while the text is not a time. Defaults to a sentence with an example. */
+		unusableError?: string;
 	}>(),
 	{ step: 30, start: "08:00", end: "18:00", hour12: true },
 );
@@ -198,6 +200,11 @@ function onFocusOut(e: FocusEvent) {
 	if (open.value && to && root.value && !root.value.contains(to)) close(false);
 }
 
+const ownError = outsidePress.steady(() =>
+	typedBad.value ? props.unusableError || `Enter a time as in ${format("09:30")}.` : undefined,
+);
+/* The caller's own error wins; otherwise the field's takes the hint's line. */
+const shownError = computed(() => props.error || ownError.value);
 const isInvalid = computed(() => props.invalid || !!props.error || typedBad.value);
 
 /** Show the model again, over text that was typed for something else. */
@@ -209,7 +216,7 @@ defineExpose({ reset: showModel });
 		:label="label"
 		:required="required"
 		:hint="hint"
-		:error="error"
+		:error="shownError"
 		:first="first"
 		:for="inputId"
 		:described-id="describedId"
@@ -232,7 +239,7 @@ defineExpose({ reset: showModel });
 					:aria-expanded="open ? 'true' : 'false'"
 					:aria-controls="panelId"
 					:aria-invalid="isInvalid ? 'true' : undefined"
-					:aria-describedby="error || hint ? describedId : undefined"
+					:aria-describedby="shownError || hint ? describedId : undefined"
 					@click="show"
 					@focus="outsidePress.start"
 					@change="commitTyped"

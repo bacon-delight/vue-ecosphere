@@ -22,11 +22,12 @@ const emptyReact = `const [reminder, setReminder] = useState("");
 const rows = [
 	{ name: "v-model", type: "string", default: '""', description: "24-hour HH:mm. The field shows 09:30 AM and stays typeable. With :model-value and @update:model-value the parent may refuse a time, or take it later: until it does, the field shows the time the parent holds.", react: { description: "24-hour HH:mm (defaultValue when uncontrolled). The field shows 09:30 AM and stays typeable; a typed time commits on the native change event (blur or Enter)." } },
 	{ name: "v-model:open", type: "boolean", default: "false", description: "Whether the list is open." },
-	{ name: "v-model:unusable", type: "boolean", default: "false", description: "True while the field shows text that cannot be used, such as 25:00, so the model holds something else. Block saving on it. Each field needs a flag of its own, and only the field sets it. Back to false when the text is corrected, the model changes, the field is disabled or removed, or reset() is called.", react: false as const },
+	{ name: "v-model:unusable", type: "boolean", default: "false", description: "True while the field shows text that cannot be used, such as 25:00, so the model holds something else. Block saving on it. Each field needs a flag of its own, and only the field sets it. One flag for a whole form: EcoFieldGroup. Back to false when the text is corrected, the model changes, the field is disabled or removed, or reset() is called.", react: false as const },
 	{ name: "reset()", type: "method, on a template ref", description: "Shows the model again and drops text that cannot be used. Setting the value the model already holds (null to null) is no change, so a form reused for another record needs a :key per record on its fields, or reset().", react: false as const },
 	{ name: "step", type: "number", default: "30", description: "Minutes between options." },
 	{ name: "start / end", type: "string", default: '"08:00" / "18:00"', description: "First and last option, HH:mm. Offer the times people actually pick." },
 	{ name: "hour12", type: "boolean", default: "true", description: "09:30 AM rather than 09:30." },
+	{ name: "unusableError", type: "string", description: "The error shown while the text is not a time. Defaults to “Enter a time as in 09:30 AM.”. An `error` prop wins over it.", react: false as const },
 	{ name: "label / required / hint / error / invalid / first / disabled / placeholder / id", type: "—", description: "Field props. Say the timezone in the hint." },
 	{ name: "Keyboard", type: "—", description: "ArrowDown opens; arrows, Home and End move, Enter picks, Escape closes." },
 ];

@@ -1,13 +1,20 @@
-import { onBeforeUnmount, watch, type Ref } from "vue";
+import { inject, onBeforeUnmount, watch, type Ref } from "vue";
+import { FIELD_GROUP } from "./fieldGroup";
 
 /**
- * Internal: tell the parent (`update:unusable`) while a field shows text that cannot be used, so
- * that is not the model's value. Told at once, inside the event that caused it, so a Save pressed
- * next already knows; taken back when the field goes away.
+ * Internal: tell the parent (`update:unusable`) and the `EcoFieldGroup` around it while a field shows
+ * text that cannot be used, so that is not the model's value. Told at once, inside the event that
+ * caused it, so a Save pressed next already knows; taken back when the field goes away.
  */
 export function useUnusable(unusable: Ref<boolean>, bad: Ref<boolean>) {
-	watch(bad, (v) => (unusable.value = v), { flush: "sync" });
+	const group = inject(FIELD_GROUP, null);
+	const id = Symbol("eco-field");
+	function tell(v: boolean) {
+		unusable.value = v;
+		group?.set(id, v);
+	}
+	watch(bad, tell, { flush: "sync" });
 	onBeforeUnmount(() => {
-		if (bad.value) unusable.value = false;
+		if (bad.value) tell(false);
 	});
 }

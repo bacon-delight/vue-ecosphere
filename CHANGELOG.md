@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Added
+
+- **`EcoFieldGroup`: one flag for all the text a form cannot use.** A form had to bind
+  `v-model:unusable` on every date, time and number field, and one that was forgotten saved its
+  refused text as empty. Put the form's fields in `<EcoFieldGroup v-model:unusable="bad">` and block
+  saving on `bad`. It counts every `EcoDatePicker`, `EcoTimePicker` and `EcoNumberField` below it,
+  however deep, also in dialogs and drawers, until the text is corrected or the field is reset,
+  disabled or removed. It adds no element. Groups nest, and a field counts for every group around it.
+  Not in `react-ecosphere` yet.
+- **`unusableError`** on the three fields, and **`rangeError`** on `EcoDatePicker`, replace the
+  sentences below. Not in `react-ecosphere` yet.
+
+### Changed
+
+- **A field with text it cannot use says so in words.** It had a red edge only, unless the page passed
+  an `error`. In place of the hint it now shows "Enter a number, with a point for decimals: 4.5.",
+  "Enter a date as in 31/12/2026.", "Enter a time as in 09:30 AM.", or the range that a date is
+  outside of. It appears together with the red edge, so not while "-" or "1,2" can still become a
+  number. An `error` from the page wins. A field without a hint grows by that line. After a press
+  elsewhere, the line, and the range error of `EcoNumberField`, waits until the press is over, so the
+  button pressed does not move away. Not in `react-ecosphere` yet.
+
 ### Fixed
 
 - **A date, time or number typed just before a tap on Save is the one that is saved.** Safari on iPhone
