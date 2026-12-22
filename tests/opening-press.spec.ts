@@ -278,3 +278,90 @@ describe("the other panels that take the focus", () => {
 		expect(document.querySelector(".menu__opt.on")).toBeNull();
 	});
 });
+
+/** What software that types for a person sends: any of these, and often no key name on the keydown. */
+function send(type: string, key: string, el: Element = document.activeElement!) {
+	const e = new KeyboardEvent(type, { key, bubbles: true, cancelable: true, composed: true });
+	el.dispatchEvent(e);
+	return !e.defaultPrevented;
+}
+describe("text expanders, on-screen keyboards, scanners", () => {
+	const dialog = async () => {
+		const open = ref(false);
+		show(() => [
+			h("button", { id: "go", onClick: () => (open.value = true) }, "Go"),
+			h(EcoDialog, { open: open.value, title: "Note", "onUpdate:open": (v: boolean) => (open.value = v) }, () => h("textarea", { autofocus: true })),
+		]);
+		const go = document.querySelector("#go") as HTMLElement;
+		go.focus();
+		return { open, go };
+	};
+	const inText = () => expect(document.activeElement!.tagName).toBe("TEXTAREA");
+
+	it.each(["Unidentified", "Process"])('a keydown named "%s", then a keypress: nothing is lost', async (name) => {
+		const { go } = await dialog();
+		go.click();
+		await settled();
+		inText();
+		for (const key of [" ", "Enter", "a", " "]) {
+			expect(send("keydown", name)).toBe(true);
+			expect(send("keypress", key), key).toBe(true);
+			expect(send("keyup", name)).toBe(true);
+		}
+	});
+
+	it("a keypress with no keydown at all gets through in a panel opened by mouse", async () => {
+		const { go } = await dialog();
+		go.click();
+		await settled();
+		inText();
+		expect([send("keypress", " "), send("keypress", "Enter")]).toEqual([true, true]);
+	});
+
+	it("and in one opened by a key, once that key is up, but not before", async () => {
+		await dialog();
+		const enter = new Press("Enter");
+		await enter.down();
+		inText();
+		expect(send("keypress", " ")).toBe(true);
+		expect(send("keypress", "Enter")).toBe(false);
+		await enter.up();
+		expect(send("keypress", "Enter")).toBe(true);
+	});
+
+	it.each([
+		["an unnamed keydown", () => send("keydown", "Unidentified")],
+		["the window losing the focus", () => window.dispatchEvent(new Event("blur"))],
+		["the release of Cmd, which hides the other keyups on a Mac", () => send("keyup", "Meta")],
+	])("an opening key whose keyup never came is forgotten on %s", async (_n, happens) => {
+		await dialog();
+		await new Press("Enter").down();
+		expect(send("keypress", "Enter")).toBe(false);
+		happens();
+		expect(send("keypress", "Enter")).toBe(true);
+		send("keyup", "Enter");
+	});
+});
+
+describe("a panel opened a second time", () => {
+	// One that stays mounted; `EcoConfirmHost` mounts a new dialog for each question.
+	it.each(["Enter", " "] as const)('"%s" does not answer it, though that key was pressed in it before', async (key) => {
+		const open = ref(false);
+		const answers: string[] = [];
+		show(() => [
+			h("button", { id: "go", onClick: () => (open.value = true) }, "Go"),
+			h(EcoDialog, { open: open.value, title: "Sure?", "onUpdate:open": (v: boolean) => (open.value = v) }, () =>
+				h("button", { autofocus: true, onClick: () => (answers.push("in"), (open.value = false)) }, "In"),
+			),
+		]);
+		(document.querySelector("#go") as HTMLElement).focus();
+		for (const round of [1, 2, 3]) {
+			await Press.held(key);
+			expect(document.activeElement!.textContent, `${round}`).toBe("In");
+			expect(answers.length).toBe(round - 1);
+			await Press.once(key);
+			expect(answers.length).toBe(round);
+			expect(document.activeElement!.id).toBe("go");
+		}
+	});
+});

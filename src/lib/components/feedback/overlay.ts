@@ -28,11 +28,32 @@ export function nextFrame(cb: () => void): void {
 
 const KEY_EVENTS = ["keydown", "keypress", "keyup"] as const;
 
+/* The keys that are down, known before any panel opens: only a key held since then can answer it. */
+const held = new Set<string>();
+/* The latest `keyup`, which still belongs to the press it ends. */
+let release: KeyboardEvent | undefined;
+if (typeof window !== "undefined") {
+	window.addEventListener("keydown", (e) => held.add(e.key), true);
+	window.addEventListener(
+		"keyup",
+		(e) => {
+			release = e;
+			// While Cmd is down, a Mac sends no `keyup` for the other keys.
+			if (e.key === "Meta") held.clear();
+			else held.delete(e.key);
+		},
+		true,
+	);
+	// The `keyup` goes to another window.
+	window.addEventListener("blur", () => held.clear());
+}
+
 /**
  * Keeps the press of Enter or Space that opened a panel from answering it. The panel takes the focus
  * while the key is still down, and the browser sends the rest of that press (`keypress`, the repeats
  * of a held key, `keyup`) to the button that now has it, which counts as a click. So those events
- * are dropped until the key has gone down anew since `start()`.
+ * are dropped until the key is up, or has gone down anew since `start()`. Any other `keypress` gets
+ * through: software that types for a person may send it with an unnamed `keydown`, or with none.
  * `holds` is the panel. In `trigger`, which may keep the focus, only the repeats are dropped, so an
  * Enter there still submits its form.
  */
@@ -42,8 +63,10 @@ export function openingPress(
 ) {
 	const pressed = new Set<string>();
 	function onKey(e: KeyboardEvent) {
+		if (e.type === "keydown" && !e.repeat && (e.key === "Unidentified" || e.key === "Process")) pressed.add("Enter").add(" ");
 		if (e.key !== "Enter" && e.key !== " ") return;
 		if (e.type === "keydown" && !e.repeat) pressed.add(e.key);
+		if (!held.has(e.key) && e !== release) return;
 		if (pressed.has(e.key) || !(e.target instanceof Element)) return;
 		if (!holds(e.target) && !(e.type === "keydown" && trigger(e.target))) return;
 		e.preventDefault();

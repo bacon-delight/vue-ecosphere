@@ -53,7 +53,8 @@
   the focus while the key was down, and the browser sent the rest of the press to its first button. A
   key held down did the same to `EcoDrawer`, `EcoComposeModal`, every menu and select, and the app
   shell's drawer. Enter and Space now count in a panel only once they are pressed anew after it
-  opened. Enter in a field still submits its form. Not in `react-ecosphere` yet.
+  opened. Enter in a field still submits its form, and text from an on-screen keyboard, a scanner or
+  a text expander is not touched. Not in `react-ecosphere` yet.
 - **`EcoNumberField` no longer turns "4,5" into 45.** Every comma was dropped, so "4,5" became 45 and
   "1.250,50" became 1.2505. A comma is now read only as a thousands sign in its place ("1,250",
   "1,234,567", "12,34,567", with or without decimals after a point). Any other comma makes the text
