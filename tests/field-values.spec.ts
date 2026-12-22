@@ -869,6 +869,68 @@ describe("small rules of the three fields", () => {
 		expect(offers).toEqual([]);
 	});
 
+	it("EcoDatePicker: a bad date being replaced is not judged when the range changes, only on leaving", async () => {
+		const offers: string[] = [];
+		const w = mount(EcoDatePicker, {
+			attachTo: document.body,
+			props: { modelValue: "2026-08-01", max: "2026-08-31", "onUpdate:modelValue": (v: string) => offers.push(v) },
+		});
+		mounted.push(w);
+		const input = w.get("input") as DOMWrapper<HTMLInputElement>;
+		await type(input, "05/09/2026");
+		input.element.focus();
+		await put(input, "");
+		await w.setProps({ max: "2026-09-30" });
+		await settled();
+		expect(offers).toEqual([]);
+		// A whole date in the box waits for the focus to go as well.
+		await put(input, "06/09/2026");
+		await w.setProps({ max: "2026-10-31" });
+		await settled();
+		expect(offers).toEqual([]);
+		input.element.blur();
+		await settled();
+		expect(offers).toEqual(["2026-09-06"]);
+	});
+
+	it("EcoDatePicker: a box emptied without the focus is not an answer to a new range", async () => {
+		const { w, input, offers } = alone(EcoDatePicker, { modelValue: "2026-08-01", max: "2026-08-31" });
+		await type(input, "05/09/2026");
+		await put(input, "");
+		await w.setProps({ max: "2026-09-30" } as never);
+		await settled();
+		expect(offers()).toBeUndefined();
+	});
+
+	it("EcoDatePicker: leaving the field offers the date even when no change event came", async () => {
+		const { input, offers, shown } = bound(EcoDatePicker, "2026-12-22", "at once");
+		input.element.focus();
+		await put(input, "5/1/2026");
+		input.element.blur();
+		await settled();
+		expect(offers).toEqual(["2026-01-05"]);
+		expect(shown()).toBe("05/01/2026");
+	});
+
+	it("EcoNumberField: a step over bad text sends the figure before the all-clear", async () => {
+		const heard: unknown[] = [];
+		const w = mount(EcoNumberField, {
+			attachTo: document.body,
+			props: {
+				modelValue: null,
+				stepper: true,
+				min: 5,
+				"onUpdate:unusable": (v: boolean) => heard.push(v),
+				"onUpdate:modelValue": (v: number | null) => heard.push(v),
+			},
+		});
+		mounted.push(w);
+		await type(w.get("input") as DOMWrapper<HTMLInputElement>, "4o");
+		expect(heard).toEqual([true]);
+		await w.get(".stepper__b--up").trigger("click");
+		expect(heard).toEqual([true, 6, false]);
+	});
+
 	it("EcoDatePicker: a new min counts as well as a new max", async () => {
 		const { w, input, offers } = alone(EcoDatePicker, { modelValue: "2026-08-10", min: "2026-08-05" });
 		await type(input, "01/08/2026");

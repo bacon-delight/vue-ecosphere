@@ -9,8 +9,9 @@
   invalid, but the page was never told and saved the old value, or none. The event carries `true`
   while such text is shown and `false` once it is corrected, the model changes to another value, or
   the field is disabled or removed. Listen with `@update:unusable` or bind `v-model:unusable`, one
-  flag per field that only the field sets, and block saving on it. A number outside `min`/`max` is still the model's value, so it does not count. Nothing changes for
-  an app that does not listen. Not in `react-ecosphere` yet.
+  flag per field that only the field sets, and block saving on it. A number outside
+  `min`/`max` is still the model's value, so it does not count. Nothing changes for an app that does
+  not listen. Not in `react-ecosphere` yet.
 - **`reset()` on `EcoDatePicker`, `EcoTimePicker` and `EcoNumberField`** (through a template ref)
   shows the model again and drops unusable text. Setting the value the model already holds, `null`
   to `null`, is no change a field can see: give the fields of a form that is reused for another
@@ -29,8 +30,9 @@
 - **`EcoNumberField` marks a lone "-" or "." as invalid once it is left.** It emptied the model
   without a word.
 - **`EcoDatePicker` judges a typed date again when `min` or `max` changes.** A date that was outside
-  and is allowed now is offered to the parent, as if typed at that moment. A date the parent already
-  holds is left alone.
+  and is allowed now is offered to the parent, as if typed at that moment, or on leaving
+  the field if the person is still in it. A date the parent already holds is left alone. Not in
+  `react-ecosphere` yet.
 
 ### Fixed
 
@@ -38,7 +40,7 @@
   "1.250,50" became 1.2505. A comma is now read only as a thousands sign in its place ("1,250",
   "1,234,567", "12,34,567", with or without decimals after a point). Any other comma makes the text
   unusable: it is marked, the model is `null`, and nothing is guessed. Decimals take a point.
-
+  Not in `react-ecosphere` yet.
 - **`EcoDatePicker` never keeps a date its parent did not take.** With `:model-value` and
   `@update:model-value`, a parent may refuse a date, or ask a question first. The field went on
   showing the typed date while the page still worked on the old one. Now it offers the date, gives

@@ -92,10 +92,11 @@ function showModel() {
 }
 const offer = useOffer(model, showModel);
 /* One watcher, so that a new value arriving with new limits wins over text typed for the old ones.
- * Otherwise a typed date refused for its range is judged again: allowed now, it is offered. */
+ * Otherwise a typed date refused for its range is judged again: allowed now, it is offered. While
+ * the person is in the box, or has emptied it, that waits until they leave it, as always. */
 watch([model, () => props.min, () => props.max], ([v], [old]) => {
 	if (v !== old) showModel();
-	else if (typedBad.value && !props.disabled) commitTyped();
+	else if (typedBad.value && !props.disabled && text.value.trim() && !input.value?.matches(":focus")) commitTyped();
 });
 watch(
 	() => props.disabled,
