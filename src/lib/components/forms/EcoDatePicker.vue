@@ -5,11 +5,13 @@
  * faster for a known date; the grid, which follows what is typed, is for "a Tuesday near the end of
  * the month". ArrowDown moves into it. Write the format as the hint (`DD/MM/YYYY`).
  * `is-today` rings today, `is-sel` fills the chosen day; days outside `min`/`max` are disabled.
- * `v-model` is an ISO date string, `YYYY-MM-DD`.
+ * `v-model` is an ISO date string, `YYYY-MM-DD`. A date the parent does not take is not kept in
+ * the field: it shows the model again.
  */
 import { computed, nextTick, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
+import { useOffer } from "./useOffer";
 import { usePopover } from "./usePopover";
 
 defineOptions({ name: "EcoDatePicker" });
@@ -79,10 +81,12 @@ const todayISO = computed(() => props.today ?? toISO(new Date()));
 // ── state ──
 const text = ref(display(model.value));
 const typedBad = ref(false);
-watch(model, (v) => {
-	text.value = display(v);
+function showModel() {
+	text.value = display(model.value);
 	typedBad.value = false;
-});
+}
+watch(model, showModel);
+const offer = useOffer(model, showModel);
 
 const pending = ref<string>("");
 const focused = ref<string>("");
@@ -195,7 +199,7 @@ function goToday() {
 }
 
 function apply() {
-	if (pending.value) model.value = pending.value;
+	if (pending.value) offer(pending.value);
 	close();
 }
 
@@ -257,12 +261,12 @@ function commitTyped() {
 	}
 	if (!t) {
 		typedBad.value = false;
-		if (model.value) model.value = "";
+		if (model.value) offer("");
 		return;
 	}
 	const iso = parseTyped(t);
 	typedBad.value = !iso || outOfRange(iso);
-	if (iso && !typedBad.value && iso !== model.value) model.value = iso;
+	if (iso && !typedBad.value && iso !== model.value) offer(iso);
 }
 
 function onFocusOut(e: FocusEvent) {

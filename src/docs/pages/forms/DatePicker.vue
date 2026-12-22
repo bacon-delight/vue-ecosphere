@@ -31,7 +31,7 @@ const [to, setTo] = useState("2026-08-31");
 </EcoFieldGrid>`;
 
 const rows = [
-	{ name: "v-model", type: "string", default: '""', description: "ISO date, YYYY-MM-DD. The field shows DD/MM/YYYY and stays typeable.", react: { description: "ISO date, YYYY-MM-DD (defaultValue when uncontrolled). The field shows DD/MM/YYYY and stays typeable; a typed date commits on the native change event (blur or Enter)." } },
+	{ name: "v-model", type: "string", default: '""', description: "ISO date, YYYY-MM-DD. The field shows DD/MM/YYYY and stays typeable. With :model-value and @update:model-value the parent may refuse a date, or take it later: until it does, the field shows the date the parent holds.", react: { description: "ISO date, YYYY-MM-DD (defaultValue when uncontrolled). The field shows DD/MM/YYYY and stays typeable; a typed date commits on the native change event (blur or Enter)." } },
 	{ name: "v-model:open", type: "boolean", default: "false", description: "Whether the calendar is open." },
 	{ name: "min / max", type: "string (ISO)", description: "Days outside the range are disabled." },
 	{ name: "locale", type: "string", default: '"en-GB"', description: "Month name, weekday letters and day labels." },

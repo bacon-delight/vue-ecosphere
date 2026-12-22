@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **`EcoDatePicker` never keeps a date its parent did not take.** With `:model-value` and
+  `@update:model-value`, a parent may refuse a date, or ask a question first. The field went on
+  showing the typed date while the page still worked on the old one. Now it offers the date, gives
+  the parent its tick, and shows the model again if the date was not taken; a date taken later shows
+  when it is. The same goes for emptying the field and for Apply. A refused date is also offered
+  once, not again as the field loses focus. `v-model` and uncontrolled use are unchanged.
+
 ## 1.16.2 — 2026-12-22
 
 ### Fixed
