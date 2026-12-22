@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.15.3 — 2026-12-22
+
+### Changed
+
+- **A table's expanded row uses the row's full width.** What an expanded row holds (a nested
+  table, a card) now starts at the row's own left edge, with the ordinary 14px cell inset on both
+  sides, instead of being indented past the expander (and selection) column. 1.15.2 balanced the
+  sides by adding the indent on the right too; this takes it away on the left, so a nested table
+  gets the room back.
+
 ## 1.15.2 — 2026-12-22
 
 ### Fixed
