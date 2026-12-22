@@ -1,6 +1,6 @@
-import { describe, expect, it, afterEach } from "vitest";
+import { describe, expect, it, afterEach, vi } from "vitest";
 import { mount } from "@vue/test-utils";
-import { defineComponent, h, ref } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import { EcoAppShell, EcoDivider, EcoHero, EcoNavItem, EcoThread, EcoTimetable } from "../src/lib/components/layout";
 
 afterEach(() => {
@@ -187,6 +187,38 @@ describe("EcoHero", () => {
 	});
 });
 
+/** What 1.15.3 rendered for the props in "renders exactly as before", captured before the change. */
+const DEFAULT_THREAD_HTML = `<div class="split is-open" style="display: grid; grid-template-columns: minmax(0px, 1fr);">
+  <section class="detail" aria-label="Conversation">
+    <div class="detail__in">
+      <div class="th__head"><span class="avatar" aria-hidden="true">KC</span>
+        <div class="th__b">
+          <p class="th__n"><span>Kiara Casmer</span></p>
+          <p class="th__h">Designer</p>
+        </div>
+        <div class="th__acts"><button class="iconbtn iconbtn--sm" type="button" data-tip="Record details" aria-label="Record details"><i class="ri-user-line" aria-hidden="true"></i></button><button class="iconbtn iconbtn--sm" type="button" data-tip="Close" aria-label="Close conversation"><i class="ri-close-line" aria-hidden="true"></i></button></div>
+      </div>
+      <div class="th__scroll" style="padding: 0px;">
+        <div class="chat"><span class="chat__day">Today</span>
+          <article class="bubble bubble--last"><span class="avatar avatar--sm" aria-hidden="true">KC</span>
+            <div class="bubble__b">
+              <p class="bubble__t">Hey</p>
+              <p class="bubble__meta"><span class="bubble__who">Kiara</span><span>9:41 AM</span></p>
+            </div>
+          </article>
+          <article class="bubble bubble--me bubble--last"><span class="avatar avatar--sm" aria-hidden="true">Me</span>
+            <div class="bubble__b">
+              <p class="bubble__t">Yes.</p>
+              <p class="bubble__meta"><span class="bubble__who">You</span><span>9:44 AM</span></p>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="chatbox"><button class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom: 2px;"><i class="ri-attachment-2" aria-hidden="true"></i></button><textarea class="chatbox__in" rows="1" aria-label="Message Kiara" placeholder="Message Kiara"></textarea><button class="chatbox__send" type="button" aria-label="Send" disabled=""><i class="ri-send-plane-2-fill" aria-hidden="true"></i></button></div>
+    </div>
+  </section>
+</div>`;
+
 describe("EcoThread", () => {
 	it("groups bursts and sits inside .split.is-open", () => {
 		const w = mount(EcoThread, {
@@ -208,6 +240,64 @@ describe("EcoThread", () => {
 		expect(b[2].classes()).toEqual(expect.arrayContaining(["bubble--me", "bubble--cont", "bubble--last"]));
 		expect(w.find(".chatbox__in").attributes("placeholder")).toBe("Message Kiara");
 		expect(w.find(".chatbox__send").attributes("disabled")).toBeDefined();
+	});
+	it("shows a note under a message", () => {
+		const w = mount(EcoThread, { props: { name: "Ask Campus", messages: [{ text: "71.4%", note: "Based on: Marks · Class 2-B" }] } });
+		expect(w.find(".bubble__b .bubble__t + .bubble__note").text()).toBe("Based on: Marks · Class 2-B");
+	});
+
+	it("shows a pending reply on the other side, announced politely", () => {
+		const w = mount(EcoThread, { props: { name: "Ask Campus", messages: [{ text: "Hi", mine: true }], pending: "Reading marks" } });
+		const p = w.find("article.bubble--pending");
+		expect(p.attributes("role")).toBe("status");
+		expect(p.attributes("aria-live")).toBe("polite");
+		expect(p.classes()).not.toContain("bubble--me");
+		expect(p.find(".bubble__t").text()).toBe("Reading marks");
+		expect(p.findAll(".bubble__dot")).toHaveLength(3);
+		expect(w.findAll("article").at(-1)!.element).toBe(p.element);
+	});
+
+	it("says Working… for a bare pending, and nothing when it is off", async () => {
+		const w = mount(EcoThread, { props: { name: "Ask Campus", pending: true } });
+		expect(w.find(".bubble--pending .bubble__t").text()).toBe("Working…");
+		await w.setProps({ pending: false });
+		expect(w.find(".bubble--pending").exists()).toBe(false);
+	});
+
+	it("scrolls to the pending reply when it appears and when its text changes", async () => {
+		const height = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(600);
+		const w = mount(EcoThread, { props: { name: "Ask Campus" } });
+		const list = w.get(".th__scroll").element;
+		for (const pending of [true, "Reading marks"]) {
+			list.scrollTop = 0;
+			await w.setProps({ pending });
+			await nextTick();
+			expect(list.scrollTop).toBe(600);
+		}
+		height.mockRestore();
+	});
+
+	it("locks the composer", async () => {
+		const w = mount(EcoThread, { props: { name: "Ask Campus", disabled: true, draft: "hello" } });
+		const box = w.find("textarea");
+		expect(box.attributes("disabled")).toBeDefined();
+		expect(w.find(".chatbox__send").attributes("disabled")).toBeDefined();
+		await box.trigger("keydown", { key: "Enter" });
+		// test-utils drops events on disabled elements, so reach the handler directly too.
+		box.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+		expect(w.emitted("send")).toBeUndefined();
+	});
+
+	it("can hide the attach button", () => {
+		expect(mount(EcoThread, { props: { name: "A", noAttach: true } }).find('[aria-label="Attach a file"]').exists()).toBe(false);
+	});
+
+	it("renders exactly as before without the new props", () => {
+		const w = mount(EcoThread, {
+			props: { name: "Kiara Casmer", hint: "Designer", messages: [{ day: "Today" }, { text: "Hey", time: "9:41 AM" }, { text: "Yes.", mine: true, time: "9:44 AM" }] },
+		});
+		// Vue's `<!--v-if-->` placeholders are not markup, and every new `v-if` adds one.
+		expect(w.html().replace(/\n\s*<!--v-if-->/g, "")).toBe(DEFAULT_THREAD_HTML);
 	});
 });
 

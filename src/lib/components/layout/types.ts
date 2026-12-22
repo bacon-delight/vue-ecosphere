@@ -22,6 +22,8 @@ export interface ThreadMessage {
 	time?: string;
 	/** Avatar initials; defaults to the thread's `initials` (theirs) or `myInitials` (mine). */
 	initials?: string;
+	/** A muted line under the text (`bubble__note`), e.g. what a reply was based on. */
+	note?: string;
 }
 
 /** A day divider between messages (`chat__day`). */

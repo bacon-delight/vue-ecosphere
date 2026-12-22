@@ -1311,12 +1311,24 @@ svg.urow__go{width:13px;height:13px}
 .chat--noav .bubble .avatar{display:none}
 .chat--stamps .bubble .bubble__meta{display:flex}
 .chat--stamps .bubble--cont{margin-top:0}
+.bubble__note{margin:0;padding:0 4px;font:var(--text-caption);color:var(--text-muted)}
+.bubble.bubble--pending .avatar{visibility:visible;margin-bottom:0}
+.bubble--pending .bubble__t{color:var(--text-secondary)}
+.bubble__dot{display:inline-block;width:var(--sp-6);height:var(--sp-6);margin-right:var(--sp-4);
+     border-radius:50%;background:currentColor;vertical-align:middle;
+     animation:blip calc(var(--dur-enter) * 2) var(--ease-ui) infinite}
+.bubble__dot:nth-child(2){animation-delay:var(--dur-hover)}
+.bubble__dot:nth-child(3){margin-right:var(--sp-8);animation-delay:var(--dur-state)}
+@media (prefers-reduced-motion:reduce){
+.bubble__dot{animation:none}
+}
 .chatbox{display:flex;align-items:flex-end;gap:8px;padding:12px 16px 14px;
      border-top:1px solid var(--border);background:var(--surface)}
 .chatbox__in{flex:1;min-width:0;min-height:40px;max-height:160px;resize:none;box-sizing:border-box;
      padding:10px 14px;border:1px solid var(--border-strong);border-radius:20px;
      background:var(--surface);font:400 13.5px/1.5 var(--font-ui);color:var(--text-primary)}
 .chatbox__in::placeholder{color:var(--text-muted)}
+.chatbox__in:disabled{background:var(--surface-sunken);color:var(--text-disabled);border-color:var(--border);cursor:not-allowed}
 .chatbox__send{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;border:0;
      border-radius:50%;background:var(--accent);color:#fff;cursor:pointer;
      transition:background var(--dur-hover) var(--ease-ui),transform var(--dur-hover) var(--ease-ui)}

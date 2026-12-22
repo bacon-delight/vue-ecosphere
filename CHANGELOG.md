@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.16.0 — 2026-12-22
+
+### Added
+
+- **`EcoThread` can carry an assistant conversation.** A message takes a `note`, a muted line under
+  its text (`bubble__note`), for what a reply was based on. `pending` adds a bubble on the other
+  side for a reply still on its way (`bubble--pending`, three dots and "Working…" or your own
+  text), announced politely, with the dots still under reduced motion. `disabled` locks the message
+  box and send, and `noAttach` hides the attach button. A thread that uses none of them renders as
+  before.
+
 ## 1.15.3 — 2026-12-22
 
 ### Changed

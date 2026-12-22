@@ -4,11 +4,12 @@
  * the sunken surface, you on the right in the accent: the side does the work, so nobody has
  * to read a label to know who spoke. Consecutive messages from one side group into a burst
  * with one timestamp and one avatar. The message box is attach, one growing textarea and a
- * round send that is enabled only when there is text.
+ * round send that is enabled only when there is text. A message can carry a muted note under its
+ * text, `pending` adds a bubble for a reply still on its way, and `disabled` locks the composer.
  *
  * It renders its own `.split.is-open` wrapper, which is what makes the detail pane visible.
  */
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useScrollable } from "../../composables/useScrollable";
 import EcoIcon from "../general/EcoIcon.vue";
 import type { StatusTone } from "../../types";
@@ -43,6 +44,12 @@ const props = withDefaults(
 		stamps?: boolean;
 		/** Composer placeholder; defaults to "Message <first name>". */
 		placeholder?: string;
+		/** A reply on its way: an extra bubble on the other side. A string is its text; `true` says "Working…". */
+		pending?: boolean | string;
+		/** Lock the composer: nothing can be typed or sent. */
+		disabled?: boolean;
+		/** Hide the attach button. */
+		noAttach?: boolean;
 		/** Show the record-details and close buttons in the header. */
 		actions?: boolean;
 		/** Height of the pane, e.g. "640px". Omit to size to the parent. */
@@ -72,6 +79,8 @@ const initialsOf = (n: string) =>
 const theirInitials = computed(() => props.initials ?? initialsOf(props.name));
 const firstName = computed(() => props.name.split(/\s+/)[0] ?? props.name);
 const ph = computed(() => props.placeholder ?? `Message ${firstName.value}`);
+
+const pendingText = computed(() => (props.pending === true ? "Working…" : props.pending || ""));
 
 const isDay = (i: ThreadItem): i is ThreadDay => "day" in i;
 
@@ -109,14 +118,19 @@ const scrollEl = ref<HTMLElement | null>(null);
 const scrollable = useScrollable(scrollEl);
 const input = ref<HTMLTextAreaElement | null>(null);
 
-// Keep the newest message in view.
-watch(
-	() => props.messages.length,
-	async () => {
-		await nextTick();
-		if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight;
-	},
-);
+function toEnd() {
+	if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight;
+}
+
+// Keep the newest message, or the pending reply, in view.
+watch([() => props.messages.length, pendingText], async () => {
+	await nextTick();
+	toEnd();
+});
+// A thread opened while a reply is still on its way starts at that reply.
+onMounted(() => {
+	if (pendingText.value) toEnd();
+});
 
 function grow() {
 	const el = input.value;
@@ -127,7 +141,7 @@ function grow() {
 
 function send() {
 	const text = draft.value.trim();
-	if (!text) return;
+	if (!text || props.disabled) return;
 	emit("send", text);
 	draft.value = "";
 	nextTick(grow);
@@ -186,16 +200,25 @@ function onKey(e: KeyboardEvent) {
 									<span class="avatar avatar--sm" aria-hidden="true">{{ r.av }}</span>
 									<div class="bubble__b">
 										<p class="bubble__t">{{ r.m.text }}</p>
+										<p v-if="r.m.note" class="bubble__note">{{ r.m.note }}</p>
 										<p class="bubble__meta"><span class="bubble__who">{{ r.who }}</span><span v-if="r.m.time">{{ r.m.time }}</span></p>
 									</div>
 								</article>
 							</template>
 						</slot>
+						<article v-if="pendingText" class="bubble bubble--pending" role="status" aria-live="polite">
+							<span class="avatar avatar--sm" aria-hidden="true">{{ theirInitials }}</span>
+							<div class="bubble__b">
+								<p class="bubble__t">
+									<span v-for="n in 3" :key="n" class="bubble__dot" aria-hidden="true"></span>{{ pendingText }}
+								</p>
+							</div>
+						</article>
 					</div>
 				</div>
 				<slot name="composer">
 					<div class="chatbox">
-						<button class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom: 2px" @click="emit('attach')">
+						<button v-if="!noAttach" class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom: 2px" @click="emit('attach')">
 							<EcoIcon name="attachment-2" />
 						</button>
 						<textarea
@@ -205,10 +228,11 @@ function onKey(e: KeyboardEvent) {
 							rows="1"
 							:aria-label="ph"
 							:placeholder="ph"
+							:disabled="disabled"
 							@input="grow"
 							@keydown="onKey"
 						></textarea>
-						<button class="chatbox__send" type="button" aria-label="Send" :disabled="!draft.trim()" @click="send">
+						<button class="chatbox__send" type="button" aria-label="Send" :disabled="disabled || !draft.trim()" @click="send">
 							<EcoIcon name="send-plane-2-fill" />
 						</button>
 					</div>

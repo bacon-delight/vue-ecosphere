@@ -4,7 +4,7 @@ A chat-style conversation: the other party on the left in the sunken surface, yo
 
 This is an HTML + CSS component: write the markup below with these class names (in JSX use `className`). Styles come from `styles.css`; no JavaScript is required for the static look. Icons are RemixIcon glyphs — swap the `ri-*` class for any other icon in the set.
 
-**Classes used:** `avatar`, `avatar--sm`, `bubble`, `bubble--cont`, `bubble--last`, `bubble--me`, `bubble__b`, `bubble__meta`, `bubble__t`, `bubble__who`, `chat`, `chat__day`, `chatbox`, `chatbox__in`, `chatbox__send`, `detail`, `detail__in`, `iconbtn`, `iconbtn--sm`, `split`, `is-open`, `th__acts`, `th__b`, `th__h`, `th__head`, `th__n`, `th__scroll`
+**Classes used:** `avatar`, `avatar--sm`, `bubble`, `bubble--cont`, `bubble--last`, `bubble--me`, `bubble__b`, `bubble__dot`, `bubble__meta`, `bubble__note`, `bubble__t`, `bubble--pending`, `bubble__who`, `chat`, `chat__day`, `chatbox`, `chatbox__in`, `chatbox__send`, `detail`, `detail__in`, `iconbtn`, `iconbtn--sm`, `split`, `is-open`, `th__acts`, `th__b`, `th__h`, `th__head`, `th__n`, `th__scroll`
 
 ## Why the side does the work
 The old thread put both parties in one column with the same bubble shape; the only cue was a small name label, so you had to read to know who spoke. Here alignment carries it — you never have to read a label to know whose message it is. Colour reinforces: mine take the accent, theirs the sunken surface. The tail corner (the one squared corner) points at the speaker.
@@ -19,8 +19,13 @@ Put these on the `chat` container:
 - `chat--noav` — no avatars.
 - `chat--stamps` — a timestamp on every message, not just the last in a burst.
 
+## Notes and pending replies
+A `bubble__note` after `bubble__t` is a muted line under the message, for what a reply was based on.
+
+While a reply is on its way, add one `bubble bubble--pending` after the last message, on the other party's side, with `role="status"` and `aria-live="polite"`. It holds three `bubble__dot` spans marked `aria-hidden="true"` and a short line of text ("Working…", "Reading attendance"). The dots stop under reduced motion.
+
 ## The message box
-`chatbox` is a message box, not an email composer: attach, a single growing textarea, and a round send. Enable send only when the field has text.
+`chatbox` is a message box, not an email composer: attach, a single growing textarea, and a round send. Enable send only when the field has text. Attach is optional. To lock the box, set `disabled` on the textarea and the send button.
 
 ## Examples
 ### Conversation

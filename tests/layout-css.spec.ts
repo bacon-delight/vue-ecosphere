@@ -59,3 +59,10 @@ describe("segmented control width", () => {
 		expect(rule(".seg")).toContain("max-width:100%");
 	});
 });
+
+describe("thread pending bubble", () => {
+	it("shows its avatar: the rule outranks the one hiding avatars inside a burst", () => {
+		expect(css).toContain(".bubble:not(.bubble--last) .avatar{visibility:hidden}");
+		expect(css).toContain(".bubble.bubble--pending .avatar{visibility:visible;margin-bottom:0}");
+	});
+});
