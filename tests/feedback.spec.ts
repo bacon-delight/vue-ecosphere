@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { mount } from "@vue/test-utils";
@@ -899,6 +901,100 @@ describe("EcoDrawer", () => {
 		await w.setProps({ width: undefined });
 		expect(drawer.style.getPropertyValue("--drawer-w")).toBe("");
 		w.unmount();
+	});
+
+	describe("focus", () => {
+		const css = readFileSync(resolve(process.cwd(), "src/lib/styles/ecosphere.css"), "utf8");
+		const sheet = document.createElement("style");
+		const page = document.createElement("div");
+		const opener = () => page.querySelector("button") as HTMLButtonElement;
+		const drawer = () => document.querySelector(".drawer") as HTMLElement;
+		const shownAndFocused = () => vi.waitFor(() => {
+			expect(drawer().classList).toContain("is-open");
+			expect(drawer().contains(document.activeElement)).toBe(true);
+		});
+		const press = (key: string, init: KeyboardEventInit = {}) => {
+			const e = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
+			(document.activeElement ?? document.body).dispatchEvent(e);
+			return e;
+		};
+
+		beforeEach(() => {
+			// The shipped visibility of a closed and an open drawer. A browser ignores focus() on
+			// anything hidden that way; jsdom does not, so the test does it for it.
+			sheet.textContent = [...css.matchAll(/^(\.drawer(?:\.is-open)?)\{[^}]*[;{\s]visibility:(\w+)/gm)]
+				.map(([, selector, visibility]) => `${selector}{visibility:${visibility}}`)
+				.join("\n");
+			expect(sheet.textContent).toContain(".drawer.is-open{visibility:visible}");
+			document.head.append(sheet);
+			page.innerHTML = '<button type="button">Report a bug</button><input aria-label="Behind">';
+			document.body.append(page);
+			const focus = HTMLElement.prototype.focus;
+			vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, o?: FocusOptions) {
+				if (getComputedStyle(this).visibility !== "hidden") focus.call(this, o);
+			});
+			opener().focus();
+		});
+		afterEach(() => {
+			vi.restoreAllMocks();
+			sheet.remove();
+		});
+
+		const open = (slot: () => unknown) => {
+			const w = mount(EcoDrawer, {
+				props: { open: true, title: "Report a bug", "onUpdate:open": (v: boolean | undefined) => w.setProps({ open: v }) },
+				slots: { default: slot },
+				attachTo: document.body,
+			});
+			return w;
+		};
+
+		it("moves to the first control of the body, though the drawer is hidden until it slides in", async () => {
+			const w = open(() => [h("input", { id: "first" }), h("button", { id: "last" }, "Send")]);
+			await shownAndFocused();
+			expect(document.activeElement?.id).toBe("first");
+			w.unmount();
+		});
+
+		it("lands on × when there is nothing else to focus", async () => {
+			const w = open(() => h("p", "Only text."));
+			await shownAndFocused();
+			expect(document.activeElement?.getAttribute("aria-label")).toBe("Close");
+			w.unmount();
+		});
+
+		it("stays inside on Tab and Shift+Tab, and returns to the opener on Escape", async () => {
+			const w = open(() => [h("input", { id: "first" }), h("button", { id: "last" }, "Send")]);
+			await shownAndFocused();
+			const close = drawer().querySelector(".drawer__head .iconbtn") as HTMLElement;
+			(drawer().querySelector("#last") as HTMLElement).focus();
+			expect(press("Tab").defaultPrevented).toBe(true);
+			expect(document.activeElement).toBe(close);
+			expect(press("Tab", { shiftKey: true }).defaultPrevented).toBe(true);
+			expect(document.activeElement?.id).toBe("last");
+			press("Escape");
+			await nextTick();
+			expect(document.activeElement).toBe(opener());
+			w.unmount();
+		});
+
+		it("leaves focus alone when it is closed again before it has slid in", async () => {
+			const w = open(() => h("input", { id: "first" }));
+			await nextTick();
+			await w.setProps({ open: false });
+			await flush();
+			expect(document.activeElement).toBe(opener());
+			w.unmount();
+		});
+
+		it("does not take focus from a dialog opened over it at the same moment", async () => {
+			const w = open(() => h("input", { id: "first" }));
+			const d = mount(EcoDialog, { props: { open: true, title: "Discard?", confirmLabel: "Discard" }, attachTo: document.body });
+			await flush();
+			expect(document.querySelector(".dlg")?.contains(document.activeElement)).toBe(true);
+			d.unmount();
+			w.unmount();
+		});
 	});
 });
 

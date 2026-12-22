@@ -47,6 +47,10 @@ and the library is right where the two differ. Do not copy these back from `prev
 - **List rows.** `.listrows` is an inline-size container (`listrows`, except inside `.split`), and
   `@container listrows` rules repeat the list-row rules of the 1180px and 767px media blocks at
   720px and 520px. Change both together (`tests/hierarchy-css.spec.ts` compares them).
+- **Split button.** `.split-btn .btn` is square on the right only when something follows it
+  (`:not(:last-child)`), so a composer without scheduling shows Send as a full pill.
+- **Thread edges.** A detail pane that is alone in its `.split` (EcoThread) has a border on both
+  sides at every width, instead of the app shell's inset left divider.
 - **AreaChart curve.** Monotone cubic (Fritsch–Carlson), so its control points differ from
   `preview.html`, whose Catmull–Rom curve dipped under the baseline and overshot peaks.
 
