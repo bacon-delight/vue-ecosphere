@@ -19,6 +19,7 @@ import { computed, nextTick, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { useFieldAttrs } from "./useFieldAttrs";
+import { useCommitOnPress } from "./useCommitOnPress";
 import { useOffer } from "./useOffer";
 import { useUnusable } from "./useUnusable";
 
@@ -67,7 +68,10 @@ const text = ref(textOf(model.value));
 /* Being typed in: focused, or the parent is taking the last keystroke. */
 const focused = ref(false);
 let taking = false;
+/* A press outside has already done what leaving the field does. */
+let left = false;
 watch(model, (v) => {
+	left = false;
 	// Bad text and an empty model go together while typing. Afterwards an empty model is news from
 	// the parent, which had not taken it before, and the text goes.
 	const stale = notNumber.value && !focused.value && !taking;
@@ -133,7 +137,11 @@ function round(n: number) {
 /** Touch keypad: the numeric pad has no decimal point, so a fractional step needs `decimal`. */
 
 function onInput(e: Event) {
-	const typed = (e.target as HTMLInputElement).value;
+	const box = e.target as HTMLInputElement;
+	const typed = box.value;
+	left = false;
+	// Typed on after a press outside that left the focus here.
+	if (box.matches(":focus")) focused.value = true;
 	const v = parse(typed);
 	taking = true;
 	// The parent hears of bad text before the model is cleared, and of a new figure before "usable
@@ -161,7 +169,9 @@ function nudge(dir: 1 | -1) {
 
 // Typing is left alone mid-entry ("1" on the way to "12" may sit below min). With `clamp`, the
 // bound applies once the person leaves the field; otherwise the figure stays and is flagged.
-function onBlur() {
+function leave() {
+	if (left) return;
+	left = true;
 	focused.value = false;
 	const next = props.clamp && model.value != null ? clamp(model.value) : model.value;
 	if (next === model.value) {
@@ -171,6 +181,16 @@ function onBlur() {
 	}
 	offer(next);
 	text.value = String(next);
+}
+const outsidePress = useCommitOnPress(leave);
+function onFocus(e: FocusEvent) {
+	focused.value = true;
+	outsidePress.start(e);
+}
+function onBlur() {
+	outsidePress.stop();
+	leave();
+	left = false;
 }
 
 function onKey(e: KeyboardEvent) {
@@ -218,7 +238,7 @@ defineExpose({ reset });
 				:aria-describedby="describedBy(shownError || hint ? describedId : undefined)"
 				@input="onInput"
 				@keydown="onKey"
-				@focus="focused = true"
+				@focus="onFocus"
 				@blur="onBlur"
 			/>
 			<span v-if="unit" class="input__unit" :style="stepper ? undefined : { right: '14px' }">{{ unit }}</span>
@@ -261,7 +281,7 @@ defineExpose({ reset });
 			:aria-describedby="describedBy(shownError || hint ? describedId : undefined)"
 			@input="onInput"
 			@keydown="onKey"
-			@focus="focused = true"
+			@focus="onFocus"
 			@blur="onBlur"
 		/>
 	</EcoField>

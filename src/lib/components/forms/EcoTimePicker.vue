@@ -9,6 +9,7 @@
 import { computed, nextTick, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
+import { useCommitOnPress } from "./useCommitOnPress";
 import { useOffer } from "./useOffer";
 import { useUnusable } from "./useUnusable";
 import { usePopover, scrollIntoList } from "./usePopover";
@@ -186,9 +187,13 @@ function commitTyped() {
 	typedBad.value = v == null;
 }
 
+const outsidePress = useCommitOnPress(commitTyped, root);
 function onFocusOut(e: FocusEvent) {
-	// `change` does not fire when a script, an autofill or a browser extension set the text.
-	if (e.target === input.value) commitTyped();
+	if (e.target === input.value) {
+		outsidePress.stop();
+		// `change` does not fire when a script, an autofill or a browser extension set the text.
+		commitTyped();
+	}
 	const to = e.relatedTarget as Node | null;
 	if (open.value && to && root.value && !root.value.contains(to)) close(false);
 }
@@ -229,6 +234,7 @@ defineExpose({ reset: showModel });
 					:aria-invalid="isInvalid ? 'true' : undefined"
 					:aria-describedby="error || hint ? describedId : undefined"
 					@click="show"
+					@focus="outsidePress.start"
 					@change="commitTyped"
 					@keydown="onInputKey"
 				/>

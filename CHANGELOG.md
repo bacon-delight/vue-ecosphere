@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **A date, time or number typed just before a tap on Save is the one that is saved.** Safari on iPhone
+  and iPad may keep the focus in the field when a button is tapped. `EcoDatePicker`, `EcoTimePicker`
+  and the `clamp` of `EcoNumberField` waited for the field to lose the focus, so Save still found the
+  old value, or missed that the text cannot be used, while the field showed the new one. A press
+  outside the field now commits the text first, before the click arrives. The focus and the on-screen
+  keyboard stay where they are, a scroll commits nothing, and browsers that move the focus on a press
+  behave as before. Not in `react-ecosphere` yet.
+
 ## 1.17.0 — 2026-12-22
 
 ### Added
