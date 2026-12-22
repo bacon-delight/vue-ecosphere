@@ -55,6 +55,7 @@ const text = computed(() =>
 const slots = useSlots();
 /** A visible label: the `label` prop or a `#label` slot. */
 const hasLabel = computed(() => !!(props.label || slots.label));
+/** Without one, the root is a plain `<div>`; the same element becomes the field when one appears. */
 const hasField = computed(() => !!(hasLabel.value || props.hint || props.error));
 
 function items() {
@@ -109,11 +110,17 @@ function onMenuKey(e: KeyboardEvent) {
 </script>
 
 <template>
-	<component
-		:is="hasField ? EcoField : 'div'"
-		v-bind="hasField ? { label, required, hint, error, first, labelId, describedId } : {}"
+	<EcoField
+		:bare="!hasField"
+		:label="label"
+		:required="required"
+		:hint="hint"
+		:error="error"
+		:first="first"
+		:label-id="labelId"
+		:described-id="describedId"
 	>
-		<template v-if="hasField && $slots.label" #label><slot name="label" /></template>
+		<template v-if="$slots.label" #label><slot name="label" /></template>
 		<div ref="root" class="select">
 			<span v-if="!hasLabel && ariaLabel" :id="labelId" class="sr">{{ ariaLabel }}</span>
 			<button
@@ -168,5 +175,5 @@ function onMenuKey(e: KeyboardEvent) {
 				</div>
 			</div>
 		</div>
-	</component>
+	</EcoField>
 </template>

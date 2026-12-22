@@ -7,6 +7,7 @@ import {
 	EcoCheckbox,
 	EcoOtpField,
 	EcoSelect,
+	EcoSelectButton,
 	EcoDatePicker,
 	EcoTextarea,
 	EcoSearchField,
@@ -658,6 +659,68 @@ describe("EcoSelect", () => {
 	});
 });
 
+describe("EcoSelect keeps its element when a hint or an error comes and goes", () => {
+	const options = [
+		{ value: "a", label: "Alpha" },
+		{ value: "b", label: "Beta" },
+	];
+
+	it("without a label, the trigger keeps the keyboard focus", async () => {
+		const w = track(mount(EcoSelect, { attachTo: document.body, props: { options, labelledby: "x" } }));
+		const root = w.element;
+		const trigger = w.get("button.selbtn").element as HTMLButtonElement;
+		trigger.focus();
+		for (const line of [{ error: "Choose a team." }, { error: undefined }, { hint: "One only." }, { hint: undefined }]) {
+			await w.setProps(line);
+			expect(w.get("button.selbtn").element).toBe(trigger);
+			expect(document.activeElement).toBe(trigger);
+			expect(w.element).toBe(root);
+		}
+	});
+
+	it("the search box of an open list keeps the focus and the query", async () => {
+		const w = track(mount(EcoSelect, { attachTo: document.body, props: { options, searchable: true } }));
+		await w.get("button.selbtn").trigger("click");
+		await nextTick();
+		const find = w.get(".menu__find input");
+		await find.setValue("be");
+		await w.setProps({ error: "Choose a team." });
+		expect(document.activeElement).toBe(find.element);
+		expect((find.element as HTMLInputElement).value).toBe("be");
+		expect(w.findAll(".menu__opt")).toHaveLength(1);
+	});
+
+	it("is a plain div on its own, and a field with its line once there is one", async () => {
+		const w = track(mount(EcoSelect, { props: { options, first: true, class: "mine" } }));
+		expect(w.element.outerHTML).toMatch(/^<div class="mine">/);
+		expect(w.findAll(".field, .field__l, .field__err, .field__hint")).toHaveLength(0);
+		await w.setProps({ error: "Choose a team." });
+		expect(w.classes().sort()).toEqual(["field", "field--first", "mine"]);
+		const by = w.get("button.selbtn").attributes("aria-describedby")!;
+		expect(w.get(`#${by}`).text()).toBe("Choose a team.");
+		await w.setProps({ error: undefined, class: undefined });
+		expect(w.element.hasAttribute("class")).toBe(false);
+	});
+});
+
+describe("EcoSelectButton keeps its element when a hint or an error comes and goes", () => {
+	const options = [{ value: "a", label: "Alpha" }];
+
+	it.each([{}, { ariaLabel: "Team" }])("without a label, the trigger keeps the keyboard focus (%o)", async (named) => {
+		const w = track(mount(EcoSelectButton, { attachTo: document.body, props: { options, ...named } }));
+		const root = w.element;
+		expect(root.hasAttribute("class")).toBe(false);
+		const trigger = w.get("button.selbtn").element as HTMLButtonElement;
+		trigger.focus();
+		for (const line of [{ error: "Choose a team." }, { error: undefined }, { hint: "One only." }, { hint: undefined }]) {
+			await w.setProps(line);
+			expect(document.activeElement).toBe(trigger);
+			expect(w.element).toBe(root);
+			expect(w.classes()).toEqual(Object.values(line)[0] ? ["field"] : []);
+		}
+	});
+});
+
 describe("EcoDatePicker", () => {
 	it("emits the chosen day as an ISO date", async () => {
 		const w = track(
@@ -854,6 +917,7 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(w.props("modelValue")).toBe(1250);
 		expect(input.attributes("aria-invalid")).toBeUndefined();
 		// On the way to a number: empty model, but not flagged while typing.
+		await input.trigger("focus");
 		await input.setValue("-");
 		expect(w.props("modelValue")).toBeNull();
 		expect(input.attributes("aria-invalid")).toBeUndefined();
@@ -1094,7 +1158,6 @@ describe("forms fixes (1.2.1)", () => {
 	});
 
 	it("EcoSelectButton without a label names its menu", async () => {
-		const { EcoSelectButton } = await import("../src/lib/components/forms");
 		const options = [{ value: "a", label: "Alpha" }];
 		const named = track(mount(EcoSelectButton, { props: { options, ariaLabel: "Sort by" } }));
 		expect(named.get('[role="menu"]').attributes("aria-label")).toBe("Sort by");

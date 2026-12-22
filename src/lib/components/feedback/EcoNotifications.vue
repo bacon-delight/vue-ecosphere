@@ -7,7 +7,7 @@
 import { computed, nextTick, ref } from "vue";
 import EcoIcon from "../general/EcoIcon.vue";
 import { useEcoId } from "../../composables/useEcoId";
-import { useOutsideClick, useViewportFit } from "./overlay";
+import { useOutsideClick, useOpeningPress, useViewportFit } from "./overlay";
 import type { EcoNotification, EcoNotificationTab } from "./types";
 
 defineOptions({ name: "EcoNotifications" });
@@ -117,6 +117,7 @@ function onTabKeydown(e: KeyboardEvent, i: number) {
 
 useOutsideClick(open, root, () => close(false));
 useViewportFit(open, root);
+useOpeningPress(open, root);
 
 const bellAttrs = computed(() => ({
 	"aria-haspopup": "dialog" as const,

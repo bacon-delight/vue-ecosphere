@@ -22,6 +22,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from "vue";
 import EcoIcon from "../general/EcoIcon.vue";
 import { useEcoId } from "../../composables/useEcoId";
+import { openingPress } from "../feedback/overlay";
 
 // Three root nodes (sidebar, scrim, main): extra attributes land on `.main`.
 defineOptions({ name: "EcoAppShell", inheritAttrs: false });
@@ -117,6 +118,9 @@ function close() {
 	open.value = false;
 }
 
+/* The press that opened the drawer, held down, does not follow its first link. */
+const opening = openingPress((el) => !!sidebarEl.value?.contains(el));
+
 // Immediate, so a shell that mounts with the drawer open (`v-model:open` already true) still moves
 // focus into it and listens for Escape.
 watch(
@@ -125,10 +129,12 @@ watch(
 		if (typeof document === "undefined") return;
 		if (isOpen) {
 			document.addEventListener("keydown", onKey);
+			opening.start();
 			await nextTick();
 			sidebarEl.value?.querySelector<HTMLElement>("a[href], button:not([disabled])")?.focus();
 		} else {
 			document.removeEventListener("keydown", onKey);
+			opening.stop();
 			// Return focus to the burger only if it was inside the drawer.
 			if (sidebarEl.value?.contains(document.activeElement)) burgerEl.value?.focus();
 		}
@@ -211,6 +217,7 @@ onBeforeUnmount(() => {
 	detachScroll();
 	if (typeof document === "undefined") return;
 	document.removeEventListener("keydown", onKey);
+	opening.stop();
 	if (ownsRail) document.body.removeAttribute("data-rail");
 });
 </script>

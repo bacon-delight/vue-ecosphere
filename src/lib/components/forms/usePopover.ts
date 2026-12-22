@@ -1,12 +1,12 @@
 import { nextTick, onBeforeUnmount, watch, type Ref } from "vue";
-import { useViewportFit } from "../feedback/overlay";
+import { useOpeningPress, useViewportFit } from "../feedback/overlay";
 
 const FOCUSABLE = "input,button,select,textarea,a[href],[tabindex]";
 
 /**
  * Internal: outside-click and focus-return behaviour shared by the forms popovers
  * (Select, SelectButton, CycleSelect, DatePicker, TimePicker, PhoneField), which also keeps the
- * open panel inside the viewport.
+ * open panel inside the viewport and keeps the press that opened it from choosing in it.
  * `root` wraps both the trigger and the panel; `trigger` gets focus back on close.
  */
 export function usePopover(
@@ -36,6 +36,7 @@ export function usePopover(
 	watch(open, (v) => listen(v), { immediate: true });
 	onBeforeUnmount(() => listen(false));
 	useViewportFit(open, root);
+	useOpeningPress(open, root);
 
 	return { close };
 }

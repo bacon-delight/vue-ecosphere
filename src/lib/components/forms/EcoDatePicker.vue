@@ -5,11 +5,14 @@
  * faster for a known date; the grid, which follows what is typed, is for "a Tuesday near the end of
  * the month". ArrowDown moves into it. Write the format as the hint (`DD/MM/YYYY`).
  * `is-today` rings today, `is-sel` fills the chosen day; days outside `min`/`max` are disabled.
- * `v-model` is an ISO date string, `YYYY-MM-DD`.
+ * `v-model` is an ISO date string, `YYYY-MM-DD`. A date the parent does not take is not kept in
+ * the field: it shows the model again.
  */
 import { computed, nextTick, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
+import { useOffer } from "./useOffer";
+import { useUnusable } from "./useUnusable";
 import { usePopover } from "./usePopover";
 
 defineOptions({ name: "EcoDatePicker" });
@@ -41,6 +44,9 @@ const props = withDefaults(
 
 const model = defineModel<string>({ default: "" });
 const open = defineModel<boolean>("open", { default: false });
+/** True while the field shows text that cannot be used (31/02, or a date outside `min`/`max`), so it
+ * is not the model's value. The field sets it; setting it from outside does nothing. */
+const unusable = defineModel<boolean>("unusable", { default: false });
 
 const autoId = useEcoId("dp");
 const inputId = computed(() => props.id ?? autoId);
@@ -79,10 +85,23 @@ const todayISO = computed(() => props.today ?? toISO(new Date()));
 // ── state ──
 const text = ref(display(model.value));
 const typedBad = ref(false);
-watch(model, (v) => {
-	text.value = display(v);
+useUnusable(unusable, typedBad);
+function showModel() {
+	text.value = display(model.value);
 	typedBad.value = false;
+}
+const offer = useOffer(model, showModel);
+/* One watcher, so that a new value arriving with new limits wins over text typed for the old ones.
+ * Otherwise a typed date refused for its range is judged again: allowed now, it is offered. While
+ * the person is in the box, or has emptied it, that waits until they leave it, as always. */
+watch([model, () => props.min, () => props.max], ([v], [old]) => {
+	if (v !== old) showModel();
+	else if (typedBad.value && !props.disabled && text.value.trim() && !input.value?.matches(":focus")) commitTyped();
 });
+watch(
+	() => props.disabled,
+	(off) => off && showModel(),
+);
 
 const pending = ref<string>("");
 const focused = ref<string>("");
@@ -195,7 +214,7 @@ function goToday() {
 }
 
 function apply() {
-	if (pending.value) model.value = pending.value;
+	if (pending.value) offer(pending.value);
 	close();
 }
 
@@ -255,14 +274,11 @@ function commitTyped() {
 		typedBad.value = false;
 		return;
 	}
-	if (!t) {
-		typedBad.value = false;
-		if (model.value) model.value = "";
-		return;
-	}
-	const iso = parseTyped(t);
-	typedBad.value = !iso || outOfRange(iso);
-	if (iso && !typedBad.value && iso !== model.value) model.value = iso;
+	const iso = t ? parseTyped(t) : "";
+	const bad = iso == null || (!!iso && outOfRange(iso));
+	// The new value goes first: a parent never hears "usable again" while it holds the old one.
+	if (!bad && iso !== (model.value || "")) offer(iso);
+	typedBad.value = bad;
 }
 
 function onFocusOut(e: FocusEvent) {
@@ -273,6 +289,9 @@ function onFocusOut(e: FocusEvent) {
 }
 
 const isInvalid = computed(() => props.invalid || !!props.error || typedBad.value);
+
+/** Show the model again, over text that was typed for something else. */
+defineExpose({ reset: showModel });
 </script>
 
 <template>
