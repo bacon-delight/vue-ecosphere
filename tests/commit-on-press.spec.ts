@@ -211,6 +211,18 @@ describe("the rules for typed text hold on a press outside", () => {
 		expect(offers).toEqual([40]);
 	});
 
+	it("a figure the parent sets after a press, with the focus still there, is judged on leaving", async () => {
+		const { input, save, value, offers, put } = form(EcoNumberField, 20, { props: { max: 40, clamp: true } });
+		await put("30");
+		await press(save);
+		value.value = 400;
+		await settled();
+		offers.length = 0;
+		input.blur();
+		await settled();
+		expect(offers).toEqual([40]);
+	});
+
 	it("a number filled in without the focus is judged at once", async () => {
 		const { input } = form(EcoNumberField, 20, { props: { min: 10 } });
 		input.value = "1";

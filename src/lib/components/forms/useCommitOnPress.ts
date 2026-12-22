@@ -1,8 +1,8 @@
 import { computed, onBeforeUnmount, ref, type Ref } from "vue";
 
 const EVENTS = ["pointerdown", "pointercancel", "mousedown", "click"] as const;
-/* The end of a press. A drag sends no `mouseup`; a key is there in case nothing else came. */
-const ENDS = ["mouseup", "dragend", "keydown"] as const;
+/* The end of a press is not always heard: one released over an iframe, a right press, a drag. */
+const LONGEST_PRESS = 1000;
 
 /**
  * Internal: commit typed text when something outside the field is pressed, before the click arrives.
@@ -31,19 +31,22 @@ export function useCommitOnPress(commit: () => void, own?: Ref<HTMLElement | nul
 		else if (e.type === "mousedown" || pressed) {
 			pressed = false;
 			if (e.composedPath().includes(own?.value ?? input)) return;
-			if (e.type === "mousedown") hold(true);
+			if (e.type === "mousedown") hold();
 			commit();
 		}
 	}
-	function hold(on: boolean) {
-		down.value = on;
-		for (const type of ENDS) {
-			if (on) window.addEventListener(type, onEnd, true);
-			else window.removeEventListener(type, onEnd, true);
-		}
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	function release(after: number) {
+		clearTimeout(timer);
+		timer = setTimeout(() => (down.value = false), after);
 	}
 	// The click follows the `mouseup` at once.
-	const onEnd = () => void setTimeout(hold, 0, false);
+	const onEnd = () => release(0);
+	function hold() {
+		down.value = true;
+		release(LONGEST_PRESS);
+		window.addEventListener("mouseup", onEnd, { capture: true, once: true });
+	}
 	const steady = <T>(source: () => T) => computed<T>((old) => (down.value ? (old as T) : source()));
 	function start(e: FocusEvent) {
 		stop();
@@ -58,9 +61,6 @@ export function useCommitOnPress(commit: () => void, own?: Ref<HTMLElement | nul
 		for (const type of EVENTS) window.removeEventListener(type, onPress, true);
 	}
 
-	onBeforeUnmount(() => {
-		stop();
-		if (down.value) hold(false);
-	});
+	onBeforeUnmount(stop);
 	return { start, stop, steady };
 }

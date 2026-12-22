@@ -50,7 +50,7 @@ const props = withDefaults(
 const model = defineModel<string>({ default: "" });
 const open = defineModel<boolean>("open", { default: false });
 /** True while the field shows text that cannot be used (31/02, or a date outside `min`/`max`), so it
- * is not the model's value. The field sets it; setting it from outside does nothing. */
+ * is not the model's value. Only the field sets it. */
 const unusable = defineModel<boolean>("unusable", { default: false });
 
 const autoId = useEcoId("dp");
@@ -176,7 +176,10 @@ function onInputClick() {
 /** Show a complete typed date in the open panel, so that Apply never puts the old one back. */
 function followTyped() {
 	const iso = parseTyped(text.value);
-	if (iso && !outOfRange(iso)) {
+	const usable = !!iso && !outOfRange(iso);
+	// Put right, or emptied: known before the field is left, or a Save that is off takes no press.
+	if (usable || !text.value.trim()) typedBad.value = false;
+	if (usable) {
 		pending.value = focused.value = iso;
 		setView(iso);
 	}
@@ -284,7 +287,7 @@ function commitTyped() {
 	const iso = t ? parseTyped(t) : "";
 	typedOut.value = !!iso && outOfRange(iso);
 	const bad = iso == null || typedOut.value;
-	// The new value goes first: a parent never hears "usable again" while it holds the old one.
+	// The new value first, then "usable again". For text put right by typing, `followTyped` has said so.
 	if (!bad && iso !== (model.value || "")) offer(iso);
 	typedBad.value = bad;
 }

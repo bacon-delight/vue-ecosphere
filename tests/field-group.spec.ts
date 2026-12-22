@@ -1,6 +1,6 @@
 /* A form learns that text in it cannot be used without a flag per field: the three fields say what
  * is wrong, and an EcoFieldGroup around them tells the page. */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { defineComponent, h, KeepAlive, nextTick, ref, type Component } from "vue";
 import { EcoDatePicker, EcoDialog, EcoDrawer, EcoFieldGroup, EcoNumberField, EcoTimePicker } from "../src/lib";
@@ -40,7 +40,9 @@ const FIELDS: [string, Component, string, string, unknown][] = [
 
 describe("a field says itself what is wrong with its text", () => {
 	it.each([
-		["EcoNumberField", EcoNumberField, "12,5", {}, "Enter a number, with a point for decimals: 4.5."],
+		["EcoNumberField, whole steps", EcoNumberField, "12,5", {}, "Enter a number, as in 12."],
+		["EcoNumberField, steps of 5", EcoNumberField, "12,5", { step: 5 }, "Enter a number, as in 12."],
+		["EcoNumberField, decimals", EcoNumberField, "12,5", { step: 0.5 }, "Enter a number, with a point for decimals: 4.5."],
 		["EcoDatePicker", EcoDatePicker, "31/02/2026", {}, "Enter a date as in 31/12/2026."],
 		["EcoTimePicker", EcoTimePicker, "25:00", {}, "Enter a time as in 09:30 AM."],
 		["EcoTimePicker, 24 hours", EcoTimePicker, "25:00", { hour12: false }, "Enter a time as in 09:30."],
@@ -107,7 +109,7 @@ describe("a field says itself what is wrong with its text", () => {
 		}
 		box("f").blur();
 		await settled();
-		expect(line()).toBe("Enter a number, with a point for decimals: 4.5.");
+		expect(line()).toBe("Enter a number, as in 12.");
 	});
 });
 
@@ -131,26 +133,48 @@ describe("the sentence comes and goes only once a press is over, so nothing move
 		await up();
 		const said = line();
 		expect(said).toBeTruthy();
-		// A number is right as it is typed; a date and a time once the field is left.
-		await put("f", good);
-		expect(line()).toBe(field === EcoNumberField ? undefined : said);
+		// Another wrong text: it is still there while the button is down.
+		await put("f", bad);
+		const typing = field === EcoNumberField ? undefined : said; // "12,5" may still become a number
 		await down();
-		expect(box("f").getAttribute("aria-invalid")).toBeNull();
-		expect(line()).toBe(field === EcoNumberField ? undefined : said);
+		expect(line()).toBe(typing);
 		await up();
+		expect(line()).toBe(said);
+		// Right as soon as it is typed.
+		await put("f", good);
 		expect(line()).toBeUndefined();
 	});
 
-	it.each(["dragend", "keydown"])("a press whose end is never heard is over with the next %s", async (type) => {
+	it("a press whose end is never heard (released over an iframe, a right press) is over after a second", async () => {
 		show(() => [h(EcoNumberField, { id: "f" }), h("button", { id: "save" })]);
 		await put("f", "4,");
 		send(document.getElementById("save")!, "mousedown");
 		box("f").blur();
 		await settled();
 		expect(line()).toBeUndefined();
-		send(document.body, type);
-		await settled();
+		await new Promise((done) => setTimeout(done, 1050));
 		expect(line()).toBeTruthy();
+	});
+
+	it("the time of one press does not end the next", async () => {
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+		try {
+			show(() => [h(EcoNumberField, { id: "f" }), h("button", { id: "save" })]);
+			const save = document.getElementById("save")!;
+			const at = async (ms: number) => (vi.advanceTimersByTime(ms), await nextTick());
+			await put("f", "4");
+			send(save, "mousedown");
+			send(save, "mouseup");
+			await at(900);
+			await put("f", "4,");
+			send(save, "mousedown");
+			await at(200);
+			expect(line()).toBeUndefined();
+			await at(800);
+			expect(line()).toBeTruthy();
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it("the page's own error is shown and taken away at once", async () => {
@@ -161,6 +185,56 @@ describe("the sentence comes and goes only once a press is over, so nothing move
 		error.value = "Too much.";
 		await settled();
 		expect(line()).toBe("Too much.");
+	});
+});
+
+describe("text that is put right is usable at once, so a Save that was off takes the first press", () => {
+	const send = (el: Element, type: string) => el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, composed: true }));
+	const CASES = FIELDS.flatMap(([name, field, bad, good]) => [
+		[name, "corrected", field, bad, good],
+		[name, "emptied", field, bad, ""],
+	]) as [string, string, Component, string, string][];
+	const EXPECT: Record<string, unknown> = { "12.5": 12.5, "05/01/2026": "2026-01-05", "10:15": "10:15" };
+
+	for (const keep of [false, true]) {
+		it.each(CASES)(`%s %s${keep ? ", the focus stays in the field" : ""}`, async (_n, _w, field, bad, good) => {
+			const number = field === EcoNumberField;
+			const value = ref<unknown>(number ? 7 : field === EcoDatePicker ? "2026-12-22" : "09:30");
+			const flag = ref(false);
+			const saved: unknown[] = [];
+			show(() => [
+				h(EcoFieldGroup, { unusable: flag.value, "onUpdate:unusable": (v: boolean) => (flag.value = v) }, () =>
+					h(field, { id: "f", modelValue: value.value, "onUpdate:modelValue": (v: unknown) => (value.value = v) }),
+				),
+				h("button", {
+					id: "save",
+					disabled: flag.value,
+					onMousedown: (e: Event) => keep && e.preventDefault(),
+					onClick: () => saved.push(value.value),
+				}),
+			]);
+			const save = document.getElementById("save") as HTMLButtonElement;
+			await type("f", bad);
+			expect(save.disabled).toBe(true);
+			await put("f", good);
+			// Before the press: a browser sends none to a button that is off.
+			expect(save.disabled).toBe(false);
+			expect(box("f").getAttribute("aria-invalid")).toBeNull();
+			if (send(save, "mousedown")) box("f").blur();
+			send(save, "mouseup");
+			save.click();
+			expect(saved).toEqual([good ? EXPECT[good] : number ? null : ""]);
+		});
+	}
+
+	it("a date still outside the range stays unusable while it is typed", async () => {
+		const told: boolean[] = [];
+		show(() => h(EcoDatePicker, { id: "f", max: "2026-12-31", "onUpdate:unusable": (v: boolean) => told.push(v) }));
+		await type("f", "05/01/2027");
+		await put("f", "06/01/2027");
+		await put("f", "06/01/20");
+		expect(told).toEqual([true]);
+		expect(line()).toBe("Enter a date on or before 31/12/2026.");
 	});
 });
 
@@ -285,6 +359,30 @@ describe("EcoFieldGroup", () => {
 		await settled();
 		expect(box("f")).toBeNull();
 		expect(bad.value).toBe(true);
+	});
+
+	it("a page that clears the flag while the text is still there hears it again", async () => {
+		const own = ref(false);
+		const { bad } = group(() => h(EcoNumberField, { id: "f", unusable: own.value, "onUpdate:unusable": (v: boolean) => (own.value = v) }));
+		await type("f", "4o");
+		bad.value = own.value = false;
+		await settled();
+		expect([bad.value, own.value]).toEqual([true, true]);
+		await type("f", "4");
+		expect([bad.value, own.value]).toEqual([false, false]);
+	});
+
+	it("two fields on one flag, which they should not share, neither hang nor hide the one that is wrong", async () => {
+		const flag = ref(false);
+		const set = (v: boolean) => (flag.value = v);
+		show(() => ["a", "b"].map((id) => h(EcoNumberField, { id, key: id, unusable: flag.value, "onUpdate:unusable": set })));
+		await type("a", "4o");
+		expect(flag.value).toBe(true);
+		await type("b", "4o");
+		await type("a", "4");
+		expect(flag.value).toBe(true);
+		await type("b", "4");
+		expect(flag.value).toBe(false);
 	});
 
 	it("a group that is removed takes its word back", async () => {

@@ -13,8 +13,8 @@ import { useUnusable } from "./useUnusable";
 
 defineOptions({ name: "EcoFieldGroup" });
 
-/** True while any field below shows text that cannot be used, so it is not the model's value. The
- * group sets it; setting it from outside does nothing. */
+/** True while any field below shows text that cannot be used, so it is not the model's value. Only
+ * the group sets it, and two groups never share one flag. */
 const unusable = defineModel<boolean>("unusable", { default: false });
 
 const bad = shallowReactive(new Set<symbol>());

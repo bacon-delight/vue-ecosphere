@@ -783,7 +783,7 @@ describe("the order in which a parent hears", () => {
 		["EcoDatePicker", EcoDatePicker as Component, "31/02/2026", "05/01/2026", "2026-01-05"],
 		["EcoTimePicker", EcoTimePicker as Component, "25:00", "2pm", "14:00"],
 		["EcoNumberField", EcoNumberField as Component, "4o", "45", 45],
-	])("%s: bad first, and the new value before the all-clear", async (_n, field, bad, good, value) => {
+	])("%s: bad first; a figure before the all-clear, a date or time after it, once the field is left", async (_n, field, bad, good, value) => {
 		const heard: unknown[] = [];
 		const w = mount(field, {
 			attachTo: document.body,
@@ -802,11 +802,11 @@ describe("the order in which a parent hears", () => {
 		expect(heard[0]).toBe(true);
 		heard.length = 0;
 		await type(input, good);
-		expect(heard).toEqual([value, false]);
+		expect(heard).toEqual(field === EcoNumberField ? [value, false] : [false, value]);
 		await type(input, bad);
 		heard.length = 0;
 		await type(input, "");
-		expect(heard.at(-1)).toBe(false);
+		expect(heard).toEqual(field === EcoNumberField ? [false] : [false, ""]);
 	});
 });
 

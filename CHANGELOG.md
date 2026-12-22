@@ -25,12 +25,19 @@
 ### Changed
 
 - **A field with text it cannot use says so in words.** It had a red edge only, unless the page passed
-  an `error`. In place of the hint it now shows "Enter a number, with a point for decimals: 4.5.",
+  an `error`. In place of the hint it now shows "Enter a number, as in 12." (with a fractional `step`
+  "Enter a number, with a point for decimals: 4.5."),
   "Enter a date as in 31/12/2026.", "Enter a time as in 09:30 AM.", or the range that a date is
   outside of. It appears together with the red edge, so not while "-" or "1,2" can still become a
   number. An `error` from the page wins. A field without a hint grows by that line. After a press
   elsewhere, the line, and the range error of `EcoNumberField`, waits until the press is over, so the
   button pressed does not move away. Not in `react-ecosphere` yet.
+
+- **A date or time that is put right is usable at once.** The red edge and `unusable` stayed until the
+  field was left, so a Save that was off because of them did not take the first press. They now go
+  as soon as the text can be used or the box is empty. The value itself still follows when the field
+  is left, or by the press on Save. A page that clears the flag while the text is still there now
+  hears `true` again. Not in `react-ecosphere` yet.
 
 ### Fixed
 

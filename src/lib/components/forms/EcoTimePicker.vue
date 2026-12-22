@@ -44,7 +44,7 @@ const props = withDefaults(
 const model = defineModel<string>({ default: "" });
 const open = defineModel<boolean>("open", { default: false });
 /** True while the field shows text that cannot be used (25:00), so it is not the model's value.
- * The field sets it; setting it from outside does nothing. */
+ * Only the field sets it. */
 const unusable = defineModel<boolean>("unusable", { default: false });
 
 const autoId = useEcoId("tp");
@@ -174,6 +174,11 @@ function onInputKey(e: KeyboardEvent) {
 	}
 }
 
+/** Put right, or emptied: known before the field is left, or a Save that is off takes no press. */
+function onInput() {
+	if (!text.value.trim() || parseTyped(text.value) != null) typedBad.value = false;
+}
+
 function commitTyped() {
 	const t = text.value.trim();
 	if (t === format(model.value)) {
@@ -181,7 +186,7 @@ function commitTyped() {
 		return;
 	}
 	const v = t ? parseTyped(t) : "";
-	// The new value goes first: a parent never hears "usable again" while it holds the old one.
+	// The new value first, then "usable again". For text put right by typing, `onInput` has said so.
 	if (v != null) {
 		if (v !== (model.value || "")) offer(v);
 		else text.value = format(v);
@@ -242,6 +247,7 @@ defineExpose({ reset: showModel });
 					:aria-describedby="shownError || hint ? describedId : undefined"
 					@click="show"
 					@focus="outsidePress.start"
+					@input="onInput"
 					@change="commitTyped"
 					@keydown="onInputKey"
 				/>

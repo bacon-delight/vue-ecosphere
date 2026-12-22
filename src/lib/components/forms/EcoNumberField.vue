@@ -57,7 +57,7 @@ const props = withDefaults(
 
 const model = defineModel<number | null>({ default: null });
 /** True while the field shows text that cannot be used ("4o", or "-" alone), so it is not the model's
- * value. The field sets it; setting it from outside does nothing. */
+ * value. Only the field sets it. */
 const unusable = defineModel<boolean>("unusable", { default: false });
 
 const autoId = useEcoId("nf");
@@ -183,8 +183,11 @@ function leave() {
 	text.value = String(next);
 }
 const outsidePress = useCommitOnPress(leave);
+const numberText = computed(() =>
+	decimals.value > 0 ? "Enter a number, with a point for decimals: 4.5." : "Enter a number, as in 12.",
+);
 const ownError = outsidePress.steady(() => {
-	if (unparsable.value) return props.unusableError || "Enter a number, with a point for decimals: 4.5.";
+	if (unparsable.value) return props.unusableError || numberText.value;
 	return outOfRange.value ? rangeText.value : undefined;
 });
 /* The caller's own error wins; otherwise the field's takes the hint's line. */

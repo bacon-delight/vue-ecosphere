@@ -19,13 +19,13 @@ const bad = ref(false);
     <EcoDatePicker v-model="day" label="Day" hint="DD/MM/YYYY" />
     <EcoTimePicker v-model="time" label="Time" hint="Your timezone." />
   </EcoFieldGrid>
-  <EcoNumberField v-model="weight" label="Weightage" hint="Decimals allowed." />
+  <EcoNumberField v-model="weight" label="Weightage" :step="0.5" hint="Decimals allowed." />
 </EcoFieldGroup>
 <EcoButton :disabled="bad" @click="save">Save</EcoButton>`;
 const formReact = `// Not in react-ecosphere yet.`;
 
 const rows = [
-	{ name: "v-model:unusable", type: "boolean", default: "false", description: "True while any date, time or number field below shows text that cannot be used, so its model holds something else. Block saving on it. Only the group sets it. A figure outside min/max is the model’s value, so it does not count.", react: false as const },
+	{ name: "v-model:unusable", type: "boolean", default: "false", description: "True while any date, time or number field below shows text that cannot be used, so its model holds something else. Block saving on it. Only the group sets it: cleared by the page while such text is still there, it comes back. Two groups never share one flag. A figure outside min/max is the model’s value, so it does not count.", react: false as const },
 	{ name: "default slot", type: "slot", description: "The fields, however deep, also in components of your own and in dialogs and drawers. The group adds no element around them.", react: false as const },
 	{ name: "What counts", type: "—", description: "EcoDatePicker, EcoTimePicker and EcoNumberField. A field no longer counts once its text is corrected, its model changes, or it is reset, disabled or removed. One that is only out of sight (v-show, or a closed tab kept by KeepAlive) still counts, because its text is still there.", react: false as const },
 	{ name: "Groups in groups", type: "—", description: "A field counts for every group around it. A drawer with a Save of its own can have its own group inside the page’s: while it is open with unusable text both know, and once it has closed neither does.", react: false as const },
@@ -51,7 +51,7 @@ const rows = [
 						<EcoDatePicker v-model="day" label="Day" hint="DD/MM/YYYY" first />
 						<EcoTimePicker v-model="time" label="Time" hint="Your timezone." first />
 					</EcoFieldGrid>
-					<EcoNumberField v-model="weight" label="Weightage" hint="Decimals allowed." />
+					<EcoNumberField v-model="weight" label="Weightage" :step="0.5" hint="Decimals allowed." />
 				</EcoFieldGroup>
 				<div style="margin-top: 16px"><EcoButton :disabled="bad">Save</EcoButton></div>
 				<p class="caption" style="margin-top: 12px">Unusable: <code class="doc-code-inline">{{ bad }}</code></p>
