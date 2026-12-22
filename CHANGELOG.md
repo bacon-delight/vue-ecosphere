@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- **`update:unusable`: a field says when it shows text it cannot use.** "31/02" or a date outside
+  `min`/`max` in `EcoDatePicker`, "25:00" in `EcoTimePicker` and "4o" in `EcoNumberField` were marked
+  invalid, but the page was never told and saved the old value, or none. The event carries `true`
+  while such text is shown and `false` once it is corrected, the model changes or the field is
+  removed. Listen with `@update:unusable` or bind `v-model:unusable`, and block saving on it. A
+  number outside `min`/`max` is still the model's value, so it does not count. Nothing changes for
+  an app that does not listen. Not in `react-ecosphere` yet.
+
 ### Fixed
 
 - **`EcoDatePicker` never keeps a date its parent did not take.** With `:model-value` and
@@ -14,7 +24,7 @@
   chosen from the list and not taken gives way to the parent's. In a number field a figure the
   parent does not take is left alone while typing, and gives way when the field is left; a refused
   step or `clamp` gives way at once. Choosing the current time, or applying the current date, now
-  also replaces unusable text left in the field.
+  also replaces unusable text left in the field, and so does a change of `hour12`.
 
 ## 1.16.2 — 2026-12-22
 

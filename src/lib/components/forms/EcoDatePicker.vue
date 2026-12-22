@@ -12,6 +12,7 @@ import { computed, nextTick, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { useOffer } from "./useOffer";
+import { useUnusable } from "./useUnusable";
 import { usePopover } from "./usePopover";
 
 defineOptions({ name: "EcoDatePicker" });
@@ -43,6 +44,9 @@ const props = withDefaults(
 
 const model = defineModel<string>({ default: "" });
 const open = defineModel<boolean>("open", { default: false });
+/** True while the field shows text that cannot be used (31/02, or a date outside `min`/`max`), so it
+ * is not the model's value. The field sets it; setting it from outside does nothing. */
+const unusable = defineModel<boolean>("unusable", { default: false });
 
 const autoId = useEcoId("dp");
 const inputId = computed(() => props.id ?? autoId);
@@ -81,6 +85,7 @@ const todayISO = computed(() => props.today ?? toISO(new Date()));
 // ── state ──
 const text = ref(display(model.value));
 const typedBad = ref(false);
+useUnusable(unusable, typedBad);
 function showModel() {
 	text.value = display(model.value);
 	typedBad.value = false;

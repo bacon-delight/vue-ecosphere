@@ -349,3 +349,148 @@ describe("EcoOtpField shows the code its parent holds", () => {
 		expect(shown()).toBe("");
 	});
 });
+
+describe("update:unusable: the shown text cannot be used, so it is not the model's value", () => {
+	type Case = { name: string; field: Component; held: unknown; bad: string; good: string; other: unknown; props?: Record<string, unknown> };
+	const cases: Case[] = [
+		{ name: "EcoDatePicker, no such day", field: EcoDatePicker, held: "2026-12-22", bad: "31/02/2026", good: "05/01/2026", other: "2026-03-03" },
+		{ name: "EcoDatePicker, past max", field: EcoDatePicker, held: "2026-12-22", bad: "23/12/2026", good: "05/01/2026", other: "2026-03-03", props: { max: "2026-12-22" } },
+		{ name: "EcoDatePicker, before min", field: EcoDatePicker, held: "2026-12-22", bad: "31/12/2025", good: "05/01/2026", other: "2026-03-03", props: { min: "2026-01-01" } },
+		{ name: "EcoTimePicker", field: EcoTimePicker, held: "09:30", bad: "25:00", good: "2pm", other: "11:00" },
+		{ name: "EcoNumberField, letters", field: EcoNumberField, held: 40, bad: "4o", good: "45", other: 12 },
+		{ name: "EcoNumberField, a lone minus", field: EcoNumberField, held: 40, bad: "-", good: "-4", other: 12 },
+	];
+
+	for (const { name, field, held, bad, good, other, props = {} } of cases) {
+		describe(name, () => {
+			/** A bound field and what it told its parent. */
+			const listen = (take: Take = "at once") => {
+				const told: boolean[] = [];
+				const p = bound(field, held, take, { ...props, "onUpdate:unusable": (v: boolean) => told.push(v) });
+				return { ...p, told };
+			};
+
+			it("true while such text is shown, false once it is corrected", async () => {
+				const { input, told, shown } = listen();
+				await type(input, bad);
+				expect(shown()).toBe(bad);
+				expect(told).toEqual([true]);
+				await type(input, good);
+				expect(told).toEqual([true, false]);
+			});
+
+			it("is told by the time the event is over, before a Save can read it", async () => {
+				const { input, told } = listen();
+				input.element.value = bad;
+				input.element.dispatchEvent(new Event("input", { bubbles: true }));
+				input.element.dispatchEvent(new Event("change", { bubbles: true }));
+				expect(told).toEqual([true]);
+			});
+
+			it("says nothing about text that can be used, taken or refused", async () => {
+				for (const take of ["at once", "never", "later"] as const) {
+					const { input, told } = listen(take);
+					await type(input, good);
+					await type(input, "");
+					expect(told, take).toEqual([]);
+				}
+			});
+
+			it("a parent that refuses everything is told too, and the text stays to be corrected", async () => {
+				const { input, told, shown } = listen("never");
+				await type(input, bad);
+				expect(shown()).toBe(bad);
+				expect(told).toEqual([true]);
+			});
+
+			it("resets when the model changes from outside", async () => {
+				const { input, value, told, shown } = listen();
+				await type(input, bad);
+				value.value = other;
+				await settled();
+				expect(shown()).not.toBe(bad);
+				expect(told).toEqual([true, false]);
+			});
+
+			it("resets when the field is unmounted, and only if there is something to reset", async () => {
+				for (const [text, want] of [[bad, [true, false]], [good, []]] as const) {
+					const unusable = ref(false);
+					const there = ref(true);
+					const told: boolean[] = [];
+					const w = mount(
+						defineComponent(() => () => [
+							there.value &&
+								h(field, {
+									...props,
+									modelValue: held,
+									"onUpdate:unusable": (v: boolean) => {
+										told.push(v);
+										unusable.value = v;
+									},
+								}),
+							h("output", String(unusable.value)),
+						]),
+						{ attachTo: document.body },
+					);
+					mounted.push(w);
+					await type(w.get("input") as DOMWrapper<HTMLInputElement>, text);
+					expect(w.get("output").text()).toBe(String(text === bad));
+					there.value = false;
+					await settled();
+					expect(told).toEqual(want);
+					expect(w.get("output").text()).toBe("false");
+				}
+			});
+
+			it("works as v-model:unusable and uncontrolled, and leaves no attribute behind", async () => {
+				const unusable = ref(false);
+				const w = mount(
+					defineComponent(
+						() => () => h(field, { ...props, unusable: unusable.value, "onUpdate:unusable": (v: boolean) => (unusable.value = v) }),
+					),
+					{ attachTo: document.body },
+				);
+				mounted.push(w);
+				const input = w.get("input") as DOMWrapper<HTMLInputElement>;
+				await type(input, bad);
+				expect(unusable.value).toBe(true);
+				expect(w.html()).not.toContain("unusable");
+				await type(input, good);
+				expect(unusable.value).toBe(false);
+				await type(input, bad);
+				expect(unusable.value).toBe(true);
+			});
+		});
+	}
+
+	it("EcoNumberField: a figure outside min/max is the model's value, so it is not unusable", async () => {
+		const told: boolean[] = [];
+		const { input, value } = bound(EcoNumberField, 40, "at once", { max: 50, "onUpdate:unusable": (v: boolean) => told.push(v) });
+		await type(input, "99");
+		expect(value.value).toBe(99);
+		expect(told).toEqual([]);
+	});
+
+	it("EcoDatePicker: Apply over a bad text resets it", async () => {
+		const told: boolean[] = [];
+		const { w, input } = bound(EcoDatePicker, "2026-12-22", "at once", { "onUpdate:unusable": (v: boolean) => told.push(v) });
+		await input.trigger("click");
+		await put(input, "31/02/2026");
+		await input.trigger("change");
+		await w.get(".cal__foot .btn--primary").trigger("click");
+		await settled();
+		expect(told).toEqual([true, false]);
+	});
+
+	it("EcoTimePicker: showing the model in the other clock resets it", async () => {
+		const told: boolean[] = [];
+		const w = mount(EcoTimePicker, { props: { modelValue: "14:00", "onUpdate:unusable": (v: boolean) => told.push(v) } });
+		mounted.push(w);
+		const input = w.get("input") as DOMWrapper<HTMLInputElement>;
+		await type(input, "25:00");
+		await w.setProps({ hour12: false });
+		expect(input.element.value).toBe("14:00");
+		expect(input.attributes("aria-invalid")).toBeUndefined();
+		expect(told).toEqual([true, false]);
+	});
+});

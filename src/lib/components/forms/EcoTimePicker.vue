@@ -10,6 +10,7 @@ import { computed, nextTick, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { useOffer } from "./useOffer";
+import { useUnusable } from "./useUnusable";
 import { usePopover, scrollIntoList } from "./usePopover";
 
 defineOptions({ name: "EcoTimePicker" });
@@ -39,6 +40,9 @@ const props = withDefaults(
 
 const model = defineModel<string>({ default: "" });
 const open = defineModel<boolean>("open", { default: false });
+/** True while the field shows text that cannot be used (25:00), so it is not the model's value.
+ * The field sets it; setting it from outside does nothing. */
+const unusable = defineModel<boolean>("unusable", { default: false });
 
 const autoId = useEcoId("tp");
 const inputId = computed(() => props.id ?? autoId);
@@ -92,13 +96,14 @@ const sections = computed(() => {
 
 const text = ref(format(model.value));
 const typedBad = ref(false);
+useUnusable(unusable, typedBad);
 function showModel() {
 	text.value = format(model.value);
 	typedBad.value = false;
 }
 watch(model, showModel);
 const offer = useOffer(model, showModel);
-watch(() => props.hour12, () => (text.value = format(model.value)));
+watch(() => props.hour12, showModel);
 
 /** The list is one tab stop: the chosen time, or the first one. The arrow keys move between them. */
 const tabStop = computed(() => {

@@ -18,6 +18,7 @@ import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { useFieldAttrs } from "./useFieldAttrs";
 import { useOffer } from "./useOffer";
+import { useUnusable } from "./useUnusable";
 
 defineOptions({ name: "EcoNumberField", inheritAttrs: false });
 
@@ -50,6 +51,9 @@ const props = withDefaults(
 );
 
 const model = defineModel<number | null>({ default: null });
+/** True while the field shows text that cannot be used ("4o", or "-" alone), so it is not the model's
+ * value. The field sets it; setting it from outside does nothing. */
+const unusable = defineModel<boolean>("unusable", { default: false });
 
 const autoId = useEcoId("nf");
 const inputId = computed(() => props.id ?? autoId);
@@ -64,8 +68,7 @@ watch(model, (v) => {
 /** Put the model back over a figure, or an empty box, that the parent did not take. Text that is not
  * a number stays, flagged, so that a typo can be corrected. */
 function showModel() {
-	const typo = clean(text.value) !== "" && parse(text.value) == null;
-	if (!typo && parse(text.value) !== model.value) text.value = textOf(model.value);
+	if (!notNumber.value && parse(text.value) !== model.value) text.value = textOf(model.value);
 }
 const offer = useOffer(model, showModel);
 
@@ -77,11 +80,10 @@ function parse(s: string): number | null {
 	if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return null;
 	return Number(t);
 }
+const notNumber = computed(() => clean(text.value) !== "" && parse(text.value) == null);
+useUnusable(unusable, notNumber);
 /* Text that is not a number and is not on its way to one ("-", "." while typing). */
-const unparsable = computed(() => {
-	const t = clean(text.value);
-	return t !== "" && !/^-?\.?$/.test(t) && parse(t) == null;
-});
+const unparsable = computed(() => notNumber.value && !/^-?\.?$/.test(clean(text.value)));
 /* Out of range, judged once the person leaves the field ("1" on the way to "12" may sit below min),
  * or at once above a non-negative max, which more digits can never bring back. */
 const focused = ref(false);

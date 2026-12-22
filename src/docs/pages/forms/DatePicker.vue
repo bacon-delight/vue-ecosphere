@@ -33,6 +33,7 @@ const [to, setTo] = useState("2026-08-31");
 const rows = [
 	{ name: "v-model", type: "string", default: '""', description: "ISO date, YYYY-MM-DD. The field shows DD/MM/YYYY and stays typeable. With :model-value and @update:model-value the parent may refuse a date, or take it later: until it does, the field shows the date the parent holds.", react: { description: "ISO date, YYYY-MM-DD (defaultValue when uncontrolled). The field shows DD/MM/YYYY and stays typeable; a typed date commits on the native change event (blur or Enter)." } },
 	{ name: "v-model:open", type: "boolean", default: "false", description: "Whether the calendar is open." },
+	{ name: "v-model:unusable", type: "boolean", default: "false", description: "Set by the field, never by you: true while it shows text that cannot be used, such as 31/02 or a date outside min/max, so the model holds something else. Block saving on it. Goes back to false when the text is corrected, the model changes or the field is removed.", react: false as const },
 	{ name: "min / max", type: "string (ISO)", description: "Days outside the range are disabled." },
 	{ name: "locale", type: "string", default: '"en-GB"', description: "Month name, weekday letters and day labels." },
 	{ name: "today", type: "string (ISO)", description: "Override today (is-today), e.g. for a fixed demo." },
