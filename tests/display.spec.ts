@@ -39,6 +39,14 @@ describe("EcoAvatar", () => {
 		expect(mount(EcoAvatar, { props: { name: "Aarav Nilesh Shah" } }).text()).toBe("AS");
 	});
 
+	it("skips punctuation", () => {
+		const of = (name: string) => mount(EcoAvatar, { props: { name } }).text();
+		expect(of("Riverside School (North)")).toBe("RN");
+		expect(of("(Trial) Rao & Sons -")).toBe("TS");
+		expect(of("Élodie")).toBe("É");
+		expect(of("—")).toBe("");
+	});
+
 	it("is decorative by default and sized by modifier", () => {
 		const w = mount(EcoAvatar, { props: { name: "Kim Cho", size: "xs" } });
 		expect(w.attributes("aria-hidden")).toBe("true");

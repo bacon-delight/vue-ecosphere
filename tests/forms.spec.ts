@@ -721,6 +721,64 @@ describe("EcoDatePicker", () => {
 		await input.trigger("change");
 		expect(w.emitted("update:modelValue")?.at(-1)).toEqual(["2026-08-31"]);
 	});
+
+	describe("typing with the calendar open", () => {
+		const open = async (props = {}) => {
+			const w = track(
+				mount(EcoDatePicker, {
+					attachTo: document.body,
+					props: { modelValue: "2026-06-01", today: "2026-08-03", ...props },
+				}),
+			);
+			const input = w.get("input");
+			(input.element as HTMLInputElement).focus();
+			await input.trigger("click");
+			await nextTick();
+			return { w, input };
+		};
+
+		it("a click stays in the field and selects its date; ArrowDown moves into the calendar", async () => {
+			const { w, input } = await open();
+			expect(w.find(".cal").exists()).toBe(true);
+			expect(document.activeElement).toBe(input.element);
+			const { selectionStart, selectionEnd } = input.element as HTMLInputElement;
+			expect([selectionStart, selectionEnd]).toEqual([0, 10]);
+			await input.trigger("keydown", { key: "ArrowDown" });
+			await nextTick();
+			expect(document.activeElement).toBe(w.get('.cal__d[tabindex="0"]').element);
+		});
+
+		it("the calendar follows a complete typed date, and Apply keeps it", async () => {
+			const { w, input } = await open();
+			await input.setValue("05/04/20");
+			expect(w.get(".cal__m").text()).toBe("June 2026");
+			await input.setValue("05/04/2026");
+			expect(w.get(".cal__m").text()).toBe("April 2026");
+			expect(w.get(".cal__d.is-sel").text()).toBe("5");
+			await w.get(".cal__foot .btn--primary").trigger("click");
+			expect(w.emitted("update:modelValue")?.at(-1)).toEqual(["2026-04-05"]);
+		});
+
+		it("Enter keeps the date and closes; a bad date stays open and marked", async () => {
+			const { w, input } = await open({ max: "2026-12-31" });
+			await input.setValue("01/01/2027");
+			await input.trigger("keydown", { key: "Enter" });
+			expect(w.find(".cal").exists()).toBe(true);
+			expect(input.attributes("aria-invalid")).toBe("true");
+			expect(w.emitted("update:modelValue")).toBeUndefined();
+			await input.setValue("05/04/2026");
+			await input.trigger("keydown", { key: "Enter" });
+			expect(w.emitted("update:modelValue")?.at(-1)).toEqual(["2026-04-05"]);
+			expect(w.find(".cal").exists()).toBe(false);
+		});
+
+		it("leaving the field keeps the date even when no change event came", async () => {
+			const { w, input } = await open();
+			await input.setValue("05/04/2026");
+			(input.element as HTMLInputElement).blur();
+			expect(w.emitted("update:modelValue")?.at(-1)).toEqual(["2026-04-05"]);
+		});
+	});
 });
 
 describe("EcoSearchField / EcoNumberField", () => {
