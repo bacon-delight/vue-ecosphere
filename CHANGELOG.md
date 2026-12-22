@@ -10,6 +10,11 @@
   the parent its tick, and shows the model again if the date was not taken; a date taken later shows
   when it is. The same goes for emptying the field and for Apply. A refused date is also offered
   once, not again as the field loses focus. `v-model` and uncontrolled use are unchanged.
+- **`EcoTimePicker` and `EcoNumberField` follow the same rule.** A time that is typed, emptied or
+  chosen from the list and not taken gives way to the parent's. In a number field a figure the
+  parent does not take is left alone while typing, and gives way when the field is left; a refused
+  step or `clamp` gives way at once. Choosing the current time, or applying the current date, now
+  also replaces unusable text left in the field.
 
 ## 1.16.2 — 2026-12-22
 

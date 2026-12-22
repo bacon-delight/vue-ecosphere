@@ -3,11 +3,13 @@
  * TimePicker — a time field with a clock glyph, and the `timelist` of times that opens from it,
  * banded by `timelist__sec` (Morning, Afternoon, Evening). Offer the times people actually pick
  * (`step`, `start`, `end`) and keep the field typed for anything the list does not hold.
- * Say the timezone in the hint. `v-model` is 24-hour `HH:mm`.
+ * Say the timezone in the hint. `v-model` is 24-hour `HH:mm`. A time the parent does not take is
+ * not kept in the field: it shows the model again.
  */
 import { computed, nextTick, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
+import { useOffer } from "./useOffer";
 import { usePopover, scrollIntoList } from "./usePopover";
 
 defineOptions({ name: "EcoTimePicker" });
@@ -90,10 +92,12 @@ const sections = computed(() => {
 
 const text = ref(format(model.value));
 const typedBad = ref(false);
-watch(model, (v) => {
-	text.value = format(v);
+function showModel() {
+	text.value = format(model.value);
 	typedBad.value = false;
-});
+}
+watch(model, showModel);
+const offer = useOffer(model, showModel);
 watch(() => props.hour12, () => (text.value = format(model.value)));
 
 /** The list is one tab stop: the chosen time, or the first one. The arrow keys move between them. */
@@ -118,7 +122,7 @@ function show() {
 }
 
 function choose(t: string) {
-	model.value = t;
+	offer(t);
 	close();
 }
 
@@ -162,13 +166,13 @@ function commitTyped() {
 	const t = text.value.trim();
 	if (!t) {
 		typedBad.value = false;
-		if (model.value) model.value = "";
+		if (model.value) offer("");
 		return;
 	}
 	const v = parseTyped(t);
 	typedBad.value = !v;
 	if (v) {
-		if (v !== model.value) model.value = v;
+		if (v !== model.value) offer(v);
 		else text.value = format(v);
 	}
 }

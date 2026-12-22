@@ -36,7 +36,7 @@ const rangeReact = `const [retries, setRetries] = useState<number | null>(14);
   error={(retries ?? 0) > 10 ? "Ten retries is the most this plan allows." : undefined} first />`;
 
 const rows = [
-	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty or holds text that is not a number (the input is then aria-invalid)." },
+	{ name: "v-model", type: "number | null", default: "null", description: "The figure; null while the box is empty or holds text that is not a number (the input is then aria-invalid). With :model-value and @update:model-value the parent may refuse a figure, or take it later: once the field is left, it shows the figure the parent holds.", react: { description: "The figure; null while the box is empty or holds text that is not a number (the input is then aria-invalid)." } },
 	{ name: "stepper", type: "boolean", default: "false", description: "Decrease and increase buttons, side by side, only where a person nudges the value. ArrowUp/ArrowDown step too." },
 	{ name: "min / max", type: "number", description: "Bounds. A stepper disables at the end of its range. A typed figure outside them stays as typed and is flagged: aria-invalid plus a range error in place of the hint. The model holds the typed figure, so check the range before saving." },
 	{ name: "clamp", type: "boolean", default: "false", description: "Pull a typed figure outside min/max back to the nearest bound when the field is left, instead of flagging it. Use only where a silent correction cannot mislead (a page size, a zoom level), never for data entry." },

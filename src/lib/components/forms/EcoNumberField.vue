@@ -10,11 +10,14 @@
  * 0 to 50."), so a typo is never silently turned into a different, valid-looking figure. The model
  * still holds the typed figure; check the range before saving. Set `clamp` to pull a typed figure
  * back to the nearest bound on blur instead. Say the range in the hint so the limit is known up front.
+ * A figure the parent does not take is left alone while typing; once the field is left, or after a
+ * step, the box shows the model again.
  */
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { useFieldAttrs } from "./useFieldAttrs";
+import { useOffer } from "./useOffer";
 
 defineOptions({ name: "EcoNumberField", inheritAttrs: false });
 
@@ -53,10 +56,18 @@ const inputId = computed(() => props.id ?? autoId);
 const describedId = `${autoId}-d`;
 const { rootAttrs, controlAttrs, describedBy } = useFieldAttrs();
 
-const text = ref(model.value == null ? "" : String(model.value));
+const textOf = (v: number | null) => (v == null ? "" : String(v));
+const text = ref(textOf(model.value));
 watch(model, (v) => {
-	if (parse(text.value) !== v) text.value = v == null ? "" : String(v);
+	if (parse(text.value) !== v) text.value = textOf(v);
 });
+/** Put the model back over a figure, or an empty box, that the parent did not take. Text that is not
+ * a number stays, flagged, so that a typo can be corrected. */
+function showModel() {
+	const typo = clean(text.value) !== "" && parse(text.value) == null;
+	if (!typo && parse(text.value) !== model.value) text.value = textOf(model.value);
+}
+const offer = useOffer(model, showModel);
 
 function clean(s: string) {
 	return s.trim().replace(/,/g, "");
@@ -115,19 +126,22 @@ function nudge(dir: 1 | -1) {
 	if (props.disabled) return;
 	const base = model.value ?? props.min ?? 0;
 	const next = clamp(round(base + dir * props.step));
-	model.value = next;
 	text.value = String(next);
+	offer(next);
 }
 
 // Typing is left alone mid-entry ("1" on the way to "12" may sit below min). With `clamp`, the
 // bound applies once the person leaves the field; otherwise the figure stays and is flagged.
 function onBlur() {
 	focused.value = false;
-	if (!props.clamp || model.value == null) return;
-	const next = clamp(model.value);
-	if (next === model.value) return;
-	model.value = next;
+	const next = props.clamp && model.value != null ? clamp(model.value) : model.value;
+	if (next === model.value) {
+		// The last keystroke's parent may not have had its tick yet.
+		nextTick(showModel);
+		return;
+	}
 	text.value = String(next);
+	offer(next);
 }
 
 function onKey(e: KeyboardEvent) {
