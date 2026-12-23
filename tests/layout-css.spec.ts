@@ -194,7 +194,7 @@ describe("menu foot on a narrow screen", () => {
 	});
 
 	it("still cuts a long line beside a button, instead of pushing the button down", () => {
-		const selector = ".menu__foot > :is(.menu__who-h,.caption)";
+		const selector = ".menu__foot > .menu__who-h";
 		expect(css).toContain(`${selector}{flex:1 1 0;min-width:0;max-width:max-content}`);
 		expect(css).toContain(".menu__foot .menu__who-h{white-space:nowrap}");
 		expect(foot("menu__foot", '<span class="menu__who-h"></span>').firstElementChild!.matches(selector)).toBe(true);
@@ -231,9 +231,16 @@ describe("menu foot that fitted", () => {
 	});
 
 	it("still wraps a caption's own text beside a button, instead of pushing the button down", () => {
-		const selector = ".menu__foot > :is(.menu__who-h,.caption)";
-		expect(css).toContain(`${selector}{flex:1 1 0;min-width:0;max-width:max-content}`);
+		const selector = ".menu__foot > .caption";
+		expect(css).toContain(`${selector}{flex:1 1 0;max-width:max-content}`);
 		expect(last("menu__foot", '<span class="caption"></span>').matches(selector)).toBe(true);
+	});
+
+	it("never shrinks a caption below its longest word, so it cannot print over a button", () => {
+		const caption = last("menu__foot", '<span class="caption"></span>');
+		const shrunk = [...fixes().matchAll(/([^{}\/]+)\{[^}]*min-width:0[^}]*\}/g)].map((m) => m[1].trim());
+		expect(shrunk).toContain(".menu__foot > .menu__who-h");
+		expect(shrunk.filter((selector) => caption.matches(selector))).toEqual([]);
 	});
 });
 

@@ -17,8 +17,9 @@
   right for it. A figure so wide that the plot would keep less than half its width is not printed,
   and then none are. Charts whose figures fit do not change.
 - **An `EcoMenu` foot wraps instead of leaving the menu.** Two text buttons ran past the menu on a
-  narrow screen. A split foot's later items stay at the end side; a long line or a caption beside a
-  button is still cut or wraps beside it. Two tertiary buttons alone in a plain foot may reach into
+  narrow screen. A split foot's later items stay at the end side. Beside a button, a long line is
+  still cut and a caption still wraps its own text; when even the caption's longest word does not
+  fit, the foot wraps. Two tertiary buttons alone in a plain foot may reach into
   its end padding before they wrap. Two long links, or a wide button after a caption, now take a row
   each where they used to share one.
 - **Long text without spaces stays in its card.** A card's title and subtitle, a caption in its foot
