@@ -1,9 +1,13 @@
 import { shallowReactive } from "vue";
-import type { EcoConfirm, EcoConfirmOptions } from "./types";
+import type { EcoClosableConfirm, EcoConfirm, EcoConfirmOptions } from "./types";
 
 /** One queued question. Internal: the host reads it, callers only see the promise. */
 export interface ConfirmRequest extends EcoConfirmOptions {
 	id: number;
+	/** The `useConfirm()` function that asked. */
+	owner: EcoConfirm;
+	/** `onConfirm` is running: the answer was yes, and its end decides. */
+	running: boolean;
 	resolve: (ok: boolean) => void;
 }
 
@@ -21,6 +25,12 @@ export function settleConfirm(req: ConfirmRequest, ok: boolean): void {
 	req.resolve(ok);
 }
 
+/** Take a request back. The host sees that it left the queue and closes its dialog. */
+function withdraw(req: ConfirmRequest): void {
+	if (!req.running) return settleConfirm(req, false);
+	confirmQueue.splice(confirmQueue.indexOf(req), 1);
+}
+
 export function addConfirmHost(id: symbol): void {
 	confirmHosts.push(id);
 }
@@ -33,7 +43,7 @@ export function removeConfirmHost(id: symbol): void {
 		for (const req of confirmQueue.splice(0)) req.resolve(false);
 }
 
-const confirm: EcoConfirm = (options) => {
+function ask(owner: EcoConfirm, options: EcoConfirmOptions): Promise<boolean> {
 	// On the server there is no one to ask.
 	if (typeof document === "undefined") return Promise.resolve(false);
 	if (!confirmHosts.length) {
@@ -46,9 +56,9 @@ const confirm: EcoConfirm = (options) => {
 		return Promise.resolve(false);
 	}
 	return new Promise<boolean>((resolve) => {
-		confirmQueue.push({ ...options, id: ++seq, resolve });
+		confirmQueue.push({ ...options, id: ++seq, owner, running: false, resolve });
 	});
-};
+}
 
 /**
  * Ask for a confirmation from anywhere; mount one `<EcoConfirmHost />` near the app root to show it.
@@ -69,7 +79,18 @@ const confirm: EcoConfirm = (options) => {
  * Resolves `true` once confirmed (after `onConfirm` succeeds), `false` on Cancel, ×, Escape or the
  * scrim. Without a mounted host it logs one console error and resolves `false`; on the server it
  * resolves `false`.
+ *
+ * A question stays open when the component that asked goes away, and its answer still arrives.
+ * `confirm.close()` takes back what was asked through this `confirm`, and only that:
+ *
+ * ```ts
+ * onBeforeUnmount(confirm.close); // the page goes away
+ * watch(schoolId, () => confirm.close()); // or turns to another record
+ * ```
  */
-export function useConfirm(): EcoConfirm {
-	return confirm;
+export function useConfirm(): EcoClosableConfirm {
+	const confirm: EcoConfirm = (options) => ask(confirm, options);
+	return Object.assign(confirm, {
+		close: () => confirmQueue.filter((req) => req.owner === confirm).forEach(withdraw),
+	});
 }

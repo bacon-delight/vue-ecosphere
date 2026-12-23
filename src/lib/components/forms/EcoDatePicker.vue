@@ -11,6 +11,7 @@
 import { computed, nextTick, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
+import { useCommitOnPress } from "./useCommitOnPress";
 import { useOffer } from "./useOffer";
 import { useUnusable } from "./useUnusable";
 import { usePopover } from "./usePopover";
@@ -38,6 +39,10 @@ const props = withDefaults(
 		today?: string;
 		todayLabel?: string;
 		applyLabel?: string;
+		/** Error shown while the typed date is outside `min`/`max`. Defaults to a sentence naming the range. */
+		rangeError?: string;
+		/** Error shown while the text is not a date. Defaults to a sentence with an example. */
+		unusableError?: string;
 	}>(),
 	{ locale: "en-GB", todayLabel: "Today", applyLabel: "Apply" },
 );
@@ -45,7 +50,7 @@ const props = withDefaults(
 const model = defineModel<string>({ default: "" });
 const open = defineModel<boolean>("open", { default: false });
 /** True while the field shows text that cannot be used (31/02, or a date outside `min`/`max`), so it
- * is not the model's value. The field sets it; setting it from outside does nothing. */
+ * is not the model's value. Only the field sets it. */
 const unusable = defineModel<boolean>("unusable", { default: false });
 
 const autoId = useEcoId("dp");
@@ -85,7 +90,9 @@ const todayISO = computed(() => props.today ?? toISO(new Date()));
 // ── state ──
 const text = ref(display(model.value));
 const typedBad = ref(false);
-useUnusable(unusable, typedBad);
+/* Why it is bad: a date, but outside `min`/`max`. */
+const typedOut = ref(false);
+useUnusable(unusable, typedBad, text);
 function showModel() {
 	text.value = display(model.value);
 	typedBad.value = false;
@@ -169,7 +176,10 @@ function onInputClick() {
 /** Show a complete typed date in the open panel, so that Apply never puts the old one back. */
 function followTyped() {
 	const iso = parseTyped(text.value);
-	if (iso && !outOfRange(iso)) {
+	const usable = !!iso && !outOfRange(iso);
+	// Put right, or emptied: known before the field is left, or a Save that is off takes no press.
+	if (usable || !text.value.trim()) typedBad.value = false;
+	if (usable) {
 		pending.value = focused.value = iso;
 		setView(iso);
 	}
@@ -275,19 +285,38 @@ function commitTyped() {
 		return;
 	}
 	const iso = t ? parseTyped(t) : "";
-	const bad = iso == null || (!!iso && outOfRange(iso));
-	// The new value goes first: a parent never hears "usable again" while it holds the old one.
+	typedOut.value = !!iso && outOfRange(iso);
+	const bad = iso == null || typedOut.value;
+	// The new value first, then "usable again". For text put right by typing, `followTyped` has said so.
 	if (!bad && iso !== (model.value || "")) offer(iso);
 	typedBad.value = bad;
 }
 
+const outsidePress = useCommitOnPress(commitTyped, root);
 function onFocusOut(e: FocusEvent) {
-	// `change` does not fire when a script, an autofill or a browser extension set the text.
-	if (e.target === input.value) commitTyped();
+	if (e.target === input.value) {
+		outsidePress.stop();
+		// `change` does not fire when a script, an autofill or a browser extension set the text.
+		commitTyped();
+	}
 	const to = e.relatedTarget as Node | null;
 	if (open.value && to && root.value && !root.value.contains(to)) close(false);
 }
 
+const rangeText = computed(() => {
+	const from = display(props.min ?? "");
+	const to = display(props.max ?? "");
+	if (from && to) return `Enter a date from ${from} to ${to}.`;
+	if (from) return `Enter a date on or after ${from}.`;
+	return to && `Enter a date on or before ${to}.`; // empty when the range went while the person is in the box
+});
+const ownError = outsidePress.steady(() => {
+	if (!typedBad.value) return undefined;
+	if (typedOut.value && rangeText.value) return props.rangeError || rangeText.value;
+	return props.unusableError || `Enter a date as in ${display("2026-12-31")}.`;
+});
+/* The caller's own error wins; otherwise the field's takes the hint's line. */
+const shownError = computed(() => props.error || ownError.value);
 const isInvalid = computed(() => props.invalid || !!props.error || typedBad.value);
 
 /** Show the model again, over text that was typed for something else. */
@@ -299,7 +328,7 @@ defineExpose({ reset: showModel });
 		:label="label"
 		:required="required"
 		:hint="hint"
-		:error="error"
+		:error="shownError"
 		:first="first"
 		:for="inputId"
 		:described-id="describedId"
@@ -323,9 +352,10 @@ defineExpose({ reset: showModel });
 					:aria-expanded="open ? 'true' : 'false'"
 					:aria-controls="dialogId"
 					:aria-invalid="isInvalid ? 'true' : undefined"
-					:aria-describedby="error || hint ? describedId : undefined"
+					:aria-describedby="shownError || hint ? describedId : undefined"
 					@click="onInputClick"
 					@input="followTyped"
+					@focus="outsidePress.start"
 					@change="commitTyped"
 					@keydown="onInputKey"
 				/>

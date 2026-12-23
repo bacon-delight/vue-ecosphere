@@ -14,7 +14,7 @@ const rows: { vue: string; react: string }[] = [
 	{ vue: '#actions="{ item }"', react: "renderActions={({ item }) => <…/>}" },
 	{ vue: '#cell-name="{ row }"', react: "renderCell={{ name: ({ row }) => <…/> }}" },
 	{ vue: "class / style / attributes", react: "className / style / attributes, on the same element" },
-	{ vue: "useToast(), useConfirm()", react: "the same hooks, with the same options" },
+	{ vue: "useToast(), useConfirm()", react: "the same hooks, with the same options (confirm.close() is not there yet)" },
 ];
 
 const vueSnippet = `<EcoTextField v-model="email" label="Email" required />

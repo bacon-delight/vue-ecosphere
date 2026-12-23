@@ -3,8 +3,8 @@
  * NumberField — a figure you can edit (`input--num`, tabular figures), with optional steppers
  * and a unit inside the box. A text input with `inputmode="numeric"` (`"decimal"` when `step` is
  * fractional; pass `inputmode` to choose), never `type="number"`. While the box holds text that is
- * not a number the model is `null` and the input is `aria-invalid`, so a form never saves a value
- * the box does not show. Use the steppers only where a person nudges the value; they disable at
+ * not a number the model is `null`, the input is `aria-invalid` and the field says so
+ * (`unusableError`), so a form never saves a value the box does not show. Use the steppers only where a person nudges the value; they disable at
  * the end of the range. A typed figure outside `min`/`max` is kept as typed and flagged: the input is
  * `aria-invalid` and the field shows a range error (`rangeError`, or a generated "Enter a number from
  * 0 to 50."), so a typo is never silently turned into a different, valid-looking figure. The model
@@ -19,6 +19,7 @@ import { computed, nextTick, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
 import { useFieldAttrs } from "./useFieldAttrs";
+import { useCommitOnPress } from "./useCommitOnPress";
 import { useOffer } from "./useOffer";
 import { useUnusable } from "./useUnusable";
 
@@ -48,13 +49,15 @@ const props = withDefaults(
 		clamp?: boolean;
 		/** Error shown while the figure is outside `min`/`max`. Defaults to a sentence naming the range. */
 		rangeError?: string;
+		/** Error shown while the text is not a number. Defaults to a sentence with an example. */
+		unusableError?: string;
 	}>(),
 	{ step: 1, stepper: false, increaseLabel: "Increase", decreaseLabel: "Decrease", clamp: false },
 );
 
 const model = defineModel<number | null>({ default: null });
 /** True while the field shows text that cannot be used ("4o", or "-" alone), so it is not the model's
- * value. The field sets it; setting it from outside does nothing. */
+ * value. Only the field sets it. */
 const unusable = defineModel<boolean>("unusable", { default: false });
 
 const autoId = useEcoId("nf");
@@ -67,7 +70,10 @@ const text = ref(textOf(model.value));
 /* Being typed in: focused, or the parent is taking the last keystroke. */
 const focused = ref(false);
 let taking = false;
+/* A press outside has already done what leaving the field does. */
+let left = false;
 watch(model, (v) => {
+	left = false;
 	// Bad text and an empty model go together while typing. Afterwards an empty model is news from
 	// the parent, which had not taken it before, and the text goes.
 	const stale = notNumber.value && !focused.value && !taking;
@@ -102,7 +108,7 @@ function parse(s: string): number | null {
 	return NUMBER.test(t) ? Number(t.replace(/,/g, "")) : null;
 }
 const notNumber = computed(() => text.value.trim() !== "" && parse(text.value) == null);
-useUnusable(unusable, notNumber);
+useUnusable(unusable, notNumber, text);
 /* Marked at once when it can never be a number, otherwise once the person leaves the field. */
 const unparsable = computed(() => notNumber.value && !(focused.value && ON_ITS_WAY.test(text.value.trim())));
 /* Out of range, judged once the person leaves the field ("1" on the way to "12" may sit below min),
@@ -121,9 +127,7 @@ const rangeText = computed(() => {
 	if (props.min != null) return `Enter ${props.min} or more.`;
 	return `Enter ${props.max} or less.`;
 });
-/* The caller's own error wins; otherwise the range error takes the hint's line. */
-const shownError = computed(() => props.error || (outOfRange.value ? rangeText.value : undefined));
-const isInvalid = computed(() => props.invalid || !!shownError.value || unparsable.value);
+const isInvalid = computed(() => props.invalid || !!props.error || unparsable.value || outOfRange.value);
 
 const decimals = computed(() => (String(props.step).split(".")[1] ?? "").length);
 const inputMode = computed(() => (decimals.value > 0 ? "decimal" : "numeric"));
@@ -133,7 +137,11 @@ function round(n: number) {
 /** Touch keypad: the numeric pad has no decimal point, so a fractional step needs `decimal`. */
 
 function onInput(e: Event) {
-	const typed = (e.target as HTMLInputElement).value;
+	const box = e.target as HTMLInputElement;
+	const typed = box.value;
+	left = false;
+	// Typed on after a press outside that left the focus here.
+	if (box.matches(":focus")) focused.value = true;
 	const v = parse(typed);
 	taking = true;
 	// The parent hears of bad text before the model is cleared, and of a new figure before "usable
@@ -161,7 +169,9 @@ function nudge(dir: 1 | -1) {
 
 // Typing is left alone mid-entry ("1" on the way to "12" may sit below min). With `clamp`, the
 // bound applies once the person leaves the field; otherwise the figure stays and is flagged.
-function onBlur() {
+function leave() {
+	if (left) return;
+	left = true;
 	focused.value = false;
 	const next = props.clamp && model.value != null ? clamp(model.value) : model.value;
 	if (next === model.value) {
@@ -171,6 +181,25 @@ function onBlur() {
 	}
 	offer(next);
 	text.value = String(next);
+}
+const outsidePress = useCommitOnPress(leave);
+const numberText = computed(() =>
+	decimals.value > 0 ? "Enter a number, with a point for decimals: 4.5." : "Enter a number, as in 12.",
+);
+const ownError = outsidePress.steady(() => {
+	if (unparsable.value) return props.unusableError || numberText.value;
+	return outOfRange.value ? rangeText.value : undefined;
+});
+/* The caller's own error wins; otherwise the field's takes the hint's line. */
+const shownError = computed(() => props.error || ownError.value);
+function onFocus(e: FocusEvent) {
+	focused.value = true;
+	outsidePress.start(e);
+}
+function onBlur() {
+	outsidePress.stop();
+	leave();
+	left = false;
 }
 
 function onKey(e: KeyboardEvent) {
@@ -218,7 +247,7 @@ defineExpose({ reset });
 				:aria-describedby="describedBy(shownError || hint ? describedId : undefined)"
 				@input="onInput"
 				@keydown="onKey"
-				@focus="focused = true"
+				@focus="onFocus"
 				@blur="onBlur"
 			/>
 			<span v-if="unit" class="input__unit" :style="stepper ? undefined : { right: '14px' }">{{ unit }}</span>
@@ -261,7 +290,7 @@ defineExpose({ reset });
 			:aria-describedby="describedBy(shownError || hint ? describedId : undefined)"
 			@input="onInput"
 			@keydown="onKey"
-			@focus="focused = true"
+			@focus="onFocus"
 			@blur="onBlur"
 		/>
 	</EcoField>
