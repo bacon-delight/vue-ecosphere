@@ -6,6 +6,13 @@ import { EcoBarChart, EcoDonutChart, EcoFadeIn, EcoLineChart } from "../src/lib"
 import { FIRST_SHOW_MS, useFirstShow } from "../src/lib/composables/useFirstShow";
 
 const css = readFileSync("src/lib/styles/ecosphere.css", "utf8");
+/** The `no-preference` block that starts with `first`, and the stylesheet without it. */
+function motionBlock(first: string) {
+	const start = css.indexOf(`@media (prefers-reduced-motion:no-preference){\n${first}`);
+	expect(start).toBeGreaterThan(-1);
+	const end = css.indexOf("\n}", start);
+	return { inside: css.slice(start, end), outside: css.slice(0, start) + css.slice(end) };
+}
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
 
@@ -28,12 +35,14 @@ describe("EcoFadeIn", () => {
 	});
 
 	it("animates only where motion is welcome: outside that block nothing hides or delays content", () => {
-		const start = css.indexOf("@media (prefers-reduced-motion:no-preference){\n.fadein.is-fading");
-		expect(start).toBeGreaterThan(-1);
-		const end = css.indexOf("\n}", start);
-		const outside = css.slice(0, start) + css.slice(end);
+		const { inside, outside } = motionBlock(".fadein.is-fading");
+		expect(inside).toMatch(/\.fadein\.is-fading>\*\{[^}]*animation:eco-fade-up [^}]* var\(--show-delay\) backwards\}/);
 		expect(outside).not.toMatch(/\.is-fading/);
-		expect(css.slice(start, end)).toContain("backwards");
+		// Whatever the selector, no other rule on the column or its blocks moves, hides or delays them.
+		const rules = [...outside.matchAll(/([^{}]*\.fadein[^{}]*)\{([^{}]*)\}/g)];
+		expect(rules).not.toHaveLength(0);
+		for (const [, selector, body] of rules) expect(body, selector).not.toMatch(/animation|transition|opacity|transform|visibility|--show-/);
+		expect(outside).not.toMatch(/animation(-name)?:[^;}]*eco-fade-up/);
 	});
 });
 
@@ -123,9 +132,32 @@ describe("charts draw in", () => {
 	});
 
 	it("never animates under reduced motion", () => {
-		const start = css.indexOf("@media (prefers-reduced-motion:no-preference){\n.chart.is-drawing");
-		expect(start).toBeGreaterThan(-1);
-		const end = css.indexOf("\n}", start);
-		expect(css.slice(0, start) + css.slice(end)).not.toMatch(/\.is-drawing/);
+		const { inside, outside } = motionBlock(".chart.is-drawing");
+		expect(outside).not.toMatch(/\.is-drawing/);
+		expect(outside).not.toMatch(/animation(-name)?:[^;}]*eco-(draw-|fade(?!-))/);
+		// Every drawn mark waits for the EcoFadeIn around the chart, and for nothing without one.
+		const drawn = inside.split("\n").filter((l) => /animation:/.test(l));
+		expect(drawn).toHaveLength(3);
+		for (const line of drawn) expect(line).toContain("var(--show-delay,0s)");
+		// Horizontal bars grow across, and the ring is uncovered with the lines' animation.
+		expect(inside).toContain(".chart.is-drawing .plot--h .bar{animation-name:eco-draw-x}");
+		expect(inside).toMatch(/\.chart\.is-drawing :is\(\.mk-line,\.donut__draw circle\)\{animation:eco-draw-line /);
+	});
+
+	it("names its keyframes so that an app's own cannot replace them", () => {
+		const own = css.slice(css.indexOf("1.20.0 additions"));
+		const names = [...own.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
+		expect(names).toHaveLength(5);
+		for (const name of names) expect(name).toMatch(/^eco-/);
+		for (const [, used] of own.matchAll(/animation(?:-name)?:([\w-]+)/g)) expect(names).toContain(used);
+	});
+
+	it("the dot under the pointer shows at once while the line draws, and is a plain dot afterwards", async () => {
+		const w = mount(EcoLineChart, { props: { labels: ["a", "b", "c"], series: [{ name: "Present", values: [1, 2, 3] }], drawIn: true } });
+		await w.findAll(".mk-hit")[1]!.trigger("focus");
+		expect(w.findAll(".mk-dot").map((d) => d.classes().includes("mk-dot--at"))).toEqual([false, true]);
+		expect(motionBlock(".chart.is-drawing").inside).toContain(".mk-dot:not(.mk-dot--at)");
+		await vi.advanceTimersByTimeAsync(2000);
+		expect(w.findAll(".mk-dot").map((d) => d.attributes("class"))).toEqual(["mk-dot", "mk-dot"]);
 	});
 });
