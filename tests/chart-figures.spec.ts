@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import { mount } from "@vue/test-utils";
 import { EcoBarChart, EcoLineChart } from "../src/lib";
-import { barsEnd, spreadLabels } from "../src/lib/components/charts/utils";
+import { barsEnd, endRoom, spreadLabels } from "../src/lib/components/charts/utils";
 
 /* jsdom has no text layout: every character is 7 units wide here. */
 const proto = SVGElement.prototype as unknown as {
@@ -197,5 +197,44 @@ describe("EcoLineChart: end figures", () => {
 			}),
 		);
 		expect(got.map((f) => f.y)).toEqual([37.8, 37.8]);
+	});
+});
+
+describe("endRoom: the space right of a line chart's plot", () => {
+	const last = (...widths: number[]) => widths.map((width) => ({ at: 1, width }));
+	it("stays 54 while every figure fits the 44 units there", () => {
+		expect(endRoom(596, last(21, 44))).toBe(54);
+		expect(endRoom(596, last(0))).toBe(54);
+		expect(endRoom(596, [])).toBe(54);
+		// A series that ends half way along has the rest of the plot for its figure.
+		expect(endRoom(596, [{ at: 0.5, width: 200 }])).toBe(54);
+	});
+	it("grows to hold the widest figure, 10 units past the last point", () => {
+		expect(endRoom(596, last(44.2))).toBe(55);
+		expect(endRoom(596, last(21, 70))).toBe(80);
+		expect(endRoom(596, [{ at: 0.5, width: 320 }])).toBe(64);
+	});
+	it("gives up when the plot would keep less than half the width", () => {
+		expect(endRoom(596, last(288))).toBe(298);
+		expect(endRoom(596, last(289))).toBeNull();
+		expect(endRoom(100, [{ at: 0, width: 91 }])).toBeNull();
+	});
+});
+
+describe("EcoLineChart: wide end figures", () => {
+	const labels = ["Apr", "May", "Jun"];
+	const props = (end: number, more = {}) => ({ labels, width: 640, series: [{ name: "a", values: [1, 2, end] }], ...more });
+	const x = (w: ReturnType<typeof mount>) => w.findAll("text.mk-val").map((t) => Number(t.attributes("x")));
+	const plotEnd = (w: ReturnType<typeof mount>) => Number(w.get("line.ax--strong").attributes("x2"));
+
+	it("moves the plot's end in only for a figure that does not fit, and drops one that never could", async () => {
+		const small = await show(EcoLineChart, props(90));
+		expect([plotEnd(small), ...x(small)]).toEqual([586, 596]);
+		// "12,500,000" is 70 units: it ends on the chart's edge.
+		const wide = await show(EcoLineChart, props(12500000));
+		expect([plotEnd(wide), ...x(wide)]).toEqual([560, 570]);
+		const absurd = await show(EcoLineChart, props(2, { valueFormat: (v: number) => "figure ".repeat(9) + v }));
+		expect(x(absurd)).toEqual([]);
+		expect(plotEnd(absurd)).toBe(586);
 	});
 });

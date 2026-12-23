@@ -194,18 +194,46 @@ describe("menu foot on a narrow screen", () => {
 	});
 
 	it("still cuts a long line beside a button, instead of pushing the button down", () => {
-		const selector = ".menu__foot > .menu__who-h";
+		const selector = ".menu__foot > :is(.menu__who-h,.caption)";
 		expect(css).toContain(`${selector}{flex:1 1 0;min-width:0;max-width:max-content}`);
 		expect(css).toContain(".menu__foot .menu__who-h{white-space:nowrap}");
 		expect(foot("menu__foot", '<span class="menu__who-h"></span>').firstElementChild!.matches(selector)).toBe(true);
 	});
 });
 
-describe("menu split foot that only just fits", () => {
-	it("asks no room between its items, which sit at the two ends anyway", () => {
-		expect(css).toContain(".menu__foot--split{column-gap:0}");
-		// A cut line keeps its space before the button.
-		expect(css).toContain(".menu__foot--split > .menu__who-h{margin-inline-end:calc(var(--sp-8) + var(--sp-2))}");
+describe("menu foot that fitted", () => {
+	const fixes = () => css.split("/* ── 1.20.1 fixes ── */")[1];
+	const pair = ".menu__foot:not(.menu__foot--split) > .btn--tertiary:first-child + .btn--tertiary:last-child";
+	const last = (cls: string, html: string) => {
+		const el = document.createElement("div");
+		el.className = cls;
+		el.innerHTML = html;
+		return el.lastElementChild!;
+	};
+	const tertiary = '<button class="btn btn--tertiary"></button>';
+
+	it("keeps the gap of a split foot", () => {
+		expect(fixes()).not.toContain("column-gap");
+		expect(fixes()).not.toContain(".menu__foot--split > .menu__who-h");
+	});
+
+	it("lets two tertiary buttons alone in a plain foot reach into its end padding, and nothing else", () => {
+		expect(css).toContain(`${pair}{margin-inline-end:calc(-1 * var(--sp-6))}`);
+		expect(fixes().match(/margin-inline-end/g)).toHaveLength(1);
+		expect(last("menu__foot", tertiary + tertiary).matches(pair)).toBe(true);
+		for (const [cls, html] of [
+			["menu__foot menu__foot--split", tertiary + tertiary],
+			["menu__foot", tertiary + tertiary + tertiary],
+			["menu__foot", '<span class="menu__who-h"></span><button class="link"></button>'],
+			["menu__foot", tertiary + '<button class="btn btn--secondary"></button>'],
+		])
+			expect(last(cls, html).matches(pair)).toBe(false);
+	});
+
+	it("still wraps a caption's own text beside a button, instead of pushing the button down", () => {
+		const selector = ".menu__foot > :is(.menu__who-h,.caption)";
+		expect(css).toContain(`${selector}{flex:1 1 0;min-width:0;max-width:max-content}`);
+		expect(last("menu__foot", '<span class="caption"></span>').matches(selector)).toBe(true);
 	});
 });
 
@@ -220,16 +248,5 @@ describe("text with no place to break", () => {
 	it.each([".card-title", ".card__sub", ".card__foot .caption", ".legend__label"])("%s breaks anywhere rather than leave its box", (selector) => {
 		expect(selectors()).toContain(selector);
 		expect(card().querySelector(selector)).not.toBeNull();
-	});
-});
-
-describe("menu plain foot that only just fits", () => {
-	it("lets the last item use the menu's padding, as it did, before wrapping", () => {
-		const selector = ".menu__foot:not(.menu__foot--split) > * + *:last-child";
-		expect(css).toContain(`${selector}{margin-inline-end:calc(-1 * var(--sp-6))}`);
-		const el = document.createElement("div");
-		el.className = "menu__foot";
-		el.innerHTML = "<button></button><button></button>";
-		expect(el.firstElementChild!.matches(".menu__foot:not(.menu__foot--split) > * + *:last-child")).toBe(false);
 	});
 });

@@ -236,6 +236,22 @@ export function spreadLabels(ys: number[], gap: number, lo: number, hi: number):
 	return out;
 }
 
+/**
+ * The space right of a line chart's plot, for end figures that start 10 past their points: 54 while
+ * every figure fits, otherwise what the widest overrun needs. `span` is the width from the plot's
+ * start to the chart's edge; `at` is how far along the plot a figure's point is, 0 to 1. Null when
+ * the plot would keep less than half of `span`. A width of 0 (not measured) always fits.
+ */
+export function endRoom(span: number, figures: { at: number; width: number }[]): number | null {
+	let room = 54;
+	for (const { at, width } of figures) {
+		/* The point is at `at` of `span - room`, so the figure ends inside while this holds. */
+		const short = 10 + width - span * (1 - at);
+		if (short > room * at) room = at > 0 ? Math.ceil(short / at) : Infinity;
+	}
+	return room === 54 || room <= span / 2 ? room : null;
+}
+
 // ---------------------------------------------------------------- bar paths
 
 /** A column from `base` up to `top`, 3px radius on the top corners only. */

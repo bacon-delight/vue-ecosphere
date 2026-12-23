@@ -5966,17 +5966,13 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 
 /* ── 1.20.1 fixes ── */
 /* A menu's foot wraps when its content does not fit, its rows spaced by its own gap. In a split
-   foot the later items stay at the end side, and a long line beside a button is still cut: with no
-   width of its own to ask for, it takes what the button leaves. */
+   foot the later items stay at the end side. A long line or a caption beside another item asks for
+   no width of its own, so it is cut or wraps beside it, as before, rather than push it down. */
 .menu__foot{flex-wrap:wrap}
 .menu__foot--split > * + *{margin-inline-start:auto}
-.menu__foot > .menu__who-h{flex:1 1 0;min-width:0;max-width:max-content}
-/* A split foot's items sit at its two ends, so a gap between them only takes room from a foot
-   that just fits. A cut line keeps the space before its button. */
-.menu__foot--split{column-gap:0}
-.menu__foot--split > .menu__who-h{margin-inline-end:calc(var(--sp-8) + var(--sp-2))}
-/* A plain foot starts at one side, so an end margin moves nothing: it only lets the last of two
-   items reach into the menu's padding, as two buttons that just fit always did, before it wraps. */
-.menu__foot:not(.menu__foot--split) > * + *:last-child{margin-inline-end:calc(-1 * var(--sp-6))}
+.menu__foot > :is(.menu__who-h,.caption){flex:1 1 0;min-width:0;max-width:max-content}
+/* For a pair of text buttons: two tertiary buttons alone in a plain foot may reach 6px into its end
+   padding before they wrap. Their own padding keeps their text clear of the menu's edge. */
+.menu__foot:not(.menu__foot--split) > .btn--tertiary:first-child + .btn--tertiary:last-child{margin-inline-end:calc(-1 * var(--sp-6))}
 /* Text with no place to break stays in its card: a word breaks only when it is longer than the line. */
 .card-title,.card__sub,.card__foot .caption,.legend__label{overflow-wrap:anywhere}
