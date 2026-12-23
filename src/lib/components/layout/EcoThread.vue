@@ -128,54 +128,95 @@ const scrollEl = ref<HTMLElement | null>(null);
 const scrollable = useScrollable(scrollEl);
 const input = ref<HTMLTextAreaElement | null>(null);
 
-/* A rich message can be taller than the pane, so it is shown from its start, and it can grow after
-   it is placed (a chart measures its width, then redraws), so it is followed until the person
-   scrolls: that shows as `scrollTop` no longer where it was put. */
+/* Where the view is put, and how long it stays there.
+   - A new message, or a reply that starts to be pending, puts it at the end. A rich message that is
+     new and taller than the pane is shown from its first line instead, once nothing is pending.
+   - In a thread with rich content the view is then kept there while anything in it changes size (a
+     chart measures its width, then redraws), until the person scrolls.
+   - A thread with no rich message only goes to the end, on a new message or a new pending text. */
 let follower: ResizeObserver | undefined;
-let followed: Element | undefined;
+let following = false;
+/** `scrollTop` as the view was last put, or as the browser moved it when the content shrank. */
 let placed = 0;
+
+const hasRich = computed(() => rows.value.some((r) => r.kind === "msg" && r.m.rich));
+const newest = computed(() => rows.value[rows.value.length - 1]);
+/** What tells one message from another. An index alone would match the messages of two conversations. */
+const identity = (r: (typeof rows.value)[number]) => (r.kind === "msg" && r.m.id === undefined ? `${r.key} ${r.m.text}` : r.key);
+
+/* A rich message counts as new until the person sends something after it, or it is the newest again
+   because a later one was taken back: a send that failed must leave them at their own words. */
+let fromStart = true;
+const keys = () => new Set(rows.value.map(identity));
+let known = keys();
+
+/** The person scrolled. Content that shrinks also lowers `scrollTop`, but only as far as the end. */
+function moved(list: HTMLElement) {
+	const by = list.scrollTop - placed;
+	return by > 1 || (by < -1 && list.scrollHeight - list.clientHeight - list.scrollTop > 1);
+}
 
 function unfollow() {
 	follower?.disconnect();
-	follower = followed = undefined;
+	follower = undefined;
+	following = false;
+	scrollEl.value?.style.removeProperty("overflow-anchor");
 }
-
-/** The key of the newest message, while it is a rich one. */
-const newestRich = computed(() => {
-	const r = rows.value[rows.value.length - 1];
-	return r?.kind === "msg" && r.m.rich ? r.key : undefined;
-});
-watch(newestRich, unfollow);
 onBeforeUnmount(unfollow);
 
-function toEnd() {
+function onScroll() {
+	const list = scrollEl.value;
+	if (!list || !following) return;
+	if (moved(list)) unfollow();
+	else placed = list.scrollTop;
+}
+
+function place() {
 	const list = scrollEl.value;
 	if (!list) return;
 	list.scrollTop = list.scrollHeight;
-	const all = !pendingText.value && newestRich.value !== undefined ? list.querySelectorAll(".bubble--rich") : undefined;
+	const last = newest.value;
+	const all = last?.kind === "msg" && last.m.rich ? list.querySelectorAll(".bubble--rich") : undefined;
 	const message = all?.[all.length - 1];
-	if (!message) return unfollow();
-	const above = message.getBoundingClientRect().top - list.getBoundingClientRect().top;
-	if (above < 0) list.scrollTop += above;
+	if (message && fromStart && !pendingText.value) {
+		const above = message.getBoundingClientRect().top - list.getBoundingClientRect().top;
+		if (above < 0) list.scrollTop += above;
+	}
 	placed = list.scrollTop;
-	if (message === followed || typeof ResizeObserver === "undefined") return;
-	unfollow();
-	followed = message;
+	following = true;
+	if (follower || !hasRich.value || typeof ResizeObserver === "undefined") return;
+	// The browser's own anchoring would move the view too, and look like the person scrolling.
+	list.style.setProperty("overflow-anchor", "none");
 	follower = new ResizeObserver(() => {
-		if (Math.abs(list.scrollTop - placed) > 1) unfollow();
-		else toEnd();
+		// Hidden: there is no position to compare with, so the next size puts the view back.
+		if (!list.scrollHeight) placed = NaN;
+		else if (moved(list)) unfollow();
+		else place();
 	});
-	follower.observe(message);
+	// The newest message as well: it can grow by what an earlier one shrinks.
+	for (const el of [list, list.firstElementChild, message]) if (el) follower.observe(el);
 }
 
-// Keep the newest message, or the pending reply, in view.
-watch([() => props.messages.length, pendingText], async () => {
-	await nextTick();
-	toEnd();
-});
+watch(
+	[() => props.messages.length, pendingText, () => newest.value && identity(newest.value), hasRich],
+	async ([length, pending, key], [lengthWas, pendingWas, keyWas]) => {
+		const kept = following;
+		const began = !!pending && !pendingWas;
+		const isNew = key !== undefined && !known.has(key);
+		if (key !== keyWas) {
+			unfollow();
+			fromStart = isNew;
+			known = keys();
+		} else if (began) fromStart = false;
+		await nextTick();
+		const resized = length !== lengthWas;
+		// With rich content, only something new takes the view from a person who scrolled away.
+		if (hasRich.value ? kept || began || (resized && isNew) : resized || pending !== pendingWas) place();
+	},
+);
 // A thread opened while a reply is still on its way starts at that reply.
 onMounted(() => {
-	if (pendingText.value) toEnd();
+	if (pendingText.value) place();
 });
 
 /* Disabling the focused box drops focus to the page, so give it back on unlock, unless the person
@@ -270,6 +311,7 @@ function onKey(e: KeyboardEvent) {
 					:tabindex="scrollable ? 0 : undefined"
 					:role="scrollable ? 'group' : undefined"
 					:aria-label="scrollable ? 'Messages' : undefined"
+					@scroll.passive="onScroll"
 				>
 					<div class="chat" :class="chatCls">
 						<slot>
