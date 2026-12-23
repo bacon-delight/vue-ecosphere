@@ -170,3 +170,66 @@ describe("choice prompt on a phone", () => {
 		expect(css).toContain(".choice__form .input{flex:1 1 calc(var(--sp-40) * 4);min-width:0}");
 	});
 });
+
+describe("menu foot on a narrow screen", () => {
+	const foot = (cls: string, html: string) => {
+		const el = document.createElement("div");
+		el.className = cls;
+		el.innerHTML = html;
+		return el;
+	};
+
+	it("wraps to a second row when its content does not fit", () => {
+		expect(css.split("/* ── 1.20.1 fixes ── */")[1]).toContain(".menu__foot{flex-wrap:wrap}");
+		// The gap between the rows is the foot's own.
+		expect(rule(".menu__foot")).toContain("gap:10px");
+	});
+
+	it("keeps a split foot's later items at the end side, on their own row too", () => {
+		const selector = ".menu__foot--split > * + *";
+		expect(css).toContain(`${selector}{margin-inline-start:auto}`);
+		const [first, second] = foot("menu__foot menu__foot--split", "<button></button><button></button>").children;
+		expect(first.matches(selector)).toBe(false);
+		expect(second.matches(selector)).toBe(true);
+	});
+
+	it("still cuts a long line beside a button, instead of pushing the button down", () => {
+		const selector = ".menu__foot > .menu__who-h";
+		expect(css).toContain(`${selector}{flex:1 1 0;min-width:0;max-width:max-content}`);
+		expect(css).toContain(".menu__foot .menu__who-h{white-space:nowrap}");
+		expect(foot("menu__foot", '<span class="menu__who-h"></span>').firstElementChild!.matches(selector)).toBe(true);
+	});
+});
+
+describe("menu split foot that only just fits", () => {
+	it("asks no room between its items, which sit at the two ends anyway", () => {
+		expect(css).toContain(".menu__foot--split{column-gap:0}");
+		// A cut line keeps its space before the button.
+		expect(css).toContain(".menu__foot--split > .menu__who-h{margin-inline-end:calc(var(--sp-8) + var(--sp-2))}");
+	});
+});
+
+describe("text with no place to break", () => {
+	const fixes = () => css.split("/* ── 1.20.1 fixes ── */")[1];
+	const selectors = () => fixes().match(/([^{}/]+)\{overflow-wrap:anywhere\}/)?.[1].trim().split(",") ?? [];
+	const card = () => {
+		const el = document.createElement("div");
+		el.innerHTML = '<div class="card__head"><p class="card-title"></p><p class="card__sub"></p></div><div class="card__foot"><div><p class="caption"></p></div></div><div class="legend"><span class="legend__label"></span></div>';
+		return el;
+	};
+	it.each([".card-title", ".card__sub", ".card__foot .caption", ".legend__label"])("%s breaks anywhere rather than leave its box", (selector) => {
+		expect(selectors()).toContain(selector);
+		expect(card().querySelector(selector)).not.toBeNull();
+	});
+});
+
+describe("menu plain foot that only just fits", () => {
+	it("lets the last item use the menu's padding, as it did, before wrapping", () => {
+		const selector = ".menu__foot:not(.menu__foot--split) > * + *:last-child";
+		expect(css).toContain(`${selector}{margin-inline-end:calc(-1 * var(--sp-6))}`);
+		const el = document.createElement("div");
+		el.className = "menu__foot";
+		el.innerHTML = "<button></button><button></button>";
+		expect(el.firstElementChild!.matches(".menu__foot:not(.menu__foot--split) > * + *:last-child")).toBe(false);
+	});
+});

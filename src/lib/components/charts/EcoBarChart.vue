@@ -15,6 +15,7 @@ import type { BarChartForm, ChartAnchor, ChartSlot, ChartFormat, ChartLegendItem
 import { useChartHover, useChartWidth, useTextMeasure } from "./useChart";
 import {
 	bands,
+	barsEnd,
 	barWidth,
 	changeText,
 	columnPath,
@@ -107,6 +108,7 @@ const emit = defineEmits<{
 const fig = ref<HTMLElement | null>(null);
 const svg = ref<SVGSVGElement | null>(null);
 const measureName = useTextMeasure(svg, "barname");
+const measureValue = useTextMeasure(svg, "barval");
 const effForm = computed<BarChartForm>(() => props.form ?? (props.series?.length ? "stacked" : "columns"));
 const horizontal = computed(() => effForm.value === "horizontal");
 const W = useChartWidth(fig, () => (horizontal.value ? 554 : 900), () => props.width);
@@ -246,10 +248,13 @@ function verticalPts(): Pt[] {
 	});
 }
 
+/** Horizontal layout: the scale stops early enough for the figure after every bar to fit. */
 const hLayout = computed(() => {
 	const x0 = props.nameWidth;
-	const xEnd = W.value - 40;
 	const max = maxVal.value || 1;
+	const values = props.labels.map((_, i) => Math.max(0, props.data[i] ?? 0));
+	const texts = values.map((v) => capFmt.value(v));
+	const xEnd = barsEnd(W.value, x0, values, texts.map(measureValue), max);
 	return { x0, xEnd, k: (xEnd - x0) / max };
 });
 

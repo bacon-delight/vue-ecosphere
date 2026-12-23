@@ -21,6 +21,7 @@ import {
 	r1,
 	slotClass,
 	spaceLabels,
+	spreadLabels,
 	thinEvery,
 	type Pt,
 } from "./utils";
@@ -147,6 +148,21 @@ const lines = computed<Line[]>(() =>
 	}),
 );
 
+/**
+ * The height of each line's end figure, or nothing for none. Figures at the last period share a
+ * column, so they are kept a line of text apart; when the plot cannot hold them all, none is shown.
+ * A series that ends earlier keeps its figure beside its own last point.
+ */
+const endYs = computed(() => {
+	const ys = lines.value.map((l) => (showEnds.value && l.emphasised ? l.last?.y : undefined));
+	const column = lines.value.flatMap((l, j) => (ys[j] !== undefined && l.last?.i === n.value - 1 ? [j] : []));
+	const at = column.map((j) => ys[j] as number);
+	const placed = spreadLabels(at, 14, Math.min(layout.value.top, ...at), Math.max(layout.value.base, ...at));
+	if (!placed) return [];
+	column.forEach((j, k) => (ys[j] = placed[k]));
+	return ys;
+});
+
 /** Axis names: thinned when they would touch, and cut first when thinning whole names is not enough. */
 const xls = computed(() => {
 	const L = layout.value;
@@ -247,10 +263,10 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Line chart");
 						r="4"
 					/>
 					<text
-						v-if="showEnds && l.emphasised && l.last"
+						v-if="endYs[j] !== undefined && l.last"
 						class="mk-val mk-val--end"
 						:x="r1(l.last.x + 10)"
-						:y="r1(l.last.y + 4)"
+						:y="r1(endYs[j]! + 4)"
 					>{{ fmt(l.last.v) }}</text>
 				</g>
 				<g v-for="(_, i) in labels" :key="`h${i}`" :class="['pt', active === i ? 'on' : null]">
