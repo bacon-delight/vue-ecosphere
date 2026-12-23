@@ -6,9 +6,11 @@
 
 - **`EcoThread` shows rich content under a message.** Mark a message `rich` and fill the `#rich`
   slot with tables or charts: it uses the pane's width, with the avatar beside the start of the
-  text. A newest rich message taller than the pane is shown from its first line, and the thread
-  follows it while it grows (a chart redraws once it has measured itself) until the reader scrolls.
-  Messages without `rich` render as before. Not in `react-ecosphere` yet.
+  text. A new rich message taller than the pane is shown from its first line. While a thread has rich
+  content its view is kept in place as anything in it changes size (a chart redraws once it has
+  measured itself), until the reader scrolls. When `pending` ends with no new message, as after a
+  send that failed, a reader who has not scrolled away stays at the end. Threads without `rich`
+  behave as before. Not in `react-ecosphere` yet.
 - **`EcoChoicePrompt`: a question with ready answers**, and "Other" for the reader's own words. It
   emits `choose` with the text; set `answer` to show what was picked, and `disabled` while it is
   being sent. Typed words stay in the field after a send that failed, and focus stays on the prompt
@@ -18,8 +20,8 @@
   ring fills clockwise from the top. Nothing moves under reduced motion. Not in `react-ecosphere`
   yet.
 - **`EcoFadeIn`: blocks that fade in one after another**, once, when first shown. Each direct child
-  is a block; what is added later appears at once, and nothing moves under reduced motion. Not in
-  `react-ecosphere` yet.
+  is a block; what is added after the first couple of seconds appears at once, and nothing moves
+  under reduced motion. Not in `react-ecosphere` yet.
 - **`hint` on a menu entry**, a muted second line under its label, on actions, checkboxes and
   radios. Not in `react-ecosphere` yet.
 
@@ -28,9 +30,12 @@
 - **The foot of an `EcoMenu` can be reached by keyboard.** The arrow keys, Home and End stopped at
   the last entry; they now go on to the enabled controls in the foot. Not in `react-ecosphere` yet.
 - **Escape closes an `EcoMenu` with no entries.** Opening one now puts the focus on the first
-  control in its foot, or keeps it on the trigger. Not in `react-ecosphere` yet.
+  control in its foot, or keeps it on the trigger. Escape on the trigger now closes any open menu,
+  with entries or without, and no longer reaches a drawer or dialog around it; while the menu is
+  closed it still does. Not in `react-ecosphere` yet.
 - **`EcoThread` no longer forces 400px at 1024px and above.** A thread in a narrower space ran out
-  of it. Not in `react-ecosphere` yet.
+  of it. The same goes for hand-written markup where a `.detail` is alone in its `.split.is-open`; a
+  detail beside a list keeps its 400px. Not in `react-ecosphere` yet.
 - **A long name in a horizontal `EcoBarChart` stays in its space.** It is cut with "…", and the
   tooltip and the bar's `aria-label` have the full name. Charts whose names fit do not change. Not
   in `react-ecosphere` yet.

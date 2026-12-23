@@ -160,7 +160,7 @@ const rows = [
 	{ name: "actions", type: "boolean", default: "true", description: "Record details and close buttons in the header. #actions slot replaces them.", react: { type: "boolean | ReactNode", description: "Record details and close buttons in the header; false hides them, a node replaces them." } },
 	{ name: "height", type: "string", description: "Height of the pane. Omit to size to the parent." },
 	{ name: "@send / @attach / @details / @close", type: "event", description: "Send carries the trimmed text and clears the draft." },
-	{ name: "#rich", type: "slot { message }", description: "Content under the text of a message marked rich, at the pane's width. A rich message with an empty text has no text bubble. A new one taller than the pane is shown from its first line.", react: false as const },
+	{ name: "#rich", type: "slot { message }", description: "Content under the text of a message marked rich, at the pane's width. A rich message with an empty text has no text bubble. A new one taller than the pane is shown from its first line, and the view is kept in place while content changes size, until the reader scrolls.", react: false as const },
 	{ name: "default / #composer", type: "slot", description: "Replace the message list or the message box.", react: { name: "children / composer", type: "ReactNode" } },
 ];
 </script>

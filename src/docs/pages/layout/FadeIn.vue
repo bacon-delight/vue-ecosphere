@@ -16,7 +16,7 @@ const code = `<EcoButton variant="secondary" icon="refresh-line" @click="run++">
 
 const rows = [
 	{ name: "on", type: "boolean", default: "true", description: "Fade the blocks in. Read once, when the component mounts: a later change does nothing.", react: false as const },
-	{ name: "#default", type: "slot", description: "The blocks, stacked with a gap. Each direct child fades in after the one before it; the sixth and later ones come together. What is added later appears at once.", react: false as const },
+	{ name: "#default", type: "slot", description: "The blocks, stacked with a gap. Each direct child fades in after the one before it; the sixth and later ones come together. What is added after the first couple of seconds appears at once.", react: false as const },
 ];
 </script>
 
