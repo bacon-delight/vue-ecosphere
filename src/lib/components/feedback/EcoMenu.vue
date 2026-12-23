@@ -66,6 +66,11 @@ function options(): HTMLElement[] {
 	return menu.value ? focusables(menu.value).filter((el) => el.classList.contains("menu__opt")) : [];
 }
 
+/** What the arrow keys, Home and End visit: the entries, then the enabled controls in the foot. */
+function stops(): HTMLElement[] {
+	return menu.value ? focusables(menu.value).filter((el) => el.classList.contains("menu__opt") || el.closest(".menu__foot")) : [];
+}
+
 function triggerEl(): HTMLElement | null {
 	return root.value?.querySelector<HTMLElement>(`[aria-controls="${menuId}"]`) ?? null;
 }
@@ -74,8 +79,12 @@ function show(focus: "first" | "last" | "none" = "first") {
 	open.value = true;
 	if (focus === "none") return;
 	nextTick(() => {
-		const items = options();
-		(focus === "last" ? items[items.length - 1] : items[0])?.focus();
+		const entries = options();
+		const items = entries.length ? entries : stops();
+		const target = focus === "last" ? items[items.length - 1] : items[0];
+		if (target) target.focus();
+		// Safari does not focus a button on click, and Escape needs somewhere to come from.
+		else if (!menu.value?.contains(document.activeElement)) triggerEl()?.focus();
 	});
 }
 
@@ -116,7 +125,7 @@ function onMenuKeydown(e: KeyboardEvent) {
 	}
 	const target = e.target as HTMLElement;
 	if (target.tagName === "INPUT" && (e.key === "Home" || e.key === "End")) return;
-	if (moveFocus(options(), e.key)) e.preventDefault();
+	if (moveFocus(stops(), e.key)) e.preventDefault();
 }
 
 function onTriggerKeydown(e: KeyboardEvent) {
@@ -126,7 +135,18 @@ function onTriggerKeydown(e: KeyboardEvent) {
 	} else if (e.key === "ArrowUp") {
 		e.preventDefault();
 		show("last");
+	} else if (e.key === "Escape" && open.value) {
+		// Only while open: closed, a drawer or dialog around the menu gets its Escape.
+		e.preventDefault();
+		e.stopPropagation();
+		close();
 	}
+}
+
+/** An entry's label; with a `hint`, the label over a muted second line. `plain` is the one-line markup. */
+function labelOf(it: EcoMenuItem, plain: VNode | string | undefined) {
+	if (!it.hint) return plain;
+	return h("span", { class: "menu__two" }, [h("span", { class: "lbl" }, it.label), h("span", { class: "menu__hint" }, it.hint)]);
 }
 
 /** The `items` prop rendered as the artifact's entries (a render function so it can sit in `menu__scroll` or not). */
@@ -139,19 +159,19 @@ function Entries(): VNode[] {
 			const on = isOn(it);
 			return h("button", { ...base, class: ["menu__opt", { on }], role: "menuitemcheckbox", "aria-checked": on ? "true" : "false" }, [
 				h("span", { class: "check", "aria-hidden": "true" }, [h("i", { class: "ri-check-line" })]),
-				h("span", { class: "lbl" }, it.label),
+				labelOf(it, h("span", { class: "lbl" }, it.label)),
 			]);
 		}
 		if (it.type === "radio") {
 			const on = isOn(it);
 			return h("button", { ...base, class: ["menu__opt", { on }], role: "menuitemradio", "aria-checked": on ? "true" : "false" }, [
-				it.label,
+				labelOf(it, it.label),
 				h("i", { class: "tick ri-check-line", "aria-hidden": "true" }),
 			]);
 		}
 		return h("button", { ...base, class: ["menu__opt", { "menu__opt--danger": it.danger }], role: "menuitem" }, [
 			it.icon ? h(EcoIcon, { name: it.icon }) : null,
-			h("span", { class: "lbl" }, it.label),
+			labelOf(it, h("span", { class: "lbl" }, it.label)),
 		]);
 	});
 }

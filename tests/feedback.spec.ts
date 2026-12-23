@@ -1132,3 +1132,79 @@ describe("feedback fixes (1.2.1)", () => {
 		expect(named.get('[role="menu"]').attributes("aria-labelledby")).toBeUndefined();
 	});
 });
+
+describe("EcoMenu: foot, empty menu and second line", () => {
+	const trigger = ({ attrs }: { attrs: Record<string, unknown> }) => h("button", { ...attrs, class: "t", type: "button" }, "Conversations");
+	const foot = () => [h("button", { class: "f1", type: "button" }, "Older"), h("button", { class: "f2", type: "button", disabled: true }, "Newer")];
+	const open = async (items: EcoMenuItem[], slots = {}) => {
+		const w = mount(EcoMenu, { props: { items }, slots: { trigger, ...slots }, attachTo: document.body });
+		await w.get(".t").trigger("click");
+		await nextTick();
+		return w;
+	};
+	const key = async (k: string) => {
+		const e = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true });
+		document.activeElement!.dispatchEvent(e);
+		await nextTick();
+		return e;
+	};
+	const at = () => document.activeElement!.className;
+	afterEach(() => (document.body.innerHTML = ""));
+
+	it("the arrow keys and End reach the foot's enabled controls after the entries, and wrap", async () => {
+		await open([{ label: "One" }, { label: "Two" }], { foot });
+		expect(at()).toBe("menu__opt");
+		await key("End");
+		expect(at()).toBe("f1");
+		await key("ArrowDown");
+		expect(document.activeElement!.textContent).toBe("One");
+		await key("ArrowUp");
+		expect(at()).toBe("f1");
+	});
+
+	it("ArrowUp on the trigger still opens at the last entry, not in the foot", async () => {
+		const w = mount(EcoMenu, { props: { items: [{ label: "One" }, { label: "Two" }] }, slots: { trigger, foot }, attachTo: document.body });
+		await w.get(".t").trigger("keydown", { key: "ArrowUp" });
+		await nextTick();
+		expect(document.activeElement!.textContent).toBe("Two");
+	});
+
+	it("with no entries it opens on the foot, and without a foot the trigger keeps the focus", async () => {
+		await open([], { foot });
+		expect(at()).toBe("f1");
+		document.body.innerHTML = "";
+		await open([]);
+		expect(at()).toBe("t");
+	});
+
+	it("Escape on the trigger closes an open menu with no entries, and not the drawer around it", async () => {
+		const w = mount(EcoDrawer, {
+			props: { open: true, title: "Ask" },
+			slots: { default: () => h(EcoMenu, { items: [] }, { trigger, default: () => h("p", { class: "menu__empty" }, "No conversations yet.") }) },
+			attachTo: document.body,
+		});
+		await nextTick();
+		const t = document.querySelector<HTMLElement>(".t")!;
+		t.focus();
+		t.click();
+		await nextTick();
+		expect(t.getAttribute("aria-expanded")).toBe("true");
+		expect((await key("Escape")).defaultPrevented).toBe(true);
+		expect(t.getAttribute("aria-expanded")).toBe("false");
+		expect(document.activeElement).toBe(t);
+		expect(w.emitted("update:open")).toBeUndefined();
+		// Closed, the menu leaves Escape to the drawer.
+		await key("Escape");
+		expect(w.emitted("update:open")).toEqual([[false]]);
+		w.unmount();
+	});
+
+	it.each(["item", "checkbox", "radio"] as const)("a %s entry with a hint has a second line; without one its markup is as before", async (type) => {
+		const w = await open([{ type, label: "Midterm average", value: "t1", hint: "Today, 9:41 AM" }, { type, label: "Attendance", value: "t2" }]);
+		const [two, one] = w.findAll(".menu__opt");
+		expect(two.get(".menu__two > .lbl").text()).toBe("Midterm average");
+		expect(two.get(".menu__two > .lbl + .menu__hint").text()).toBe("Today, 9:41 AM");
+		expect(one.find(".menu__two, .menu__hint").exists()).toBe(false);
+		expect(one.text()).toBe("Attendance");
+	});
+});

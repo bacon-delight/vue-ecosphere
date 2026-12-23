@@ -5911,3 +5911,6 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 .bubble--rich:not(.bubble--me) .bubble__b{align-items:flex-start}
 .bubble--rich .bubble__t{max-width:76%}
 .bubble__rich{display:flex;flex-direction:column;gap:var(--sp-12);width:100%;min-width:0}
+/* Menu: a second, muted line under an entry's label. */
+.menu__two{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-2)}
+.menu__hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--text-caption);color:var(--text-muted)}

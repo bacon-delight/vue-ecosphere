@@ -36,6 +36,14 @@ const rangeItems: EcoMenuItem[] = [
 ];
 const rangeLabel = (v: unknown) => rangeItems.find((i) => i.value === v)?.label ?? "Range";
 
+const recentOpen = ref(false);
+const recent = ref<string | number | undefined>("midterm");
+const recentItems: EcoMenuItem[] = [
+	{ type: "radio", label: "Midterm average", value: "midterm", hint: "Today, 9:41 AM" },
+	{ type: "radio", label: "Attendance this term", value: "attendance", hint: "Yesterday, 4:12 PM" },
+	{ type: "radio", label: "Fee reminders", value: "fees", hint: "Monday, 11:03 AM" },
+];
+
 const colsOpen = ref(false);
 const cols = ref<(string | number)[]>(["Request", "Owner", "Status", "Age", "Updated"]);
 const colItems: EcoMenuItem[] = [
@@ -70,7 +78,7 @@ const accountCode = `<EcoMenu v-model:open="open" :items="[
   </template>
   <template #foot>
     <span class="menu__who-h">Northwind workspace</span>
-    <button class="link link--ul" type="button">Switch</button>
+    <button class="link link--ul" type="button" role="menuitem">Switch</button>
   </template>
 </EcoMenu>`;
 const accountCodeReact = `const [open, setOpen] = useState(false);
@@ -90,7 +98,7 @@ const accountCodeReact = `const [open, setOpen] = useState(false);
   renderFoot={() => (
     <>
       <span className="menu__who-h">Northwind workspace</span>
-      <button className="link link--ul" type="button">Switch</button>
+      <button className="link link--ul" type="button" role="menuitem">Switch</button>
     </>
   )}
 />`;
@@ -125,6 +133,14 @@ const rangeCodeReact = `<EcoMenu open={open} onOpenChange={setOpen} selected={ra
   renderTrigger={({ attrs }) => <EcoButton size="sm" iconEnd="arrow-down-s-line" {...attrs}>Week</EcoButton>}
 />`;
 
+const recentCode = `<EcoMenu v-model:open="open" v-model:selected="conversation" wide :items="[
+  { type: 'radio', label: 'Midterm average', value: 'midterm', hint: 'Today, 9:41 AM' },
+  { type: 'radio', label: 'Attendance this term', value: 'attendance', hint: 'Yesterday, 4:12 PM' },
+  { type: 'radio', label: 'Fee reminders', value: 'fees', hint: 'Monday, 11:03 AM' },
+]">
+  <template #trigger="{ attrs }"><EcoButton size="sm" icon-end="arrow-down-s-line" v-bind="attrs">Conversations</EcoButton></template>
+</EcoMenu>`;
+
 const scrollCode = `<EcoMenu v-model:open="open" v-model:checked="columns" scroll head="Columns" :items="columnItems">
   <template #trigger="{ attrs }">…</template>
   <template #foot>
@@ -139,7 +155,7 @@ const scrollCodeReact = `<EcoMenu open={open} onOpenChange={setOpen} checked={co
 />`;
 
 const rows = [
-	{ name: "items", type: "EcoMenuItem[]", description: "{ type?: 'item' | 'checkbox' | 'radio' | 'separator' | 'head', label, value?, icon?, danger?, disabled? }. Or write menu__opt buttons in the default slot.", react: { description: "{ type?: 'item' | 'checkbox' | 'radio' | 'separator' | 'head', label, value?, icon?, danger?, disabled? }. Or write menu__opt buttons as children (a node, or a function of { close })." } },
+	{ name: "items", type: "EcoMenuItem[]", description: "{ type?: 'item' | 'checkbox' | 'radio' | 'separator' | 'head', label, value?, icon?, hint?, danger?, disabled? }. hint is a muted second line under an item, checkbox or radio entry. Or write menu__opt buttons in the default slot.", react: { description: "{ type?: 'item' | 'checkbox' | 'radio' | 'separator' | 'head', label, value?, icon?, danger?, disabled? }. Or write menu__opt buttons as children (a node, or a function of { close })." } },
 	{ name: "v-model:open", type: "boolean", default: "false", description: "Open state (menu.is-open). Escape and an outside click close it; Escape returns focus to the trigger.", react: { description: "Open state (menu.is-open). Escape and an outside click close it; Escape returns focus to the trigger. Or defaultOpen; a ref exposes show(), close() and toggle()." } },
 	{ name: "v-model:checked", type: "(string | number)[]", default: "[]", description: "Values of the ticked checkbox entries. Checklist entries toggle without closing." },
 	{ name: "v-model:selected", type: "string | number", description: "Value of the chosen radio entry (tick); choosing closes the menu." },
@@ -148,7 +164,7 @@ const rows = [
 	{ name: "scroll", type: "boolean", default: "false", description: "menu--scroll: entries scroll in menu__scroll under a fixed menu__foot." },
 	{ name: "head", type: "string", description: "Uppercase caption (menu__head). The #head slot replaces it (e.g. menu__who).", react: { type: "ReactNode", description: "Uppercase caption (menu__head). A node instead of text replaces it (e.g. menu__who)." } },
 	{ name: "#trigger", type: "slot { attrs, open, toggle }", description: "Bind attrs to your button: aria-haspopup, aria-expanded, aria-controls, click and ArrowDown/ArrowUp to open.", react: { type: "(scope: { attrs, open, toggle }) => ReactNode", description: "Spread attrs on your button: id, aria-haspopup, aria-expanded, aria-controls, onClick and ArrowDown/ArrowUp to open." } },
-	{ name: "#foot", type: "slot { close }", description: "menu__foot (split layout unless scroll).", react: { type: "(scope: { close }) => ReactNode" } },
+	{ name: "#foot", type: "slot { close }", description: "menu__foot (split layout unless scroll). The arrow keys reach its controls after the entries. Give a button there `role=\"menuitem\"`.", react: { type: "(scope: { close }) => ReactNode", description: "menu__foot (split layout unless scroll)." } },
 	{ name: "@select", type: "(item) => void", description: "An entry was chosen." },
 ];
 </script>
@@ -186,7 +202,7 @@ const rows = [
 					</template>
 					<template #foot>
 						<span class="menu__who-h">Northwind workspace</span>
-						<button class="link link--ul" type="button">Switch</button>
+						<button class="link link--ul" type="button" role="menuitem">Switch</button>
 					</template>
 				</EcoMenu>
 			</div>
@@ -210,6 +226,23 @@ const rows = [
 					<template #trigger="{ attrs }">
 						<button class="btn btn--secondary btn--sm" type="button" v-bind="attrs">
 							{{ rangeLabel(range) }}<i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+						</button>
+					</template>
+				</EcoMenu>
+			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Entries with a second line"
+			description="A hint under each label, here when a conversation was last used."
+			:code="recentCode"
+			:react="'// Not in react-ecosphere yet.'"
+		>
+			<div style="min-height: 250px; width: 100%">
+				<EcoMenu v-model:open="recentOpen" v-model:selected="recent" :items="recentItems" wide>
+					<template #trigger="{ attrs }">
+						<button class="btn btn--secondary btn--sm" type="button" v-bind="attrs">
+							Conversations<i class="ri-arrow-down-s-line" aria-hidden="true"></i>
 						</button>
 					</template>
 				</EcoMenu>
