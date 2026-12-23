@@ -168,7 +168,8 @@ function onScroll() {
 	const list = scrollEl.value;
 	if (!list || !following) return;
 	if (moved(list)) unfollow();
-	else placed = list.scrollTop;
+	// Only a move made by the browser: following a slow scroll by a pixel at a time would hide it.
+	else if (list.scrollTop < placed - 1) placed = list.scrollTop;
 }
 
 function place() {

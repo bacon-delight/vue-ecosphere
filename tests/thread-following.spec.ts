@@ -150,6 +150,16 @@ describe("a conversation opened at a plain newest message", () => {
 		expect(top).toBe(120);
 	});
 
+	it("does not pull back a person who scrolls up slowly, a pixel at a time", async () => {
+		w = show();
+		heights = { chart: 700 };
+		await set({ messages: history });
+		const from = top;
+		for (let i = 1; i <= 25; i++) scroll(from - i);
+		size("chart", 800);
+		expect(top).toBe(from - 25);
+	});
+
 	it("leaves the browser's own scroll anchoring on, except while it follows", async () => {
 		w = show();
 		heights = { chart: 700 };
@@ -221,6 +231,15 @@ describe("a rich newest message", () => {
 		scroll(end());
 		size("chart", 240);
 		expect(top).toBe(end());
+	});
+
+	it("does not take a person who scrolls down slowly back to its first line", async () => {
+		w = show();
+		heights = { chart: 300, answer: 900 };
+		await set({ messages: answer });
+		for (let i = 1; i <= 25; i++) scroll(400 + i);
+		size("answer", 1000);
+		expect(top).toBe(425);
 	});
 
 	it("a send that failed leaves the person at the end, where their words are", async () => {
