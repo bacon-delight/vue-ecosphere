@@ -12,13 +12,14 @@ import { useFirstShow } from "../../composables/useFirstShow";
 import ChartFrame from "./ChartFrame.vue";
 import EcoChartTooltip from "./EcoChartTooltip.vue";
 import type { BarChartForm, ChartAnchor, ChartSlot, ChartFormat, ChartLegendItem, ChartSeries, ChartTooltipData } from "./types";
-import { useChartHover, useChartWidth } from "./useChart";
+import { useChartHover, useChartWidth, useTextMeasure } from "./useChart";
 import {
 	bands,
 	barWidth,
 	changeText,
 	columnPath,
 	defaultFormat,
+	fitText,
 	hbarPath,
 	labelledIndices,
 	niceTicks,
@@ -68,7 +69,7 @@ const props = withDefaults(
 		height?: number;
 		/** Fix the viewBox width instead of measuring the frame. */
 		width?: number;
-		/** Space for the names in the horizontal form. */
+		/** Space for the names in the horizontal form. A longer name ends in "…". */
 		nameWidth?: number;
 		/** Denominator for the share in the horizontal form. Default: the sum of `data`. */
 		total?: number;
@@ -104,6 +105,8 @@ const emit = defineEmits<{
 }>();
 
 const fig = ref<HTMLElement | null>(null);
+const svg = ref<SVGSVGElement | null>(null);
+const measureName = useTextMeasure(svg, "barname");
 const effForm = computed<BarChartForm>(() => props.form ?? (props.series?.length ? "stacked" : "columns"));
 const horizontal = computed(() => effForm.value === "horizontal");
 const W = useChartWidth(fig, () => (horizontal.value ? 554 : 900), () => props.width);
@@ -262,7 +265,7 @@ function horizontalPts(): Pt[] {
 		return {
 			cls: ["pt", active.value === i ? "on" : null],
 			bars: v > 0 ? [{ d: hbarPath(x0, end, y0 + (rowH - th) / 2, th) }] : [],
-			name: { x: x0 - 12, y: y0 + 21, text: label },
+			name: { x: x0 - 12, y: y0 + 21, text: fitText(label, x0 - 12, measureName) },
 			val: { x: end + 8, y: y0 + 21, text, end: true },
 			hit: { x: 0, y: y0, w: W.value, h: rowH },
 			anchor: { x: end + 8 + text.length * 7, y: y0 + rowH / 2 },
@@ -401,6 +404,7 @@ const drawFrom = computed(() => {
 		<template v-if="$slots.footer" #footer><slot name="footer" /></template>
 		<div ref="fig" class="chart__fig" @keydown="onKeydown">
 			<svg
+				ref="svg"
 				:class="['plot', stacked ? null : 's1', drawing && horizontal ? 'plot--h' : null]"
 				:style="drawFrom"
 				:viewBox="`0 0 ${W} ${H}`"

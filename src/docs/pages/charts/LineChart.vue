@@ -53,14 +53,23 @@ const emphasisReact = `<EcoLineChart
   caption="Eleven in October, down from twenty-two in April."
 />`;
 
+const classes = ["Class 8-A Mathematics", "Class 8-B Mathematics", "Class 8-C Mathematics", "Class 8-D Mathematics", "Class 8-E Mathematics"];
+const averages = [{ name: "Average", values: [61, 64, 58, 70, 66] }];
+const longNames = `<EcoLineChart
+  :labels="['Class 8-A Mathematics', 'Class 8-B Mathematics', 'Class 8-C Mathematics', 'Class 8-D Mathematics', 'Class 8-E Mathematics']"
+  :series="[{ name: 'Average', values: [61, 64, 58, 70, 66] }]"
+  title="Average by class"
+/>`;
+const longNamesReact = `// Not in react-ecosphere yet.`;
+
 /** A new key mounts the chart again, so it draws again. */
 const drawRun = ref(0);
 const drawsIn = `<EcoLineChart :labels="months" :series="series" draw-in />`;
 const drawsInReact = `// Not in react-ecosphere yet.`;
 
 const rows = [
-	{ name: "labels", type: "string[]", description: "x labels, thinned to the width." },
-	{ name: "series", type: "ChartSeries[]", description: "Two to four series in slot order. One y-axis only." },
+	{ name: "labels", type: "string[]", description: "x labels. Thinned, and cut with “…” when needed, by their real width; each is whole in the tooltip." },
+	{ name: "series", type: "ChartSeries[]", description: "Two to four series in slot order. One y-axis only. A null is a gap, and a value between two gaps is a point." },
 	{ name: "emphasis", type: "number | string", description: "The series the story is about; the rest take --text-disabled and lose their labels." },
 	{ name: "endLabels", type: "boolean", default: "four series or fewer", description: "The value beside each line's last point." },
 	{ name: "titles", type: "string[]", description: "Long period names for the ChartTooltip." },
@@ -94,6 +103,11 @@ const rows = [
 				subtitle="The one series the story is about; the rest are context"
 				caption="Eleven in October, down from twenty-two in April."
 			/>
+		</DemoBlock>
+		<DemoBlock title="Long names" description="Names that would touch are cut and thinned to their room. Hover or focus a point to read its name whole." :code="longNames" :react="longNamesReact" column>
+			<div style="width: 320px; max-width: 100%">
+				<EcoLineChart :labels="classes" :series="averages" title="Average by class" />
+			</div>
 		</DemoBlock>
 		<DemoBlock title="Draws in" description="With draw-in the lines run from the first period to the last, then their figures appear." :code="drawsIn" :react="drawsInReact" column>
 			<EcoLineChart :key="drawRun" :labels="months" :titles="titles" :series="series" title="Requests by outcome" draw-in />

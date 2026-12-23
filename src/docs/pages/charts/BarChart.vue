@@ -208,6 +208,15 @@ const emptyReact = `<EcoBarChart
   emptyText="Columns appear after the first month closes."
 />`;
 
+const longNames = `<EcoBarChart
+  form="horizontal"
+  :labels="['Bachelor of Commerce, second year', 'Master of Business Administration', 'Class 8-B']"
+  :data="[31, 27, 22]"
+  unit="students"
+  title="Students by programme"
+/>`;
+const longNamesReact = `// Not in react-ecosphere yet.`;
+
 /** A new key mounts the chart again, so it draws again. */
 const drawRun = ref(0);
 const drawsIn = `<EcoBarChart :labels="months" :data="closed" draw-in />`;
@@ -226,6 +235,7 @@ const rows = [
 	{ name: "unit", type: "string", description: "Words after a figure: “requests closed”." },
 	{ name: "valueFormat / capFormat / tickFormat", type: "(v: number) => string", description: "Full figures; cap labels and legend values; y ticks." },
 	{ name: "axis", type: "boolean", default: "ghost, or stacked past 8", description: "A y-axis with nice ticks (1, 2, 2.5 or 5 × 10ⁿ, about four steps). Caps or axis, never both." },
+	{ name: "nameWidth", type: "number", default: "132", description: "Space for the names in the horizontal form. A longer name ends in “…” and is whole in the tooltip." },
 	{ name: "height / width", type: "number", default: "234 / measured", description: "viewBox height; the width follows the frame (ResizeObserver) unless fixed." },
 	{
 		name: "title / subtitle / caption",
@@ -295,6 +305,18 @@ const rows = [
 		<DemoBlock title="Horizontal" description="The form for long category names: nothing is rotated." :code="horizontal" :react="horizontalReact" column>
 			<div style="width: 600px; max-width: 100%">
 				<EcoBarChart form="horizontal" :labels="teams" :data="open" unit="open" title="Open requests by team" />
+			</div>
+		</DemoBlock>
+
+		<DemoBlock title="Long names" description="A name longer than nameWidth is cut to its room. Hover or focus the row to read it whole." :code="longNames" :react="longNamesReact" column>
+			<div style="width: 320px; max-width: 100%">
+				<EcoBarChart
+					form="horizontal"
+					:labels="['Bachelor of Commerce, second year', 'Master of Business Administration', 'Class 8-B']"
+					:data="[31, 27, 22]"
+					unit="students"
+					title="Students by programme"
+				/>
 			</div>
 		</DemoBlock>
 
