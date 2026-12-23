@@ -241,6 +241,7 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Line chart");
 					<circle
 						v-if="active !== null && l.pts[active] && active !== l.last?.i && !l.lone.includes(l.pts[active]!)"
 						class="mk-dot"
+						:class="{ 'mk-dot--at': drawing }"
 						:cx="r1(l.pts[active]!.x)"
 						:cy="r1(l.pts[active]!.y)"
 						r="4"

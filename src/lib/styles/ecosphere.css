@@ -5901,7 +5901,7 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 }
 
 /* ── 1.20.0 additions ── */
-/* A thread is alone in its pane, which can be narrower than a detail beside a list. */
+/* A detail alone in its pane (a thread, or hand-written markup) can be narrower than one beside a list. */
 .split.is-open > .detail:only-child > .detail__in{min-width:0}
 /* Rich content under a message uses the pane's width; the text keeps a bubble's. The content can be
    tall, so the avatar sits at the top, beside the text. */
@@ -5918,29 +5918,30 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 .fadein{display:flex;flex-direction:column;gap:var(--sp-12);min-width:0}
 .fadein>*{min-width:0}
 @media (prefers-reduced-motion:no-preference){
-.fadein.is-fading>*{--show-delay:calc(var(--dur-hover) * var(--show-i,5));animation:fade-up var(--dur-state) var(--ease-out) var(--show-delay) backwards}
+.fadein.is-fading>*{--show-delay:calc(var(--dur-hover) * var(--show-i,5));animation:eco-fade-up var(--dur-state) var(--ease-out) var(--show-delay) backwards}
 .fadein.is-fading>:nth-child(1){--show-i:0}
 .fadein.is-fading>:nth-child(2){--show-i:1}
 .fadein.is-fading>:nth-child(3){--show-i:2}
 .fadein.is-fading>:nth-child(4){--show-i:3}
 .fadein.is-fading>:nth-child(5){--show-i:4}
 }
-@keyframes fade-up{from{opacity:0;transform:translateY(var(--sp-6))}}
+@keyframes eco-fade-up{from{opacity:0;transform:translateY(var(--sp-6))}}
 
 /* Charts draw in once: bars from their zero line, lines from the start, a donut clockwise from the top.
-   Figures follow the marks. `--show-delay` comes from an EcoFadeIn around the chart. */
+   Figures follow the marks, but the dot under the pointer (`mk-dot--at`) shows at once.
+   `--show-delay` comes from an EcoFadeIn around the chart. */
 .donut__draw{mask-type:alpha}
 .donut__draw circle{fill:none;stroke:currentColor}
 @media (prefers-reduced-motion:no-preference){
-.chart.is-drawing .bar{transform-origin:var(--draw-x,0) var(--draw-y,0);animation:draw-y var(--dur-enter) var(--ease-out) var(--show-delay,0s) backwards}
-.chart.is-drawing .plot--h .bar{animation-name:draw-x}
-.chart.is-drawing :is(.mk-line,.donut__draw circle){animation:draw-line var(--dur-enter) var(--ease-out) var(--show-delay,0s) backwards}
-.chart.is-drawing :is(.ghost,.barval,.mk-dot,.mk-val){animation:fade var(--dur-hover) var(--ease-ui) calc(var(--show-delay,0s) + var(--dur-enter)) backwards}
+.chart.is-drawing .bar{transform-origin:var(--draw-x,0) var(--draw-y,0);animation:eco-draw-y var(--dur-enter) var(--ease-out) var(--show-delay,0s) backwards}
+.chart.is-drawing .plot--h .bar{animation-name:eco-draw-x}
+.chart.is-drawing :is(.mk-line,.donut__draw circle){animation:eco-draw-line var(--dur-enter) var(--ease-out) var(--show-delay,0s) backwards}
+.chart.is-drawing :is(.ghost,.barval,.mk-dot:not(.mk-dot--at),.mk-val){animation:eco-fade var(--dur-hover) var(--ease-ui) calc(var(--show-delay,0s) + var(--dur-enter)) backwards}
 }
-@keyframes fade{from{opacity:0}}
-@keyframes draw-y{from{transform:scaleY(0)}}
-@keyframes draw-x{from{transform:scaleX(0)}}
-@keyframes draw-line{from{stroke-dasharray:1 1;stroke-dashoffset:1}to{stroke-dasharray:1 1;stroke-dashoffset:0}}
+@keyframes eco-fade{from{opacity:0}}
+@keyframes eco-draw-y{from{transform:scaleY(0)}}
+@keyframes eco-draw-x{from{transform:scaleX(0)}}
+@keyframes eco-draw-line{from{stroke-dasharray:1 1;stroke-dashoffset:1}to{stroke-dasharray:1 1;stroke-dashoffset:0}}
 
 /* ChoicePrompt: a question with ready answers, and Other for the reader's own words. */
 .choice{padding:var(--sp-16);border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface)}
@@ -5956,7 +5957,9 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 .choice__opt:disabled{color:var(--text-disabled);cursor:not-allowed}
 .choice__opt.on{border-color:var(--accent);background:var(--accent-tint);color:var(--text-accent)}
 .choice__a{margin:var(--sp-12) 0 0;font:var(--text-body-sm);color:var(--text-primary);overflow-wrap:anywhere}
-.choice__form{display:flex;gap:var(--sp-8);margin-top:var(--sp-12)}
+.choice__form{display:flex;flex-wrap:wrap;gap:var(--sp-8);margin-top:var(--sp-12)}
+/* Send goes under the field when the two do not fit. */
+.choice__form .input{flex:1 1 calc(var(--sp-40) * 4);min-width:0}
 @media (pointer:coarse){
 .choice__opt{min-height:calc(var(--sp-40) + var(--sp-4))}
 }

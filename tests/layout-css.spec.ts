@@ -163,3 +163,10 @@ describe("thread rich content", () => {
 		expect(shell.querySelector(".detail__in")!.matches(selector)).toBe(false);
 	});
 });
+
+describe("choice prompt on a phone", () => {
+	it("puts Send under the field when the two do not fit", () => {
+		expect(rule(".choice__form")).toContain("flex-wrap:wrap");
+		expect(css).toContain(".choice__form .input{flex:1 1 calc(var(--sp-40) * 4);min-width:0}");
+	});
+});
