@@ -4900,8 +4900,10 @@ svg.urow__go{width:13px;height:13px}
      padding:24px var(--page-x) 22px}
 .mast__id{min-width:0}
 .mast__eyebrow{margin:0 0 7px;font:500 10.5px/1 var(--font-ui);letter-spacing:.14em;
-     text-transform:uppercase;color:var(--text-muted);white-space:nowrap;overflow:hidden}
-.mast__school{margin:0;font-family:var(--font-display);font-weight:500;font-size:26px;line-height:1.1;
+     text-transform:uppercase;color:var(--text-muted);white-space:nowrap;
+     overflow:hidden;overflow:clip visible} /* É is taller than the line; mast-fade hides it again */
+.mast__school{margin:0;padding-block:.3em;margin-block:-.3em; /* room for whole letters, as in .selbtn__v */
+     font-family:var(--font-display);font-weight:500;font-size:26px;line-height:1.1;
      letter-spacing:-.008em;color:var(--text-primary);white-space:nowrap;overflow:hidden;
      text-overflow:ellipsis}
 @supports (animation-timeline:scroll()){
@@ -4912,7 +4914,7 @@ svg.urow__go{width:13px;height:13px}
 }
 @keyframes mast-pin{to{border-bottom-color:var(--border)}}
 @keyframes mast-tight{to{padding-top:13px;padding-bottom:13px}}
-@keyframes mast-fade{to{opacity:0;margin-bottom:0;font-size:0;height:0}}
+@keyframes mast-fade{to{opacity:0;margin-bottom:0;font-size:0;height:0;overflow:hidden}}
 @keyframes mast-name{to{font-size:16px}}
 .page{flex:1;min-width:0;padding:22px var(--page-x) 64px 0}
 .ptop{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
@@ -5197,7 +5199,10 @@ body.is-rail :is(.brand__w,.navsec),.sidebar.is-rail :is(.brand__w,.navsec){disp
 /* ── One Wheels additions (2026-11): Select, Checkbox, filter forms, Menu, Tabs, DataTable ── */
 /* Select: a listbox opened from the SelectButton trigger. */
 .select{position:relative;display:block;min-width:0}
-.selbtn__v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The button's line height of 1 is shorter than its letters, and hiding the overflow for the "…" would
+   cut g, y, p and Å: the padding makes room for them and the margin takes it back. */
+.selbtn__v{flex:1;min-width:0;padding-block:.4em;margin-block:-.4em;
+     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .selbtn[data-placeholder] .selbtn__v{color:var(--text-muted)}
 .selbtn--sm{gap:8px;height:32px;padding:0 10px 0 12px;border-radius:var(--r-sm);font-size:13px}
 .selbtn--sm .selbtn__c{width:12px;height:12px}
@@ -5838,7 +5843,8 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 .heatmap__grid{display:grid;grid-template-columns:max-content repeat(var(--heatmap-cols,24),minmax(18px,1fr));gap:var(--sp-2)}
 .heatmap__row{display:grid;grid-column:1 / -1;grid-template-columns:subgrid;align-items:center}
 .heatmap__head{padding-right:var(--sp-8);font:400 11.5px/1 var(--font-ui);color:var(--text-secondary);white-space:nowrap}
-.heatmap__col{padding-bottom:var(--sp-4);overflow:hidden;text-align:center;white-space:nowrap;
+.heatmap__col{padding-bottom:var(--sp-4);padding-top:.2em;margin-top:-.2em; /* room for É, as in .selbtn__v */
+     overflow:hidden;text-align:center;white-space:nowrap;
      font:400 11px/1 var(--font-num);font-variant-numeric:tabular-nums;color:var(--text-secondary)}
 .heatmap__cell{height:24px;border-radius:3px;background:var(--p0);forced-color-adjust:none}
 .heatmap__cell--1{background:var(--p2)}

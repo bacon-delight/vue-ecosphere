@@ -128,6 +128,7 @@ const isInvalid = computed(() => props.invalid || !!props.error);
 const slots = useSlots();
 /** A visible label: the `label` prop or a `#label` slot. */
 const hasLabel = computed(() => !!(props.label || slots.label));
+/** Without one, the root is a plain `<div>`; the same element becomes the field when one appears. */
 const hasField = computed(() => !!(hasLabel.value || props.hint || props.error));
 const listLabelledby = computed(() => (hasLabel.value ? labelId : props.labelledby));
 /* The searchable trigger is a plain button, so its name has to hold what it shows: the label and
@@ -280,15 +281,17 @@ function onClick() {
 </script>
 
 <template>
-	<component
-		:is="hasField ? EcoField : 'div'"
-		v-bind="
-			hasField
-				? { label, required, hint, error, first, labelId, describedId }
-				: {}
-		"
+	<EcoField
+		:bare="!hasField"
+		:label="label"
+		:required="required"
+		:hint="hint"
+		:error="error"
+		:first="first"
+		:label-id="labelId"
+		:described-id="describedId"
 	>
-		<template v-if="hasField && $slots.label" #label><slot name="label" /></template>
+		<template v-if="$slots.label" #label><slot name="label" /></template>
 		<div ref="root" class="select" :class="{ 'has-clear': canClear }">
 			<button
 				:id="triggerId"
@@ -367,5 +370,5 @@ function onClick() {
 				<div class="select__status" :class="status ? 'menu__empty' : 'sr'" role="status">{{ status }}</div>
 			</div>
 		</div>
-	</component>
+	</EcoField>
 </template>

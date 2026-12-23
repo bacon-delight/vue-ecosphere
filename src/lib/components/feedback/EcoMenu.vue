@@ -8,7 +8,7 @@
 import { computed, h, nextTick, ref, type VNode } from "vue";
 import EcoIcon from "../general/EcoIcon.vue";
 import { useEcoId } from "../../composables/useEcoId";
-import { focusables, moveFocus, useOutsideClick, useViewportFit } from "./overlay";
+import { focusables, moveFocus, useOutsideClick, useOpeningPress, useViewportFit } from "./overlay";
 import type { EcoMenuItem } from "./types";
 
 defineOptions({ name: "EcoMenu" });
@@ -158,6 +158,7 @@ function Entries(): VNode[] {
 
 useOutsideClick(open, root, () => close(false));
 useViewportFit(open, root);
+useOpeningPress(open, root);
 
 const triggerAttrs = computed(() => ({
 	id: triggerId,

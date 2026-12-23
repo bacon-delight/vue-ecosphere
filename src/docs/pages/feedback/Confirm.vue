@@ -135,14 +135,39 @@ const failCodeReact = `const ok = await confirm({
   },
 });`;
 
+const left = ref("");
+async function leave() {
+	left.value = "";
+	setTimeout(confirm.close, 2500);
+	const ok = await confirm({
+		title: "Move 125 students to Grade 6?",
+		text: "In two seconds this page turns to another school and takes the question back.",
+		confirmLabel: "Move students",
+	});
+	left.value = ok ? "Confirmed in time." : "Answered no: cancelled or taken back.";
+}
+const closeCode = `const confirm = useConfirm();
+
+// The page goes away:
+onBeforeUnmount(confirm.close);
+// or it stays and shows something else:
+watch(schoolId, () => confirm.close());
+
+const ok = await confirm({
+  title: "Move 125 students to Grade 6?",
+  confirmLabel: "Move students",
+}); // false once it is taken back`;
+const closeCodeReact = `// Not in react-ecosphere yet.`;
+
 const rows = [
-	{ name: "useConfirm()", type: "(options) => Promise<boolean>", description: "Returns confirm(). It resolves true once confirmed (after onConfirm succeeds), false on Cancel, ×, Escape or the scrim. Questions queue and show one at a time.", react: { description: "Returns confirm(), the same function every time; call it from components, handlers or plain modules. It resolves true once confirmed (after onConfirm succeeds), false on Cancel, ×, Escape or the scrim. Questions queue and show one at a time." } },
+	{ name: "useConfirm()", type: "(options) => Promise<boolean>", description: "Returns confirm(), a function of its own for each call of useConfirm(). It resolves true once confirmed (after onConfirm succeeds), false on Cancel, ×, Escape or the scrim. Questions queue and show one at a time.", react: { description: "Returns confirm(), the same function every time; call it from components, handlers or plain modules. It resolves true once confirmed (after onConfirm succeeds), false on Cancel, ×, Escape or the scrim. Questions queue and show one at a time." } },
 	{ name: "options.title", type: "string", description: "The question, as the dialog title: “Delete this report?”." },
 	{ name: "options.text", type: "string", description: "The subtitle: what happens, and for a destructive action what is lost." },
 	{ name: "options.confirmLabel", type: "string", description: "Required. The commit button: name the consequence (“Delete report”), never “OK”." },
 	{ name: "options.cancelLabel", type: "string", default: '"Cancel"', description: "The button that backs out. “Keep it” reads well beside a deletion." },
 	{ name: "options.danger", type: "boolean", default: "false", description: "The commit becomes btn--danger." },
 	{ name: "options.onConfirm", type: "() => unknown", description: "Runs on commit with the button loading; Cancel, ×, Escape and the scrim do nothing meanwhile. Settles → closes and resolves true. Throws → stays open; report the error yourself." },
+	{ name: "confirm.close()", type: "() => void", description: "Withdraws the questions asked through this confirm, shown or waiting, and only those: they leave the screen and resolve false, and the focus returns as after Cancel. Where onConfirm is already running only the dialog goes, and the promise resolves once the work has ended: true, or false if it threw. Without it a question stays when the component that asked unmounts, and its answer still arrives.", react: false as const },
 	{ name: "<EcoConfirmHost>", type: "component", description: "Renders the queue as an EcoDialog. Mount once near the app root. Without it, confirm() logs one console error and resolves false; on the server it resolves false." },
 ];
 </script>
@@ -183,6 +208,16 @@ const rows = [
 			:react="failCodeReact"
 		>
 			<EcoButton variant="danger" size="sm" icon="user-forbid-line" @click="revoke">Revoke access</EcoButton>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Taking a question back"
+			description="A question belongs to the page that asked it. When that page goes away or turns to another record, confirm.close() withdraws its questions, shown or waiting, and nobody else’s. Vue only for now."
+			:code="closeCode"
+			:react="closeCodeReact"
+		>
+			<EcoButton icon="arrow-go-back-line" @click="leave">Ask, then change school</EcoButton>
+			<p v-if="left" class="caption" style="margin: 0; color: var(--text-secondary)">{{ left }}</p>
 		</DemoBlock>
 
 		<EcoConfirmHost />

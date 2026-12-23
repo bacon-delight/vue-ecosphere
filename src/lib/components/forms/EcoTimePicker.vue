@@ -3,11 +3,15 @@
  * TimePicker — a time field with a clock glyph, and the `timelist` of times that opens from it,
  * banded by `timelist__sec` (Morning, Afternoon, Evening). Offer the times people actually pick
  * (`step`, `start`, `end`) and keep the field typed for anything the list does not hold.
- * Say the timezone in the hint. `v-model` is 24-hour `HH:mm`.
+ * Say the timezone in the hint. `v-model` is 24-hour `HH:mm`. A time the parent does not take is
+ * not kept in the field: it shows the model again.
  */
 import { computed, nextTick, ref, watch } from "vue";
 import EcoField from "./EcoField.vue";
 import { useEcoId } from "../../composables/useEcoId";
+import { useCommitOnPress } from "./useCommitOnPress";
+import { useOffer } from "./useOffer";
+import { useUnusable } from "./useUnusable";
 import { usePopover, scrollIntoList } from "./usePopover";
 
 defineOptions({ name: "EcoTimePicker" });
@@ -31,12 +35,17 @@ const props = withDefaults(
 		end?: string;
 		/** Show "09:30 AM" rather than "09:30". */
 		hour12?: boolean;
+		/** Error shown while the text is not a time. Defaults to a sentence with an example. */
+		unusableError?: string;
 	}>(),
 	{ step: 30, start: "08:00", end: "18:00", hour12: true },
 );
 
 const model = defineModel<string>({ default: "" });
 const open = defineModel<boolean>("open", { default: false });
+/** True while the field shows text that cannot be used (25:00), so it is not the model's value.
+ * Only the field sets it. */
+const unusable = defineModel<boolean>("unusable", { default: false });
 
 const autoId = useEcoId("tp");
 const inputId = computed(() => props.id ?? autoId);
@@ -90,11 +99,18 @@ const sections = computed(() => {
 
 const text = ref(format(model.value));
 const typedBad = ref(false);
-watch(model, (v) => {
-	text.value = format(v);
+useUnusable(unusable, typedBad, text);
+function showModel() {
+	text.value = format(model.value);
 	typedBad.value = false;
-});
-watch(() => props.hour12, () => (text.value = format(model.value)));
+}
+watch(model, showModel);
+const offer = useOffer(model, showModel);
+watch(() => props.hour12, showModel);
+watch(
+	() => props.disabled,
+	(off) => off && showModel(),
+);
 
 /** The list is one tab stop: the chosen time, or the first one. The arrow keys move between them. */
 const tabStop = computed(() => {
@@ -118,7 +134,7 @@ function show() {
 }
 
 function choose(t: string) {
-	model.value = t;
+	offer(t);
 	close();
 }
 
@@ -158,27 +174,46 @@ function onInputKey(e: KeyboardEvent) {
 	}
 }
 
-function commitTyped() {
-	const t = text.value.trim();
-	if (!t) {
-		typedBad.value = false;
-		if (model.value) model.value = "";
-		return;
-	}
-	const v = parseTyped(t);
-	typedBad.value = !v;
-	if (v) {
-		if (v !== model.value) model.value = v;
-		else text.value = format(v);
-	}
+/** Put right, or emptied: known before the field is left, or a Save that is off takes no press. */
+function onInput() {
+	if (!text.value.trim() || parseTyped(text.value) != null) typedBad.value = false;
 }
 
+function commitTyped() {
+	const t = text.value.trim();
+	if (t === format(model.value)) {
+		typedBad.value = false;
+		return;
+	}
+	const v = t ? parseTyped(t) : "";
+	// The new value first, then "usable again". For text put right by typing, `onInput` has said so.
+	if (v != null) {
+		if (v !== (model.value || "")) offer(v);
+		else text.value = format(v);
+	}
+	typedBad.value = v == null;
+}
+
+const outsidePress = useCommitOnPress(commitTyped, root);
 function onFocusOut(e: FocusEvent) {
+	if (e.target === input.value) {
+		outsidePress.stop();
+		// `change` does not fire when a script, an autofill or a browser extension set the text.
+		commitTyped();
+	}
 	const to = e.relatedTarget as Node | null;
 	if (open.value && to && root.value && !root.value.contains(to)) close(false);
 }
 
+const ownError = outsidePress.steady(() =>
+	typedBad.value ? props.unusableError || `Enter a time as in ${format("09:30")}.` : undefined,
+);
+/* The caller's own error wins; otherwise the field's takes the hint's line. */
+const shownError = computed(() => props.error || ownError.value);
 const isInvalid = computed(() => props.invalid || !!props.error || typedBad.value);
+
+/** Show the model again, over text that was typed for something else. */
+defineExpose({ reset: showModel });
 </script>
 
 <template>
@@ -186,7 +221,7 @@ const isInvalid = computed(() => props.invalid || !!props.error || typedBad.valu
 		:label="label"
 		:required="required"
 		:hint="hint"
-		:error="error"
+		:error="shownError"
 		:first="first"
 		:for="inputId"
 		:described-id="describedId"
@@ -209,8 +244,10 @@ const isInvalid = computed(() => props.invalid || !!props.error || typedBad.valu
 					:aria-expanded="open ? 'true' : 'false'"
 					:aria-controls="panelId"
 					:aria-invalid="isInvalid ? 'true' : undefined"
-					:aria-describedby="error || hint ? describedId : undefined"
+					:aria-describedby="shownError || hint ? describedId : undefined"
 					@click="show"
+					@focus="outsidePress.start"
+					@input="onInput"
 					@change="commitTyped"
 					@keydown="onInputKey"
 				/>

@@ -129,5 +129,15 @@ export interface EcoConfirmOptions {
 	onConfirm?: () => unknown;
 }
 
-/** The function `useConfirm()` returns: resolves `true` once confirmed, `false` otherwise. */
+/** Asks a question: resolves `true` once confirmed, `false` otherwise. */
 export type EcoConfirm = (options: EcoConfirmOptions) => Promise<boolean>;
+
+/** The function `useConfirm()` returns: it asks, and can take back what was asked through it. */
+export interface EcoClosableConfirm extends EcoConfirm {
+	/**
+	 * Withdraw every question asked through this function that is still open, shown or waiting: it
+	 * leaves the screen and resolves `false`. Questions asked elsewhere stay. Where `onConfirm` is
+	 * already running, only the dialog goes; the promise resolves once that work has ended.
+	 */
+	close: () => void;
+}
