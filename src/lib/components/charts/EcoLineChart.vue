@@ -14,6 +14,7 @@ import type { ChartFormat, ChartLegendItem, ChartSeries, ChartSlot, ChartTooltip
 import { useChartHover, useChartWidth, useTextMeasure } from "./useChart";
 import {
 	defaultFormat,
+	endRoom,
 	fitText,
 	labelledIndices,
 	niceTicks,
@@ -21,6 +22,7 @@ import {
 	r1,
 	slotClass,
 	spaceLabels,
+	spreadLabels,
 	thinEvery,
 	type Pt,
 } from "./utils";
@@ -61,6 +63,7 @@ const emit = defineEmits<{ "active-change": [index: number | null] }>();
 const fig = ref<HTMLElement | null>(null);
 const svg = ref<SVGSVGElement | null>(null);
 const measureName = useTextMeasure(svg, "ax__t ax__t--x");
+const measureValue = useTextMeasure(svg, "mk-val mk-val--end");
 const W = useChartWidth(fig, () => 640, () => props.width);
 const { active, open, close, focus, tabindexOf, onKeydown } = useChartHover((i) => emit("active-change", i));
 
@@ -85,9 +88,31 @@ const layout = computed(() => {
 	const ticks = niceTicks(Math.max(0, ...all));
 	const texts = ticks.ticks.map((t) => (t === 0 ? "0" : tickFmt.value(t)));
 	const padL = Math.max(44, 16 + Math.max(...texts.map((t) => t.length)) * 7);
-	const padR = showEnds.value ? 54 : 16;
 	const top = 14;
 	const base = H.value - 28;
+	const y = (v: number) => base - (v / ticks.max) * (base - top);
+	/* End figures: those at the last period share a column, so they are kept a line of text apart;
+	   a series that ends earlier keeps its figure beside its own last point. When the plot cannot
+	   hold them apart, or a figure would take too much of its width, none is shown. */
+	const ends = (showEnds.value ? props.series : []).flatMap((s, j) => {
+		if (emphIdx.value >= 0 && emphIdx.value !== j) return [];
+		let i = Math.min(s.values.length, n.value) - 1;
+		while (i >= 0 && (s.values[i] === null || s.values[i] === undefined)) i--;
+		return i < 0 ? [] : [{ j, i, v: s.values[i] as number }];
+	});
+	const column = ends.filter((e) => e.i === n.value - 1);
+	const at = column.map((e) => y(e.v));
+	const placed = spreadLabels(at, 14, Math.min(top, ...at), Math.max(base, ...at));
+	const room = placed
+		? endRoom(W.value - padL, ends.map((e) => ({ at: n.value > 1 ? e.i / (n.value - 1) : 0.5, width: measureValue(fmt.value(e.v)) })))
+		: null;
+	/** The height of each line's end figure, by series; none where no figure is shown. */
+	const endY: (number | undefined)[] = [];
+	if (placed && room !== null) {
+		for (const e of ends) endY[e.j] = y(e.v);
+		column.forEach((e, k) => (endY[e.j] = placed[k]));
+	}
+	const padR = showEnds.value ? (room ?? 54) : 16;
 	const x1 = W.value - padR;
 	const step = n.value > 1 ? (x1 - padL) / (n.value - 1) : 0;
 	return {
@@ -98,7 +123,8 @@ const layout = computed(() => {
 		step: step || x1 - padL,
 		ticks: ticks.ticks.map((t, j) => ({ v: t, text: texts[j] })),
 		x: (i: number) => (n.value > 1 ? padL + i * step : (padL + x1) / 2),
-		y: (v: number) => base - (v / ticks.max) * (base - top),
+		y,
+		endY,
 	};
 });
 
@@ -247,10 +273,10 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Line chart");
 						r="4"
 					/>
 					<text
-						v-if="showEnds && l.emphasised && l.last"
+						v-if="layout.endY[j] !== undefined && l.last"
 						class="mk-val mk-val--end"
 						:x="r1(l.last.x + 10)"
-						:y="r1(l.last.y + 4)"
+						:y="r1(layout.endY[j]! + 4)"
 					>{{ fmt(l.last.v) }}</text>
 				</g>
 				<g v-for="(_, i) in labels" :key="`h${i}`" :class="['pt', active === i ? 'on' : null]">

@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.20.1 — 2026-12-24
+
+### Fixed
+
+- **The figure after a horizontal `EcoBarChart` bar stays inside the chart where the names leave
+  room.** A wide figure, such as 12,500,000 after the longest bar, crossed the right edge. The scale
+  now stops short enough for the widest figure when one would not fit; the names keep their space, so
+  a chart too narrow for the names and the figure together still overflows. Charts whose figures fit
+  do not change.
+- **End figures on an `EcoLineChart` no longer print over each other.** Figures at the last period
+  are kept a line apart, in the order of their values and as near their lines' ends as that allows,
+  within the plot. When the plot cannot hold them all, none is shown; the legend still gives each
+  series' last value.
+- **A wide end figure on an `EcoLineChart` stays inside the chart.** The plot gives up room on the
+  right for it. A figure so wide that the plot would keep less than half its width is not printed,
+  and then none are. Charts whose figures fit do not change.
+- **An `EcoMenu` foot wraps instead of leaving the menu.** Two text buttons ran past the menu on a
+  narrow screen. A split foot's later items stay at the end side. Beside a button, a long line is
+  still cut and a caption still wraps its own text; when even the caption's longest word does not
+  fit, the foot wraps. Two tertiary buttons alone in a plain foot may reach into
+  its end padding before they wrap. Two long links, or a wide button after a caption, now take a row
+  each where they used to share one.
+- **Long text without spaces stays in its card.** A card's title and subtitle, a caption in its foot
+  and a legend's label break a word that is longer than the line.
+
 ## 1.20.0 — 2026-12-23
 
 ### Added

@@ -195,6 +195,63 @@ export function spaceLabels(
 	return { fits: holds(every), every: step, xs: inside };
 }
 
+/**
+ * Where the longest horizontal bar ends, in a chart `frame` wide whose bars start at `x0` and
+ * whose figures sit 8 past each bar: 40 short of the edge while every figure fits, otherwise short
+ * by the room the widest figure needs. The bars give up the room, down to nothing.
+ * A width of 0 (not measured) always fits.
+ */
+export function barsEnd(frame: number, x0: number, values: number[], widths: number[], max: number): number {
+	const end = frame - 40;
+	const k = (end - x0) / max;
+	if (values.every((v, i) => x0 + v * k + 8 + widths[i] <= frame)) return end;
+	return Math.max(x0, Math.min(end, frame - 8 - Math.ceil(Math.max(0, ...widths))));
+}
+
+/**
+ * Labels beside points at heights `ys`, at least `gap` apart and each between `lo` and `hi`, in the
+ * order of the points (equal heights in the order given) and as near them as that allows: labels
+ * that would collide share the move. Returns the heights in the order of `ys`, or null when the
+ * space cannot hold them all apart.
+ */
+export function spreadLabels(ys: number[], gap: number, lo: number, hi: number): number[] | null {
+	if ((ys.length - 1) * gap > hi - lo) return null;
+	const order = ys.map((_, i) => i).sort((a, b) => ys[a] - ys[b] || a - b);
+	/* A run is labels stacked `gap` apart; `sum` is what each of them asks of the run's start. */
+	const runs: { size: number; sum: number; start: number }[] = [];
+	const place = (size: number, sum: number) => ({ size, sum, start: Math.max(lo, Math.min(sum / size, hi - (size - 1) * gap)) });
+	for (const i of order) {
+		let run = place(1, ys[i]);
+		let prev = runs[runs.length - 1];
+		while (prev && prev.start + prev.size * gap > run.start) {
+			runs.pop();
+			run = place(prev.size + run.size, prev.sum + run.sum - run.size * prev.size * gap);
+			prev = runs[runs.length - 1];
+		}
+		runs.push(run);
+	}
+	const out = new Array<number>(ys.length);
+	let k = 0;
+	for (const run of runs) for (let j = 0; j < run.size; j++) out[order[k++]] = run.start + j * gap;
+	return out;
+}
+
+/**
+ * The space right of a line chart's plot, for end figures that start 10 past their points: 54 while
+ * every figure fits, otherwise what the widest overrun needs. `span` is the width from the plot's
+ * start to the chart's edge; `at` is how far along the plot a figure's point is, 0 to 1. Null when
+ * the plot would keep less than half of `span`. A width of 0 (not measured) always fits.
+ */
+export function endRoom(span: number, figures: { at: number; width: number }[]): number | null {
+	let room = 54;
+	for (const { at, width } of figures) {
+		/* The point is at `at` of `span - room`, so the figure ends inside while this holds. */
+		const short = 10 + width - span * (1 - at);
+		if (short > room * at) room = at > 0 ? Math.ceil(short / at) : Infinity;
+	}
+	return room === 54 || room <= span / 2 ? room : null;
+}
+
 // ---------------------------------------------------------------- bar paths
 
 /** A column from `base` up to `top`, 3px radius on the top corners only. */
