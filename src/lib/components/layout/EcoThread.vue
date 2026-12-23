@@ -6,10 +6,12 @@
  * with one timestamp and one avatar. The message box is attach, one growing textarea and a
  * round send that is enabled only when there is text. A message can carry a muted note under its
  * text, `pending` adds a bubble for a reply still on its way, and `disabled` locks the composer.
+ * A message marked `rich` also shows the `#rich` slot's content (a table, a chart) at the pane's
+ * width.
  *
  * It renders its own `.split.is-open` wrapper, which is what makes the detail pane visible.
  */
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useScrollable } from "../../composables/useScrollable";
 import EcoIcon from "../general/EcoIcon.vue";
 import type { StatusTone } from "../../types";
@@ -106,6 +108,7 @@ const rows = computed(() =>
 				"bubble--me": !!m.mine,
 				"bubble--cont": sameSide(prev),
 				"bubble--last": !sameSide(next),
+				"bubble--rich": !!m.rich,
 			},
 			who: m.who ?? (m.mine ? "You" : firstName.value),
 			av: m.initials ?? (m.mine ? props.myInitials : theirInitials.value),
@@ -125,8 +128,44 @@ const scrollEl = ref<HTMLElement | null>(null);
 const scrollable = useScrollable(scrollEl);
 const input = ref<HTMLTextAreaElement | null>(null);
 
+/* A rich message can be taller than the pane, so it is shown from its start, and it can grow after
+   it is placed (a chart measures its width, then redraws), so it is followed until the person
+   scrolls: that shows as `scrollTop` no longer where it was put. */
+let follower: ResizeObserver | undefined;
+let followed: Element | undefined;
+let placed = 0;
+
+function unfollow() {
+	follower?.disconnect();
+	follower = followed = undefined;
+}
+
+/** The key of the newest message, while it is a rich one. */
+const newestRich = computed(() => {
+	const r = rows.value[rows.value.length - 1];
+	return r?.kind === "msg" && r.m.rich ? r.key : undefined;
+});
+watch(newestRich, unfollow);
+onBeforeUnmount(unfollow);
+
 function toEnd() {
-	if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight;
+	const list = scrollEl.value;
+	if (!list) return;
+	list.scrollTop = list.scrollHeight;
+	const all = !pendingText.value && newestRich.value !== undefined ? list.querySelectorAll(".bubble--rich") : undefined;
+	const message = all?.[all.length - 1];
+	if (!message) return unfollow();
+	const above = message.getBoundingClientRect().top - list.getBoundingClientRect().top;
+	if (above < 0) list.scrollTop += above;
+	placed = list.scrollTop;
+	if (message === followed || typeof ResizeObserver === "undefined") return;
+	unfollow();
+	followed = message;
+	follower = new ResizeObserver(() => {
+		if (Math.abs(list.scrollTop - placed) > 1) unfollow();
+		else toEnd();
+	});
+	follower.observe(message);
 }
 
 // Keep the newest message, or the pending reply, in view.
@@ -239,7 +278,8 @@ function onKey(e: KeyboardEvent) {
 								<article v-else class="bubble" :class="r.cls">
 									<span class="avatar avatar--sm" aria-hidden="true">{{ r.av }}</span>
 									<div class="bubble__b">
-										<p class="bubble__t">{{ r.m.text }}</p>
+										<p v-if="r.m.text || !r.m.rich" class="bubble__t">{{ r.m.text }}</p>
+										<div v-if="r.m.rich" class="bubble__rich"><slot name="rich" :message="r.m" /></div>
 										<p v-if="r.m.note" v-note-height class="bubble__note">{{ r.m.note }}</p>
 										<p class="bubble__meta"><span class="bubble__who">{{ r.who }}</span><span v-if="r.m.time">{{ r.m.time }}</span></p>
 									</div>

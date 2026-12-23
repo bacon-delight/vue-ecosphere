@@ -478,3 +478,95 @@ describe("EcoAppShell drawer", () => {
 		w.unmount();
 	});
 });
+
+describe("EcoThread rich content", () => {
+	const rich = `<template #rich="{ message }"><b class="mine">{{ message.id }}</b></template>`;
+
+	it("puts the slot under the text and above the note, only for messages marked rich", () => {
+		const w = mount(EcoThread, {
+			props: { name: "Ask Campus", messages: [{ id: "a", text: "Plain" }, { id: "b", text: "Top five", note: "Based on: Marks", rich: true }] },
+			slots: { rich },
+		});
+		const [plain, full] = w.findAll(".bubble");
+		expect(plain.classes()).not.toContain("bubble--rich");
+		expect(plain.find(".bubble__rich").exists()).toBe(false);
+		expect(full.classes()).toContain("bubble--rich");
+		expect(full.get(".bubble__rich .mine").text()).toBe("b");
+		expect([...full.get(".bubble__b").element.children].map((e) => e.className)).toEqual(["bubble__t", "bubble__rich", "bubble__note", "bubble__meta"]);
+	});
+
+	it("leaves out the text bubble of a rich message with no text, and only of a rich one", () => {
+		const w = mount(EcoThread, { props: { name: "A", messages: [{ text: "", rich: true }, { text: "" }] }, slots: { rich } });
+		expect(w.findAll(".bubble").map((b) => b.find(".bubble__t").exists())).toEqual([false, true]);
+	});
+
+	it.each([
+		[80, 520], // the message starts 80px above the pane's top once scrolled to the end: back up to its start
+		[-40, 600], // it fits: stay at the end
+	])("shows a new rich message from its start when it is taller than the pane (%i)", async (above, expected) => {
+		vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(600);
+		vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+			return { top: this.classList.contains("bubble--rich") ? 100 - above : 100 } as DOMRect;
+		});
+		const w = mount(EcoThread, { props: { name: "A", messages: [{ text: "Q", mine: true }] }, slots: { rich } });
+		await w.setProps({ messages: [{ text: "Q", mine: true }, { text: "T", rich: true }] });
+		await nextTick();
+		expect(w.get(".th__scroll").element.scrollTop).toBe(expected);
+		vi.restoreAllMocks();
+	});
+
+	it("follows a rich message that grows after it is placed, until the person scrolls", async () => {
+		let grow = () => {};
+		const seen: Element[] = [];
+		vi.stubGlobal("ResizeObserver", class {
+			constructor(private cb: () => void) {}
+			observe(el: Element) {
+				seen.push(el);
+				if (el.classList.contains("bubble--rich")) grow = this.cb;
+			}
+			disconnect() {}
+		});
+		const height = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(600);
+		const w = mount(EcoThread, { props: { name: "A" }, slots: { rich: "<i />" } });
+		await w.setProps({ messages: [{ text: "T", rich: true }] });
+		await nextTick();
+		const list = w.get(".th__scroll").element;
+		expect(seen).toContain(w.get(".bubble--rich").element);
+		height.mockReturnValue(713); // a chart measured its width
+		grow();
+		expect(list.scrollTop).toBe(713);
+		list.scrollTop = 300; // the person reads further up
+		height.mockReturnValue(800);
+		grow();
+		expect(list.scrollTop).toBe(300);
+		vi.restoreAllMocks();
+		vi.unstubAllGlobals();
+	});
+
+	it("stops following once another message is the newest, and on unmount", async () => {
+		const stopped: Element[] = [];
+		vi.stubGlobal("ResizeObserver", class {
+			private el?: Element;
+			observe(el: Element) {
+				this.el = el;
+			}
+			disconnect() {
+				if (this.el) stopped.push(this.el);
+			}
+		});
+		const w = mount(EcoThread, { props: { name: "A" }, slots: { rich: "<i />" } });
+		const send = async (messages: { id: string; text: string; rich?: boolean }[]) => {
+			await w.setProps({ messages });
+			await nextTick();
+			return w.findAll(".bubble--rich").at(-1)?.element;
+		};
+		const first = await send([{ id: "a", text: "T", rich: true }]);
+		// Same length, so the thread does not scroll, but the followed message is gone.
+		await send([{ id: "b", text: "Plain" }]);
+		expect(stopped).toContain(first);
+		const second = await send([{ id: "b", text: "Plain" }, { id: "c", text: "T", rich: true }]);
+		w.unmount();
+		expect(stopped).toContain(second);
+		vi.unstubAllGlobals();
+	});
+});

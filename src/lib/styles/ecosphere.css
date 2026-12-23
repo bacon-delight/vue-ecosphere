@@ -5899,3 +5899,15 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 @media (max-width:639px){
 .tour{width:calc(100vw - 24px)}
 }
+
+/* ── 1.20.0 additions ── */
+/* A thread is alone in its pane, which can be narrower than a detail beside a list. */
+.split.is-open > .detail:only-child > .detail__in{min-width:0}
+/* Rich content under a message uses the pane's width; the text keeps a bubble's. The content can be
+   tall, so the avatar sits at the top, beside the text. */
+.bubble--rich{align-self:stretch;align-items:flex-start;max-width:none}
+.bubble.bubble--rich .avatar{margin-bottom:0}
+.bubble--rich .bubble__b{flex:1}
+.bubble--rich:not(.bubble--me) .bubble__b{align-items:flex-start}
+.bubble--rich .bubble__t{max-width:76%}
+.bubble__rich{display:flex;flex-direction:column;gap:var(--sp-12);width:100%;min-width:0}

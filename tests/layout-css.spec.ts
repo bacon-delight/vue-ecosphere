@@ -147,3 +147,19 @@ describe("thread edges", () => {
 		for (const part of [".bubble__note", ".thread__live", ".chatbox"]) expect(detail.contains(w.get(part).element)).toBe(true);
 	});
 });
+
+describe("thread rich content", () => {
+	it("uses the pane's width, and keeps the avatar beside the text whatever follows it", () => {
+		expect(css).toContain(".bubble--rich{align-self:stretch;align-items:flex-start;max-width:none}");
+		// Outranks `.bubble:has(.bubble__note) .avatar` by coming later at the same specificity.
+		expect(css.indexOf(".bubble.bubble--rich .avatar{margin-bottom:0}")).toBeGreaterThan(css.indexOf(".bubble:has(.bubble__note) .avatar"));
+	});
+	it("a thread alone in its pane can be narrower than 400px; a detail beside a list still cannot", () => {
+		const selector = ".split.is-open > .detail:only-child > .detail__in";
+		expect(css).toContain(`${selector}{min-width:0}`);
+		expect(mount(EcoThread, { props: { name: "A" } }).get(".detail__in").element.matches(selector)).toBe(true);
+		const shell = document.createElement("div");
+		shell.innerHTML = '<div class="split is-open"><div class="listpane"></div><section class="detail"><div class="detail__in"></div></section></div>';
+		expect(shell.querySelector(".detail__in")!.matches(selector)).toBe(false);
+	});
+});
