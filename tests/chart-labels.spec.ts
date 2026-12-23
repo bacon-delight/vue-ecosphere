@@ -60,9 +60,9 @@ describe("EcoBarChart, horizontal: long names", () => {
 	});
 
 	it("does not cut inside a character made of several code points", async () => {
-		const w = await show(EcoBarChart, { ...props, nameWidth: 47, labels: ["कि".repeat(10), "8-B"] });
-		// 35 units: four code points and the ellipsis, which is two whole syllables.
-		expect(names(w)[0]).toBe("किकि…");
+		const w = await show(EcoBarChart, { ...props, nameWidth: 40, labels: ["कि".repeat(10), "8-B"] });
+		// 28 units: three code points and the ellipsis would fit, but would tear the second vowel sign off.
+		expect(names(w)[0]).toBe("कि…");
 	});
 });
 
