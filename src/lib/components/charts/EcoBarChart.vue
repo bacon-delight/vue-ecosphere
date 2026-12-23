@@ -8,6 +8,7 @@
  * Label the caps or keep the axis, never both. Hover or focus a band for its ChartTooltip.
  */
 import { computed, ref } from "vue";
+import { useFirstShow } from "../../composables/useFirstShow";
 import ChartFrame from "./ChartFrame.vue";
 import EcoChartTooltip from "./EcoChartTooltip.vue";
 import type { BarChartForm, ChartAnchor, ChartSlot, ChartFormat, ChartLegendItem, ChartSeries, ChartTooltipData } from "./types";
@@ -78,6 +79,8 @@ const props = withDefaults(
 		legend?: boolean;
 		emptyTitle?: string;
 		emptyText?: string;
+		/** Draw in once, when the chart first appears with data. Read at mount; never under reduced motion. */
+		drawIn?: boolean;
 		/** Override the tooltip card for a band. */
 		tooltip?: (index: number) => ChartTooltipData;
 		/** Override the hit area's label for a band. */
@@ -124,6 +127,7 @@ const totals = computed(() =>
 const isEmpty = computed(
 	() => n.value === 0 || !totals.value.some((v) => v !== null && Number.isFinite(v) && v !== 0),
 );
+const drawing = useFirstShow(() => props.drawIn, () => !isEmpty.value);
 
 const currentIdx = computed(() => {
 	if (typeof props.current === "number") return props.current;
@@ -371,10 +375,18 @@ const legendItems = computed<ChartLegendItem[]>(() => {
 });
 
 const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Bar chart");
+
+/** While drawing in: the zero line every bar grows from, in view box units. */
+const drawFrom = computed(() => {
+	if (!drawing.value) return undefined;
+	const [x, y] = horizontal.value ? [hLayout.value.x0, 0] : [0, layout.value.base];
+	return { "--draw-x": `${x}px`, "--draw-y": `${y}px` };
+});
 </script>
 
 <template>
 	<ChartFrame
+		:class="{ 'is-drawing': drawing }"
 		:title="title"
 		:subtitle="subtitle"
 		:caption="caption"
@@ -389,7 +401,8 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Bar chart");
 		<template v-if="$slots.footer" #footer><slot name="footer" /></template>
 		<div ref="fig" class="chart__fig" @keydown="onKeydown">
 			<svg
-				:class="['plot', stacked ? null : 's1']"
+				:class="['plot', stacked ? null : 's1', drawing && horizontal ? 'plot--h' : null]"
+				:style="drawFrom"
 				:viewBox="`0 0 ${W} ${H}`"
 				role="group"
 				:aria-label="svgLabel"

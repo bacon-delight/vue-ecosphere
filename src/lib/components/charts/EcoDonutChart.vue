@@ -6,6 +6,8 @@
  * For a single ratio against a limit, pass two slices and give the remainder `slot: "rest"`.
  */
 import { computed } from "vue";
+import { useEcoId } from "../../composables/useEcoId";
+import { useFirstShow } from "../../composables/useFirstShow";
 import ChartFrame from "./ChartFrame.vue";
 import type { ChartFormat, ChartLegendItem, ChartSlice } from "./types";
 import { defaultFormat, donutPath, prepareSlices } from "./utils";
@@ -30,12 +32,16 @@ const props = withDefaults(
 		legend?: boolean;
 		emptyTitle?: string;
 		emptyText?: string;
+		/** Draw in once, when the chart first appears with data. Read at mount; never under reduced motion. */
+		drawIn?: boolean;
 	}>(),
 	{ size: 220, sort: true, legendValue: "percent", legend: true, emptyTitle: "No data yet", emptyText: "The ring appears once there is something to split." },
 );
 
 const fmt = computed(() => props.valueFormat ?? defaultFormat);
 const slices = computed(() => prepareSlices(props.data, props.sort));
+const drawing = useFirstShow(() => props.drawIn, () => slices.value.length > 0);
+const maskId = useEcoId("donut");
 const c = computed(() => props.size / 2);
 const ro = computed(() => props.size / 2 - 6);
 const ri = computed(() => ro.value - Math.round(ro.value * 0.345));
@@ -63,6 +69,7 @@ const label = computed(
 
 <template>
 	<ChartFrame
+		:class="{ 'is-drawing': drawing }"
 		:title="title"
 		:subtitle="subtitle"
 		:caption="caption"
@@ -78,7 +85,11 @@ const label = computed(
 		<template v-if="$slots.footer" #footer><slot name="footer" /></template>
 		<div class="chart__fig">
 			<svg :viewBox="`0 0 ${size} ${size}`" role="img" :aria-label="label">
-				<g v-for="p in paths" :key="p.label" :class="p.cls">
+				<!-- While drawing in: one thick circle, dashed on from twelve o'clock, uncovers the slices. -->
+				<mask v-if="drawing" :id="maskId" class="donut__draw" maskUnits="userSpaceOnUse" x="0" y="0" :width="size" :height="size">
+					<circle :cx="c" :cy="c" :r="(ro + ri) / 2" :stroke-width="ro - ri + 4" pathLength="1" :transform="`rotate(-90 ${c} ${c})`" />
+				</mask>
+				<g v-for="p in paths" :key="p.label" :class="p.cls" :mask="drawing ? `url(#${maskId})` : undefined">
 					<title>{{ p.t }}</title>
 					<path class="pie__s" :d="p.d" />
 				</g>

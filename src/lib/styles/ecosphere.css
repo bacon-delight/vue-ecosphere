@@ -5926,3 +5926,18 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 .fadein.is-fading>:nth-child(5){--show-i:4}
 }
 @keyframes fade-up{from{opacity:0;transform:translateY(var(--sp-6))}}
+
+/* Charts draw in once: bars from their zero line, lines from the start, a donut clockwise from the top.
+   Figures follow the marks. `--show-delay` comes from an EcoFadeIn around the chart. */
+.donut__draw{mask-type:alpha}
+.donut__draw circle{fill:none;stroke:currentColor}
+@media (prefers-reduced-motion:no-preference){
+.chart.is-drawing .bar{transform-origin:var(--draw-x,0) var(--draw-y,0);animation:draw-y var(--dur-enter) var(--ease-out) var(--show-delay,0s) backwards}
+.chart.is-drawing .plot--h .bar{animation-name:draw-x}
+.chart.is-drawing :is(.mk-line,.donut__draw circle){animation:draw-line var(--dur-enter) var(--ease-out) var(--show-delay,0s) backwards}
+.chart.is-drawing :is(.ghost,.barval,.mk-dot,.mk-val){animation:fade var(--dur-hover) var(--ease-ui) calc(var(--show-delay,0s) + var(--dur-enter)) backwards}
+}
+@keyframes fade{from{opacity:0}}
+@keyframes draw-y{from{transform:scaleY(0)}}
+@keyframes draw-x{from{transform:scaleX(0)}}
+@keyframes draw-line{from{stroke-dasharray:1 1;stroke-dashoffset:1}to{stroke-dasharray:1 1;stroke-dashoffset:0}}

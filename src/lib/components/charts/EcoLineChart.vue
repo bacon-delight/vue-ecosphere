@@ -7,6 +7,7 @@
  * ChartTooltip listing every series.
  */
 import { computed, ref } from "vue";
+import { useFirstShow } from "../../composables/useFirstShow";
 import ChartFrame from "./ChartFrame.vue";
 import EcoChartTooltip from "./EcoChartTooltip.vue";
 import type { ChartFormat, ChartLegendItem, ChartSeries, ChartSlot, ChartTooltipData } from "./types";
@@ -37,6 +38,8 @@ const props = withDefaults(
 		legend?: boolean;
 		emptyTitle?: string;
 		emptyText?: string;
+		/** Draw in once, when the chart first appears with data. Read at mount; never under reduced motion. */
+		drawIn?: boolean;
 		tooltip?: (index: number) => ChartTooltipData;
 	}>(),
 	{ endLabels: undefined, legend: true, emptyTitle: "No data yet", emptyText: "Lines appear after the first period closes." },
@@ -55,6 +58,7 @@ const H = computed(() => props.height ?? 240);
 const isEmpty = computed(
 	() => n.value === 0 || !props.series.some((s) => s.values.some((v) => v !== null && v !== undefined)),
 );
+const drawing = useFirstShow(() => props.drawIn, () => !isEmpty.value);
 
 const emphIdx = computed(() => {
 	if (typeof props.emphasis === "number") return props.emphasis;
@@ -176,6 +180,7 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Line chart");
 
 <template>
 	<ChartFrame
+		:class="{ 'is-drawing': drawing }"
 		:title="title"
 		:subtitle="subtitle"
 		:caption="caption"
@@ -203,7 +208,7 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Line chart");
 				</g>
 				<g v-for="(l, j) in lines" :key="j" :class="l.cls" :style="l.style" aria-hidden="true">
 					<title>{{ l.name }}{{ l.last ? ` — ${labels[l.last.i]} ${fmt(l.last.v)}` : "" }}</title>
-					<polyline v-for="(seg, k) in l.segments" :key="k" class="mk-line" :points="pointsAttr(seg)" />
+					<polyline v-for="(seg, k) in l.segments" :key="k" class="mk-line" :points="pointsAttr(seg)" :pathLength="drawing ? 1 : undefined" />
 					<circle v-if="l.last" class="mk-dot" :cx="r1(l.last.x)" :cy="r1(l.last.y)" r="4" />
 					<circle
 						v-if="active !== null && l.pts[active] && active !== l.last?.i"

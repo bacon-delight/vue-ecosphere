@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import { EcoLineChart } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
@@ -52,6 +53,11 @@ const emphasisReact = `<EcoLineChart
   caption="Eleven in October, down from twenty-two in April."
 />`;
 
+/** A new key mounts the chart again, so it draws again. */
+const drawRun = ref(0);
+const drawsIn = `<EcoLineChart :labels="months" :series="series" draw-in />`;
+const drawsInReact = `// Not in react-ecosphere yet.`;
+
 const rows = [
 	{ name: "labels", type: "string[]", description: "x labels, thinned to the width." },
 	{ name: "series", type: "ChartSeries[]", description: "Two to four series in slot order. One y-axis only." },
@@ -63,6 +69,7 @@ const rows = [
 	{ name: "title / subtitle / caption / ariaLabel", type: "string", description: "Head, closing chart__sub and the svg label." },
 	{ name: "legend", type: "boolean", default: "true", description: "A line-key legend from two series, with each line's latest value." },
 	{ name: "@active-change", type: "(i: number | null)", description: "The period under the pointer or focus." },
+	{ name: "drawIn", type: "boolean", default: "false", description: "Draw in once, when the chart first appears. Never under reduced motion.", react: false as const },
 ];
 </script>
 
@@ -88,6 +95,11 @@ const rows = [
 				caption="Eleven in October, down from twenty-two in April."
 			/>
 		</DemoBlock>
+		<DemoBlock title="Draws in" description="With draw-in the lines run from the first period to the last, then their figures appear." :code="drawsIn" :react="drawsInReact" column>
+			<EcoLineChart :key="drawRun" :labels="months" :titles="titles" :series="series" title="Requests by outcome" draw-in />
+			<button class="btn btn--secondary btn--sm" style="align-self: flex-start" type="button" @click="drawRun++">Draw again</button>
+		</DemoBlock>
+
 		<PropsTable :rows="rows" />
 	</DocPage>
 </template>

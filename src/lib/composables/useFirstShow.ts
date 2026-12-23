@@ -14,7 +14,7 @@ export const FIRST_SHOW_MS = 2000;
  * The state has to be removed: a CSS animation runs again whenever its element returns from
  * `display:none` or a kept-alive page.
  *
- * Internal: used by EcoFadeIn.
+ * Internal: used by EcoFadeIn and the bar, line and donut charts.
  */
 export function useFirstShow(on: () => boolean | undefined, ready: () => boolean = () => true) {
 	const first = ref(!!on());
