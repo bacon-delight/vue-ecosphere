@@ -13,4 +13,5 @@ export { default as EcoHero } from "./EcoHero.vue";
 export { default as EcoHeroPanelRow } from "./EcoHeroPanelRow.vue";
 export { default as EcoThread } from "./EcoThread.vue";
 export { default as EcoTimetable } from "./EcoTimetable.vue";
+export { default as EcoFadeIn } from "./EcoFadeIn.vue";
 export type * from "./types";

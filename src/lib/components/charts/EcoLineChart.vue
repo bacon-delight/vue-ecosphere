@@ -7,11 +7,23 @@
  * ChartTooltip listing every series.
  */
 import { computed, ref } from "vue";
+import { useFirstShow } from "../../composables/useFirstShow";
 import ChartFrame from "./ChartFrame.vue";
 import EcoChartTooltip from "./EcoChartTooltip.vue";
 import type { ChartFormat, ChartLegendItem, ChartSeries, ChartSlot, ChartTooltipData } from "./types";
-import { useChartHover, useChartWidth } from "./useChart";
-import { defaultFormat, labelledIndices, niceTicks, pointsAttr, r1, slotClass, thinEvery, type Pt } from "./utils";
+import { useChartHover, useChartWidth, useTextMeasure } from "./useChart";
+import {
+	defaultFormat,
+	fitText,
+	labelledIndices,
+	niceTicks,
+	pointsAttr,
+	r1,
+	slotClass,
+	spaceLabels,
+	thinEvery,
+	type Pt,
+} from "./utils";
 
 defineOptions({ name: "EcoLineChart" });
 
@@ -37,6 +49,8 @@ const props = withDefaults(
 		legend?: boolean;
 		emptyTitle?: string;
 		emptyText?: string;
+		/** Draw in once, when the chart first appears with data. Read at mount; never under reduced motion. */
+		drawIn?: boolean;
 		tooltip?: (index: number) => ChartTooltipData;
 	}>(),
 	{ endLabels: undefined, legend: true, emptyTitle: "No data yet", emptyText: "Lines appear after the first period closes." },
@@ -45,6 +59,8 @@ const props = withDefaults(
 const emit = defineEmits<{ "active-change": [index: number | null] }>();
 
 const fig = ref<HTMLElement | null>(null);
+const svg = ref<SVGSVGElement | null>(null);
+const measureName = useTextMeasure(svg, "ax__t ax__t--x");
 const W = useChartWidth(fig, () => 640, () => props.width);
 const { active, open, close, focus, tabindexOf, onKeydown } = useChartHover((i) => emit("active-change", i));
 
@@ -55,6 +71,7 @@ const H = computed(() => props.height ?? 240);
 const isEmpty = computed(
 	() => n.value === 0 || !props.series.some((s) => s.values.some((v) => v !== null && v !== undefined)),
 );
+const drawing = useFirstShow(() => props.drawIn, () => !isEmpty.value);
 
 const emphIdx = computed(() => {
 	if (typeof props.emphasis === "number") return props.emphasis;
@@ -90,6 +107,8 @@ interface Line {
 	style?: string;
 	name: string;
 	segments: Pt[][];
+	/** Values between two gaps, which no line reaches (the last point has its own dot). */
+	lone: Pt[];
 	/** The series' own last point with a value, and its index. */
 	last?: Pt & { v: number; i: number };
 	pts: (Pt | null)[];
@@ -119,6 +138,7 @@ const lines = computed<Line[]>(() =>
 			style: grey ? "color:var(--text-disabled)" : undefined,
 			name: s.name,
 			segments,
+			lone: segments.filter((seg) => seg.length === 1 && seg[0] !== pts[li]).map((seg) => seg[0]),
 			last: li >= 0 ? { ...(pts[li] as Pt), v: s.values[li] as number, i: li } : undefined,
 			pts,
 			emphasised: !grey,
@@ -127,9 +147,20 @@ const lines = computed<Line[]>(() =>
 	}),
 );
 
+/** Axis names: thinned when they would touch, and cut first when thinning whole names is not enough. */
 const xls = computed(() => {
-	const keep = labelledIndices(n.value, thinEvery(layout.value.step, 44));
-	return props.labels.map((t, i) => ({ t, x: layout.value.x(i), show: keep.has(i) }));
+	const L = layout.value;
+	const xs = props.labels.map((_, i) => L.x(i));
+	const every = thinEvery(L.step, 44);
+	let names = props.labels;
+	let spaced = spaceLabels(xs, names.map(measureName), W.value, every);
+	if (!spaced.fits) {
+		// A third of the plot leaves room for more than the last name.
+		names = names.map((t) => fitText(t, (L.x1 - L.padL) / 3, measureName));
+		spaced = spaceLabels(xs, names.map(measureName), W.value, every);
+	}
+	const keep = labelledIndices(n.value, spaced.every);
+	return names.map((t, i) => ({ t, x: spaced.xs[i], show: keep.has(i) }));
 });
 
 const titleOf = (i: number) => props.titles?.[i] ?? props.labels[i] ?? "";
@@ -176,6 +207,7 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Line chart");
 
 <template>
 	<ChartFrame
+		:class="{ 'is-drawing': drawing }"
 		:title="title"
 		:subtitle="subtitle"
 		:caption="caption"
@@ -190,7 +222,7 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Line chart");
 		<template v-if="$slots.actions" #actions><slot name="actions" /></template>
 		<template v-if="$slots.footer" #footer><slot name="footer" /></template>
 		<div ref="fig" class="chart__fig" @keydown="onKeydown">
-			<svg :viewBox="`0 0 ${W} ${H}`" role="group" :aria-label="svgLabel">
+			<svg ref="svg" :viewBox="`0 0 ${W} ${H}`" role="group" :aria-label="svgLabel">
 				<g aria-hidden="true">
 					<template v-for="t in layout.ticks" :key="t.v">
 						<line class="ax" :x1="r1(layout.padL)" :y1="r1(layout.y(t.v))" :x2="r1(layout.x1)" :y2="r1(layout.y(t.v))" />
@@ -203,11 +235,13 @@ const svgLabel = computed(() => props.ariaLabel ?? props.title ?? "Line chart");
 				</g>
 				<g v-for="(l, j) in lines" :key="j" :class="l.cls" :style="l.style" aria-hidden="true">
 					<title>{{ l.name }}{{ l.last ? ` — ${labels[l.last.i]} ${fmt(l.last.v)}` : "" }}</title>
-					<polyline v-for="(seg, k) in l.segments" :key="k" class="mk-line" :points="pointsAttr(seg)" />
+					<polyline v-for="(seg, k) in l.segments" :key="k" class="mk-line" :points="pointsAttr(seg)" :pathLength="drawing ? 1 : undefined" />
+					<circle v-for="(p, k) in l.lone" :key="`lone${k}`" class="mk-dot" :cx="r1(p.x)" :cy="r1(p.y)" r="4" />
 					<circle v-if="l.last" class="mk-dot" :cx="r1(l.last.x)" :cy="r1(l.last.y)" r="4" />
 					<circle
-						v-if="active !== null && l.pts[active] && active !== l.last?.i"
+						v-if="active !== null && l.pts[active] && active !== l.last?.i && !l.lone.includes(l.pts[active]!)"
 						class="mk-dot"
+						:class="{ 'mk-dot--at': drawing }"
 						:cx="r1(l.pts[active]!.x)"
 						:cy="r1(l.pts[active]!.y)"
 						r="4"

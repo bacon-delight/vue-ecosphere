@@ -1,10 +1,11 @@
 /**
  * Internal chart plumbing: lay the SVG out at the frame's measured width (a ResizeObserver on
  * `chart__fig`, so type stays at its set size and label thinning works from the real width),
- * and the hover / focus state that opens a ChartTooltip and sets `on` on a `pt`, with the hit areas
+ * text measured in the chart's own font (to cut and space names), and the hover / focus state that opens a ChartTooltip and sets `on` on a `pt`, with the hit areas
  * as a single tab stop.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
+import type { Measure } from "./utils";
 
 /** Width of the frame in px, or `fallback` until measured (SSR, tests) or when `fixed` is set. */
 export function useChartWidth(
@@ -38,6 +39,48 @@ export function useChartWidth(
 	return computed(
 		() => fixed() ?? (measured.value > 0 ? measured.value : fallback()),
 	);
+}
+
+/**
+ * Measures a text as a `<text class={cls}>` of the svg would draw it. 0 on the server, before the
+ * svg is there and where the browser cannot say. Reactive: a computed that measures runs again
+ * once the svg appears and when a web font has loaded.
+ */
+export function useTextMeasure(svg: Ref<SVGSVGElement | null>, cls: string): Measure {
+	const version = ref(0);
+	const widths = new Map<string, number>();
+	const reset = () => {
+		widths.clear();
+		version.value++;
+	};
+	const fonts = () => (typeof document === "undefined" ? undefined : document.fonts);
+	onMounted(() => {
+		reset();
+		fonts()?.addEventListener("loadingdone", reset);
+	});
+	watch(svg, reset, { flush: "post" });
+	onBeforeUnmount(() => fonts()?.removeEventListener("loadingdone", reset));
+
+	return (text) => {
+		void version.value;
+		const el = svg.value;
+		if (!el) return 0;
+		const known = widths.get(text);
+		if (known) return known;
+		const probe = document.createElementNS("http://www.w3.org/2000/svg", "text");
+		probe.setAttribute("class", cls);
+		probe.textContent = text;
+		el.appendChild(probe);
+		let width = 0;
+		try {
+			width = probe.getComputedTextLength?.() ?? 0;
+		} catch {
+			// Firefox throws for text that is not rendered.
+		}
+		probe.remove();
+		if (width > 0) widths.set(text, width);
+		return width;
+	};
 }
 
 /**

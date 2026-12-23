@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import { EcoDonutChart } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
@@ -60,6 +61,11 @@ const ratioCodeReact = `<EcoDonutChart
   subtitle="Resets on the 1st"
 />`;
 
+/** A new key mounts the chart again, so it draws again. */
+const drawRun = ref(0);
+const drawsIn = `<EcoDonutChart :data="outcomes" center-label="Requests" draw-in />`;
+const drawsInReact = `// Not in react-ecosphere yet.`;
+
 const rows = [
 	{ name: "data", type: "ChartSlice[]", description: "Label, value and optional slot per slice (six at most)." },
 	{ name: "total", type: "string | number", default: "the sum", description: "The figure in the hole (donut__n): the total, or the one ratio the ring is about." },
@@ -70,6 +76,7 @@ const rows = [
 	{ name: "valueFormat", type: "(v: number) => string", description: "Formats values and the default total." },
 	{ name: "title / subtitle / caption / ariaLabel", type: "string", description: "Head and the svg label." },
 	{ name: "emptyTitle / emptyText", type: "string", description: "chart__empty when nothing has a value." },
+	{ name: "drawIn", type: "boolean", default: "false", description: "Draw in once, when the chart first appears. Never under reduced motion.", react: false as const },
 ];
 </script>
 
@@ -90,6 +97,13 @@ const rows = [
 				<EcoDonutChart :data="usage" total="72%" center-label="of 500" legend-value="value" :size="200" title="Plan usage" subtitle="Resets on the 1st" aria-label="Plan usage" />
 			</div>
 		</DemoBlock>
+		<DemoBlock title="Draws in" description="With draw-in the ring fills once, clockwise from the top." :code="drawsIn" :react="drawsInReact" column>
+				<div style="width: 320px; max-width: 100%">
+					<EcoDonutChart :key="drawRun" :data="outcomes" center-label="Requests" title="Requests by outcome" draw-in />
+				</div>
+			<button class="btn btn--secondary btn--sm" style="align-self: flex-start" type="button" @click="drawRun++">Draw again</button>
+		</DemoBlock>
+
 		<PropsTable :rows="rows" />
 	</DocPage>
 </template>

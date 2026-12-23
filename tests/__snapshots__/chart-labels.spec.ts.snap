@@ -1,0 +1,247 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`charts whose text fits > a line thinned at 44 units: the markup is the one recorded before this change 1`] = `
+"<div class="chart">
+  <!-- Legend above the plot: wrapped with the figure, as in the artifact, so the figure's own
+			     12px margin sets the gap instead of adding to the .chart flex gap. -->
+  <div class="chart__fig"><svg viewBox="0 0 320 240" role="group" aria-label="Line chart">
+      <g aria-hidden="true">
+        <line class="ax" x1="44.0" y1="212.0" x2="266.0" y2="212.0"></line><text class="ax__t ax__t--y" x="36.0" y="216.0">0</text>
+        <line class="ax" x1="44.0" y1="162.5" x2="266.0" y2="162.5"></line><text class="ax__t ax__t--y" x="36.0" y="166.5">20</text>
+        <line class="ax" x1="44.0" y1="113.0" x2="266.0" y2="113.0"></line><text class="ax__t ax__t--y" x="36.0" y="117.0">40</text>
+        <line class="ax" x1="44.0" y1="63.5" x2="266.0" y2="63.5"></line><text class="ax__t ax__t--y" x="36.0" y="67.5">60</text>
+        <line class="ax" x1="44.0" y1="14.0" x2="266.0" y2="14.0"></line><text class="ax__t ax__t--y" x="36.0" y="18.0">80</text><text class="ax__t ax__t--x" x="75.7" y="232.0">Apr</text><text class="ax__t ax__t--x" x="139.1" y="232.0">Jun</text><text class="ax__t ax__t--x" x="202.6" y="232.0">Aug</text><text class="ax__t ax__t--x" x="266.0" y="232.0">Oct</text>
+        <line class="ax ax--strong" x1="44.0" y1="212.0" x2="266.0" y2="212.0"></line>
+      </g>
+      <g class="s1" aria-hidden="true">
+        <title>Present — Oct 67</title>
+        <polyline class="mk-line" points="44.0,63.5 75.7,61.0 107.4,58.5 139.1,56.1 170.9,53.6 202.6,51.1 234.3,48.7 266.0,46.2"></polyline>
+        <circle class="mk-dot" cx="266.0" cy="46.2" r="4"></circle><text class="mk-val mk-val--end" x="276.0" y="50.2">67</text>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="28.1" y="14.0" width="31.7" height="198.0" rx="6" tabindex="0" role="img" aria-label="Mar: Present 60."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="59.9" y="14.0" width="31.7" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Apr: Present 61."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="91.6" y="14.0" width="31.7" height="198.0" rx="6" tabindex="-1" role="img" aria-label="May: Present 62."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="123.3" y="14.0" width="31.7" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Jun: Present 63."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="155.0" y="14.0" width="31.7" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Jul: Present 64."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="186.7" y="14.0" width="31.7" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Aug: Present 65."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="218.4" y="14.0" width="31.7" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Sep: Present 66."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="250.1" y="14.0" width="31.7" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Oct: Present 67."></rect>
+      </g>
+    </svg>
+    <div class="ctip" aria-hidden="true" hidden="">
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`charts whose text fits > a line with a gap and no lone value: the markup is the one recorded before this change 1`] = `
+"<div class="chart">
+  <!-- Legend above the plot: wrapped with the figure, as in the artifact, so the figure's own
+			     12px margin sets the gap instead of adding to the .chart flex gap. -->
+  <div class="chart__fig"><svg viewBox="0 0 640 240" role="group" aria-label="Line chart">
+      <g aria-hidden="true">
+        <line class="ax" x1="44.0" y1="212.0" x2="586.0" y2="212.0"></line><text class="ax__t ax__t--y" x="36.0" y="216.0">0</text>
+        <line class="ax" x1="44.0" y1="162.5" x2="586.0" y2="162.5"></line><text class="ax__t ax__t--y" x="36.0" y="166.5">20</text>
+        <line class="ax" x1="44.0" y1="113.0" x2="586.0" y2="113.0"></line><text class="ax__t ax__t--y" x="36.0" y="117.0">40</text>
+        <line class="ax" x1="44.0" y1="63.5" x2="586.0" y2="63.5"></line><text class="ax__t ax__t--y" x="36.0" y="67.5">60</text>
+        <line class="ax" x1="44.0" y1="14.0" x2="586.0" y2="14.0"></line><text class="ax__t ax__t--y" x="36.0" y="18.0">80</text><text class="ax__t ax__t--x" x="44.0" y="232.0">Mar</text><text class="ax__t ax__t--x" x="121.4" y="232.0">Apr</text><text class="ax__t ax__t--x" x="198.9" y="232.0">May</text><text class="ax__t ax__t--x" x="276.3" y="232.0">Jun</text><text class="ax__t ax__t--x" x="353.7" y="232.0">Jul</text><text class="ax__t ax__t--x" x="431.1" y="232.0">Aug</text><text class="ax__t ax__t--x" x="508.6" y="232.0">Sep</text><text class="ax__t ax__t--x" x="586.0" y="232.0">Oct</text>
+        <line class="ax ax--strong" x1="44.0" y1="212.0" x2="586.0" y2="212.0"></line>
+      </g>
+      <g class="s1" aria-hidden="true">
+        <title>Present — Oct 67</title>
+        <polyline class="mk-line" points="44.0,63.5 121.4,61.0"></polyline>
+        <polyline class="mk-line" points="276.3,56.1 353.7,53.6"></polyline>
+        <polyline class="mk-line" points="508.6,48.7 586.0,46.2"></polyline>
+        <circle class="mk-dot" cx="586.0" cy="46.2" r="4"></circle><text class="mk-val mk-val--end" x="596.0" y="50.2">67</text>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="5.3" y="14.0" width="77.4" height="198.0" rx="6" tabindex="0" role="img" aria-label="Mar: Present 60."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="82.7" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Apr: Present 61."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="160.1" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="May: Present no data."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="237.6" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Jun: Present 63."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="315.0" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Jul: Present 64."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="392.4" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Aug: Present no data."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="469.9" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Sep: Present 66."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="547.3" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Oct: Present 67."></rect>
+      </g>
+    </svg>
+    <div class="ctip" aria-hidden="true" hidden="">
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`charts whose text fits > a line: the markup is the one recorded before this change 1`] = `
+"<div class="chart">
+  <!-- Legend above the plot: wrapped with the figure, as in the artifact, so the figure's own
+			     12px margin sets the gap instead of adding to the .chart flex gap. -->
+  <div class="chart__fig"><svg viewBox="0 0 640 240" role="group" aria-label="Line chart">
+      <g aria-hidden="true">
+        <line class="ax" x1="44.0" y1="212.0" x2="586.0" y2="212.0"></line><text class="ax__t ax__t--y" x="36.0" y="216.0">0</text>
+        <line class="ax" x1="44.0" y1="162.5" x2="586.0" y2="162.5"></line><text class="ax__t ax__t--y" x="36.0" y="166.5">20</text>
+        <line class="ax" x1="44.0" y1="113.0" x2="586.0" y2="113.0"></line><text class="ax__t ax__t--y" x="36.0" y="117.0">40</text>
+        <line class="ax" x1="44.0" y1="63.5" x2="586.0" y2="63.5"></line><text class="ax__t ax__t--y" x="36.0" y="67.5">60</text>
+        <line class="ax" x1="44.0" y1="14.0" x2="586.0" y2="14.0"></line><text class="ax__t ax__t--y" x="36.0" y="18.0">80</text><text class="ax__t ax__t--x" x="44.0" y="232.0">Mar</text><text class="ax__t ax__t--x" x="121.4" y="232.0">Apr</text><text class="ax__t ax__t--x" x="198.9" y="232.0">May</text><text class="ax__t ax__t--x" x="276.3" y="232.0">Jun</text><text class="ax__t ax__t--x" x="353.7" y="232.0">Jul</text><text class="ax__t ax__t--x" x="431.1" y="232.0">Aug</text><text class="ax__t ax__t--x" x="508.6" y="232.0">Sep</text><text class="ax__t ax__t--x" x="586.0" y="232.0">Oct</text>
+        <line class="ax ax--strong" x1="44.0" y1="212.0" x2="586.0" y2="212.0"></line>
+      </g>
+      <g class="s1" aria-hidden="true">
+        <title>Present — Oct 67</title>
+        <polyline class="mk-line" points="44.0,63.5 121.4,61.0 198.9,58.5 276.3,56.1 353.7,53.6 431.1,51.1 508.6,48.7 586.0,46.2"></polyline>
+        <circle class="mk-dot" cx="586.0" cy="46.2" r="4"></circle><text class="mk-val mk-val--end" x="596.0" y="50.2">67</text>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="5.3" y="14.0" width="77.4" height="198.0" rx="6" tabindex="0" role="img" aria-label="Mar: Present 60."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="82.7" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Apr: Present 61."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="160.1" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="May: Present 62."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="237.6" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Jun: Present 63."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="315.0" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Jul: Present 64."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="392.4" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Aug: Present 65."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="469.9" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Sep: Present 66."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="547.3" y="14.0" width="77.4" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Oct: Present 67."></rect>
+      </g>
+    </svg>
+    <div class="ctip" aria-hidden="true" hidden="">
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`charts whose text fits > columns: the markup is the one recorded before this change 1`] = `
+"<div class="chart">
+  <!-- Legend above the plot: wrapped with the figure, as in the artifact, so the figure's own
+			     12px margin sets the gap instead of adding to the .chart flex gap. -->
+  <div class="chart__fig"><svg class="plot s1" viewBox="0 0 900 234" role="group" aria-label="Bar chart">
+      <g class="pt">
+        <path class="bar" d="M31.3 202.0V110.8A3.0 3.0 0 0 1 34.3 107.8H92.3A3.0 3.0 0 0 1 95.3 110.8V202.0Z"></path><text class="barval" x="63.3" y="99.8" aria-hidden="true">38</text>
+        <rect class="hit" x="8.0" y="26.0" width="110.5" height="176.0" rx="6" tabindex="0" role="img" aria-label="Mar: 38."></rect>
+      </g><text class="xl" x="63.3" y="224.0" aria-hidden="true">Mar</text>
+      <g class="pt">
+        <path class="bar" d="M141.8 202.0V95.9A3.0 3.0 0 0 1 144.8 92.9H202.8A3.0 3.0 0 0 1 205.8 95.9V202.0Z"></path><text class="barval" x="173.8" y="84.9" aria-hidden="true">44</text>
+        <rect class="hit" x="118.5" y="26.0" width="110.5" height="176.0" rx="6" tabindex="-1" role="img" aria-label="Apr: 44, up 6 on Mar."></rect>
+      </g><text class="xl" x="173.8" y="224.0" aria-hidden="true">Apr</text>
+      <g class="pt">
+        <path class="bar" d="M252.3 202.0V103.4A3.0 3.0 0 0 1 255.3 100.4H313.3A3.0 3.0 0 0 1 316.3 103.4V202.0Z"></path><text class="barval" x="284.3" y="92.4" aria-hidden="true">41</text>
+        <rect class="hit" x="229.0" y="26.0" width="110.5" height="176.0" rx="6" tabindex="-1" role="img" aria-label="May: 41, down 3 on Apr."></rect>
+      </g><text class="xl" x="284.3" y="224.0" aria-hidden="true">May</text>
+      <g class="pt">
+        <path class="bar" d="M362.8 202.0V76.1A3.0 3.0 0 0 1 365.8 73.1H423.8A3.0 3.0 0 0 1 426.8 76.1V202.0Z"></path><text class="barval" x="394.8" y="65.1" aria-hidden="true">52</text>
+        <rect class="hit" x="339.5" y="26.0" width="110.5" height="176.0" rx="6" tabindex="-1" role="img" aria-label="Jun: 52, up 11 on May."></rect>
+      </g><text class="xl" x="394.8" y="224.0" aria-hidden="true">Jun</text>
+      <g class="pt">
+        <path class="bar" d="M473.3 202.0V61.2A3.0 3.0 0 0 1 476.3 58.2H534.3A3.0 3.0 0 0 1 537.3 61.2V202.0Z"></path><text class="barval" x="505.3" y="50.2" aria-hidden="true">58</text>
+        <rect class="hit" x="450.0" y="26.0" width="110.5" height="176.0" rx="6" tabindex="-1" role="img" aria-label="Jul: 58, up 6 on Jun."></rect>
+      </g><text class="xl" x="505.3" y="224.0" aria-hidden="true">Jul</text>
+      <g class="pt">
+        <path class="bar" d="M583.8 202.0V41.4A3.0 3.0 0 0 1 586.8 38.4H644.8A3.0 3.0 0 0 1 647.8 41.4V202.0Z"></path><text class="barval" x="615.8" y="30.4" aria-hidden="true">66</text>
+        <rect class="hit" x="560.5" y="26.0" width="110.5" height="176.0" rx="6" tabindex="-1" role="img" aria-label="Aug: 66, up 8 on Jul."></rect>
+      </g><text class="xl" x="615.8" y="224.0" aria-hidden="true">Aug</text>
+      <g class="pt">
+        <path class="bar" d="M694.3 202.0V53.8A3.0 3.0 0 0 1 697.3 50.8H755.3A3.0 3.0 0 0 1 758.3 53.8V202.0Z"></path><text class="barval" x="726.3" y="42.8" aria-hidden="true">61</text>
+        <rect class="hit" x="671.0" y="26.0" width="110.5" height="176.0" rx="6" tabindex="-1" role="img" aria-label="Sep: 61, down 5 on Aug."></rect>
+      </g><text class="xl" x="726.3" y="224.0" aria-hidden="true">Sep</text>
+      <g class="pt">
+        <path class="bar" d="M804.8 202.0V29.0A3.0 3.0 0 0 1 807.8 26.0H865.8A3.0 3.0 0 0 1 868.8 29.0V202.0Z"></path><text class="barval" x="836.8" y="18.0" aria-hidden="true">71</text>
+        <rect class="hit" x="781.5" y="26.0" width="110.5" height="176.0" rx="6" tabindex="-1" role="img" aria-label="Oct: 71, up 10 on Sep."></rect>
+      </g><text class="xl on" x="836.8" y="224.0" aria-hidden="true">Oct</text>
+      <line class="ax ax--strong" x1="8.0" y1="202.0" x2="892.0" y2="202.0" aria-hidden="true"></line>
+    </svg>
+    <div class="ctip" aria-hidden="true" hidden="">
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`charts whose text fits > horizontal bars: the markup is the one recorded before this change 1`] = `
+"<div class="chart">
+  <!-- Legend above the plot: wrapped with the figure, as in the artifact, so the figure's own
+			     12px margin sets the gap instead of adding to the .chart flex gap. -->
+  <div class="chart__fig"><svg class="plot s1" viewBox="0 0 554 76" role="group" aria-label="Bar chart">
+      <g class="pt">
+        <path class="bar" d="M132.0 11.0H511.0A3.0 3.0 0 0 1 514.0 14.0V28.0A3.0 3.0 0 0 1 511.0 31.0H132.0Z"></path><text class="barname" x="120.0" y="25.0" aria-hidden="true">Site reliability</text><text class="barval barval--end" x="522.0" y="25.0" aria-hidden="true">31</text>
+        <rect class="hit" x="0.0" y="4.0" width="554.0" height="34.0" rx="6" tabindex="0" role="img" aria-label="Site reliability: 31, 53% of the total."></rect>
+      </g>
+      <g class="pt">
+        <path class="bar" d="M132.0 45.0H461.7A3.0 3.0 0 0 1 464.7 48.0V62.0A3.0 3.0 0 0 1 461.7 65.0H132.0Z"></path><text class="barname" x="120.0" y="59.0" aria-hidden="true">Platform services</text><text class="barval barval--end" x="472.7" y="59.0" aria-hidden="true">27</text>
+        <rect class="hit" x="0.0" y="38.0" width="554.0" height="34.0" rx="6" tabindex="-1" role="img" aria-label="Platform services: 27, 47% of the total."></rect>
+      </g>
+      <line class="ax ax--strong" x1="132" y1="4" x2="132" y2="72" aria-hidden="true"></line>
+    </svg>
+    <div class="ctip" aria-hidden="true" hidden="">
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`charts whose text fits > two long names far apart: the markup is the one recorded before this change 1`] = `
+"<div class="chart">
+  <!-- Legend above the plot: wrapped with the figure, as in the artifact, so the figure's own
+			     12px margin sets the gap instead of adding to the .chart flex gap. -->
+  <div class="chart__fig"><svg viewBox="0 0 640 240" role="group" aria-label="Line chart">
+      <g aria-hidden="true">
+        <line class="ax" x1="44.0" y1="212.0" x2="586.0" y2="212.0"></line><text class="ax__t ax__t--y" x="36.0" y="216.0">0</text>
+        <line class="ax" x1="44.0" y1="162.5" x2="586.0" y2="162.5"></line><text class="ax__t ax__t--y" x="36.0" y="166.5">20</text>
+        <line class="ax" x1="44.0" y1="113.0" x2="586.0" y2="113.0"></line><text class="ax__t ax__t--y" x="36.0" y="117.0">40</text>
+        <line class="ax" x1="44.0" y1="63.5" x2="586.0" y2="63.5"></line><text class="ax__t ax__t--y" x="36.0" y="67.5">60</text>
+        <line class="ax" x1="44.0" y1="14.0" x2="586.0" y2="14.0"></line><text class="ax__t ax__t--y" x="36.0" y="18.0">80</text><text class="ax__t ax__t--x" x="44.0" y="232.0">Autumn term</text><text class="ax__t ax__t--x" x="586.0" y="232.0">Spring term</text>
+        <line class="ax ax--strong" x1="44.0" y1="212.0" x2="586.0" y2="212.0"></line>
+      </g>
+      <g class="s1" aria-hidden="true">
+        <title>Present — Spring term 61</title>
+        <polyline class="mk-line" points="44.0,63.5 586.0,61.0"></polyline>
+        <circle class="mk-dot" cx="586.0" cy="61.0" r="4"></circle><text class="mk-val mk-val--end" x="596.0" y="65.0">61</text>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="0.0" y="14.0" width="542.0" height="198.0" rx="6" tabindex="0" role="img" aria-label="Autumn term: Present 60."></rect>
+      </g>
+      <g class="pt">
+        <rect class="mk-hit" x="315.0" y="14.0" width="542.0" height="198.0" rx="6" tabindex="-1" role="img" aria-label="Spring term: Present 61."></rect>
+      </g>
+    </svg>
+    <div class="ctip" aria-hidden="true" hidden="">
+    </div>
+  </div>
+</div>"
+`;

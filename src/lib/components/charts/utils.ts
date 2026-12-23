@@ -141,6 +141,60 @@ export function thinByDistance(xs: number[], gap: number): Set<number> {
 	return keep;
 }
 
+// ---------------------------------------------------------------- text
+
+/** The width of a text in chart units, in the chart's own font; 0 when it cannot be measured. */
+export type Measure = (text: string) => number;
+
+/** Whole characters as read (a letter with its vowel sign is one), or code points without `Intl.Segmenter`. */
+function characters(text: string): string[] {
+	if (typeof Intl === "undefined" || !Intl.Segmenter) return [...text];
+	return Array.from(new Intl.Segmenter().segment(text), (s) => s.segment);
+}
+
+/** The text when it fits in `room`, otherwise its longest start that fits with "…". */
+export function fitText(text: string, room: number, measure: Measure): string {
+	if (measure(text) <= room) return text;
+	const all = characters(text);
+	const cut = (length: number) => `${all.slice(0, length).join("").trimEnd()}…`;
+	let lo = 0;
+	let hi = all.length - 1;
+	while (lo < hi) {
+		const mid = Math.ceil((lo + hi) / 2);
+		if (measure(cut(mid)) <= room) lo = mid;
+		else hi = mid - 1;
+	}
+	return cut(lo);
+}
+
+/**
+ * Centred labels at `xs`, moved inside a frame of 0 to `frame`. `fits` says whether those kept at
+ * `every` (counted back from the last) are no wider than the frame and at least `gap` apart; the
+ * returned `every` is the smallest, from the given one up, where that holds. A width of 0 (not
+ * measured) always fits.
+ */
+export function spaceLabels(
+	xs: number[],
+	widths: number[],
+	frame: number,
+	every: number,
+	gap = 4,
+): { fits: boolean; every: number; xs: number[] } {
+	const inside = xs.map((x, i) => (widths[i] ? Math.max(widths[i] / 2, Math.min(x, frame - widths[i] / 2)) : x));
+	const holds = (step: number) => {
+		const kept = [...labelledIndices(xs.length, step)];
+		return kept.every((i, k) => {
+			if (widths[i] > frame) return false;
+			const next = kept[k - 1];
+			if (next === undefined || !widths[i] || !widths[next]) return true;
+			return inside[next] - widths[next] / 2 - (inside[i] + widths[i] / 2) >= gap;
+		});
+	};
+	let step = every;
+	while (step < xs.length && !holds(step)) step++;
+	return { fits: holds(every), every: step, xs: inside };
+}
+
 // ---------------------------------------------------------------- bar paths
 
 /** A column from `base` up to `top`, 3px radius on the top corners only. */

@@ -10,6 +10,8 @@ export interface EcoMenuItem {
 	 */
 	type?: "item" | "checkbox" | "radio" | "separator" | "head";
 	label?: string;
+	/** A muted second line under the label, on `item`, `checkbox` and `radio` entries. */
+	hint?: string;
 	/** Value for checkbox/radio entries (defaults to `label`). */
 	value?: string | number;
 	/** Leading icon (actions only; give every entry one or none). */

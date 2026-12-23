@@ -6,10 +6,12 @@
  * with one timestamp and one avatar. The message box is attach, one growing textarea and a
  * round send that is enabled only when there is text. A message can carry a muted note under its
  * text, `pending` adds a bubble for a reply still on its way, and `disabled` locks the composer.
+ * A message marked `rich` also shows the `#rich` slot's content (a table, a chart) at the pane's
+ * width.
  *
  * It renders its own `.split.is-open` wrapper, which is what makes the detail pane visible.
  */
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useScrollable } from "../../composables/useScrollable";
 import EcoIcon from "../general/EcoIcon.vue";
 import type { StatusTone } from "../../types";
@@ -106,6 +108,7 @@ const rows = computed(() =>
 				"bubble--me": !!m.mine,
 				"bubble--cont": sameSide(prev),
 				"bubble--last": !sameSide(next),
+				"bubble--rich": !!m.rich,
 			},
 			who: m.who ?? (m.mine ? "You" : firstName.value),
 			av: m.initials ?? (m.mine ? props.myInitials : theirInitials.value),
@@ -125,18 +128,96 @@ const scrollEl = ref<HTMLElement | null>(null);
 const scrollable = useScrollable(scrollEl);
 const input = ref<HTMLTextAreaElement | null>(null);
 
-function toEnd() {
-	if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight;
+/* Where the view is put, and how long it stays there.
+   - A new message, or a reply that starts to be pending, puts it at the end. A rich message that is
+     new and taller than the pane is shown from its first line instead, once nothing is pending.
+   - In a thread with rich content the view is then kept there while anything in it changes size (a
+     chart measures its width, then redraws), until the person scrolls.
+   - A thread with no rich message only goes to the end, on a new message or a new pending text. */
+let follower: ResizeObserver | undefined;
+let following = false;
+/** `scrollTop` as the view was last put, or as the browser moved it when the content shrank. */
+let placed = 0;
+
+const hasRich = computed(() => rows.value.some((r) => r.kind === "msg" && r.m.rich));
+const newest = computed(() => rows.value[rows.value.length - 1]);
+/** What tells one message from another. An index alone would match the messages of two conversations. */
+const identity = (r: (typeof rows.value)[number]) => (r.kind === "msg" && r.m.id === undefined ? `${r.key} ${r.m.text}` : r.key);
+
+/* A rich message counts as new until the person sends something after it, or it is the newest again
+   because a later one was taken back: a send that failed must leave them at their own words. */
+let fromStart = true;
+const keys = () => new Set(rows.value.map(identity));
+let known = keys();
+
+/** The person scrolled. Content that shrinks also lowers `scrollTop`, but only as far as the end. */
+function moved(list: HTMLElement) {
+	const by = list.scrollTop - placed;
+	return by > 1 || (by < -1 && list.scrollHeight - list.clientHeight - list.scrollTop > 1);
 }
 
-// Keep the newest message, or the pending reply, in view.
-watch([() => props.messages.length, pendingText], async () => {
-	await nextTick();
-	toEnd();
-});
+function unfollow() {
+	follower?.disconnect();
+	follower = undefined;
+	following = false;
+	scrollEl.value?.style.removeProperty("overflow-anchor");
+}
+onBeforeUnmount(unfollow);
+
+function onScroll() {
+	const list = scrollEl.value;
+	if (!list || !following) return;
+	if (moved(list)) unfollow();
+	// Only a move made by the browser: following a slow scroll by a pixel at a time would hide it.
+	else if (list.scrollTop < placed - 1) placed = list.scrollTop;
+}
+
+function place() {
+	const list = scrollEl.value;
+	if (!list) return;
+	list.scrollTop = list.scrollHeight;
+	const last = newest.value;
+	const all = last?.kind === "msg" && last.m.rich ? list.querySelectorAll(".bubble--rich") : undefined;
+	const message = all?.[all.length - 1];
+	if (message && fromStart && !pendingText.value) {
+		const above = message.getBoundingClientRect().top - list.getBoundingClientRect().top;
+		if (above < 0) list.scrollTop += above;
+	}
+	placed = list.scrollTop;
+	following = true;
+	if (follower || !hasRich.value || typeof ResizeObserver === "undefined") return;
+	// The browser's own anchoring would move the view too, and look like the person scrolling.
+	list.style.setProperty("overflow-anchor", "none");
+	follower = new ResizeObserver(() => {
+		// Hidden: there is no position to compare with, so the next size puts the view back.
+		if (!list.scrollHeight) placed = NaN;
+		else if (moved(list)) unfollow();
+		else place();
+	});
+	// The newest message as well: it can grow by what an earlier one shrinks.
+	for (const el of [list, list.firstElementChild, message]) if (el) follower.observe(el);
+}
+
+watch(
+	[() => props.messages.length, pendingText, () => newest.value && identity(newest.value), hasRich],
+	async ([length, pending, key], [lengthWas, pendingWas, keyWas]) => {
+		const kept = following;
+		const began = !!pending && !pendingWas;
+		const isNew = key !== undefined && !known.has(key);
+		if (key !== keyWas) {
+			unfollow();
+			fromStart = isNew;
+			known = keys();
+		} else if (began) fromStart = false;
+		await nextTick();
+		const resized = length !== lengthWas;
+		// With rich content, only something new takes the view from a person who scrolled away.
+		if (hasRich.value ? kept || began || (resized && isNew) : resized || pending !== pendingWas) place();
+	},
+);
 // A thread opened while a reply is still on its way starts at that reply.
 onMounted(() => {
-	if (pendingText.value) toEnd();
+	if (pendingText.value) place();
 });
 
 /* Disabling the focused box drops focus to the page, so give it back on unlock, unless the person
@@ -231,6 +312,7 @@ function onKey(e: KeyboardEvent) {
 					:tabindex="scrollable ? 0 : undefined"
 					:role="scrollable ? 'group' : undefined"
 					:aria-label="scrollable ? 'Messages' : undefined"
+					@scroll.passive="onScroll"
 				>
 					<div class="chat" :class="chatCls">
 						<slot>
@@ -239,7 +321,8 @@ function onKey(e: KeyboardEvent) {
 								<article v-else class="bubble" :class="r.cls">
 									<span class="avatar avatar--sm" aria-hidden="true">{{ r.av }}</span>
 									<div class="bubble__b">
-										<p class="bubble__t">{{ r.m.text }}</p>
+										<p v-if="r.m.text || !r.m.rich" class="bubble__t">{{ r.m.text }}</p>
+										<div v-if="r.m.rich" class="bubble__rich"><slot name="rich" :message="r.m" /></div>
 										<p v-if="r.m.note" v-note-height class="bubble__note">{{ r.m.note }}</p>
 										<p class="bubble__meta"><span class="bubble__who">{{ r.who }}</span><span v-if="r.m.time">{{ r.m.time }}</span></p>
 									</div>

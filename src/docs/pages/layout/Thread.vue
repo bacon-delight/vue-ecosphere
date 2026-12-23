@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import { EcoThread, type ThreadItem } from "vue-ecosphere";
+import { EcoTable, EcoThread, type EcoTableColumn, type EcoTableRow, type ThreadItem, type ThreadMessage } from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
@@ -112,10 +112,42 @@ pending.value = "Reading attendance"; // when a reply is on its way
 const assistantReact = `// Not in react-ecosphere yet: a message's note and the pending, disabled
 // and noAttach props are vue-ecosphere only for now.`;
 
+const richMessages: ThreadItem[] = [
+	{ text: "Who were the top three in Class 10 last term?", mine: true, initials: "AJ", time: "9:41 AM" },
+	{ id: "top", text: "Here are the top three.", rich: true, note: "Based on: Marks · Class 10", who: "Campus", time: "9:41 AM" },
+];
+const richColumns: EcoTableColumn[] = [
+	{ key: "rank", label: "Rank", numeric: true },
+	{ key: "student", label: "Student" },
+	{ key: "section", label: "Section" },
+	{ key: "percent", label: "Percent", numeric: true },
+];
+const tables: Record<string, EcoTableRow[]> = {
+	top: [
+		{ id: 1, rank: 1, student: "Meera Nair", section: "10-A", percent: "94.2%" },
+		{ id: 2, rank: 2, student: "Rohan Das", section: "10-C", percent: "92.8%" },
+		{ id: 3, rank: 3, student: "Sana Iqbal", section: "10-B", percent: "91.5%" },
+	],
+};
+const rowsFor = (message: ThreadMessage) => tables[String(message.id)] ?? [];
+const richReact = `// Not in react-ecosphere yet.`;
+
+const richCode = `<EcoThread name="Ask Campus" :messages="messages" placeholder="Ask a question" no-attach :actions="false">
+  <template #rich="{ message }">
+    <EcoTable compact caption="Top three in Class 10" :columns="columns" :rows="tables[message.id]" />
+  </template>
+</EcoThread>
+
+// messages
+[
+  { text: "Who were the top three in Class 10 last term?", mine: true },
+  { id: "top", text: "Here are the top three.", rich: true, note: "Based on: Marks · Class 10", who: "Campus" },
+]`;
+
 const rows = [
 	{ name: "name / hint", type: "string", description: "The other party and their role · organisation, in the header." },
 	{ name: "initials / myInitials", type: "string", default: "from name / \"Me\"", description: "Avatar initials for their and your bubbles; a message's own initials win." },
-	{ name: "messages", type: "(ThreadMessage | { day })[]", default: "[]", description: "Oldest first. Consecutive messages from one side group into a burst: only the last shows the meta line and avatar. A message's `note` is a muted line under its text.", react: { description: "Oldest first. Consecutive messages from one side group into a burst: only the last shows the meta line and avatar. A message's note is not yet in react-ecosphere." } },
+	{ name: "messages", type: "(ThreadMessage | { day })[]", default: "[]", description: "Oldest first. Consecutive messages from one side group into a burst: only the last shows the meta line and avatar. A message's `note` is a muted line under its text; `rich` adds the #rich slot's content under the text.", react: { description: "Oldest first. Consecutive messages from one side group into a burst: only the last shows the meta line and avatar. A message's note and rich are not yet in react-ecosphere." } },
 	{ name: "status / statusTone / last", type: "string / StatusTone / string", description: "The status bar under the header (th__bar): a badge and muted last-activity text. #status slot overrides the badge.", react: { type: "ReactNode / StatusTone / string", description: "The status bar under the header (th__bar): a badge and muted last-activity text. A string is the badge's text; a node replaces the badge." } },
 	{ name: "stacked", type: "boolean", default: "false", description: "One column with name labels, for narrow panes (chat--stacked)." },
 	{ name: "tint", type: "boolean", default: "false", description: "Your bubbles in the accent tint with dark ink (chat--tint)." },
@@ -128,6 +160,7 @@ const rows = [
 	{ name: "actions", type: "boolean", default: "true", description: "Record details and close buttons in the header. #actions slot replaces them.", react: { type: "boolean | ReactNode", description: "Record details and close buttons in the header; false hides them, a node replaces them." } },
 	{ name: "height", type: "string", description: "Height of the pane. Omit to size to the parent." },
 	{ name: "@send / @attach / @details / @close", type: "event", description: "Send carries the trimmed text and clears the draft." },
+	{ name: "#rich", type: "slot { message }", description: "Content under the text of a message marked rich, at the pane's width. A rich message with an empty text has no text bubble. A new one taller than the pane is shown from its first line, and the view is kept in place while content changes size, until the reader scrolls.", react: false as const },
 	{ name: "default / #composer", type: "slot", description: "Replace the message list or the message box.", react: { name: "children / composer", type: "ReactNode" } },
 ];
 </script>
@@ -183,6 +216,22 @@ const rows = [
 		>
 			<div style="max-width: 520px; width: 100%">
 				<EcoThread name="Ask Campus" my-initials="AJ" :messages="assistantMessages" placeholder="Ask a question" :pending="pending" :disabled="!!pending" no-attach :actions="false" height="440px" />
+			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Rich content under a message"
+			description="A table or chart sits under the text and uses the pane's width. The #rich slot is only called for messages marked rich; look the content up by message.id. Vue only for now: not yet in react-ecosphere."
+			:code="richCode"
+			:react="richReact"
+			canvas
+		>
+			<div style="max-width: 600px; width: 100%">
+				<EcoThread name="Ask Campus" my-initials="AJ" :messages="richMessages" placeholder="Ask a question" no-attach :actions="false" height="480px">
+					<template #rich="{ message }">
+						<EcoTable compact caption="Top three in Class 10" :columns="richColumns" :rows="rowsFor(message)" />
+					</template>
+				</EcoThread>
 			</div>
 		</DemoBlock>
 

@@ -24,6 +24,8 @@ export interface ThreadMessage {
 	initials?: string;
 	/** A muted line under the text (`bubble__note`), e.g. what a reply was based on. */
 	note?: string;
+	/** This message has content for the thread's `#rich` slot, shown under the text at the pane's width. */
+	rich?: boolean;
 }
 
 /** A day divider between messages (`chat__day`). */

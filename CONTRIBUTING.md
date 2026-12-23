@@ -53,6 +53,11 @@ and the library is right where the two differ. Do not copy these back from `prev
   sides at every width, instead of the app shell's inset left divider.
 - **AreaChart curve.** Monotone cubic (Fritsch–Carlson), so its control points differ from
   `preview.html`, whose Catmull–Rom curve dipped under the baseline and overshot peaks.
+- **Thread pane.** A detail pane that is alone in its `.split` has no 400px minimum. A message with
+  rich content (`bubble--rich`) takes the pane's width, with its avatar at the top.
+- **Menu second line.** An entry with a `hint` wraps its label in `menu__two`, over `menu__hint`.
+
+ChoicePrompt and FadeIn are not in the snapshot.
 
 ## Component conventions
 
