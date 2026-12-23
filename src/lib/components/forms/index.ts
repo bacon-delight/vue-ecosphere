@@ -22,4 +22,5 @@ export { default as EcoDatePicker } from "./EcoDatePicker.vue";
 export { default as EcoTimePicker } from "./EcoTimePicker.vue";
 export { default as EcoComposer } from "./EcoComposer.vue";
 export { default as EcoFileUpload } from "./EcoFileUpload.vue";
+export { default as EcoChoicePrompt } from "./EcoChoicePrompt.vue";
 export type * from "./types";
