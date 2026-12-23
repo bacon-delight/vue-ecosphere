@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.19.0 — 2026-12-23
+
+### Added
+
+- **`EcoThread` can carry an assistant conversation.** A message takes a `note`, a muted line under
+  its text (`bubble__note`), for what a reply was based on. `pending` adds a bubble on the other
+  side for a reply still on its way (`bubble--pending`, three dots and "Working…" or your own
+  text), with the dots still under reduced motion. Pass `pending` from the start (`false` until a
+  reply is due): that renders the polite live region (`thread__live`) the text is announced from.
+  `disabled` locks the message box, attach and send, and `noAttach` hides the attach button. A
+  thread that uses none of them renders as before. The avatar stays beside the text of a message
+  with a note, and unlocking gives focus back to the message box if it had it and focus has not
+  moved elsewhere. Not in `react-ecosphere` yet.
+
+### Fixed
+
+- **`EcoThread` initials skip punctuation**, as `EcoAvatar`'s do since 1.16.1. They are taken from
+  the first two words that have a letter or a digit, one character from each: "(North) Riverside"
+  gave "(R"; it now gives "NR".
+
 ## 1.18.0 — 2026-12-22
 
 ### Added

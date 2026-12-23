@@ -15,6 +15,7 @@ import {
 	EcoPagination,
 	EcoSpinner,
 	EcoTabs,
+	EcoThread,
 	EcoToaster,
 	useConfirm,
 	useToast,
@@ -985,6 +986,70 @@ describe("EcoDrawer", () => {
 			await flush();
 			expect(document.activeElement).toBe(opener());
 			w.unmount();
+		});
+
+		describe("with a thread whose composer locks", () => {
+			const locked = ref(false);
+			const openThread = () => open(() => h(EcoThread, { name: "Ask Campus", disabled: locked.value, pending: locked.value }));
+			const box = () => drawer().querySelector("textarea") as HTMLTextAreaElement;
+			const lock = async (on: boolean) => {
+				locked.value = on;
+				await nextTick();
+				// A browser drops focus from a control as it is disabled; jsdom does not.
+				if (on && document.activeElement === box()) box().blur();
+				await nextTick();
+			};
+			beforeEach(() => {
+				locked.value = false;
+			});
+
+			it("gives focus back to the message box on unlock", async () => {
+				const w = openThread();
+				await shownAndFocused();
+				box().focus();
+				await lock(true);
+				expect(document.activeElement).toBe(document.body);
+				await lock(false);
+				expect(document.activeElement).toBe(box());
+				w.unmount();
+			});
+
+			it("keeps Tab inside during the lock, and leaves focus where Tab put it", async () => {
+				const w = openThread();
+				await shownAndFocused();
+				box().focus();
+				await lock(true);
+				expect(press("Tab").defaultPrevented).toBe(true);
+				const close = drawer().querySelector(".drawer__head .iconbtn");
+				expect(document.activeElement).toBe(close);
+				await lock(false);
+				expect(document.activeElement).toBe(close);
+				w.unmount();
+			});
+
+			it("moves focus into a drawer that opens locked, and unlocking does not move it again", async () => {
+				locked.value = true;
+				const w = openThread();
+				await shownAndFocused();
+				const at = document.activeElement;
+				expect(at).not.toBe(box());
+				await lock(false);
+				expect(document.activeElement).toBe(at);
+				w.unmount();
+			});
+
+			it("does not pull focus back into a drawer closed during the lock", async () => {
+				const w = openThread();
+				await shownAndFocused();
+				box().focus();
+				await lock(true);
+				press("Escape");
+				await nextTick();
+				expect(document.activeElement).toBe(opener());
+				await lock(false);
+				expect(document.activeElement).toBe(opener());
+				w.unmount();
+			});
 		});
 
 		it("does not take focus from a dialog opened over it at the same moment", async () => {

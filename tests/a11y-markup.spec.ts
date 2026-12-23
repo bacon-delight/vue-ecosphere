@@ -216,6 +216,18 @@ describe("scroll containers are keyboard reachable while they scroll", () => {
 		scrollHeight.mockRestore();
 		clientHeight.mockRestore();
 	});
+
+	it("EcoThread: a pending reply is a polite status with text, its dots hidden", () => {
+		const w = mount(EcoThread, { props: { name: "Kiara", pending: true } });
+		const live = w.get('.thread__live[role="status"][aria-live="polite"]');
+		const p = live.get("div.bubble--pending");
+		expect(w.findAll('[role="status"], [aria-live]')).toHaveLength(1);
+		expect(p.text()).toContain("Working…");
+		const dots = p.findAll(".bubble__dot");
+		expect(dots).toHaveLength(3);
+		for (const d of dots) expect(d.attributes("aria-hidden")).toBe("true");
+		expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\s*\.bubble__dot\{animation:none\}/);
+	});
 });
 
 describe("open panels stay inside the viewport", () => {

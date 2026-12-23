@@ -62,6 +62,27 @@ describe("segmented control width", () => {
 	});
 });
 
+describe("thread note", () => {
+	it("raises the avatar by the note's measured height, on top of its usual offset", () => {
+		expect(css).toContain(".bubble .avatar{flex:0 0 auto;margin-bottom:22px}");
+		expect(css).toContain(".bubble__b{display:flex;flex-direction:column;gap:5px;min-width:0}");
+		expect(css).toContain(".bubble:has(.bubble__note) .avatar{margin-bottom:calc(22px + 5px + var(--note-h,0px))}");
+	});
+});
+
+describe("thread pending bubble", () => {
+	it("takes no room while its live region is empty, without leaving the accessibility tree", () => {
+		expect(rule(".thread__live")).toBe("display:flex;flex-direction:column");
+		// Out of the flex flow, so `.chat` adds no gap for it. `display:none` would silence the region.
+		expect(css).toContain(".thread__live:empty{position:absolute}");
+	});
+
+	it("shows its avatar: the rule outranks the one hiding avatars inside a burst", () => {
+		expect(css).toContain(".bubble:not(.bubble--last) .avatar{visibility:hidden}");
+		expect(css).toContain(".bubble.bubble--pending .avatar{visibility:visible;margin-bottom:0}");
+	});
+});
+
 describe("split button shape", () => {
 	/* The selectors of every rule that squares a button's right corners or drops its right border. */
 	const flat = [...css.matchAll(/^(\.split-btn [^{]*)\{([^}]*)\}/gm)]
@@ -89,6 +110,15 @@ describe("split button shape", () => {
 		expect(squared(m.get(".split-btn .btn").element)).toBe(0);
 		m.unmount();
 	});
+
+	it("keeps Send a full pill at the end of the bar when attach is hidden too, locked or not", () => {
+		for (const disabled of [false, true]) {
+			const w = mount(EcoComposer, { props: { modelValue: "Hello", attachable: false, schedulable: false, disabled } });
+			expect(w.findAll(".comp__bar button")).toHaveLength(1);
+			expect(squared(w.get(".split-btn .btn").element)).toBe(0);
+		}
+		expect(rule(".comp__bar .split-btn")).toBe("margin-left:auto");
+	});
 });
 
 describe("thread edges", () => {
@@ -104,5 +134,16 @@ describe("thread edges", () => {
 		const shell = document.createElement("div");
 		shell.innerHTML = '<div class="split is-open"><div class="listpane"></div><section class="detail"></section></div>';
 		expect(shell.querySelector(".detail")!.matches(selector)).toBe(false);
+	});
+
+	it("keeps them with a noted message first and last, a pending reply at the end and a locked composer", () => {
+		const noted = { text: "71.4%", note: "Based on: Marks" };
+		const w = mount(EcoThread, {
+			props: { name: "Ask Campus", messages: [noted, { text: "And now?", mine: true }, noted], pending: true, disabled: true, noAttach: true },
+		});
+		const detail = w.get(".detail").element;
+		expect(detail.matches(".split.is-open > .detail:only-child")).toBe(true);
+		// Everything new stays in the pane, inside the edges.
+		for (const part of [".bubble__note", ".thread__live", ".chatbox"]) expect(detail.contains(w.get(part).element)).toBe(true);
 	});
 });

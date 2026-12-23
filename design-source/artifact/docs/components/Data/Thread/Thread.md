@@ -4,7 +4,7 @@ A chat-style conversation: the other party on the left in the sunken surface, yo
 
 This is an HTML + CSS component: write the markup below with these class names (in JSX use `className`). Styles come from `styles.css`; no JavaScript is required for the static look. Icons are RemixIcon glyphs — swap the `ri-*` class for any other icon in the set.
 
-**Classes used:** `avatar`, `avatar--sm`, `bubble`, `bubble--cont`, `bubble--last`, `bubble--me`, `bubble__b`, `bubble__meta`, `bubble__t`, `bubble__who`, `chat`, `chat__day`, `chatbox`, `chatbox__in`, `chatbox__send`, `detail`, `detail__in`, `iconbtn`, `iconbtn--sm`, `split`, `is-open`, `th__acts`, `th__b`, `th__h`, `th__head`, `th__n`, `th__scroll`
+**Classes used:** `avatar`, `avatar--sm`, `bubble`, `bubble--cont`, `bubble--last`, `bubble--me`, `bubble__b`, `bubble__dot`, `bubble__meta`, `bubble__note`, `bubble__t`, `bubble--pending`, `thread__live`, `bubble__who`, `chat`, `chat__day`, `chatbox`, `chatbox__in`, `chatbox__send`, `detail`, `detail__in`, `iconbtn`, `iconbtn--sm`, `split`, `is-open`, `th__acts`, `th__b`, `th__h`, `th__head`, `th__n`, `th__scroll`
 
 ## Why the side does the work
 The old thread put both parties in one column with the same bubble shape; the only cue was a small name label, so you had to read to know who spoke. Here alignment carries it — you never have to read a label to know whose message it is. Colour reinforces: mine take the accent, theirs the sunken surface. The tail corner (the one squared corner) points at the speaker.
@@ -19,8 +19,15 @@ Put these on the `chat` container:
 - `chat--noav` — no avatars.
 - `chat--stamps` — a timestamp on every message, not just the last in a burst.
 
+## Notes and pending replies
+A `bubble__note` after `bubble__t` is a muted line under the message, for what a reply was based on. Set `--note-h` on that `bubble` to the note's height, so the avatar stays beside the text rather than the note; `EcoThread` measures it.
+
+A conversation that can wait for a reply ends its `chat` with `<div class="thread__live" role="status" aria-live="polite">`. Put it there from the start and leave it empty: screen readers only reliably announce text added to a live region that is already on the page. Empty, it takes no room.
+
+While a reply is on its way, fill it with one `<div class="bubble bubble--pending">` on the other party's side: the avatar, then three `bubble__dot` spans marked `aria-hidden="true"` and a short line of text ("Working…", "Reading attendance") in `bubble__t`. The dots stop under reduced motion. In vue-ecosphere the `pending` prop does this; an empty string counts as `true`, so pass `false` when nothing is pending.
+
 ## The message box
-`chatbox` is a message box, not an email composer: attach, a single growing textarea, and a round send. Enable send only when the field has text.
+`chatbox` is a message box, not an email composer: attach, a single growing textarea, and a round send. Enable send only when the field has text. Attach is optional. To lock the box, set `disabled` on the textarea, the send button and the attach button.
 
 ## Examples
 ### Conversation
