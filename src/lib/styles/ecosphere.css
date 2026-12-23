@@ -5914,3 +5914,15 @@ html[data-modality="pointer"] .switch__in:focus-visible + .switch__track{outline
 /* Menu: a second, muted line under an entry's label. */
 .menu__two{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-2)}
 .menu__hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--text-caption);color:var(--text-muted)}
+/* FadeIn: blocks appear one after another, once. `backwards`, not `both`: no transform is left behind. */
+.fadein{display:flex;flex-direction:column;gap:var(--sp-12);min-width:0}
+.fadein>*{min-width:0}
+@media (prefers-reduced-motion:no-preference){
+.fadein.is-fading>*{--show-delay:calc(var(--dur-hover) * var(--show-i,5));animation:fade-up var(--dur-state) var(--ease-out) var(--show-delay) backwards}
+.fadein.is-fading>:nth-child(1){--show-i:0}
+.fadein.is-fading>:nth-child(2){--show-i:1}
+.fadein.is-fading>:nth-child(3){--show-i:2}
+.fadein.is-fading>:nth-child(4){--show-i:3}
+.fadein.is-fading>:nth-child(5){--show-i:4}
+}
+@keyframes fade-up{from{opacity:0;transform:translateY(var(--sp-6))}}
