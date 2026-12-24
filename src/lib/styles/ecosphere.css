@@ -850,6 +850,7 @@ body[data-rail] .sidebar__word,
 body[data-rail] .nav-item__label{display:none}
 @media (max-width:1023px){
 .iconbtn::before,
+.filechip__x::before,
 .pg::before,
 .chip__x::before,
 .btn--sm::before,
@@ -5486,6 +5487,25 @@ a.tab{text-decoration:none}
 .uplist__item>.badge{justify-self:end}
 .uplist__sum{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--text-secondary)}
 .uplist__sum b{font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+
+/* File chip: one file, its name cut before the remove button is pushed out. */
+.filechip{display:inline-flex;flex-wrap:wrap;align-items:center;max-width:100%;min-width:0;
+        border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--surface)}
+.filechip__main{display:flex;align-items:center;gap:var(--sp-8);min-width:0;flex:0 1 auto;min-height:32px;padding:0 10px;
+        border:0;border-radius:var(--r-md);background:none;font:var(--text-caption);color:var(--text-primary);text-align:left}
+/* The chip wraps for the error line only: the remove button (24px and its margin) keeps its place. */
+.filechip__main:has(+ .filechip__x){max-width:calc(100% - 28px)}
+button.filechip__main{cursor:pointer}
+button.filechip__main:hover{background:var(--surface-sunken)}
+.filechip__ico{flex:0 0 auto;font-size:16px;color:var(--text-secondary)}
+.filechip__n{min-width:0;max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filechip__h{flex:0 0 auto;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.filechip__x{position:relative;display:grid;place-items:center;flex:0 0 auto;width:24px;height:24px;margin-right:4px;
+        padding:0;border:0;border-radius:var(--r-pill);background:none;color:var(--text-secondary);cursor:pointer}
+.filechip__x:hover{background:var(--surface-sunken);color:var(--text-primary)}
+.filechip__err{flex:1 0 100%;padding:0 10px 6px;font:var(--text-caption);color:var(--text-danger)}
+.filechip--failed{border-color:var(--danger)}
+.filechip--failed .filechip__ico{color:var(--text-danger)}
 
 /* LoadingState: layout for the skeleton an async region shows before its notice, empty state or content. */
 .loading{display:grid;gap:var(--gap-card);padding:24px 0}

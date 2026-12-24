@@ -8,6 +8,7 @@
  */
 import { computed, ref } from "vue";
 import EcoField from "./EcoField.vue";
+import { accepts, fileSize } from "../display/files";
 import { useEcoId } from "../../composables/useEcoId";
 import type { IconName } from "../../types";
 import type { EcoFileState, EcoFileStatus } from "./types";
@@ -71,30 +72,12 @@ const dragDepth = ref(0);
 
 const key = (f: File) => `${f.name}|${f.size}|${f.lastModified}`;
 
-function sizeOf(bytes: number) {
-	if (bytes < 1024) return `${bytes} B`;
-	if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-	return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function accepts(f: File) {
-	if (!props.accept) return true;
-	const name = f.name.toLowerCase();
-	return props.accept
-		.split(",")
-		.map((s) => s.trim().toLowerCase())
-		.filter(Boolean)
-		.some((a) =>
-			a.startsWith(".") ? name.endsWith(a) : a.endsWith("/*") ? f.type.startsWith(a.slice(0, -1)) : f.type === a,
-		);
-}
-
 function problem(f: File): string | undefined {
 	const own = props.validate?.(f);
 	if (own) return own;
-	if (!accepts(f)) return "This type of file is not accepted here.";
+	if (!accepts(f, props.accept)) return "This type of file is not accepted here.";
 	if (f.size === 0) return "Choose a non-empty file.";
-	if (props.maxSize != null && f.size > props.maxSize) return `Choose a file under ${sizeOf(props.maxSize)}.`;
+	if (props.maxSize != null && f.size > props.maxSize) return `Choose a file under ${fileSize(props.maxSize)}.`;
 	return undefined;
 }
 
@@ -234,7 +217,7 @@ function onDrop(e: DragEvent) {
 					<div class="uplist__b">
 						<span class="uplist__n">{{ r.file.name }}</span>
 						<span class="uplist__h"
-							>{{ sizeOf(r.file.size) }}<template v-if="r.state === 'uploading' && r.progress != null">
+							>{{ fileSize(r.file.size) }}<template v-if="r.state === 'uploading' && r.progress != null">
 								· {{ Math.round(r.progress) }}%</template
 							></span
 						>

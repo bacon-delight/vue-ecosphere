@@ -10,4 +10,5 @@ export { default as EcoPlaceholder } from "./EcoPlaceholder.vue";
 export { default as EcoMeter } from "./EcoMeter.vue";
 export { default as EcoKeyValue } from "./EcoKeyValue.vue";
 export { default as EcoPlanCard } from "./EcoPlanCard.vue";
+export { default as EcoFileChip } from "./EcoFileChip.vue";
 export type * from "./types";

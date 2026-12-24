@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.21.0 — 2026-12-24
+
+### Added
+
+- **`EcoFileChip`: one file, with its name, size and upload state.** A ready chip is a button
+  that emits `open`; `removable` adds a remove button that emits `remove`; `uploading` and `failed`
+  show where an upload stands, with the reason under a failed one. Not in `react-ecosphere` yet.
+
 ## 1.20.1 — 2026-12-24
 
 ### Fixed
