@@ -531,13 +531,30 @@ describe("EcoThread adding files", () => {
 			fire(source, "dragstart", drag([pdf]));
 			expect(await takes(w)).toEqual(taken);
 		});
+
+		it("never began if something around the thread cancelled its start", async () => {
+			const { w, source } = inside();
+			// The thread's root is an ancestor of the pane, so it hears the event after the pane does.
+			w.element.addEventListener("dragstart", (e: Event) => e.preventDefault());
+			fire(source, "dragstart", drag([pdf]));
+			expect(await takes(w)).toEqual(taken);
+		});
+
+		it("is over even when what was dragged keeps its end to itself", async () => {
+			const { w, source } = inside();
+			source.addEventListener("dragend", (e) => e.stopPropagation());
+			fire(source, "dragstart", drag([pdf]));
+			fire(source, "dragend", drag([pdf]));
+			expect(await takes(w)).toEqual(taken);
+		});
 	});
 
-	it.each([{ disabled: true }, { noAttach: true }])("takes nothing with %o, and never lets the browser open a dropped file", (props) => {
+	it.each([{ disabled: true }, { noAttach: true }])("takes nothing with %o, and never lets the browser open a dropped file", async (props) => {
 		const w = on(props);
 		const box = w.get(".chatbox").element;
 		fire(box, "dragenter", drag([pdf]));
 		expect(fire(box, "dragover", drag([pdf])).defaultPrevented).toBe(true);
+		await nextTick();
 		expect(w.get(".chatbox").classes()).not.toContain("is-dragover");
 		expect(fire(box, "drop", drag([pdf])).defaultPrevented).toBe(true);
 		fire(w.get("textarea").element, "paste", clip([png]));

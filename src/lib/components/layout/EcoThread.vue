@@ -382,17 +382,19 @@ function onPick(e: Event) {
 const slots = useSlots();
 const fileOver = ref(false);
 /* What is being dragged out of the conversation itself: an image or a chart in an answer is a file to
-   the browser, and is not one the person means to attach. One redrawn mid-drag never reports its end,
-   so it only counts while it is still on the page. */
-let dragged: Node | null = null;
-const isFileDrag = (e: DragEvent) =>
-	props.attachments !== undefined && !slots.composer && !dragged?.isConnected && !!e.dataTransfer?.types.includes("Files");
+   the browser, and is not one the person means to attach. The event is kept, not its target: something
+   around the thread may cancel it after we have heard it, and then no drag began. One redrawn mid-drag
+   never reports its end, so it only counts while it is still on the page. */
+let started: DragEvent | null = null;
+const inside = () => !!started && !started.defaultPrevented && (started.target as Node).isConnected;
+const isFileDrag = (e: DragEvent) => props.attachments !== undefined && !slots.composer && !inside() && !!e.dataTransfer?.types.includes("Files");
 
 function onDragStart(e: DragEvent) {
-	if (!e.defaultPrevented) dragged = e.target as Node;
+	started = e;
 }
+/* Heard on the way down, so something in a slot that stops it cannot hide it. */
 function onDragEnd() {
-	dragged = null;
+	started = null;
 }
 
 /** Both `dragenter` and `dragover`; the second repeats, so a mark cleared in error comes back. */
@@ -412,7 +414,7 @@ function onDragLeave(e: DragEvent) {
 function onDrop(e: DragEvent) {
 	fileOver.value = false;
 	const ours = isFileDrag(e) && !e.defaultPrevented;
-	dragged = null;
+	started = null;
 	if (!ours) return;
 	e.preventDefault();
 	add(e.dataTransfer?.files ?? []);
@@ -444,7 +446,7 @@ function onKey(e: KeyboardEvent) {
 
 <template>
 	<div class="split is-open" :style="{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', height }">
-		<section class="detail" aria-label="Conversation" @dragenter="onDrag" @dragover="onDrag" @dragleave="onDragLeave" @drop="onDrop" @dragstart="onDragStart" @dragend="onDragEnd">
+		<section class="detail" aria-label="Conversation" @dragenter="onDrag" @dragover="onDrag" @dragleave="onDragLeave" @drop="onDrop" @dragstart="onDragStart" @dragend.capture="onDragEnd">
 			<div class="detail__in">
 				<div class="th__head">
 					<span class="avatar" aria-hidden="true">{{ theirInitials }}</span>
