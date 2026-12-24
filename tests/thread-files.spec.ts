@@ -5,6 +5,8 @@ import { EcoThread } from "../src/lib";
 
 const file = { id: "f1", name: "statement.pdf", size: 2048 };
 
+const thread = (props: Record<string, unknown> = {}) => mount(EcoThread, { props: { name: "A", ...props }, attachTo: document.body });
+
 afterEach(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
@@ -66,7 +68,6 @@ describe("EcoThread files under a message", () => {
 });
 
 describe("EcoThread files waiting in the message box", () => {
-	const thread = (props: Record<string, unknown> = {}) => mount(EcoThread, { props: { name: "A", ...props }, attachTo: document.body });
 	const tray = [{ id: "a", name: "statement.pdf", size: 2048 }, { id: "b", name: "photo.jpg", state: "ready" as const }];
 	/** A pane 400px high over `scrollHeight` of messages. */
 	const sized = (scrollHeight: number) => {
@@ -236,6 +237,16 @@ describe("EcoThread files waiting in the message box", () => {
 		expect(status.text()).toBe("");
 	});
 
+	it("forgets a remove the app did not act on once the message is sent", async () => {
+		const w = thread({ draft: "Hi", attachments: tray });
+		await w.get(".filechip__x").trigger("click");
+		await w.setProps({ attachments: [...tray] }); // the delete failed: the app keeps the file
+		await w.get(".chatbox__send").trigger("click");
+		await w.setProps({ attachments: [] }); // sent
+		await flushPromises();
+		expect(w.get('[role="status"]').text()).toBe("");
+	});
+
 	// Pasted pictures all get the same name, and a live region says nothing when its text does not change.
 	it("says it again for a second file with the same name", async () => {
 		const w = thread({ attachments: [] });
@@ -254,5 +265,153 @@ describe("EcoThread files waiting in the message box", () => {
 
 	it("has no live region for files without attachments", () => {
 		expect(thread().find(".chatbox [role='status']").exists()).toBe(false);
+	});
+});
+
+describe("EcoThread adding files", () => {
+	const pdf = new File(["%PDF"], "a.pdf", { type: "application/pdf" });
+	const png = new File(["x"], "b.png", { type: "image/png" });
+	const txt = new File(["x"], "c.txt", { type: "text/plain" });
+	const ACCEPT = "application/pdf,image/png";
+
+	function fire(el: Element, type: string, extra: Record<string, unknown>) {
+		const e = new Event(type, { bubbles: true, cancelable: true });
+		for (const [k, v] of Object.entries(extra)) Object.defineProperty(e, k, { value: v });
+		el.dispatchEvent(e);
+		return e;
+	}
+	const drag = (files: File[]) => ({ dataTransfer: { types: ["Files"], files, items: files } });
+	const clip = (files: File[], data: Record<string, string> = {}) => ({ clipboardData: { files, getData: (t: string) => data[t] ?? "" } });
+	const on = (props: Record<string, unknown> = {}) => thread({ attachments: [], accept: ACCEPT, maxFiles: 3, ...props });
+	async function pick(w: ReturnType<typeof thread>, files: File[]) {
+		const input = w.get<HTMLInputElement>('input[type="file"]');
+		Object.defineProperty(input.element, "files", { value: files, configurable: true });
+		await input.trigger("change");
+	}
+
+	it("without attachments, attach fires with nothing and there is no picker", async () => {
+		const w = thread();
+		await w.get('[aria-label="Attach a file"]').trigger("click");
+		expect(w.emitted("attach")).toEqual([[]]);
+		expect(w.find('input[type="file"]').exists()).toBe(false);
+		expect(fire(w.get(".chatbox").element, "drop", drag([pdf])).defaultPrevented).toBe(false);
+		expect(fire(w.get("textarea").element, "paste", clip([png])).defaultPrevented).toBe(false);
+		expect(w.emitted("attach")).toHaveLength(1);
+	});
+
+	it("the button opens a hidden picker and does not emit", async () => {
+		const w = on();
+		const input = w.get<HTMLInputElement>('input[type="file"]');
+		const click = vi.spyOn(input.element, "click").mockImplementation(() => {});
+		await w.get('[aria-label="Attach a file"]').trigger("click");
+		expect(click).toHaveBeenCalledOnce();
+		expect(input.attributes("hidden")).toBeDefined();
+		expect(input.attributes("accept")).toBe(ACCEPT);
+		expect(input.element.multiple).toBe(true);
+		expect(on({ maxFiles: 1 }).get<HTMLInputElement>('input[type="file"]').element.multiple).toBe(false);
+		expect(w.emitted("attach")).toBeUndefined();
+	});
+
+	it("filters by accept, then by the room left, and hands back the rest", async () => {
+		const w = on({ attachments: [{ id: "1", name: "x" }, { id: "2", name: "y" }] });
+		await pick(w, [txt, pdf, png]);
+		expect(w.emitted("attach")).toEqual([[[pdf]]]);
+		expect(w.emitted("reject")).toEqual([[[txt, png]]]);
+	});
+
+	it("a full tray rejects and does not attach", async () => {
+		const w = on({ maxFiles: 1, attachments: [{ id: "1", name: "x" }] });
+		await pick(w, [pdf]);
+		expect(w.emitted("attach")).toBeUndefined();
+		expect(w.emitted("reject")).toEqual([[[pdf]]]);
+	});
+
+	it("picking the same file again fires again", async () => {
+		const w = on();
+		const input = w.get<HTMLInputElement>('input[type="file"]').element;
+		let value = "C:\\a.pdf";
+		Object.defineProperty(input, "value", { configurable: true, get: () => value, set: (v) => (value = v) });
+		await pick(w, [pdf]);
+		expect(value).toBe("");
+	});
+
+	it("takes dropped files and marks the box while they hover", async () => {
+		const w = on();
+		const box = w.get(".chatbox");
+		expect(fire(box.element, "dragenter", drag([pdf])).defaultPrevented).toBe(true);
+		await nextTick();
+		expect(box.classes()).toContain("is-dragover");
+		expect(fire(box.element, "dragover", drag([pdf])).defaultPrevented).toBe(true);
+		expect(fire(box.element, "drop", drag([pdf])).defaultPrevented).toBe(true);
+		await nextTick();
+		expect(box.classes()).not.toContain("is-dragover");
+		expect(w.emitted("attach")).toEqual([[[pdf]]]);
+	});
+
+	it("keeps the mark while the file moves between the box's parts, and drops it on leaving", async () => {
+		const w = on();
+		const box = w.get(".chatbox");
+		const text = w.get("textarea").element;
+		fire(box.element, "dragenter", drag([pdf]));
+		fire(text, "dragenter", drag([pdf]));
+		fire(box.element, "dragleave", drag([pdf]));
+		await nextTick();
+		expect(box.classes()).toContain("is-dragover");
+		fire(text, "dragleave", drag([pdf]));
+		await nextTick();
+		expect(box.classes()).not.toContain("is-dragover");
+	});
+
+	it("does not mark a full box, and still hands the dropped file back", async () => {
+		const w = on({ maxFiles: 1, attachments: [{ id: "1", name: "x" }] });
+		const box = w.get(".chatbox");
+		fire(box.element, "dragenter", drag([pdf]));
+		await nextTick();
+		expect(box.classes()).not.toContain("is-dragover");
+		fire(box.element, "drop", drag([pdf]));
+		expect(w.emitted("reject")).toEqual([[[pdf]]]);
+	});
+
+	it("leaves dragged text alone", () => {
+		const box = on().get(".chatbox").element;
+		expect(fire(box, "dragenter", { dataTransfer: { types: ["text/plain"], files: [], items: [] } }).defaultPrevented).toBe(false);
+	});
+
+	it("takes a pasted file", () => {
+		const w = on();
+		expect(fire(w.get("textarea").element, "paste", clip([png])).defaultPrevented).toBe(true);
+		expect(w.emitted("attach")).toEqual([[[png]]]);
+	});
+
+	it.each([
+		["no file", clip([], { "text/plain": "hello" })],
+		["text copied with a picture of it", clip([png], { "text/plain": "1\t2", "text/html": "<table></table>" })],
+	])("leaves a paste with %s to the browser", (_n, data) => {
+		const w = on();
+		expect(fire(w.get("textarea").element, "paste", data).defaultPrevented).toBe(false);
+		expect(w.emitted("attach")).toBeUndefined();
+		expect(w.emitted("reject")).toBeUndefined();
+	});
+
+	it.each([{ disabled: true }, { noAttach: true }])("takes nothing with %o, and never lets the browser open a dropped file", (props) => {
+		const w = on(props);
+		const box = w.get(".chatbox").element;
+		fire(box, "dragenter", drag([pdf]));
+		expect(fire(box, "dragover", drag([pdf])).defaultPrevented).toBe(true);
+		expect(fire(box, "drop", drag([pdf])).defaultPrevented).toBe(true);
+		fire(w.get("textarea").element, "paste", clip([png]));
+		expect(w.emitted("attach")).toBeUndefined();
+		expect(w.emitted("reject")).toBeUndefined();
+	});
+
+	it("the composer slot still replaces the whole box", () => {
+		const w = mount(EcoThread, { props: { name: "A", attachments: [{ id: "1", name: "x" }] }, slots: { composer: "<p>own</p>" } });
+		expect(w.find(".chatbox, input[type=file], .chatbox__files").exists()).toBe(false);
+	});
+
+	it("noAttach hides the button and keeps the tray", () => {
+		const w = on({ noAttach: true, attachments: [{ id: "1", name: "x" }] });
+		expect(w.find('[aria-label="Attach a file"]').exists()).toBe(false);
+		expect(w.findAll(".filechip")).toHaveLength(1);
 	});
 });

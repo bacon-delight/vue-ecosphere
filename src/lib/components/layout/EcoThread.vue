@@ -8,12 +8,15 @@
  * text, `pending` adds a bubble for a reply still on its way, and `disabled` locks the composer.
  * A message marked `rich` also shows the `#rich` slot's content (a table, a chart) at the pane's
  * width. A message's `files` are chips under its text, or alone when it has none. `attachments`
- * are the files waiting in the message box: Send waits while one is uploading or failed.
+ * are the files waiting in the message box: Send waits while one is uploading or failed. With
+ * them the attach button picks files, and files can be dropped or pasted on the message box; the
+ * thread only hands them to the app, filtered by `accept` and `maxFiles`.
  *
  * It renders its own `.split.is-open` wrapper, which is what makes the detail pane visible.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useScrollable } from "../../composables/useScrollable";
+import { accepts } from "../display/files";
 import EcoFileChip from "../display/EcoFileChip.vue";
 import EcoIcon from "../general/EcoIcon.vue";
 import type { StatusTone } from "../../types";
@@ -57,10 +60,14 @@ const props = withDefaults(
 		pending?: boolean | string;
 		/** Lock the composer: nothing can be typed or sent. */
 		disabled?: boolean;
-		/** Hide the attach button. */
+		/** Hide the attach button and take no dropped or pasted files. */
 		noAttach?: boolean;
-		/** Files waiting in the message box, listed above the text. */
+		/** Files waiting in the message box, listed above the text. Passing it turns adding files on. */
 		attachments?: ThreadAttachment[];
+		/** Native `accept` for picked, dropped and pasted files, e.g. "image/png,.pdf". */
+		accept?: string;
+		/** Most files the message box holds, those already in it included. */
+		maxFiles?: number;
 		/** Show the record-details and close buttons in the header. */
 		actions?: boolean;
 		/** Height of the pane, e.g. "640px". Omit to size to the parent. */
@@ -72,7 +79,10 @@ const props = withDefaults(
 
 const emit = defineEmits<{
 	send: [text: string];
-	attach: [];
+	/** With `attachments`, the files just picked, dropped or pasted; without it, a bare press of the button. */
+	attach: [files?: File[]];
+	/** Files that `accept` or `maxFiles` turned away. */
+	reject: [files: File[]];
 	details: [];
 	close: [];
 	/** A file under a message was pressed. */
@@ -333,9 +343,68 @@ function grow() {
 function send() {
 	const text = draft.value.trim();
 	if (!text || props.disabled || blocked.value) return;
+	// A remove the app never acted on is old news: clearing the tray now is the send.
+	pressed.clear();
 	emit("send", text);
 	draft.value = "";
 	nextTick(grow);
+}
+
+/* Adding files. The picker, a drop and a paste all end in `add`. */
+const picker = ref<HTMLInputElement | null>(null);
+const canAdd = computed(() => props.attachments !== undefined && !props.disabled && !props.noAttach);
+const room = computed(() => (props.maxFiles === undefined ? Infinity : Math.max(0, props.maxFiles - (props.attachments?.length ?? 0))));
+
+function add(list: Iterable<File>) {
+	if (!canAdd.value) return;
+	const files = Array.from(list);
+	const taken = files.filter((f) => accepts(f, props.accept)).slice(0, room.value);
+	const refused = files.filter((f) => !taken.includes(f));
+	if (taken.length) emit("attach", taken);
+	if (refused.length) emit("reject", refused);
+}
+
+function attach() {
+	if (props.attachments === undefined) emit("attach");
+	else picker.value?.click();
+}
+
+function onPick(e: Event) {
+	const el = e.target as HTMLInputElement;
+	add(el.files ?? []);
+	el.value = ""; // so picking the same file again still fires change
+}
+
+/* A dragged file is cancelled even when it will not be taken, so the browser never opens it in
+   place of the conversation. The depth counts enters against leaves as it crosses the box's parts. */
+const dragDepth = ref(0);
+const isFileDrag = (e: DragEvent) => props.attachments !== undefined && !!e.dataTransfer?.types.includes("Files");
+
+function onDragEnter(e: DragEvent) {
+	if (!isFileDrag(e)) return;
+	e.preventDefault();
+	dragDepth.value++;
+}
+function onDragOver(e: DragEvent) {
+	if (isFileDrag(e)) e.preventDefault();
+}
+function onDragLeave(e: DragEvent) {
+	if (isFileDrag(e) && dragDepth.value > 0) dragDepth.value--;
+}
+function onDrop(e: DragEvent) {
+	if (!isFileDrag(e)) return;
+	e.preventDefault();
+	dragDepth.value = 0;
+	add(e.dataTransfer?.files ?? []);
+}
+
+function onPaste(e: ClipboardEvent) {
+	const data = e.clipboardData;
+	if (!canAdd.value || !data?.files.length) return;
+	// Office programs put a picture of the copied cells beside the text: that is a text paste.
+	if (data.getData("text/plain") && data.getData("text/html")) return;
+	e.preventDefault();
+	add(data.files);
 }
 
 function onKey(e: KeyboardEvent) {
@@ -417,7 +486,15 @@ function onKey(e: KeyboardEvent) {
 					</div>
 				</div>
 				<slot name="composer">
-					<div class="chatbox" :class="{ 'chatbox--files': attachments?.length }">
+					<div
+						class="chatbox"
+						:class="{ 'chatbox--files': attachments?.length, 'is-dragover': dragDepth > 0 && canAdd && room > 0 }"
+						@dragenter="onDragEnter"
+						@dragover="onDragOver"
+						@dragleave="onDragLeave"
+						@drop="onDrop"
+						@paste="onPaste"
+					>
 						<ul v-if="attachments?.length" class="chatbox__files" aria-label="Files to send">
 							<li v-for="a in attachments" :key="a.id" @click.capture="noteClick">
 								<EcoFileChip
@@ -431,7 +508,7 @@ function onKey(e: KeyboardEvent) {
 								/>
 							</li>
 						</ul>
-						<button v-if="!noAttach" class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom: 2px" :disabled="disabled" @click="emit('attach')">
+						<button v-if="!noAttach" class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom: 2px" :disabled="disabled" @click="attach">
 							<EcoIcon name="attachment-2" />
 						</button>
 						<textarea
@@ -449,6 +526,7 @@ function onKey(e: KeyboardEvent) {
 							<EcoIcon name="send-plane-2-fill" />
 						</button>
 						<span v-if="attachments !== undefined" class="sr" role="status">{{ said }}</span>
+						<input v-if="attachments !== undefined && !noAttach" ref="picker" type="file" hidden :accept="accept" :multiple="maxFiles !== 1" @change="onPick" />
 					</div>
 				</slot>
 			</div>

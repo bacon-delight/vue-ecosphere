@@ -15,6 +15,11 @@
   uploading or failed. Screen readers are told which files were added, and which the person
   removed. Removing by keyboard moves focus to the message box; a tap or click does not, so a
   phone's keyboard stays down. Not in `react-ecosphere` yet.
+- **`EcoThread` takes files.** With `attachments`, the attach button opens a file picker, files can
+  be dropped or pasted on the message box, and `@attach` carries them. `accept` and `maxFiles`
+  filter what it carries; `@reject` hands back the rest. A paste of text copied with a picture of
+  it, as from a spreadsheet, stays a text paste. `noAttach` and `disabled` take no files. Without
+  `attachments`, `@attach` is the bare event it was. Not in `react-ecosphere` yet.
 
 ## 1.20.1 — 2026-12-24
 

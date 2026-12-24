@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import { EcoTable, EcoThread, type EcoTableColumn, type EcoTableRow, type ThreadItem, type ThreadMessage } from "vue-ecosphere";
+import {
+	EcoTable,
+	EcoThread,
+	EcoToaster,
+	useToast,
+	type EcoTableColumn,
+	type EcoTableRow,
+	type ThreadAttachment,
+	type ThreadItem,
+	type ThreadMessage,
+} from "vue-ecosphere";
 import DocPage from "../../components/DocPage.vue";
 import DemoBlock from "../../components/DemoBlock.vue";
 import PropsTable from "../../components/PropsTable.vue";
@@ -144,6 +154,61 @@ const richCode = `<EcoThread name="Ask Campus" :messages="messages" placeholder=
   { id: "top", text: "Here are the top three.", rich: true, note: "Based on: Marks · Class 10", who: "Campus" },
 ]`;
 
+const toast = useToast();
+const fileMessages = ref<ThreadItem[]>([{ text: "Send me the statement and a photo of the receipt.", time: "9:41 AM" }]);
+const attachments = ref<ThreadAttachment[]>([]);
+let fileId = 0;
+
+function attach(files?: File[]) {
+	for (const { name, size } of files ?? []) {
+		const id = String(++fileId);
+		attachments.value.push({ id, name, size, state: "uploading" });
+		// Stands in for your upload.
+		setTimeout(() => {
+			const file = attachments.value.find((a) => a.id === id);
+			if (file) file.state = "ready";
+		}, 900);
+	}
+}
+function drop(id: string) {
+	attachments.value = attachments.value.filter((a) => a.id !== id);
+}
+function reject() {
+	toast.warning("Some files were not added", { description: "Up to three PDFs or images." });
+}
+function sendFiles(text: string) {
+	const files = attachments.value.map(({ id, name, size }) => ({ id, name, size }));
+	fileMessages.value.push({ text, mine: true, initials: "AJ", time: "Now", files });
+	attachments.value = [];
+}
+
+const fileCode = `<EcoThread
+  name="Kiara Casmer"
+  :messages="messages"
+  :attachments="attachments"
+  accept="application/pdf,image/jpeg,image/png,image/webp"
+  :max-files="3"
+  @attach="attach"
+  @remove="(id) => (attachments = attachments.filter((a) => a.id !== id))"
+  @reject="toast.warning('Some files were not added', { description: 'Up to three PDFs or images.' })"
+  @send="send"
+/>
+
+const attachments = ref<ThreadAttachment[]>([]); // passed from the start, so files can be added
+function attach(files?: File[]) {
+  for (const file of files ?? []) {
+    const id = crypto.randomUUID();
+    attachments.value.push({ id, name: file.name, size: file.size, state: "uploading" });
+    upload(id, file); // yours: set the entry's state to "ready", or "failed" with an error
+  }
+}
+function send(text: string) {
+  const files = attachments.value.map(({ id, name, size }) => ({ id, name, size }));
+  messages.value.push({ text, mine: true, files });
+  attachments.value = [];
+}`;
+const fileReact = `// Not in react-ecosphere yet.`;
+
 const rows = [
 	{ name: "name / hint", type: "string", description: "The other party and their role · organisation, in the header." },
 	{ name: "initials / myInitials", type: "string", default: "from name / \"Me\"", description: "Avatar initials for their and your bubbles; a message's own initials win." },
@@ -156,11 +221,14 @@ const rows = [
 	{ name: "placeholder", type: "string", default: '"Message <first name>"', description: "Composer placeholder and accessible name." },
 	{ name: "pending", type: "boolean | string", default: "false", description: "A reply on its way: an extra bubble on the other side. A string is its text; true says Working…. Pass it from the start (false until a reply is due), so that the polite live region exists before its text arrives; left out, there is none. An empty string counts as true.", react: false as const },
 	{ name: "disabled", type: "boolean", default: "false", description: "Lock the composer: the message box, attach and send are disabled and Enter does nothing.", react: false as const },
-	{ name: "noAttach", type: "boolean", default: "false", description: "Hide the attach button.", react: false as const },
+	{ name: "noAttach", type: "boolean", default: "false", description: "Hide the attach button and take no dropped or pasted files.", react: false as const },
 	{ name: "attachments", type: "ThreadAttachment[]", description: "Files waiting in the message box ({ id, name, size?, state?, error? }, state uploading, ready or failed). Passing it, empty included, turns files on. Send waits while one is uploading or failed.", react: false as const },
+	{ name: "accept / maxFiles", type: "string / number", description: "Which files may be added with attachments: a native accept list, and the most the message box holds, those already in it included. Neither is set by default.", react: false as const },
 	{ name: "actions", type: "boolean", default: "true", description: "Record details and close buttons in the header. #actions slot replaces them.", react: { type: "boolean | ReactNode", description: "Record details and close buttons in the header; false hides them, a node replaces them." } },
 	{ name: "height", type: "string", description: "Height of the pane. Omit to size to the parent." },
-	{ name: "@send / @attach / @details / @close", type: "event", description: "Send carries the trimmed text and clears the draft." },
+	{ name: "@send / @details / @close", type: "event", description: "Send carries the trimmed text and clears the draft." },
+	{ name: "@attach", type: "event", description: "Without attachments, a bare event. With it, carries the chosen files, filtered.", react: { description: "The attach button was pressed. A bare event." } },
+	{ name: "@reject", type: "event", description: "The files refused by accept or maxFiles.", react: false as const },
 	{ name: "@open-file", type: "event", description: "A file under a message was pressed; carries that file.", react: false as const },
 	{ name: "@remove", type: "event", description: "A file in the message box was removed; carries its id. The app removes it from the list.", react: false as const },
 	{ name: "#rich", type: "slot { message }", description: "Content under the text of a message marked rich, at the pane's width. A rich message with an empty text has no text bubble. A new one taller than the pane is shown from its first line, and the view is kept in place while content changes size, until the reader scrolls.", react: false as const },
@@ -235,6 +303,32 @@ const rows = [
 						<EcoTable compact caption="Top three in Class 10" :columns="richColumns" :rows="rowsFor(message)" />
 					</template>
 				</EcoThread>
+			</div>
+		</DemoBlock>
+
+		<DemoBlock
+			title="Files with a message"
+			description="With attachments, the attach button opens a file picker, and files can be dropped or pasted on the message box. The thread only hands you the files and draws what you say about them; this demo uploads nothing. It takes up to three PDFs or images. Vue only for now: not yet in react-ecosphere."
+			:code="fileCode"
+			:react="fileReact"
+			canvas
+		>
+			<div style="max-width: 520px; width: 100%">
+				<EcoThread
+					name="Kiara Casmer"
+					my-initials="AJ"
+					:messages="fileMessages"
+					:attachments="attachments"
+					accept="application/pdf,image/jpeg,image/png,image/webp"
+					:max-files="3"
+					:actions="false"
+					height="440px"
+					@attach="attach"
+					@remove="drop"
+					@reject="reject"
+					@send="sendFiles"
+				/>
+				<EcoToaster />
 			</div>
 		</DemoBlock>
 
