@@ -19,4 +19,18 @@ describe("EcoThread files under a message", () => {
 		for (const files of [undefined, []])
 			expect(mount(EcoThread, { props: { name: "A", messages: [{ text: "Hi", files }] } }).find(".bubble__files").exists()).toBe(false);
 	});
+
+	it("draws no empty text bubble for a message that has only files", () => {
+		for (const mine of [true, false])
+			for (const text of ["", "  \n "]) {
+				const w = mount(EcoThread, { props: { name: "A", messages: [{ text, mine, files: [file] }] } });
+				expect(w.find(".bubble__t").exists()).toBe(false);
+				expect(w.findAll(".bubble__files .filechip")).toHaveLength(1);
+			}
+	});
+
+	it("keeps the empty text bubble of a message with neither text nor files", () => {
+		for (const files of [undefined, []])
+			expect(mount(EcoThread, { props: { name: "A", messages: [{ text: "", files }] } }).find("p.bubble__t").exists()).toBe(true);
+	});
 });

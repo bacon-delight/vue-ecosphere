@@ -7,7 +7,7 @@
  * round send that is enabled only when there is text. A message can carry a muted note under its
  * text, `pending` adds a bubble for a reply still on its way, and `disabled` locks the composer.
  * A message marked `rich` also shows the `#rich` slot's content (a table, a chart) at the pane's
- * width. A message's `files` are chips under its text.
+ * width. A message's `files` are chips under its text, or alone when it has none.
  *
  * It renders its own `.split.is-open` wrapper, which is what makes the detail pane visible.
  */
@@ -324,7 +324,7 @@ function onKey(e: KeyboardEvent) {
 								<article v-else class="bubble" :class="r.cls">
 									<span class="avatar avatar--sm" aria-hidden="true">{{ r.av }}</span>
 									<div class="bubble__b">
-										<p v-if="r.m.text || !r.m.rich" class="bubble__t">{{ r.m.text }}</p>
+										<p v-if="r.m.files?.length ? r.m.text.trim() : r.m.text || !r.m.rich" class="bubble__t">{{ r.m.text }}</p>
 										<div v-if="r.m.rich" class="bubble__rich"><slot name="rich" :message="r.m" /></div>
 										<ul v-if="r.m.files?.length" class="bubble__files" aria-label="Attached files">
 											<li v-for="f in r.m.files" :key="f.id">
