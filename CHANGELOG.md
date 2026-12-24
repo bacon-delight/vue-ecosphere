@@ -16,10 +16,11 @@
   removed. Removing by keyboard moves focus to the message box; a tap or click does not, so a
   phone's keyboard stays down. Not in `react-ecosphere` yet.
 - **`EcoThread` takes files.** With `attachments`, the attach button opens a file picker, files can
-  be dropped or pasted on the message box, and `@attach` carries them. `accept` and `maxFiles`
-  filter what it carries; `@reject` hands back the rest. A paste of text copied with a picture of
-  it, as from a spreadsheet, stays a text paste. `noAttach` and `disabled` take no files. Without
-  `attachments`, `@attach` is the bare event it was. Not in `react-ecosphere` yet.
+  be dropped anywhere on the conversation or pasted in the message box, and `@attach` carries them.
+  `accept` and `maxFiles` filter what it carries; `@reject` hands back the rest. A paste with plain
+  text, as from a spreadsheet, stays a text paste. `noAttach` and `disabled` take no files, and a
+  file dragged over them does not open in the tab. Without `attachments`, `@attach` is the bare
+  event it was. Not in `react-ecosphere` yet.
 
 ## 1.20.1 — 2026-12-24
 

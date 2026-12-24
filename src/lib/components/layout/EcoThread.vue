@@ -9,12 +9,12 @@
  * A message marked `rich` also shows the `#rich` slot's content (a table, a chart) at the pane's
  * width. A message's `files` are chips under its text, or alone when it has none. `attachments`
  * are the files waiting in the message box: Send waits while one is uploading or failed. With
- * them the attach button picks files, and files can be dropped or pasted on the message box; the
- * thread only hands them to the app, filtered by `accept` and `maxFiles`.
+ * them the attach button picks files, files can be dropped anywhere on the conversation or pasted
+ * in the message box, and the thread only hands them to the app, filtered by `accept` and `maxFiles`.
  *
  * It renders its own `.split.is-open` wrapper, which is what makes the detail pane visible.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from "vue";
 import { useScrollable } from "../../composables/useScrollable";
 import { accepts } from "../display/files";
 import EcoFileChip from "../display/EcoFileChip.vue";
@@ -375,34 +375,39 @@ function onPick(e: Event) {
 	el.value = ""; // so picking the same file again still fires change
 }
 
-/* A dragged file is cancelled even when it will not be taken, so the browser never opens it in
-   place of the conversation. The depth counts enters against leaves as it crosses the box's parts. */
-const dragDepth = ref(0);
-const isFileDrag = (e: DragEvent) => props.attachments !== undefined && !!e.dataTransfer?.types.includes("Files");
+/* A file may be dropped anywhere on the conversation: one that just misses the message box would
+   otherwise open in the tab, and take the draft and the waiting files with it. A thread that cannot
+   add one right now still cancels it, with no drop allowed. A composer of the app's own does its
+   own adding. */
+const slots = useSlots();
+const fileOver = ref(false);
+const isFileDrag = (e: DragEvent) => props.attachments !== undefined && !slots.composer && !!e.dataTransfer?.types.includes("Files");
 
-function onDragEnter(e: DragEvent) {
-	if (!isFileDrag(e)) return;
+/** Both `dragenter` and `dragover`; the second repeats, so a mark cleared in error comes back. */
+function onDrag(e: DragEvent) {
+	// Something inside the pane (in a slot) may take files itself.
+	const ours = isFileDrag(e) && !e.defaultPrevented;
+	fileOver.value = ours;
+	if (!ours) return;
 	e.preventDefault();
-	dragDepth.value++;
+	if (!canAdd.value) e.dataTransfer!.dropEffect = "none";
 }
-function onDragOver(e: DragEvent) {
-	if (isFileDrag(e)) e.preventDefault();
-}
+/* Where the drag went, not a count of enters and leaves: a message redrawn under the pointer never
+   reports its leave. Nowhere (null) is out of the window, or a drag given up. */
 function onDragLeave(e: DragEvent) {
-	if (isFileDrag(e) && dragDepth.value > 0) dragDepth.value--;
+	if (!(e.currentTarget as Node).contains(e.relatedTarget as Node | null)) fileOver.value = false;
 }
 function onDrop(e: DragEvent) {
-	if (!isFileDrag(e)) return;
+	fileOver.value = false;
+	if (!isFileDrag(e) || e.defaultPrevented) return;
 	e.preventDefault();
-	dragDepth.value = 0;
 	add(e.dataTransfer?.files ?? []);
 }
 
 function onPaste(e: ClipboardEvent) {
 	const data = e.clipboardData;
-	if (!canAdd.value || !data?.files.length) return;
-	// Office programs put a picture of the copied cells beside the text: that is a text paste.
-	if (data.getData("text/plain") && data.getData("text/html")) return;
+	// With plain text it is a text paste: copied cells carry a picture too, and the words are wanted.
+	if (!canAdd.value || !data?.files.length || data.getData("text/plain")) return;
 	e.preventDefault();
 	add(data.files);
 }
@@ -417,7 +422,7 @@ function onKey(e: KeyboardEvent) {
 
 <template>
 	<div class="split is-open" :style="{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', height }">
-		<section class="detail" aria-label="Conversation">
+		<section class="detail" aria-label="Conversation" @dragenter="onDrag" @dragover="onDrag" @dragleave="onDragLeave" @drop="onDrop">
 			<div class="detail__in">
 				<div class="th__head">
 					<span class="avatar" aria-hidden="true">{{ theirInitials }}</span>
@@ -488,11 +493,7 @@ function onKey(e: KeyboardEvent) {
 				<slot name="composer">
 					<div
 						class="chatbox"
-						:class="{ 'chatbox--files': attachments?.length, 'is-dragover': dragDepth > 0 && canAdd && room > 0 }"
-						@dragenter="onDragEnter"
-						@dragover="onDragOver"
-						@dragleave="onDragLeave"
-						@drop="onDrop"
+						:class="{ 'chatbox--files': attachments?.length, 'is-dragover': fileOver && canAdd && room > 0 }"
 						@paste="onPaste"
 					>
 						<ul v-if="attachments?.length" class="chatbox__files" aria-label="Files to send">

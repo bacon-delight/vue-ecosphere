@@ -280,7 +280,7 @@ describe("EcoThread adding files", () => {
 		el.dispatchEvent(e);
 		return e;
 	}
-	const drag = (files: File[]) => ({ dataTransfer: { types: ["Files"], files, items: files } });
+	const drag = (files: File[]) => ({ dataTransfer: { types: ["Files"], files, items: files, dropEffect: "copy" } });
 	const clip = (files: File[], data: Record<string, string> = {}) => ({ clipboardData: { files, getData: (t: string) => data[t] ?? "" } });
 	const on = (props: Record<string, unknown> = {}) => thread({ attachments: [], accept: ACCEPT, maxFiles: 3, ...props });
 	async function pick(w: ReturnType<typeof thread>, files: File[]) {
@@ -348,18 +348,90 @@ describe("EcoThread adding files", () => {
 		expect(w.emitted("attach")).toEqual([[[pdf]]]);
 	});
 
-	it("keeps the mark while the file moves between the box's parts, and drops it on leaving", async () => {
-		const w = on();
+	it("keeps the mark while the file moves about the pane, and drops it when the drag leaves or is given up", async () => {
+		const w = on({ messages: [{ text: "Hi" }] });
 		const box = w.get(".chatbox");
+		const message = w.get(".bubble__t").element;
 		const text = w.get("textarea").element;
-		fire(box.element, "dragenter", drag([pdf]));
-		fire(text, "dragenter", drag([pdf]));
-		fire(box.element, "dragleave", drag([pdf]));
-		await nextTick();
+		const over = async (el: Element) => {
+			fire(el, "dragenter", drag([pdf]));
+			await nextTick();
+			expect(box.classes()).toContain("is-dragover");
+		};
+		const leave = async (el: Element, to: Element | null) => {
+			fire(el, "dragleave", { ...drag([pdf]), relatedTarget: to });
+			await nextTick();
+		};
+		await over(message);
+		await over(text);
+		await leave(message, text);
 		expect(box.classes()).toContain("is-dragover");
-		fire(text, "dragleave", drag([pdf]));
-		await nextTick();
+		await leave(text, document.body); // out of the pane
 		expect(box.classes()).not.toContain("is-dragover");
+		await over(message);
+		await leave(message, null); // out of the window, or given up with Escape
+		expect(box.classes()).not.toContain("is-dragover");
+	});
+
+	// A message can be redrawn under the pointer, and its leave then never reaches the pane.
+	it("is not left marked when what was under the file is gone", async () => {
+		const w = on({ messages: [{ id: "1", text: "Hi" }] });
+		fire(w.get(".bubble__t").element, "dragenter", drag([pdf]));
+		await w.setProps({ messages: [{ id: "2", text: "Again" }] });
+		fire(w.get(".bubble__t").element, "dragenter", drag([pdf]));
+		fire(w.get(".bubble__t").element, "dragleave", { ...drag([pdf]), relatedTarget: null });
+		await nextTick();
+		expect(w.get(".chatbox").classes()).not.toContain("is-dragover");
+	});
+
+	it("takes a file dropped on the messages, once", async () => {
+		const w = on({ messages: [{ text: "Hi" }] });
+		const message = w.get(".bubble__t").element;
+		expect(fire(message, "dragenter", drag([pdf])).defaultPrevented).toBe(true);
+		expect(fire(message, "dragover", drag([pdf])).defaultPrevented).toBe(true);
+		await nextTick();
+		expect(w.get(".chatbox").classes()).toContain("is-dragover");
+		expect(fire(message, "drop", drag([pdf])).defaultPrevented).toBe(true);
+		await nextTick();
+		expect(w.get(".chatbox").classes()).not.toContain("is-dragover");
+		expect(w.emitted("attach")).toEqual([[[pdf]]]);
+	});
+
+	it("leaves a drop that something inside the pane has taken", () => {
+		const w = on({ messages: [{ text: "Hi" }] });
+		const message = w.get(".bubble__t").element;
+		message.addEventListener("drop", (e) => e.preventDefault());
+		fire(message, "drop", drag([pdf]));
+		expect(w.emitted("attach")).toBeUndefined();
+	});
+
+	it.each([{ disabled: true }, { noAttach: true }])("with %o, refuses a file anywhere on the pane without the tab opening it", async (props) => {
+		const w = on({ ...props, messages: [{ text: "Hi" }] });
+		const message = w.get(".bubble__t").element;
+		for (const type of ["dragenter", "dragover"]) {
+			const data = drag([pdf]);
+			expect(fire(message, type, data).defaultPrevented).toBe(true);
+			expect(data.dataTransfer.dropEffect).toBe("none");
+		}
+		await nextTick();
+		expect(w.get(".chatbox").classes()).not.toContain("is-dragover");
+		expect(fire(message, "drop", drag([pdf])).defaultPrevented).toBe(true);
+		expect(w.emitted("attach")).toBeUndefined();
+		expect(w.emitted("reject")).toBeUndefined();
+	});
+
+	it.each([
+		["no attachments", { attachments: undefined }, {}],
+		["a composer of the app's own", {}, { composer: "<p>own</p>" }],
+	])("with %s, leaves a file over the pane to the browser", (_n, props, slots) => {
+		const w = mount(EcoThread, { props: { name: "A", attachments: [], messages: [{ text: "Hi" }], ...props }, slots, attachTo: document.body });
+		const message = w.get(".bubble__t").element;
+		for (const type of ["dragenter", "dragover", "drop"]) {
+			const data = drag([pdf]);
+			expect(fire(message, type, data).defaultPrevented).toBe(false);
+			expect(data.dataTransfer.dropEffect).toBe("copy");
+		}
+		expect(w.emitted("attach")).toBeUndefined();
 	});
 
 	it("does not mark a full box, and still hands the dropped file back", async () => {
@@ -373,19 +445,39 @@ describe("EcoThread adding files", () => {
 	});
 
 	it("leaves dragged text alone", () => {
-		const box = on().get(".chatbox").element;
-		expect(fire(box, "dragenter", { dataTransfer: { types: ["text/plain"], files: [], items: [] } }).defaultPrevented).toBe(false);
+		const w = on({ messages: [{ text: "Hi" }] });
+		for (const el of [w.get(".bubble__t").element, w.get(".chatbox").element])
+			for (const type of ["dragenter", "dragover", "drop"])
+				expect(fire(el, type, { dataTransfer: { types: ["text/plain"], files: [], items: [] } }).defaultPrevented).toBe(false);
 	});
 
-	it("takes a pasted file", () => {
-		const w = on();
+	it("matches an extension and an entry written in capitals", async () => {
+		const w = on({ accept: ".TXT,IMAGE/PNG" });
+		await pick(w, [txt, png, pdf]);
+		expect(w.emitted("attach")).toEqual([[[txt, png]]]);
+		expect(w.emitted("reject")).toEqual([[[pdf]]]);
+	});
+
+	it("hands back a file pasted into a full box", () => {
+		const w = on({ maxFiles: 1, attachments: [{ id: "1", name: "x" }] });
 		expect(fire(w.get("textarea").element, "paste", clip([png])).defaultPrevented).toBe(true);
+		expect(w.emitted("attach")).toBeUndefined();
+		expect(w.emitted("reject")).toEqual([[[png]]]);
+	});
+
+	it.each([
+		["a picture", clip([png])],
+		["a picture copied from a page, with its HTML", clip([png], { "text/html": "<img>" })],
+	])("takes a paste of %s, inserting nothing", (_n, data) => {
+		const w = on();
+		expect(fire(w.get("textarea").element, "paste", data).defaultPrevented).toBe(true);
 		expect(w.emitted("attach")).toEqual([[[png]]]);
 	});
 
 	it.each([
 		["no file", clip([], { "text/plain": "hello" })],
 		["text copied with a picture of it", clip([png], { "text/plain": "1\t2", "text/html": "<table></table>" })],
+		["a picture and plain text", clip([png], { "text/plain": "hello" })],
 	])("leaves a paste with %s to the browser", (_n, data) => {
 		const w = on();
 		expect(fire(w.get("textarea").element, "paste", data).defaultPrevented).toBe(false);
@@ -398,6 +490,7 @@ describe("EcoThread adding files", () => {
 		const box = w.get(".chatbox").element;
 		fire(box, "dragenter", drag([pdf]));
 		expect(fire(box, "dragover", drag([pdf])).defaultPrevented).toBe(true);
+		expect(w.get(".chatbox").classes()).not.toContain("is-dragover");
 		expect(fire(box, "drop", drag([pdf])).defaultPrevented).toBe(true);
 		fire(w.get("textarea").element, "paste", clip([png]));
 		expect(w.emitted("attach")).toBeUndefined();

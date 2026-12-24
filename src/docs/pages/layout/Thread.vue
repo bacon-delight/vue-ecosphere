@@ -182,19 +182,13 @@ function sendFiles(text: string) {
 	attachments.value = [];
 }
 
-const fileCode = `<EcoThread
-  name="Kiara Casmer"
-  :messages="messages"
-  :attachments="attachments"
-  accept="application/pdf,image/jpeg,image/png,image/webp"
-  :max-files="3"
-  @attach="attach"
-  @remove="(id) => (attachments = attachments.filter((a) => a.id !== id))"
-  @reject="toast.warning('Some files were not added', { description: 'Up to three PDFs or images.' })"
-  @send="send"
-/>
+const fileCode = `import { ref } from "vue";
+import { EcoThread, EcoToaster, useToast, type ThreadAttachment, type ThreadItem } from "vue-ecosphere";
 
+const toast = useToast();
+const messages = ref<ThreadItem[]>([]);
 const attachments = ref<ThreadAttachment[]>([]); // passed from the start, so files can be added
+
 function attach(files?: File[]) {
   for (const file of files ?? []) {
     const id = crypto.randomUUID();
@@ -206,7 +200,20 @@ function send(text: string) {
   const files = attachments.value.map(({ id, name, size }) => ({ id, name, size }));
   messages.value.push({ text, mine: true, files });
   attachments.value = [];
-}`;
+}
+
+<EcoThread
+  name="Kiara Casmer"
+  :messages="messages"
+  :attachments="attachments"
+  accept="application/pdf,image/jpeg,image/png,image/webp"
+  :max-files="3"
+  @attach="attach"
+  @remove="(id) => (attachments = attachments.filter((a) => a.id !== id))"
+  @reject="toast.warning('Some files were not added', { description: 'Up to three PDFs or images.' })"
+  @send="send"
+/>
+<EcoToaster />`;
 const fileReact = `// Not in react-ecosphere yet.`;
 
 const rows = [
@@ -222,7 +229,7 @@ const rows = [
 	{ name: "pending", type: "boolean | string", default: "false", description: "A reply on its way: an extra bubble on the other side. A string is its text; true says Working…. Pass it from the start (false until a reply is due), so that the polite live region exists before its text arrives; left out, there is none. An empty string counts as true.", react: false as const },
 	{ name: "disabled", type: "boolean", default: "false", description: "Lock the composer: the message box, attach and send are disabled and Enter does nothing.", react: false as const },
 	{ name: "noAttach", type: "boolean", default: "false", description: "Hide the attach button and take no dropped or pasted files.", react: false as const },
-	{ name: "attachments", type: "ThreadAttachment[]", description: "Files waiting in the message box ({ id, name, size?, state?, error? }, state uploading, ready or failed). Passing it, empty included, turns files on. Send waits while one is uploading or failed.", react: false as const },
+	{ name: "attachments", type: "ThreadAttachment[]", description: "Files waiting in the message box ({ id, name, size?, state?, error? }, state uploading, ready or failed). Passing it, empty included, turns files on: the picker, a drop anywhere on the conversation and a paste with no plain text. A #composer of your own does its own adding. Send waits while one is uploading or failed.", react: false as const },
 	{ name: "accept / maxFiles", type: "string / number", description: "Which files may be added with attachments: a native accept list, and the most the message box holds, those already in it included. Neither is set by default.", react: false as const },
 	{ name: "actions", type: "boolean", default: "true", description: "Record details and close buttons in the header. #actions slot replaces them.", react: { type: "boolean | ReactNode", description: "Record details and close buttons in the header; false hides them, a node replaces them." } },
 	{ name: "height", type: "string", description: "Height of the pane. Omit to size to the parent." },
@@ -308,7 +315,7 @@ const rows = [
 
 		<DemoBlock
 			title="Files with a message"
-			description="With attachments, the attach button opens a file picker, and files can be dropped or pasted on the message box. The thread only hands you the files and draws what you say about them; this demo uploads nothing. It takes up to three PDFs or images. Vue only for now: not yet in react-ecosphere."
+			description="With attachments, the attach button opens a file picker, and files can be dropped anywhere on the conversation or pasted in the message box. The thread only hands you the files and draws what you say about them; this demo uploads nothing. It takes up to three PDFs or images. Vue only for now: not yet in react-ecosphere."
 			:code="fileCode"
 			:react="fileReact"
 			canvas
