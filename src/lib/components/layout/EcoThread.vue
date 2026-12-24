@@ -7,15 +7,16 @@
  * round send that is enabled only when there is text. A message can carry a muted note under its
  * text, `pending` adds a bubble for a reply still on its way, and `disabled` locks the composer.
  * A message marked `rich` also shows the `#rich` slot's content (a table, a chart) at the pane's
- * width.
+ * width. A message's `files` are chips under its text.
  *
  * It renders its own `.split.is-open` wrapper, which is what makes the detail pane visible.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useScrollable } from "../../composables/useScrollable";
+import EcoFileChip from "../display/EcoFileChip.vue";
 import EcoIcon from "../general/EcoIcon.vue";
 import type { StatusTone } from "../../types";
-import type { ThreadDay, ThreadItem, ThreadMessage } from "./types";
+import type { ThreadDay, ThreadFile, ThreadItem, ThreadMessage } from "./types";
 
 defineOptions({ name: "EcoThread" });
 
@@ -71,6 +72,8 @@ const emit = defineEmits<{
 	attach: [];
 	details: [];
 	close: [];
+	/** A file under a message was pressed. */
+	"open-file": [file: ThreadFile];
 }>();
 
 /** The composer's draft (`v-model:draft`). */
@@ -323,6 +326,11 @@ function onKey(e: KeyboardEvent) {
 									<div class="bubble__b">
 										<p v-if="r.m.text || !r.m.rich" class="bubble__t">{{ r.m.text }}</p>
 										<div v-if="r.m.rich" class="bubble__rich"><slot name="rich" :message="r.m" /></div>
+										<ul v-if="r.m.files?.length" class="bubble__files" aria-label="Attached files">
+											<li v-for="f in r.m.files" :key="f.id">
+												<EcoFileChip :name="f.name" :size="f.size" @open="emit('open-file', f)" />
+											</li>
+										</ul>
 										<p v-if="r.m.note" v-note-height class="bubble__note">{{ r.m.note }}</p>
 										<p class="bubble__meta"><span class="bubble__who">{{ r.who }}</span><span v-if="r.m.time">{{ r.m.time }}</span></p>
 									</div>

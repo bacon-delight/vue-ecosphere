@@ -9,6 +9,14 @@ export type PageGridLayout = "2" | "3" | "rail" | "studio";
  */
 export type NavTarget = string | Record<string, unknown>;
 
+/** A file that belongs to a message. */
+export interface ThreadFile {
+	id: string;
+	name: string;
+	/** Bytes. */
+	size?: number;
+}
+
 /** One message in an `EcoThread`. Consecutive messages from one side group into a burst. */
 export interface ThreadMessage {
 	/** Stable key; the index is used when omitted. */
@@ -26,6 +34,8 @@ export interface ThreadMessage {
 	note?: string;
 	/** This message has content for the thread's `#rich` slot, shown under the text at the pane's width. */
 	rich?: boolean;
+	/** Files sent with this message, drawn as chips under its text. */
+	files?: ThreadFile[];
 }
 
 /** A day divider between messages (`chat__day`). */

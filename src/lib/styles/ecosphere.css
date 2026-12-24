@@ -1513,6 +1513,10 @@ svg.urow__go{width:13px;height:13px}
 .chat--stamps .bubble .bubble__meta{display:flex}
 .chat--stamps .bubble--cont{margin-top:0}
 .bubble__note{margin:0;padding:0 4px;font:var(--text-caption);color:var(--text-muted)}
+.bubble__files{display:flex;flex-wrap:wrap;gap:var(--sp-8);max-width:100%;margin:0;padding:0;list-style:none}
+.bubble__files>li{display:flex;min-width:0;max-width:100%}
+.bubble--me .bubble__files{justify-content:flex-end}
+.chat--stacked .bubble--me .bubble__files{justify-content:flex-start}
 /* A note adds lines under the text, and the avatar stays with the text: it rises by the note and the 5px
    gap above it. `--note-h` is the note's height, set on the bubble, since a note wraps. */
 .bubble:has(.bubble__note) .avatar{margin-bottom:calc(22px + 5px + var(--note-h,0px))}

@@ -7,6 +7,8 @@
 - **`EcoFileChip`: one file, with its name, size and upload state.** A ready chip is a button
   that emits `open`; `removable` adds a remove button that emits `remove`; `uploading` and `failed`
   show where an upload stands, with the reason under a failed one. Not in `react-ecosphere` yet.
+- **`EcoThread` shows a message's files.** `files` on a message are chips under its text;
+  pressing one emits `@open-file` with that file. Not in `react-ecosphere` yet.
 
 ## 1.20.1 — 2026-12-24
 
