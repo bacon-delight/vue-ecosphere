@@ -1536,8 +1536,9 @@ svg.urow__go{width:13px;height:13px}
      border-top:1px solid var(--border);background:var(--surface)}
 .chatbox--files{flex-wrap:wrap}
 /* The tray clips what it scrolls: the 5px of padding, taken back by the margin, is room for a chip's
-   focus ring and its remove button's 44px hit area. */
-.chatbox__files{display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-8);min-width:0;max-height:120px;overflow-y:auto;margin:-5px;padding:5px;list-style:none}
+   focus ring and its remove button's 44px hit area. At 320px, three files with one failed measure 151px,
+   so the 180px cap leaves room for a reason on a second line. */
+.chatbox__files{display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-8);min-width:0;max-height:180px;overflow-y:auto;margin:-5px;padding:5px;list-style:none}
 .chatbox__files>li{display:flex;min-width:0;max-width:100%}
 .chatbox__in{flex:1;min-width:0;min-height:40px;max-height:160px;resize:none;box-sizing:border-box;
      padding:10px 14px;border:1px solid var(--border-strong);border-radius:20px;

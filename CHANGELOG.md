@@ -12,7 +12,9 @@
   alone. Not in `react-ecosphere` yet.
 - **`EcoThread` holds files waiting to be sent.** `attachments` are listed in the message box,
   each with a remove button that emits `@remove` with its id. Send and Enter wait while one is
-  uploading or failed. Not in `react-ecosphere` yet.
+  uploading or failed. Screen readers are told which files were added, and which the person
+  removed. Removing by keyboard moves focus to the message box; a tap or click does not, so a
+  phone's keyboard stays down. Not in `react-ecosphere` yet.
 
 ## 1.20.1 — 2026-12-24
 

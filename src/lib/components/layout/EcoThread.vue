@@ -224,11 +224,12 @@ watch(
 		if (hasRich.value ? kept || began || (resized && isNew) : resized || pending !== pendingWas) place();
 	},
 );
-/* The tray takes its room from the list, so a view at the end stays there. This runs before the DOM
+/* The tray takes its room from the list, so a view at the end stays there, when files come and go
+   and when one's state or reason changes its height. This runs before the DOM
    is patched, so it reads where the view was. While content is followed, the observer does it: a
    scroll from here would look to it like the person's. */
 watch(
-	() => props.attachments?.length ?? 0,
+	() => JSON.stringify(props.attachments?.map((a) => [a.state, a.error])),
 	async () => {
 		const list = scrollEl.value;
 		if (!list || follower || list.scrollHeight - list.clientHeight - list.scrollTop > 1) return;
@@ -259,21 +260,49 @@ watch(
 
 const blocked = computed(() => !!props.attachments?.some((a) => a.state === "uploading" || a.state === "failed"));
 
-/* A removed chip takes the focus with it. Give it to the message box once the app has taken the file
-   off the list; a file it keeps leaves focus where it was. */
-let removing: string | undefined;
+/* Files the person pressed remove on, and whether by keyboard or assistive technology (a click with
+   no detail). Only those are reported as removed (sending empties the tray too), and only a
+   keyboard removal hands focus to the message box: after a tap that would raise a phone's keyboard. */
+const pressed = new Map<string, boolean>();
+let byKey = false;
+function noteClick(e: MouseEvent) {
+	byKey = !e.detail;
+}
 function remove(id: string) {
-	removing = id;
+	pressed.set(id, byKey);
 	emit("remove", id);
 }
+
+/* What the tray's live region says. */
+const said = ref("");
+let listed = new Map(props.attachments?.map((a) => [a.id, a.name]));
 watch(
 	() => props.attachments?.map((a) => a.id),
-	async (ids) => {
-		if (removing === undefined || ids?.includes(removing)) return;
-		removing = undefined;
+	async () => {
+		const now = new Map(props.attachments?.map((a) => [a.id, a.name]));
+		const added = [...now].filter(([id]) => !listed.has(id)).map(([, name]) => name);
+		const gone = [...listed].filter(([id]) => !now.has(id));
+		listed = now;
+		if (!added.length && !gone.length) return;
+		const removed: string[] = [];
+		let refocusBox = false;
+		for (const [id, name] of gone) {
+			const keyed = pressed.get(id);
+			if (keyed === undefined) continue;
+			pressed.delete(id);
+			removed.push(name);
+			refocusBox ||= keyed;
+		}
+		const next = [removed.length && `Removed ${removed.join(", ")}`, added.length && `Added ${added.join(", ")}`].filter(Boolean).join(". ");
+		// The same words twice are not announced again, so empty the region first.
+		if (next === said.value) {
+			said.value = "";
+			await nextTick();
+		}
+		said.value = next;
 		await nextTick();
 		const at = document.activeElement;
-		if (!at || at === document.body) input.value?.focus();
+		if (refocusBox && (!at || at === document.body)) input.value?.focus();
 	},
 );
 
@@ -390,7 +419,7 @@ function onKey(e: KeyboardEvent) {
 				<slot name="composer">
 					<div class="chatbox" :class="{ 'chatbox--files': attachments?.length }">
 						<ul v-if="attachments?.length" class="chatbox__files" aria-label="Files to send">
-							<li v-for="a in attachments" :key="a.id">
+							<li v-for="a in attachments" :key="a.id" @click.capture="noteClick">
 								<EcoFileChip
 									:name="a.name"
 									:size="a.size"
@@ -419,6 +448,7 @@ function onKey(e: KeyboardEvent) {
 						<button class="chatbox__send" type="button" aria-label="Send" :disabled="disabled || blocked || !draft.trim()" @click="send">
 							<EcoIcon name="send-plane-2-fill" />
 						</button>
+						<span v-if="attachments !== undefined" class="sr" role="status">{{ said }}</span>
 					</div>
 				</slot>
 			</div>

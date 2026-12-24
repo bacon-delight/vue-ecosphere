@@ -391,4 +391,9 @@ describe("EcoThread: files", () => {
 		// The ring reaches 4px outside a chip, the remove button's hit area 5px above and below it.
 		expect(rule(".chatbox__files")).toMatch(/margin:-5px;padding:5px/);
 	});
+
+	it("caps the tray high enough for three files, one of them failed", () => {
+		// Measured in a browser at 320px: see the number beside the rule.
+		expect(rule(".chatbox__files")).toMatch(/max-height:180px/);
+	});
 });
