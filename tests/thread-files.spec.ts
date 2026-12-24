@@ -466,23 +466,71 @@ describe("EcoThread adding files", () => {
 	});
 
 	it.each([
-		["a picture", clip([png])],
-		["a picture copied from a page, with its HTML", clip([png], { "text/html": "<img>" })],
-	])("takes a paste of %s, inserting nothing", (_n, data) => {
+		["took a screenshot", clip([png])],
+		["copied an image from a web page", clip([png], { "text/html": "<img>" })],
+		["copied a file in a file manager", clip([png], { "text/plain": "b.png" })],
+	])("attaches the file when the person %s, inserting nothing", (_n, data) => {
 		const w = on();
 		expect(fire(w.get("textarea").element, "paste", data).defaultPrevented).toBe(true);
 		expect(w.emitted("attach")).toEqual([[[png]]]);
 	});
 
 	it.each([
-		["no file", clip([], { "text/plain": "hello" })],
-		["text copied with a picture of it", clip([png], { "text/plain": "1\t2", "text/html": "<table></table>" })],
-		["a picture and plain text", clip([png], { "text/plain": "hello" })],
-	])("leaves a paste with %s to the browser", (_n, data) => {
+		["copied cells from a spreadsheet, which bring a picture", clip([png], { "text/plain": "1\t2", "text/html": "<table></table>" })],
+		["copied only words", clip([], { "text/plain": "hello" })],
+	])("leaves the paste to the browser when the person %s", (_n, data) => {
 		const w = on();
 		expect(fire(w.get("textarea").element, "paste", data).defaultPrevented).toBe(false);
 		expect(w.emitted("attach")).toBeUndefined();
 		expect(w.emitted("reject")).toBeUndefined();
+	});
+
+	// An image or a chart in an answer, dragged a few pixels, is a file to the browser.
+	describe("a drag that starts inside the conversation", () => {
+		const inside = () => {
+			const w = on({ messages: [{ id: "1", text: "Hi" }] });
+			const source = w.get(".bubble__t").element;
+			return { w, source };
+		};
+		const takes = async (w: ReturnType<typeof thread>) => {
+			const message = w.get(".bubble__t").element;
+			fire(message, "dragover", drag([pdf]));
+			await nextTick();
+			const marked = w.get(".chatbox").classes().includes("is-dragover");
+			const prevented = fire(message, "drop", drag([pdf])).defaultPrevented;
+			return { marked, prevented, attached: !!w.emitted("attach") };
+		};
+		const ignored = { marked: false, prevented: false, attached: false };
+		const taken = { marked: true, prevented: true, attached: true };
+
+		it("is ignored, without being cancelled", async () => {
+			const { w, source } = inside();
+			fire(source, "dragstart", drag([pdf]));
+			expect(fire(source, "dragenter", drag([pdf])).defaultPrevented).toBe(false);
+			expect(await takes(w)).toEqual(ignored);
+			expect(w.emitted("reject")).toBeUndefined();
+		});
+
+		it.each(["dragend", "drop"])("is over at %s, and a drag from outside then works", async (end) => {
+			const { w, source } = inside();
+			fire(source, "dragstart", drag([pdf]));
+			fire(source, end, drag([pdf]));
+			expect(await takes(w)).toEqual(taken);
+		});
+
+		it("is forgotten when what was dragged is redrawn and never reports its end", async () => {
+			const { w, source } = inside();
+			fire(source, "dragstart", drag([pdf]));
+			await w.setProps({ messages: [{ id: "2", text: "Again" }] });
+			expect(await takes(w)).toEqual(taken);
+		});
+
+		it("never began if something cancelled its start", async () => {
+			const { w, source } = inside();
+			source.addEventListener("dragstart", (e) => e.preventDefault());
+			fire(source, "dragstart", drag([pdf]));
+			expect(await takes(w)).toEqual(taken);
+		});
 	});
 
 	it.each([{ disabled: true }, { noAttach: true }])("takes nothing with %o, and never lets the browser open a dropped file", (props) => {

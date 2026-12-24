@@ -381,7 +381,19 @@ function onPick(e: Event) {
    own adding. */
 const slots = useSlots();
 const fileOver = ref(false);
-const isFileDrag = (e: DragEvent) => props.attachments !== undefined && !slots.composer && !!e.dataTransfer?.types.includes("Files");
+/* What is being dragged out of the conversation itself: an image or a chart in an answer is a file to
+   the browser, and is not one the person means to attach. One redrawn mid-drag never reports its end,
+   so it only counts while it is still on the page. */
+let dragged: Node | null = null;
+const isFileDrag = (e: DragEvent) =>
+	props.attachments !== undefined && !slots.composer && !dragged?.isConnected && !!e.dataTransfer?.types.includes("Files");
+
+function onDragStart(e: DragEvent) {
+	if (!e.defaultPrevented) dragged = e.target as Node;
+}
+function onDragEnd() {
+	dragged = null;
+}
 
 /** Both `dragenter` and `dragover`; the second repeats, so a mark cleared in error comes back. */
 function onDrag(e: DragEvent) {
@@ -399,17 +411,27 @@ function onDragLeave(e: DragEvent) {
 }
 function onDrop(e: DragEvent) {
 	fileOver.value = false;
-	if (!isFileDrag(e) || e.defaultPrevented) return;
+	const ours = isFileDrag(e) && !e.defaultPrevented;
+	dragged = null;
+	if (!ours) return;
 	e.preventDefault();
 	add(e.dataTransfer?.files ?? []);
 }
 
+/* The files a paste is meant to attach. A document or spreadsheet copies words, their formatting and
+   a picture of them: with all three the person wants the words. Plain text alone beside a file is its
+   name, as a file manager copies it. */
+function pastedFiles(data: DataTransfer | null): File[] {
+	if (!data?.files.length || (data.getData("text/plain") && data.getData("text/html"))) return [];
+	return Array.from(data.files);
+}
+
 function onPaste(e: ClipboardEvent) {
-	const data = e.clipboardData;
-	// With plain text it is a text paste: copied cells carry a picture too, and the words are wanted.
-	if (!canAdd.value || !data?.files.length || data.getData("text/plain")) return;
+	if (!canAdd.value) return;
+	const files = pastedFiles(e.clipboardData);
+	if (!files.length) return;
 	e.preventDefault();
-	add(data.files);
+	add(files);
 }
 
 function onKey(e: KeyboardEvent) {
@@ -422,7 +444,7 @@ function onKey(e: KeyboardEvent) {
 
 <template>
 	<div class="split is-open" :style="{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', height }">
-		<section class="detail" aria-label="Conversation" @dragenter="onDrag" @dragover="onDrag" @dragleave="onDragLeave" @drop="onDrop">
+		<section class="detail" aria-label="Conversation" @dragenter="onDrag" @dragover="onDrag" @dragleave="onDragLeave" @drop="onDrop" @dragstart="onDragStart" @dragend="onDragEnd">
 			<div class="detail__in">
 				<div class="th__head">
 					<span class="avatar" aria-hidden="true">{{ theirInitials }}</span>
