@@ -7,7 +7,8 @@
  * round send that is enabled only when there is text. A message can carry a muted note under its
  * text, `pending` adds a bubble for a reply still on its way, and `disabled` locks the composer.
  * A message marked `rich` also shows the `#rich` slot's content (a table, a chart) at the pane's
- * width. A message's `files` are chips under its text, or alone when it has none.
+ * width. A message's `files` are chips under its text, or alone when it has none. `attachments`
+ * are the files waiting in the message box: Send waits while one is uploading or failed.
  *
  * It renders its own `.split.is-open` wrapper, which is what makes the detail pane visible.
  */
@@ -16,7 +17,7 @@ import { useScrollable } from "../../composables/useScrollable";
 import EcoFileChip from "../display/EcoFileChip.vue";
 import EcoIcon from "../general/EcoIcon.vue";
 import type { StatusTone } from "../../types";
-import type { ThreadDay, ThreadFile, ThreadItem, ThreadMessage } from "./types";
+import type { ThreadAttachment, ThreadDay, ThreadFile, ThreadItem, ThreadMessage } from "./types";
 
 defineOptions({ name: "EcoThread" });
 
@@ -58,6 +59,8 @@ const props = withDefaults(
 		disabled?: boolean;
 		/** Hide the attach button. */
 		noAttach?: boolean;
+		/** Files waiting in the message box, listed above the text. */
+		attachments?: ThreadAttachment[];
 		/** Show the record-details and close buttons in the header. */
 		actions?: boolean;
 		/** Height of the pane, e.g. "640px". Omit to size to the parent. */
@@ -74,6 +77,8 @@ const emit = defineEmits<{
 	close: [];
 	/** A file under a message was pressed. */
 	"open-file": [file: ThreadFile];
+	/** A file waiting in the message box was removed. Take it off `attachments`. */
+	remove: [id: string];
 }>();
 
 /** The composer's draft (`v-model:draft`). */
@@ -145,7 +150,8 @@ let placed = 0;
 const hasRich = computed(() => rows.value.some((r) => r.kind === "msg" && r.m.rich));
 const newest = computed(() => rows.value[rows.value.length - 1]);
 /** What tells one message from another. An index alone would match the messages of two conversations. */
-const identity = (r: (typeof rows.value)[number]) => (r.kind === "msg" && r.m.id === undefined ? `${r.key} ${r.m.text}` : r.key);
+const identity = (r: (typeof rows.value)[number]) =>
+	r.kind === "msg" && r.m.id === undefined ? `${r.key} ${r.m.text} ${r.m.files?.map((f) => f.id)}` : r.key;
 
 /* A rich message counts as new until the person sends something after it, or it is the newest again
    because a later one was taken back: a send that failed must leave them at their own words. */
@@ -218,6 +224,18 @@ watch(
 		if (hasRich.value ? kept || began || (resized && isNew) : resized || pending !== pendingWas) place();
 	},
 );
+/* The tray takes its room from the list, so a view at the end stays there. This runs before the DOM
+   is patched, so it reads where the view was. While content is followed, the observer does it: a
+   scroll from here would look to it like the person's. */
+watch(
+	() => props.attachments?.length ?? 0,
+	async () => {
+		const list = scrollEl.value;
+		if (!list || follower || list.scrollHeight - list.clientHeight - list.scrollTop > 1) return;
+		await nextTick();
+		list.scrollTop = list.scrollHeight;
+	},
+);
 // A thread opened while a reply is still on its way starts at that reply.
 onMounted(() => {
 	if (pendingText.value) place();
@@ -236,6 +254,26 @@ watch(
 			const at = document.activeElement;
 			if (!at || at === document.body) input.value?.focus();
 		}
+	},
+);
+
+const blocked = computed(() => !!props.attachments?.some((a) => a.state === "uploading" || a.state === "failed"));
+
+/* A removed chip takes the focus with it. Give it to the message box once the app has taken the file
+   off the list; a file it keeps leaves focus where it was. */
+let removing: string | undefined;
+function remove(id: string) {
+	removing = id;
+	emit("remove", id);
+}
+watch(
+	() => props.attachments?.map((a) => a.id),
+	async (ids) => {
+		if (removing === undefined || ids?.includes(removing)) return;
+		removing = undefined;
+		await nextTick();
+		const at = document.activeElement;
+		if (!at || at === document.body) input.value?.focus();
 	},
 );
 
@@ -265,7 +303,7 @@ function grow() {
 
 function send() {
 	const text = draft.value.trim();
-	if (!text || props.disabled) return;
+	if (!text || props.disabled || blocked.value) return;
 	emit("send", text);
 	draft.value = "";
 	nextTick(grow);
@@ -350,7 +388,20 @@ function onKey(e: KeyboardEvent) {
 					</div>
 				</div>
 				<slot name="composer">
-					<div class="chatbox">
+					<div class="chatbox" :class="{ 'chatbox--files': attachments?.length }">
+						<ul v-if="attachments?.length" class="chatbox__files" aria-label="Files to send">
+							<li v-for="a in attachments" :key="a.id">
+								<EcoFileChip
+									:name="a.name"
+									:size="a.size"
+									:state="a.state"
+									:error="a.error"
+									:openable="false"
+									:removable="!disabled"
+									@remove="remove(a.id)"
+								/>
+							</li>
+						</ul>
 						<button v-if="!noAttach" class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom: 2px" :disabled="disabled" @click="emit('attach')">
 							<EcoIcon name="attachment-2" />
 						</button>
@@ -365,7 +416,7 @@ function onKey(e: KeyboardEvent) {
 							@input="grow"
 							@keydown="onKey"
 						></textarea>
-						<button class="chatbox__send" type="button" aria-label="Send" :disabled="disabled || !draft.trim()" @click="send">
+						<button class="chatbox__send" type="button" aria-label="Send" :disabled="disabled || blocked || !draft.trim()" @click="send">
 							<EcoIcon name="send-plane-2-fill" />
 						</button>
 					</div>

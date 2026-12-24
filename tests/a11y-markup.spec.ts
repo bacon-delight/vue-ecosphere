@@ -377,3 +377,18 @@ describe("target sizes (WCAG 2.5.8)", () => {
 		expect(px(box, "height") - 2 * border + 2 * reach, "height").toBeGreaterThanOrEqual(24);
 	});
 });
+
+describe("EcoThread: files", () => {
+	it("announces a failed file once, names its remove button and nests no buttons", () => {
+		const w = mount(EcoThread, { props: { name: "A", draft: "Hi", attachments: [{ id: "c", name: "c.png", state: "failed", error: "Too large." }] } });
+		const alerts = w.findAll('[role="alert"]');
+		expect(alerts.map((a) => a.text())).toEqual(["Too large."]);
+		expect(w.get(".filechip__x").attributes("aria-label")).toBe("Remove c.png");
+		expect(w.findAll("button button")).toHaveLength(0);
+	});
+
+	it("leaves the tray room for a focus ring and the 44px hit area inside what it clips", () => {
+		// The ring reaches 4px outside a chip, the remove button's hit area 5px above and below it.
+		expect(rule(".chatbox__files")).toMatch(/margin:-5px;padding:5px/);
+	});
+});

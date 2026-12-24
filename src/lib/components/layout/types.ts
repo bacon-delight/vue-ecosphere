@@ -9,12 +9,25 @@ export type PageGridLayout = "2" | "3" | "rail" | "studio";
  */
 export type NavTarget = string | Record<string, unknown>;
 
+import type { EcoFileChipState } from "../display/types";
+
 /** A file that belongs to a message. */
 export interface ThreadFile {
 	id: string;
 	name: string;
 	/** Bytes. */
 	size?: number;
+}
+
+/** A file waiting in the message box. The app uploads it and reports its state here. */
+export interface ThreadAttachment {
+	id: string;
+	name: string;
+	/** Bytes. */
+	size?: number;
+	state?: EcoFileChipState;
+	/** Why it failed, in the reader's terms. */
+	error?: string;
 }
 
 /** One message in an `EcoThread`. Consecutive messages from one side group into a burst. */

@@ -10,6 +10,9 @@
 - **`EcoThread` shows a message's files.** `files` on a message are chips under its text;
   pressing one emits `@open-file` with that file. A message with files and no text is the chips
   alone. Not in `react-ecosphere` yet.
+- **`EcoThread` holds files waiting to be sent.** `attachments` are listed in the message box,
+  each with a remove button that emits `@remove` with its id. Send and Enter wait while one is
+  uploading or failed. Not in `react-ecosphere` yet.
 
 ## 1.20.1 — 2026-12-24
 

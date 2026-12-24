@@ -214,7 +214,8 @@ const DEFAULT_THREAD_HTML = `<div class="split is-open" style="display: grid; gr
           </article>
         </div>
       </div>
-      <div class="chatbox"><button class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom: 2px;"><i class="ri-attachment-2" aria-hidden="true"></i></button><textarea class="chatbox__in" rows="1" aria-label="Message Kiara" placeholder="Message Kiara"></textarea><button class="chatbox__send" type="button" aria-label="Send" disabled=""><i class="ri-send-plane-2-fill" aria-hidden="true"></i></button></div>
+      <div class="chatbox"><button class="iconbtn iconbtn--sm" type="button" data-tip="Attach a file" aria-label="Attach a file" style="margin-bottom: 2px;"><i class="ri-attachment-2" aria-hidden="true"></i></button><textarea class="chatbox__in" rows="1" aria-label="Message Kiara" placeholder="Message Kiara"></textarea><button class="chatbox__send" type="button" aria-label="Send" disabled=""><i class="ri-send-plane-2-fill" aria-hidden="true"></i></button>
+      </div>
     </div>
   </section>
 </div>`;

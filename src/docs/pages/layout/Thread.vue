@@ -157,10 +157,12 @@ const rows = [
 	{ name: "pending", type: "boolean | string", default: "false", description: "A reply on its way: an extra bubble on the other side. A string is its text; true says Working…. Pass it from the start (false until a reply is due), so that the polite live region exists before its text arrives; left out, there is none. An empty string counts as true.", react: false as const },
 	{ name: "disabled", type: "boolean", default: "false", description: "Lock the composer: the message box, attach and send are disabled and Enter does nothing.", react: false as const },
 	{ name: "noAttach", type: "boolean", default: "false", description: "Hide the attach button.", react: false as const },
+	{ name: "attachments", type: "ThreadAttachment[]", description: "Files waiting in the message box ({ id, name, size?, state?, error? }, state uploading, ready or failed). Passing it, empty included, turns files on. Send waits while one is uploading or failed.", react: false as const },
 	{ name: "actions", type: "boolean", default: "true", description: "Record details and close buttons in the header. #actions slot replaces them.", react: { type: "boolean | ReactNode", description: "Record details and close buttons in the header; false hides them, a node replaces them." } },
 	{ name: "height", type: "string", description: "Height of the pane. Omit to size to the parent." },
 	{ name: "@send / @attach / @details / @close", type: "event", description: "Send carries the trimmed text and clears the draft." },
 	{ name: "@open-file", type: "event", description: "A file under a message was pressed; carries that file.", react: false as const },
+	{ name: "@remove", type: "event", description: "A file in the message box was removed; carries its id. The app removes it from the list.", react: false as const },
 	{ name: "#rich", type: "slot { message }", description: "Content under the text of a message marked rich, at the pane's width. A rich message with an empty text has no text bubble. A new one taller than the pane is shown from its first line, and the view is kept in place while content changes size, until the reader scrolls.", react: false as const },
 	{ name: "default / #composer", type: "slot", description: "Replace the message list or the message box.", react: { name: "children / composer", type: "ReactNode" } },
 ];
