@@ -57,7 +57,7 @@ and the library is right where the two differ. Do not copy these back from `prev
   rich content (`bubble--rich`) takes the pane's width, with its avatar at the top.
 - **Menu second line.** An entry with a `hint` wraps its label in `menu__two`, over `menu__hint`.
 
-ChoicePrompt and FadeIn are not in the snapshot.
+ChoicePrompt, FadeIn, FileChip and the thread's files are not in the snapshot.
 
 ## Component conventions
 
