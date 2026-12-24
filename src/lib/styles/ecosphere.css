@@ -5503,7 +5503,7 @@ button.filechip__main:hover{background:var(--surface-sunken)}
 .filechip__x{position:relative;display:grid;place-items:center;flex:0 0 auto;width:24px;height:24px;margin-right:4px;
         padding:0;border:0;border-radius:var(--r-pill);background:none;color:var(--text-secondary);cursor:pointer}
 .filechip__x:hover{background:var(--surface-sunken);color:var(--text-primary)}
-.filechip__err{flex:1 0 100%;padding:0 10px 6px;font:var(--text-caption);color:var(--text-danger)}
+.filechip__err{flex:1 0 100%;contain:inline-size;padding:0 10px 6px;font:var(--text-caption);color:var(--text-danger)}
 .filechip--failed{border-color:var(--danger)}
 .filechip--failed .filechip__ico{color:var(--text-danger)}
 

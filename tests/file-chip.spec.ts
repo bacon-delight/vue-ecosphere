@@ -34,6 +34,8 @@ describe("EcoFileChip", () => {
 		const w = make({ state: "uploading", removable: true, size: 2048 });
 		expect(w.find("button.filechip__main").exists()).toBe(false);
 		expect(w.get(".filechip__h").text()).toBe("Uploading");
+		expect(w.find(".filechip__main .spinner--sm").exists()).toBe(true);
+		expect(w.find(".filechip__ico").exists()).toBe(false);
 		const x = w.get(".filechip__x").element;
 		await w.setProps({ state: "ready" });
 		expect(w.get(".filechip__x").element).toBe(x);
@@ -43,7 +45,15 @@ describe("EcoFileChip", () => {
 		const w = make({ state: "failed", error: "That file is too large to send." });
 		expect(w.get('.filechip__err[role="alert"]').text()).toBe("That file is too large to send.");
 		expect(w.find("button.filechip__main").exists()).toBe(false);
+		expect(w.classes()).toContain("filechip--failed");
+		expect(w.find(".filechip__ico.ri-error-warning-line").exists()).toBe(true);
 		expect(make({ state: "failed" }).get('[role="alert"]').text()).toBe("Could not upload");
+	});
+
+	it("can still be removed after it failed", async () => {
+		const w = make({ state: "failed", removable: true });
+		await w.get("button.filechip__x").trigger("click");
+		expect(w.emitted("remove")).toEqual([[]]);
 	});
 
 	it("is plain text when not openable", () => {
@@ -57,6 +67,8 @@ describe("EcoFileChip", () => {
 		expect(css).toContain(".filechip__x::before");
 		// The root wraps for the error line, so the name part leaves room for the button (24px and 4px).
 		expect(css).toMatch(/\.filechip__main:has\(\+ \.filechip__x\)\{max-width:calc\(100% - 28px\)\}/);
+		// The error has its own row, so its words must not widen the chip.
+		expect(css).toMatch(/\.filechip__err\{[^}]*contain:inline-size/);
 		expect(make({ name: "a".repeat(200) }).get(".filechip__n").attributes("title")).toBe("a".repeat(200));
 	});
 });
