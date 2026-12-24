@@ -69,6 +69,6 @@ const note = computed(() => {
 		>
 			<i class="ri-close-line" aria-hidden="true"></i>
 		</button>
-		<span v-if="state === 'failed'" class="filechip__err" role="alert">{{ error ?? "Could not upload" }}</span>
+		<span v-if="state === 'failed'" class="filechip__err" role="alert"><span class="sr">{{ name }}: </span>{{ error ?? "Could not upload" }}</span>
 	</span>
 </template>

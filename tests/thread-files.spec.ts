@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
-import { nextTick } from "vue";
+import { nextTick, reactive } from "vue";
 import { EcoThread } from "../src/lib";
 
 const file = { id: "f1", name: "statement.pdf", size: 2048 };
@@ -209,6 +209,19 @@ describe("EcoThread files waiting in the message box", () => {
 		await flushPromises();
 		expect(document.activeElement).toBe(document.body);
 		expect(w.get('[role="status"]').text()).toBe("Removed statement.pdf");
+	});
+
+	it("says a renamed file's new name when it is removed, and nothing for the rename", async () => {
+		const attachments = reactive([{ id: "1", name: "photo.png" }]);
+		const w = thread({ attachments });
+		const status = w.get('[role="status"]');
+		attachments[0]!.name = "photo.jpg";
+		await flushPromises();
+		expect(status.text()).toBe("");
+		await w.get(".filechip__x").trigger("click");
+		await w.setProps({ attachments: [] });
+		await flushPromises();
+		expect(status.text()).toBe("Removed photo.jpg");
 	});
 
 	it("says which files were added, several in one sentence", async () => {
@@ -538,6 +551,13 @@ describe("EcoThread adding files", () => {
 			w.element.addEventListener("dragstart", (e: Event) => e.preventDefault());
 			fire(source, "dragstart", drag([pdf]));
 			expect(await takes(w)).toEqual(taken);
+		});
+
+		it("is noticed even when what is dragged keeps its start to itself", async () => {
+			const { w, source } = inside();
+			source.addEventListener("dragstart", (e) => e.stopPropagation());
+			fire(source, "dragstart", drag([pdf]));
+			expect(await takes(w)).toEqual(ignored);
 		});
 
 		it("is over even when what was dragged keeps its end to itself", async () => {

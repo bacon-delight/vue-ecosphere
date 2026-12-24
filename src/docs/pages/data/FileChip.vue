@@ -18,7 +18,7 @@ const notInReact = `// Not in react-ecosphere yet.`;
 
 const rows = [
 	{ name: "name", type: "string", description: "The file's name. A long one is cut with an ellipsis.", react: false as const },
-	{ name: "size", type: "number", description: "Size in bytes, shown beside the name.", react: false as const },
+	{ name: "size", type: "number", description: "Size in bytes, shown beside the name except while uploading.", react: false as const },
 	{ name: "state", type: '"uploading" | "ready" | "failed"', default: '"ready"', description: "Upload state. Only a ready chip opens.", react: false as const },
 	{ name: "error", type: "string", description: "Why it failed. Without one a failed chip says “Could not upload”.", react: false as const },
 	{ name: "removable", type: "boolean", default: "false", description: "Adds a remove button.", react: false as const },

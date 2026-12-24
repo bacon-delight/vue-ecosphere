@@ -5,27 +5,35 @@
 ### Added
 
 - **`EcoFileChip`: one file, with its name, size and upload state.** A ready chip is a button
-  that emits `open`; `removable` adds a remove button that emits `remove`; `uploading` and `failed`
-  show where an upload stands, with the reason under a failed one. Not in `react-ecosphere` yet.
+  that emits `open`, unless `openable` is false; `removable` adds a remove button that emits
+  `remove`; `uploading` and `failed` show where an upload stands, with the reason under a failed
+  one. Screen readers hear the file's name with the reason. Not in `react-ecosphere` yet.
 - **`EcoThread` shows a message's files.** `files` on a message are chips under its text;
   pressing one emits `@open-file` with that file. A message with files and no text is the chips
   alone. Not in `react-ecosphere` yet.
 - **`EcoThread` holds files waiting to be sent.** `attachments` are listed in the message box,
   each with a remove button that emits `@remove` with its id. Send and Enter wait while one is
-  uploading or failed. The list is at most 180px tall and scrolls beyond that. Screen readers are
-  told in one sentence which files were added, and of a removal only when the person pressed the
-  file's remove button. Removing by keyboard moves focus to the message box; a tap or click does
-  not, so a phone's keyboard stays down. Not in `react-ecosphere` yet.
+  uploading or failed. The list is at most 180px tall, or 30% of the window's height if that is
+  less, and scrolls beyond that. Screen readers are told in one sentence which files were added, and
+  of a removal only when the person pressed the file's remove button. Removing by keyboard moves
+  focus to the message box; a tap or click does not, so a phone's keyboard stays down. Not in
+  `react-ecosphere` yet.
 - **`EcoThread` takes files.** With `attachments`, the attach button opens a file picker, files can
-  be dropped anywhere on the conversation (the message box is highlighted) or pasted in the message
-  box, and `@attach` carries them. `accept` and `maxFiles` filter what it carries; `@reject` hands
-  back the rest. A paste of text copied with its formatting and a picture of it, as from a
-  spreadsheet, stays a text paste, and dragging something out of the conversation attaches nothing.
-  `noAttach` and `disabled` take no files, and a file dragged over them does not open in the tab.
-  With a `#composer` slot the thread intercepts no drop or paste. Without `attachments`, `@attach`
-  is the bare event it was. Not in `react-ecosphere` yet.
+  be dropped anywhere on the conversation (the message box is highlighted while there is room) or
+  pasted in the message box, and `@attach` carries them. `accept` and `maxFiles` filter what it
+  carries; `@reject` hands back the rest. A paste of text copied with its formatting and a picture
+  of it, as from a spreadsheet, stays a text paste, and dragging something out of the conversation
+  attaches nothing. With `attachments`, `noAttach` and `disabled` take no files, and a file dragged
+  over them does not open in the tab. With a `#composer` slot the thread intercepts no drop or
+  paste. Without `attachments`, `@attach` is the bare event it was. Not in `react-ecosphere` yet.
 
-Threads that pass neither `attachments` nor `files` do not change.
+### Fixed
+
+- **The attach button's tooltip in `EcoThread` can be read.** It opened below the button and to its
+  left, where the pane cut it off. It now opens above the button and to the right. This changes
+  existing threads too.
+
+Apart from that tooltip, threads that pass neither `attachments` nor `files` do not change.
 
 ## 1.20.1 — 2026-12-24
 

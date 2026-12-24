@@ -718,6 +718,8 @@ body[data-rail] .sidebar__user{flex:0 0 auto;width:40px;justify-content:center}
 .railbtn[data-tip]::after,
 .topbar__burger[data-tip]::after{right:auto;left:0}
 .railbtn[data-tip]::after{top:auto;bottom:calc(100% + 7px)}
+/* The message box sits at the foot of its pane, which clips: its tooltips open up and to the right. */
+.chatbox>.iconbtn[data-tip]::after{right:auto;left:0;top:auto;bottom:calc(100% + 7px)}
 .menu__opt--danger :is(svg,i[class*="ri-"]){flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .menu__opt--danger svg{width:15px;height:15px}
 .menu__find{position:relative;padding:2px 2px 6px;border-bottom:1px solid var(--border);margin-bottom:6px}
@@ -1538,8 +1540,9 @@ svg.urow__go{width:13px;height:13px}
 .chatbox.is-dragover{background:var(--brand-violet-tint);box-shadow:inset 0 0 0 1px var(--border-focus)}
 /* The tray clips what it scrolls: the 5px of padding, taken back by the margin, is room for a chip's
    focus ring and its remove button's 44px hit area. At 320px, three files with one failed measure 151px,
-   so the 180px cap leaves room for a reason on a second line. */
-.chatbox__files{display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-8);min-width:0;max-height:180px;overflow-y:auto;margin:-5px;padding:5px;list-style:none}
+   so the 180px cap leaves room for a reason on a second line. In a short window the cap is 30% of its
+   height, so a full tray does not push the message box out of the pane. */
+.chatbox__files{display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-8);min-width:0;max-height:min(180px,30vh);overflow-y:auto;margin:-5px;padding:5px;list-style:none}
 .chatbox__files>li{display:flex;min-width:0;max-width:100%}
 .chatbox__in{flex:1;min-width:0;min-height:40px;max-height:160px;resize:none;box-sizing:border-box;
      padding:10px 14px;border:1px solid var(--border-strong);border-radius:20px;
@@ -5514,7 +5517,7 @@ button.filechip__main:hover{background:var(--surface-sunken)}
 .filechip__x{position:relative;display:grid;place-items:center;flex:0 0 auto;width:24px;height:24px;margin-right:4px;
         padding:0;border:0;border-radius:var(--r-pill);background:none;color:var(--text-secondary);cursor:pointer}
 .filechip__x:hover{background:var(--surface-sunken);color:var(--text-primary)}
-.filechip__err{flex:1 0 100%;contain:inline-size;padding:0 10px 6px;font:var(--text-caption);color:var(--text-danger)}
+.filechip__err{position:relative;flex:1 0 100%;contain:inline-size;padding:0 10px 6px;font:var(--text-caption);color:var(--text-danger)}
 .filechip--failed{border-color:var(--danger)}
 .filechip--failed .filechip__ico{color:var(--text-danger)}
 

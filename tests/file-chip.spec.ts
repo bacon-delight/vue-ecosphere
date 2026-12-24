@@ -43,11 +43,14 @@ describe("EcoFileChip", () => {
 
 	it("shows and announces a failure", () => {
 		const w = make({ state: "failed", error: "That file is too large to send." });
-		expect(w.get('.filechip__err[role="alert"]').text()).toBe("That file is too large to send.");
+		const alert = w.get('.filechip__err[role="alert"]');
+		// The name is for screen readers only: the chip already shows it.
+		expect(alert.get(".sr").text()).toBe("statement.pdf:");
+		expect(alert.text()).toBe("statement.pdf: That file is too large to send.");
 		expect(w.find("button.filechip__main").exists()).toBe(false);
 		expect(w.classes()).toContain("filechip--failed");
 		expect(w.find(".filechip__ico.ri-error-warning-line").exists()).toBe(true);
-		expect(make({ state: "failed" }).get('[role="alert"]').text()).toBe("Could not upload");
+		expect(make({ state: "failed" }).get('[role="alert"]').text()).toBe("statement.pdf: Could not upload");
 	});
 
 	it("can still be removed after it failed", async () => {

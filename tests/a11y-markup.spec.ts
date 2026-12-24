@@ -382,7 +382,7 @@ describe("EcoThread: files", () => {
 	it("announces a failed file once, names its remove button and nests no buttons", () => {
 		const w = mount(EcoThread, { props: { name: "A", draft: "Hi", attachments: [{ id: "c", name: "c.png", state: "failed", error: "Too large." }] } });
 		const alerts = w.findAll('[role="alert"]');
-		expect(alerts.map((a) => a.text())).toEqual(["Too large."]);
+		expect(alerts.map((a) => a.text())).toEqual(["c.png: Too large."]);
 		expect(w.get(".filechip__x").attributes("aria-label")).toBe("Remove c.png");
 		expect(w.findAll("button button")).toHaveLength(0);
 	});
@@ -393,7 +393,11 @@ describe("EcoThread: files", () => {
 	});
 
 	it("caps the tray high enough for three files, one of them failed", () => {
-		// Measured in a browser at 320px: see the number beside the rule.
-		expect(rule(".chatbox__files")).toMatch(/max-height:180px/);
+		// Measured in a browser at 320px: see the number beside the rule. A short window gets less.
+		expect(rule(".chatbox__files")).toMatch(/max-height:min\(180px,30vh\)/);
+	});
+
+	it("opens the message box's tooltips upwards and to the right, where the pane does not cut them", () => {
+		expect(css).toMatch(/\.chatbox>\.iconbtn\[data-tip\]::after\{right:auto;left:0;top:auto;bottom:calc\(100% \+ 7px\)\}/);
 	});
 });

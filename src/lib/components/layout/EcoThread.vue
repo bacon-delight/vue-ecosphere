@@ -286,8 +286,10 @@ function remove(id: string) {
 /* What the tray's live region says. */
 const said = ref("");
 let listed = new Map(props.attachments?.map((a) => [a.id, a.name]));
+/* Names are watched too, so that a file renamed in place is removed under the name it now has. Only a
+   change in which files are listed is announced. */
 watch(
-	() => props.attachments?.map((a) => a.id),
+	() => JSON.stringify(props.attachments?.map((a) => [a.id, a.name])),
 	async () => {
 		const now = new Map(props.attachments?.map((a) => [a.id, a.name]));
 		const added = [...now].filter(([id]) => !listed.has(id)).map(([, name]) => name);
@@ -392,7 +394,7 @@ const isFileDrag = (e: DragEvent) => props.attachments !== undefined && !slots.c
 function onDragStart(e: DragEvent) {
 	started = e;
 }
-/* Heard on the way down, so something in a slot that stops it cannot hide it. */
+/* Both ends are heard on the way down, so something in a slot that stops them cannot hide them. */
 function onDragEnd() {
 	started = null;
 }
@@ -446,7 +448,7 @@ function onKey(e: KeyboardEvent) {
 
 <template>
 	<div class="split is-open" :style="{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', height }">
-		<section class="detail" aria-label="Conversation" @dragenter="onDrag" @dragover="onDrag" @dragleave="onDragLeave" @drop="onDrop" @dragstart="onDragStart" @dragend.capture="onDragEnd">
+		<section class="detail" aria-label="Conversation" @dragenter="onDrag" @dragover="onDrag" @dragleave="onDragLeave" @drop="onDrop" @dragstart.capture="onDragStart" @dragend.capture="onDragEnd">
 			<div class="detail__in">
 				<div class="th__head">
 					<span class="avatar" aria-hidden="true">{{ theirInitials }}</span>
